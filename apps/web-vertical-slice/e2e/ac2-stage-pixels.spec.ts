@@ -9,7 +9,7 @@
  */
 import { expect, test, type Page } from '@playwright/test';
 import pngjs from 'pngjs';
-import { ConsoleWatch, birthAndWaitCards, evidencePath, fixtureEntry, litterPickCat, openParents, pickPairAndConfirm, readVm, selectSeed, vs, waitStageSettled, writeEvidence } from './helpers';
+import { ConsoleWatch, birthAndWaitCards, evidencePath, fixtureEntry, litterPickCat, openParents, pickPairAndConfirm, readVm, selectSeed, vs, waitStageSettled, writeEvidence, passAdoptedCard } from './helpers';
 
 /** 建議門檻（開發實測值約 0.38～0.39，留安全餘裕；待 PO 確認）。 */
 const MIN_NON_TRANSPARENT_RATIO = 0.25;
@@ -89,6 +89,7 @@ test('AC-2：53 槽 loaded、ViewModel 契約通過、舞台非透明像素比�
   await page.getByTestId('btn-adopt').click();
   await page.getByTestId('name-input').fill('玳瑁寶');
   await page.getByTestId('btn-confirm-name').click();
+  await passAdoptedCard(page);
   await expect(page.getByTestId('screen-home')).toBeVisible();
   await measure('home');
   await page.screenshot({ path: evidencePath('ac2', 'home-fullpage.png'), fullPage: true });

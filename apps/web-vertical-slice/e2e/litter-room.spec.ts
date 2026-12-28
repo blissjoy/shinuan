@@ -3,7 +3,7 @@
  * E1 彩蛋以測試模式查詢參數 `vsEasterEgg=<calico|tortoiseshell>[:<序號>]` 注入顯示用副本（不改遊戲規則）。
  */
 import { expect, test } from '@playwright/test';
-import { ConsoleWatch, birthAndWaitCards, litterPickCat, openParents, pickPairAndConfirm, selectSeed } from './helpers';
+import { ConsoleWatch, birthAndWaitCards, litterPickCat, openParents, pickPairAndConfirm, selectSeed, passAdoptedCard } from './helpers';
 
 test('E1 彩蛋（三花）：橫幅、皇冠、粒子與資訊卡徽章；重複點選不再重播', async ({ page }) => {
   const watch = new ConsoleWatch(page);
@@ -85,6 +85,7 @@ test('無測試參數時不出現彩蛋；命名彈窗：空白與超長被擋�
   await page.getByTestId('btn-adopt').click();
   await page.getByTestId('name-input').fill('奶茶');
   await page.getByTestId('btn-confirm-name').click();
+  await passAdoptedCard(page);
   await expect(page.getByTestId('screen-home')).toBeVisible();
   watch.assertClean();
 });
@@ -122,6 +123,7 @@ for (const width of [320, 360, 390]) {
     await page.getByTestId('btn-random-name').click();
     await expect(page.getByTestId('name-input')).not.toHaveValue('');
     await page.getByTestId('btn-confirm-name').click();
+    await passAdoptedCard(page);
     await expect(page.getByTestId('screen-home')).toBeVisible();
     watch.assertClean();
   });
@@ -163,6 +165,7 @@ for (const [width, height] of [[320, 480], [320, 568], [320, 640], [320, 844], [
     }
     await page.getByTestId('name-input').fill('奶茶');
     await page.getByTestId('btn-confirm-name').click();
+    await passAdoptedCard(page);
     await expect(page.getByTestId('screen-home')).toBeVisible();
     watch.assertClean();
   });
@@ -197,6 +200,7 @@ test('命名彈窗：錯誤訊息出現後旋轉或視窗變矮，按鈕或輸�
   }
   await input.fill('奶茶');
   await confirm.click();
+  await passAdoptedCard(page);
   await expect(page.getByTestId('screen-home')).toBeVisible();
   watch.assertClean();
 });
@@ -269,6 +273,7 @@ for (const [width, height] of [[390, 640], [320, 568], [844, 390]] as const) {
     await page.getByTestId('btn-adopt').click();
     await page.getByTestId('name-input').fill('奶茶');
     await page.getByTestId('btn-confirm-name').click();
+    await passAdoptedCard(page);
     await expect(page.getByTestId('screen-home')).toBeVisible();
     // 等首頁圖片載入、版面定案後再量
     await page.waitForLoadState('networkidle');

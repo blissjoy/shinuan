@@ -6372,6 +6372,107 @@
       }
     },
     {
+      "assetId": "scene:prop_adopted_sticker",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/scene/manifest.json",
+        "keyField": "path",
+        "key": "assets/scene/props/prop_adopted_sticker.png"
+      },
+      "output": {
+        "file": "assets/scene/props/prop_adopted_sticker.png",
+        "sha256": "aea236b69829bb33095ca08532d50a4c1c78d76ed45ac098882a33f414b2760b"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\app-icon-oba\\oba-sticker-1.png",
+        "rawSha256": "aea236b69829bb33095ca08532d50a4c1c78d76ed45ac098882a33f414b2760b",
+        "rawStage": "cutout",
+        "prompt": {
+          "state": "unknown",
+          "reason": "PO 提供的成品圖，未附 prompt"
+        },
+        "generator": {
+          "state": "unknown",
+          "reason": "PO 說明為 AI 圖、自製 LINE 貼圖（D-395-09）；未提供服務與模型"
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "PO 提供的成品圖，未附參考圖"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "PO 提供的成品圖，未附修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "PO 提供時已去背；入庫位元組與原圖相同"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "沒有機器可證的依賴"
+      },
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 說明：AI 圖，由 PO 付費自製為 LINE 貼圖",
+            "ref": {
+              "type": "issue-comment",
+              "issue": 404,
+              "commentId": 8145199238
+            },
+            "recordedAt": "2026-12-27",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "po-statement",
+            "summary": "PO 說明：兩張都是 PO 付費自己做的",
+            "ref": {
+              "type": "issue-comment",
+              "issue": 404,
+              "commentId": 8145199238
+            },
+            "recordedAt": "2026-12-27",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-27",
+            "basis": [
+              {
+                "type": "issue-comment",
+                "issue": 404,
+                "commentId": 8145199238
+              }
+            ],
+            "boundSha256": "aea236b69829bb33095ca08532d50a4c1c78d76ed45ac098882a33f414b2760b",
+            "assetVersion": 1,
+            "note": "PO 指定整張帶字用於領養完成畫面"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
       "assetId": "scene:prop_feather_wand",
       "version": 1,
       "status": "processed",
@@ -7071,10 +7172,23 @@
           "state": "unknown",
           "reason": "本次入庫尚無獨立 QA 紀錄"
         },
-        "po": {
-          "state": "unknown",
-          "reason": "依 D-382-06 製作；成品尚待 PO 目視核准"
-        }
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-28",
+            "basis": [
+              {
+                "type": "issue-comment",
+                "issue": 404,
+                "commentId": 8145199238
+              }
+            ],
+            "boundSha256": "85f9637e25143abb5acd9f1f17969ff802a49b63faace20a61d9360829fda80d",
+            "assetVersion": 1,
+            "note": "PO 看過 S21 實機截圖後採用"
+          }
+        ]
       },
       "history": {
         "state": "na",
@@ -7425,10 +7539,23 @@
           "state": "unknown",
           "reason": "本次入庫尚無獨立 QA 紀錄"
         },
-        "po": {
-          "state": "unknown",
-          "reason": "依 D-382-06 製作；成品尚待 PO 目視核准"
-        }
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-28",
+            "basis": [
+              {
+                "type": "issue-comment",
+                "issue": 404,
+                "commentId": 8145199238
+              }
+            ],
+            "boundSha256": "e9eb65fa03250b89410776fd3af722eda524b6d80945e74f9e6e8a23e0c63b4a",
+            "assetVersion": 1,
+            "note": "PO 看過 S21 實機截圖後採用"
+          }
+        ]
       },
       "history": {
         "state": "na",

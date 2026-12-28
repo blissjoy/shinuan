@@ -47,12 +47,25 @@ export function ConfirmDialog({ testID, message, confirmLabel, cancelLabel, onCo
 
 export const RESET_CONFIRM_TEXT = '要重新開始嗎？目前的貓和牠的紀錄都會消失，無法復原。還沒領養的小貓和今天的領養次數會保留。';
 
-/** 「重置」確認（M-382-11）：用 Modal 蓋住整個畫面，不受捲動位置影響；Android 返回鍵等同取消。 */
-export function ResetConfirmModal({ visible, onConfirm, onCancel }: { readonly visible: boolean; readonly onConfirm: () => void; readonly onCancel: () => void }): React.JSX.Element | null {
+interface ResetConfirmModalProps {
+  readonly visible: boolean;
+  /** App 避開系統列後的可用大小。 */
+  readonly safeSize: { readonly width: number; readonly height: number };
+  readonly onConfirm: () => void;
+  readonly onCancel: () => void;
+}
+
+/**
+ * 「重置」確認（M-382-11）：用 Modal 蓋住整個畫面，不受捲動位置影響；Android 返回鍵等同取消。
+ * Modal 會伸到系統列底下；系統列可能在任一側，兩側都留出系統列的寬度，視窗就不會被蓋住（#404）。
+ */
+export function ResetConfirmModal({ visible, safeSize, onConfirm, onCancel }: ResetConfirmModalProps): React.JSX.Element | null {
+  const [full, setFull] = React.useState(safeSize);
   if (!visible) return null;
+  const bars = { paddingHorizontal: 24 + Math.max(0, full.width - safeSize.width), paddingVertical: Math.max(0, full.height - safeSize.height) };
   return (
     <Modal visible transparent animationType="fade" onRequestClose={onCancel}>
-      <View style={s.backdrop}>
+      <View style={[s.backdrop, bars]} onLayout={(e) => setFull(e.nativeEvent.layout)}>
         <ConfirmDialog testID="reset-confirm" message={RESET_CONFIRM_TEXT} confirmLabel="確認清除" cancelLabel="取消" onConfirm={onConfirm} onCancel={onCancel} />
       </View>
     </Modal>
@@ -118,7 +131,7 @@ const s = StyleSheet.create({
   bannerText: { fontSize: 14, fontWeight: '700', color: COLORS.text, textAlign: 'center' },
   caption: { fontSize: 13, color: COLORS.textSecondary, marginVertical: 4 },
   dialog: { backgroundColor: COLORS.sheet, borderRadius: 12, padding: 12, marginVertical: 8 },
-  backdrop: { flex: 1, justifyContent: 'center', padding: 24, backgroundColor: 'rgba(58,40,30,0.45)' },
+  backdrop: { flex: 1, justifyContent: 'center', backgroundColor: 'rgba(58,40,30,0.45)' },
   dialogText: { fontSize: 15, color: COLORS.text, marginBottom: 8 },
   corrupt: { backgroundColor: COLORS.pink, borderRadius: 10, padding: 10, marginVertical: 8 },
 });

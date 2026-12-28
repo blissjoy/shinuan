@@ -578,6 +578,22 @@
       }
     },
     {
+      "path": "assets/scene/props/prop_adopted_sticker.png",
+      "category": "prop",
+      "sha256": "aea236b69829bb33095ca08532d50a4c1c78d76ed45ac098882a33f414b2760b",
+      "bytes": 230230,
+      "width": 370,
+      "height": 320,
+      "bitDepth": 8,
+      "colorType": 6,
+      "hasTrns": false,
+      "hasAlpha": true,
+      "source": {
+        "path": "art-assets/batches/app-icon-oba/oba-sticker-1.png",
+        "sha256": "aea236b69829bb33095ca08532d50a4c1c78d76ed45ac098882a33f414b2760b"
+      }
+    },
+    {
       "path": "assets/scene/props/prop_feather_wand.png",
       "category": "prop",
       "sha256": "c261d6afaf6e9204398aa276b44ec913fcf5c7e13f8dbdc399eb4bfaa8817830",

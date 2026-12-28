@@ -20,6 +20,7 @@ import {
   vs,
   waitStageSettled,
   writeEvidence,
+  passAdoptedCard,
 } from './helpers';
 
 test('完整領養流程＋重置重現（診斷面板指定 seed vs-core-001）', async ({ page }) => {
@@ -127,8 +128,10 @@ test('完整領養流程＋重置重現（診斷面板指定 seed vs-core-001）
   await page.getByTestId('name-input').fill('   ');
   await page.getByTestId('btn-confirm-name').click();
   await expect(page.getByTestId('name-error')).toBeVisible();
+  await expect(page.getByTestId('adopted-card')).toHaveCount(0);
   await page.getByTestId('name-input').fill('  小黑糖  ');
   await page.getByTestId('btn-confirm-name').click();
+  await passAdoptedCard(page);
 
   watch.step = 'home';
   // Home：只播 idle

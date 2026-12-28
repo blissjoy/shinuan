@@ -98,6 +98,7 @@ import {
   TestModeBanner,
   TestToolsSection,
 } from './screens/r1-ui';
+import { AdoptedCard } from './screens/adopted-card';
 import { AdoptHubScreen } from './screens/hub-ui';
 import { HomeScreen } from './screens/screens';
 import type { MenuView } from './screens/home-toolbar';
@@ -386,6 +387,10 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
   const driver = useMemo(() => createFlowDriver({ source, store, seedProvider, sampleClock: () => clockRef.current }), [source, store, seedProvider]);
   const locked = busy || corrupt !== null;
   const [resetAsking, setResetAsking] = useState(false);
+  /** 剛領養完成，正在顯示「愛你，喵定了！」。 */
+  const [adoptedCard, setAdoptedCard] = useState(false);
+  /** 避開系統列後的畫面大小。 */
+  const [safeSize, setSafeSize] = useState({ width: 0, height: 0 });
   const resetAsk = useMemo(() => createResetAsk(() => busyRef.current || corruptRef.current !== null, setResetAsking), []);
 
   const setFlow = (f: FlowState): void => {
@@ -980,7 +985,7 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
                   showSibling={showSiblingNotice(flow)}
                   onName={setName}
                   onBack={() => act({ type: 'BACK' })}
-                  onConfirm={() => act({ type: 'CONFIRM_NAME', name })}
+                  onConfirm={() => run([{ type: 'CONFIRM_NAME', name }], () => setAdoptedCard(true))}
                 />
               ) : null
             }
@@ -1022,6 +1027,7 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
           onBowl={(bowl) => homeRef.current?.tapBowl(bowl)}
           onBowlButton={(button) => void homeRef.current?.pressBowl(button)}
           onMenuLayout={revealMenu}
+          menusClosed={resetAsking}
           notice={futureLocked ? FUTURE_SAVE_NOTICE : notice}
           futureLocked={futureLocked}
           overlay={
@@ -1073,7 +1079,7 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
     });
   };
   return (
-    <View style={styles.root} testID="app">
+    <View style={styles.root} testID="app" onLayout={({ nativeEvent: { layout } }) => setSafeSize({ width: layout.width, height: layout.height })}>
       {/* App 只有淺色底：系統深色模式下時間與電量也要用深色字。 */}
       <StatusBar barStyle="dark-content" />
       {noTitleBar ? (
@@ -1133,7 +1139,8 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
         ) : null}
         <Text style={styles.footer}>拾暖伴伴垂直切片（Android）</Text>
       </ScrollView>
-      <ResetConfirmModal visible={resetAsking && !locked} onConfirm={() => resetAsk.confirm(runReset)} onCancel={resetAsk.cancel} />
+      {adoptedCard ? <AdoptedCard reduceMotion={reduceMotion} catSettled={snap?.status === 'ready' || snap?.status === 'error'} onDone={() => setAdoptedCard(false)} /> : null}
+      <ResetConfirmModal visible={resetAsking && !locked} safeSize={safeSize} onConfirm={() => resetAsk.confirm(runReset)} onCancel={resetAsk.cancel} />
     </View>
   );
 }

@@ -8,6 +8,13 @@ import { join } from 'node:path';
 import { isValidElement, type ReactElement, type ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
+/** 純函式呼叫元件時的 useState：保留寫入值，供下一次渲染使用。 */
+const modalState = vi.hoisted(() => ({ full: undefined as unknown }));
+vi.mock('react', async (load) => {
+  const real = await load<typeof import('react')>();
+  const useState = (initial: unknown) => [modalState.full ?? initial, (v: unknown) => (modalState.full = v)];
+  return { ...real, useState, default: { ...real, useState } };
+});
 vi.mock('react-native', () => ({
   View: 'View', Text: 'Text', Modal: 'Modal', Pressable: 'Pressable', StyleSheet: { create: (s: unknown) => s },
 }));
@@ -67,7 +74,7 @@ describe('重置確認的開關', () => {
 });
 
 describe('重置確認視窗', () => {
-  const render = (visible: boolean) => {
+  const render = (visible: boolean, safeSize = { width: 360, height: 780 }) => {
     const on = { onConfirm: vi.fn(), onCancel: vi.fn() };
     const found = new Map<string, Record<string, any>>();
     const walk = (node: ReactNode): void => {
@@ -75,11 +82,12 @@ describe('重置確認視窗', () => {
       if (!isValidElement(node)) return;
       const el = node as ReactElement<Record<string, any>>;
       if (el.type === 'Modal') found.set('modal', el.props);
+      if (el.props.onLayout !== undefined) found.set('backdrop', el.props);
       if (el.props.testID !== undefined && !found.has(el.props.testID)) found.set(el.props.testID, el.props);
       if (typeof el.type === 'function') walk((el.type as (p: unknown) => ReactNode)(el.props));
       else walk(el.props.children);
     };
-    walk(r1.ResetConfirmModal({ visible, ...on }));
+    walk(r1.ResetConfirmModal({ visible, safeSize, ...on }));
     return { found, on };
   };
 
@@ -99,6 +107,14 @@ describe('重置確認視窗', () => {
     expect(on.onConfirm).not.toHaveBeenCalled();
     found.get('reset-confirm-confirm')?.onPress();
     expect(on.onConfirm).toHaveBeenCalledOnce();
+  });
+
+  it('橫放時 Modal 比可用範圍寬：兩側都留出系統列的寬度（#404）', () => {
+    const safe = { width: 740, height: 340 };
+    render(true, safe).found.get('backdrop')?.onLayout({ nativeEvent: { layout: { width: 788, height: 364 } } });
+    const style = render(true, safe).found.get('backdrop')?.style as readonly object[];
+    modalState.full = undefined;
+    expect(style[1]).toEqual({ paddingHorizontal: 24 + 48, paddingVertical: 24 });
   });
 
   it('未開啟時不渲染', () => {

@@ -3,7 +3,7 @@
  * Shop／Settings 佔位頁導覽；返回鍵走 adoption-flow `BACK`。
  */
 import { expect, test } from '@playwright/test';
-import { ConsoleWatch, LIVE_SEED_PATTERN, birthAndWaitCards, fixtureEntry, litterBackToHub, litterPickCat, openParents, pickPairAndConfirm, vs, waitStageSettled } from './helpers';
+import { ConsoleWatch, LIVE_SEED_PATTERN, birthAndWaitCards, fixtureEntry, litterBackToHub, litterPickCat, openParents, pickPairAndConfirm, vs, waitStageSettled, passAdoptedCard } from './helpers';
 
 test('E5：指定 seed vs-core-020 與 vs-core-008 之一胎與夾具一致；預設為 live seed', async ({ page }) => {
   const watch = new ConsoleWatch(page);
@@ -64,6 +64,7 @@ test('Shop／Settings 佔位頁與返回；Home 進出佔位頁後舞台重建�
   await page.getByTestId('btn-adopt').click();
   await page.getByTestId('name-input').fill('奶茶');
   await page.getByTestId('btn-confirm-name').click();
+  await passAdoptedCard(page);
   await expect(page.getByTestId('screen-home')).toBeVisible();
   expect(await waitStageSettled(page)).toBe('ready');
   await expect(page.getByTestId('btn-back')).toHaveCount(0);

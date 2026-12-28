@@ -17,8 +17,10 @@ import {
   createHomeController,
   createHomeMotion,
   cueRoomRect,
+  playingToy,
   toRoomPoint,
   toStagePercent,
+  type HomeController,
   type HomePose,
 } from '../src/index';
 
@@ -402,7 +404,6 @@ describe('首頁控制器與跳躍', () => {
     r.ctrl.setBasePose(jumpPose('j1'));
     await r.play(400);
     await r.ctrl.pet('head');
-    await r.ctrl.play();
     expect(r.interact).not.toHaveBeenCalled();
     await r.play(2000);
     const { jump_prep, jump_air, land_squash } = LOCAL_MOTION_INDEX_MAP;
@@ -434,6 +435,35 @@ describe('首頁控制器與跳躍', () => {
     expect(r.position.get()).toEqual(landed);
     await r.ctrl.wake();
     expect(r.ctrl.getState().isSleeping).toBe(false);
+  });
+
+  it.each([['蓄力', 64], ['空中', 400]])('%s時選玩具：落地後用最後選的玩具玩一次', async (_name, ms) => {
+    const r = rig();
+    r.ctrl.setVisible(true);
+    r.ctrl.setBasePose(jumpPose('j1'));
+    await r.play(ms);
+    await r.ctrl.play('yarn');
+    await r.ctrl.play('wand');
+    expect(r.interact).not.toHaveBeenCalled();
+    await r.play(2500);
+    expect(r.position.get().airborne).toBe(false);
+    expect(r.onLanded).toHaveBeenCalledTimes(1);
+    expect((r.interact.mock.calls as unknown[][]).map(([kind]) => kind)).toEqual(['play']);
+    expect(playingToy(r.ctrl.getState())).toBe('wand');
+    expect(r.cores).toEqual([CORE_ANIM_INDEX_MAP.play]);
+  });
+
+  it('跳躍途中選玩具後又按睡覺，或離開首頁：落地後不玩', async () => {
+    for (const leave of [(c: HomeController) => void c.sleep(), (c: HomeController) => c.setVisible(false)]) {
+      const r = rig();
+      r.ctrl.setVisible(true);
+      r.ctrl.setBasePose(jumpPose('j1'));
+      await r.play(400);
+      await r.ctrl.play('wand');
+      leave(r.ctrl);
+      await r.play(2500);
+      expect(r.interact).not.toHaveBeenCalled();
+    }
   });
 
   it('摸頭結算中、播放中都不起跳，也不回報能跳；結束後恢復', async () => {

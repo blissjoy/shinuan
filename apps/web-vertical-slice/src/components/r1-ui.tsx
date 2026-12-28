@@ -2,7 +2,9 @@
  * R1 專用元件（#212 PR-3 段 A）：測試模式橫幅、剩餘胎數、確認框、測試工具區、開機提示。
  * 顏色一律透過 ui-tokens 已宣告之文字＋底色配對（`pairClass`）。新文字為 developer 擬稿，待 PO 裁定（見交付摘要）。
  */
+import { ADOPTED_CARD, createAdoptedCardTimer, type AdoptedCardTimer } from '@shinuan/pet-session';
 import { useEffect, useRef } from 'react';
+import adoptedUrl from '../../../../assets/scene/props/prop_adopted_sticker.png?url';
 import { SIBLING_NOTICE_TEXT, TEST_MODE_BANNER_TEXT } from '../view-model/r1';
 import { pairClass } from '../view-model/ui-tokens';
 import { Button } from './ui';
@@ -76,6 +78,27 @@ export function ResetConfirmDialog({ onConfirm, onCancel }: { readonly onConfirm
     <div className="litter-dialog-backdrop">
       <ConfirmDialog testId="reset-confirm" message={RESET_CONFIRM_TEXT} confirmLabel="確認清除" cancelLabel="取消" onConfirm={onConfirm} onCancel={onCancel} safeCancel />
     </div>
+  );
+}
+
+/** 領養完成畫面（#404）：等小貓準備好才進貓家；點一下或按 Esc 可以提早。關閉時機見 `createAdoptedCardTimer`。 */
+export function AdoptedCard({ catSettled, onDone }: { readonly catSettled: boolean; readonly onDone: () => void }): React.JSX.Element {
+  const done = useRef(onDone);
+  done.current = onDone;
+  const timer = useRef<AdoptedCardTimer | null>(null);
+  useEffect(() => {
+    const t = createAdoptedCardTimer({ setTimer: (fn, ms) => window.setTimeout(fn, ms), clearTimer: (h) => window.clearTimeout(h as number), onDone: () => done.current() });
+    timer.current = t;
+    return t.dispose;
+  }, []);
+  useEffect(() => {
+    timer.current?.settled(catSettled);
+  }, [catSettled]);
+  const tap = (): void => timer.current?.tap();
+  return (
+    <button type="button" className="adopted-card" aria-label={ADOPTED_CARD.label} autoFocus onClick={tap} onKeyDown={(e) => e.key === 'Escape' && tap()} data-testid="adopted-card">
+      <img src={adoptedUrl} width={ADOPTED_CARD.width} height={ADOPTED_CARD.height} alt="" />
+    </button>
   );
 }
 

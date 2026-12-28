@@ -373,6 +373,8 @@ export function HomeScreen(props: {
   futureLocked?: boolean;
   /** 選單打開或改變大小：捲到看得見整個選單。 */
   onMenuLayout?: ((menu: MenuView) => void) | undefined;
+  /** 重置確認視窗開啟時為 true：收起選單。 */
+  menusClosed?: boolean;
   /** #248：放養到桌面；未提供（非 Android／模組缺）時不顯示入口。 */
   overlay?: HomeOverlayProps;
 }): React.JSX.Element {
@@ -395,6 +397,9 @@ export function HomeScreen(props: {
   };
   const latestClose = React.useRef(closeMenus);
   latestClose.current = closeMenus;
+  React.useEffect(() => {
+    if (props.menusClosed === true) latestClose.current();
+  }, [props.menusClosed]);
   // 返回鍵先關選單。
   React.useEffect(() => {
     if (!menuOpen) return undefined;

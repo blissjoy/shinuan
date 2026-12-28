@@ -34,7 +34,7 @@ import {
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { releaseComposeCaches } from './compositing/compose-service';
 import { DiagnosticsPanel } from './components/DiagnosticsPanel';
-import { CorruptRecordNotice, TestModeBanner, ResetConfirmDialog, TestToolsSection } from './components/r1-ui';
+import { CorruptRecordNotice, AdoptedCard, TestModeBanner, ResetConfirmDialog, TestToolsSection } from './components/r1-ui';
 import { Button, ErrorBanner, PageActions, TopBar } from './components/ui';
 import { withCatRoomMock } from './debug/cat-room-mock';
 import { withEasterEggMock } from './debug/litter-egg-mock';
@@ -107,6 +107,10 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
   // 啟動分流（#254）：不再有「開始領養」入口頁；未領養→拾起你我緣分，已領養→貓咪首頁，待領養胎→育兒房。
   const [route, setRoute] = useState<UiRoute>('FLOW');
   const [toy, setToy] = useState<HomeToyId>(DEFAULT_HOME_TOY);
+  /** 剛領養完成，正在顯示「愛你，喵定了！」。 */
+  const [adoptedCard, setAdoptedCard] = useState(false);
+  /** 目前貓家的舞台已就緒或載入失敗。 */
+  const [catSettled, setCatSettled] = useState(false);
   const [returnRoute, setReturnRoute] = useState<UiRoute>('FLOW');
   const pickedRef = useRef<string | null>(null);
   const lastParentsRef = useRef<LastParents | null>(persisted.lastParents);
@@ -518,7 +522,7 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
                   showSibling={showSiblingNotice(flow)}
                   onName={setName}
                   onBack={() => act({ type: 'BACK' })}
-                  onConfirm={() => act({ type: 'CONFIRM_NAME', name })}
+                  onConfirm={() => void run([{ type: 'CONFIRM_NAME', name }], () => setAdoptedCard(true))}
                 />
               ) : null
             }
@@ -543,6 +547,7 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
           catPosition={catPosition}
           drag={dragTarget}
           onStageReady={onStageReady}
+          onStageSettled={setCatSettled}
           onSideReady={onSideReady}
           onPet={(region) => void homeRef.current?.pet(region)}
           toy={toy}
@@ -635,6 +640,7 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
         ) : null}
       </DiagnosticsPanel>
       {noTitleBar && <PageActions {...pageActions} />}
+      {adoptedCard && <AdoptedCard catSettled={catSettled} onDone={() => setAdoptedCard(false)} />}
       {confirm === 'reset' && !locked ? (
         <ResetConfirmDialog
           onConfirm={() => {

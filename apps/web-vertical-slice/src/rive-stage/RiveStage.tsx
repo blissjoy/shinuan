@@ -173,6 +173,8 @@ interface StageViewProps {
   readonly stageRef?: Ref<HomeStageHandle> | undefined;
   /** 舞台（重新）就緒：呼叫端重送目前姿勢與危急旗標。 */
   readonly onReady?: (() => void) | undefined;
+  /** 舞台已就緒或載入失敗時回報 true，開始載入時回報 false（#404）。 */
+  readonly onSettled?: ((settled: boolean) => void) | undefined;
   /** 目前舞台能否側走（#292）：在 onReady 之前回報；換貓、卸載或失敗時立即回報 false。 */
   readonly onSideReady?: ((ready: boolean) => void) | undefined;
   readonly onStageTap?: ((region: TouchRegion) => void) | undefined;
@@ -213,7 +215,7 @@ function actionPatch(index: number, region: TouchRegion | undefined): StageVmPat
   }
 }
 
-function StageView({ kitten, messageHost, stageRef: handleRef, onReady, onSideReady, onStageTap }: StageViewProps): React.JSX.Element {
+function StageView({ kitten, messageHost, stageRef: handleRef, onReady, onSettled, onSideReady, onStageTap }: StageViewProps): React.JSX.Element {
   const body = resolveBodyVariant(kitten.kitten.genetics.appearance);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const stageRef = useRef<CatStage | null>(null);
@@ -222,6 +224,8 @@ function StageView({ kitten, messageHost, stageRef: handleRef, onReady, onSideRe
   const tracking = useRef(false);
   const onReadyRef = useRef(onReady);
   onReadyRef.current = onReady;
+  const onSettledRef = useRef(onSettled);
+  onSettledRef.current = onSettled;
   const onSideReadyRef = useRef(onSideReady);
   onSideReadyRef.current = onSideReady;
   const sideGateRef = useRef<SideReadyGate | null>(null);
@@ -298,11 +302,13 @@ function StageView({ kitten, messageHost, stageRef: handleRef, onReady, onSideRe
       current = { ...current, ...patch };
       if (cancelled) return;
       setInfo(current);
+      if (patch.phase === 'error') onSettledRef.current?.(true);
       VS_DEBUG.stage = current;
       notifyDebug();
     };
     VS_DEBUG.advanceCount = 0;
     publish({});
+    onSettledRef.current?.(false);
 
     void (async () => {
       try {
@@ -368,6 +374,7 @@ function StageView({ kitten, messageHost, stageRef: handleRef, onReady, onSideRe
         });
         gate.confirm();
         onReadyRef.current?.();
+        onSettledRef.current?.(true);
       } catch (e) {
         gate.end();
         stopMotion?.();

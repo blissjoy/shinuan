@@ -4,7 +4,7 @@
  * 除「預期之 404」與放行之 Rive 棄用警告外，其他 warning／error 一律判失敗。
  */
 import { expect, test } from '@playwright/test';
-import { ConsoleWatch, adoptToHome, birthAndWaitCards, litterPickCat, openParents, pickPairAndConfirm, vs, waitStageSettled, writeEvidence } from './helpers';
+import { ConsoleWatch, adoptToHome, birthAndWaitCards, litterPickCat, openParents, passAdoptedCard, pickPairAndConfirm, vs, waitStageSettled, writeEvidence } from './helpers';
 
 const HTTP_404_CONSOLE = 'Failed to load resource: the server responded with a status of 404 (Not Found)';
 
@@ -41,6 +41,7 @@ for (const c of CASES) {
     await page.getByTestId('btn-adopt').click();
     await page.getByTestId('name-input').fill('故障測試');
     await page.getByTestId('btn-confirm-name').click();
+    await passAdoptedCard(page);
     await expect(page.getByTestId('screen-home')).toBeVisible();
     expect(await waitStageSettled(page)).toBe('error');
     const err = page.getByTestId('stage-error');

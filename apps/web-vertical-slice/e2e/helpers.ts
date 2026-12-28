@@ -290,6 +290,12 @@ export async function startAtHour(page: Page, hour: number): Promise<void> {
   }, shift);
 }
 
+/** 等領養完成畫面出現並關掉：小貓準備好才會關（#404）。 */
+export async function passAdoptedCard(page: Page): Promise<void> {
+  await page.getByTestId('adopted-card').click();
+  await expect(page.getByTestId('adopted-card')).toHaveCount(0, { timeout: 20_000 });
+}
+
 /** 從領養開始走到首頁並等舞台就緒。 */
 export async function adoptToHome(page: Page, name = 'Mochi'): Promise<void> {
   await page.goto('/');
@@ -301,6 +307,7 @@ export async function adoptToHome(page: Page, name = 'Mochi'): Promise<void> {
   await page.getByTestId('btn-adopt').click();
   await page.getByTestId('name-input').fill(name);
   await page.getByTestId('btn-confirm-name').click();
+  await passAdoptedCard(page);
   await expect(page.getByTestId('screen-home')).toBeVisible();
   expect(await waitStageSettled(page)).toBe('ready');
 }
