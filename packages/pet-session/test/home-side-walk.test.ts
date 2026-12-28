@@ -1,5 +1,5 @@
-/** #292 B4-C：首頁側走——逐格推進、外加高度、舞台寫入順序與側面點擊。開發自測不等於獨立 QA 驗收。 */
-import { LOCAL_MOTION_INDEX_MAP, SIDE_LIFT_MAX, type SideWalkView } from '@shinuan/cat-rive-bridge';
+/** #292 B4-C：首頁側走——逐格推進、舞台寫入順序與側面點擊。開發自測不等於獨立 QA 驗收。 */
+import { LOCAL_MOTION_INDEX_MAP, type SideWalkView } from '@shinuan/cat-rive-bridge';
 import { describe, expect, it, vi } from 'vitest';
 import {
   HOME_CAT,
@@ -21,8 +21,8 @@ import {
 
 const CAT = catRoomRect();
 const VIEW_HEIGHT = HOME_ROOM_VIEW.bottom - HOME_ROOM_VIEW.top;
-/** 貓圖在房間裡的上緣，含外加高度。 */
-const drawnTop = (o: CatOffset): number => CAT.top + o.y * VIEW_HEIGHT - o.lift * CAT.height;
+/** 貓圖在房間裡的上緣。 */
+const drawnTop = (o: CatOffset): number => CAT.top + o.y * VIEW_HEIGHT;
 
 function frames() {
   let time = 1000;
@@ -41,10 +41,9 @@ function frames() {
   };
 }
 
-/** 起步到開始前進：rise 350、turn 450、crouch 350、settle 350。 */
-const RISE = 350;
+/** 起步到開始前進：turn 450、settle 150。 */
 const TURN = 450;
-const TO_STRIDE = 1500;
+const TO_STRIDE = 600;
 
 describe('首頁移動：側走', () => {
   function rig(able: { on: boolean } = { on: true }) {
@@ -70,53 +69,43 @@ describe('首頁移動：側走', () => {
     return { f, able, position, views, seen, locals, onStopped, onJumpPhase, motion };
   }
 
-  it('改成走路的當下就進入起步，依序播完起步、轉身、壓低、站穩、前進', () => {
+  it('改成走路的當下就進入起步，依序播完轉身、站穩、前進', () => {
     const r = rig();
     r.motion.setMode('walk');
-    expect(r.locals()).toEqual([2]); // 還沒到下一格
-    expect(r.position.get().side).toMatchObject({ localMotionIndex: 2 });
+    expect(r.locals()).toEqual([6]); // 還沒到下一格
+    expect(r.position.get().side).toMatchObject({ localMotionIndex: 6 });
     r.f.run(TO_STRIDE - 20);
     expect(r.position.get().x).toBe(0);
     r.f.run(800);
-    expect(r.locals()).toEqual([2, 6, 7, 8, 9]);
+    expect(r.locals()).toEqual([6, 8, 9]);
     const { x, side } = r.position.get();
     expect(Math.sign(x)).toBe(side!.facing);
     expect(r.views.at(-1)).toMatchObject({ localMotionIndex: 9, turnDir: side!.facing });
     expect(r.views.at(-1)!.sideWalkSpeed).toBeCloseTo((0.7 * 630) / 456, 2);
     expect(r.onJumpPhase).not.toHaveBeenCalled();
-    expect(r.seen.every((v) => !v.airborne)).toBe(true); // 小跳不隱藏影子
+    expect(r.seen.every((v) => !v.airborne)).toBe(true); // 轉身不隱藏影子
   });
 
-  it('轉身的小跳把貓抬高約 0.213 個貓圖邊長，落地後歸零；位置不變', () => {
-    const r = rig();
-    r.motion.setMode('walk');
-    r.f.run(RISE + TURN + 100);
-    expect(Math.max(...r.seen.map((v) => v.lift))).toBeCloseTo(SIDE_LIFT_MAX, 2);
-    expect(r.position.get()).toMatchObject({ x: 0, y: 0, lift: 0 });
-  });
-
-  it('先減速、轉回正面再停住；轉回來時也有小跳', () => {
+  it('先減速、轉回正面再停住', () => {
     const r = rig();
     r.motion.setMode('walk');
     r.f.run(TO_STRIDE + 600);
     r.motion.setMode('hold', true);
     r.f.run(400);
     const x = r.position.get().x;
-    r.seen.length = 0;
     r.f.run(1000);
-    expect(r.locals()).toEqual([2, 6, 7, 8, 9, 10, null]);
-    expect(Math.max(...r.seen.map((v) => v.lift))).toBeGreaterThan(0.2);
-    expect(r.position.get()).toEqual({ x, y: 0, airborne: false, lift: 0, side: null });
+    expect(r.locals()).toEqual([6, 8, 9, 10, null]);
+    expect(r.position.get()).toEqual({ x, y: 0, airborne: false, side: null });
     expect(r.onStopped).toHaveBeenCalledTimes(1);
     expect(r.f.pending()).toBe(false);
   });
 
-  it('走到底折返：轉回正面、換邊轉身、壓低、前進，不重新起步也不經過站立', () => {
+  it('走到底折返：轉回正面、換邊轉身、前進，不重新起步也不經過站立', () => {
     const r = rig();
     r.motion.setMode('walk');
     r.f.run(20000);
     const seq = r.locals();
-    expect(seq.slice(0, 9)).toEqual([2, 6, 7, 8, 9, 10, 6, 7, 9]);
+    expect(seq.slice(0, 6)).toEqual([6, 8, 9, 10, 6, 9]);
     expect(seq).not.toContain(null);
     const edge = Math.max(...r.seen.map((v) => Math.abs(v.x))) * HOME_ROOM_SIZE.width;
     expect(edge).toBeLessThanOrEqual(HOME_WALK_RANGE.right - HOME_CAT.roomCenterX + 0.01);
@@ -131,59 +120,45 @@ describe('首頁移動：側走', () => {
     r.f.run(600);
     expect(r.locals().at(-1)).toBe(10);
     r.motion.setMode('walk');
-    r.f.run(300); // 轉回剩不到 100 毫秒，起步 350 毫秒還沒播完
-    expect(r.locals()).toEqual([2, 6, 7, 8, 9, 10, 2]);
+    r.f.run(300); // 轉回剩約 200 毫秒，起步轉身 450 毫秒還沒播完
+    expect(r.locals()).toEqual([6, 8, 9, 10, 6]);
     expect(r.onStopped).not.toHaveBeenCalled();
   });
 
-  it('轉身途中取消：立刻回正面，高度平滑放下，走完轉回的時間才算停住', () => {
+  it('轉身途中取消：立刻回正面，走完轉回的時間才算停住', () => {
     const r = rig();
     r.motion.setMode('walk');
-    r.f.run(RISE + 300);
-    const high = r.position.get().lift;
-    expect(high).toBeGreaterThan(0.2);
+    r.f.run(300);
     r.motion.setMode('hold', true);
     r.f.run(10);
     expect(r.views.at(-1)).toMatchObject({ localMotionIndex: 0, turnDir: 0 });
-    expect(r.position.get().lift).toBeGreaterThan(high * 0.85);
-    r.f.run(70);
-    expect(r.position.get().lift).toBeGreaterThan(0);
+    r.f.run(150);
     expect(r.motion.isWalking()).toBe(true);
-    r.f.run(80);
-    expect(r.position.get().lift).toBe(0);
     r.f.run(400);
-    expect(r.locals()).toEqual([2, 6, 0, null]);
+    expect(r.locals()).toEqual([6, 0, null]);
     expect(r.motion.isWalking()).toBe(false);
   });
 
-  it('立即停住時高度仍在 150 毫秒內放到地面，不會停在半空', () => {
+  it('轉身途中立即停住：直接離開側面，不再排下一格', () => {
     const r = rig();
     r.motion.setMode('walk');
-    r.f.run(RISE + 300);
-    const high = r.position.get().lift;
+    r.f.run(300);
     r.motion.setMode('hold');
-    expect(r.position.get()).toMatchObject({ lift: high, side: null });
+    expect(r.position.get()).toMatchObject({ side: null });
     expect(r.views.at(-1)).toBeNull();
     expect(r.motion.isWalking()).toBe(false);
-    expect(r.f.pending()).toBe(true);
-    r.f.run(80);
-    expect(r.position.get().lift).toBeGreaterThan(0);
-    expect(r.position.get().lift).toBeLessThan(high * 0.7);
-    r.f.run(80);
-    expect(r.position.get().lift).toBe(0);
     expect(r.f.pending()).toBe(false);
   });
 
-  it('小跳途中抓起貓：從目前看到的位置接手，畫面不跳動；放手後照常落下', () => {
+  it('轉身途中抓起貓：從目前看到的位置接手，畫面不跳動；放手後照常落下', () => {
     const r = rig();
     r.motion.setMode('walk');
-    r.f.run(RISE + 300);
+    r.f.run(300);
     const top = drawnTop(r.position.get());
-    expect(top).toBeLessThan(CAT.top - 40);
     r.seen.length = 0;
     r.motion.grab();
     for (const v of r.seen) expect(drawnTop(v)).toBeCloseTo(top, 6);
-    expect(r.position.get()).toMatchObject({ lift: 0, side: null, airborne: true });
+    expect(r.position.get()).toMatchObject({ side: null, airborne: true });
     expect(r.views.at(-1)).toBeNull();
     r.motion.dragTo(0, 0);
     expect(drawnTop(r.position.get())).toBeCloseTo(top, 6);
@@ -196,7 +171,7 @@ describe('首頁移動：側走', () => {
   });
 
   it('每個階段都能立即停住：下一次更新起不再前進，也不留在側面', () => {
-    for (const ms of [100, RISE + 200, RISE + TURN + 100, 1300, TO_STRIDE + 500]) {
+    for (const ms of [100, 300, TURN + 100, TO_STRIDE + 500]) {
       const r = rig();
       r.motion.setMode('walk');
       r.f.run(ms);
@@ -204,12 +179,12 @@ describe('首頁移動：側走', () => {
       r.motion.setMode('hold');
       expect(r.views.at(-1)).toBeNull();
       r.f.run(500);
-      expect(r.position.get()).toEqual({ x, y: 0, airborne: false, lift: 0, side: null });
+      expect(r.position.get()).toEqual({ x, y: 0, airborne: false, side: null });
       expect(r.onStopped).toHaveBeenCalledTimes(1);
     }
   });
 
-  it.each([[[1]], [[16]], [[33]], [[7, 33, 16, 1]]])('更新間隔 %j 毫秒：前 1,500 毫秒位置不變，之後才前進', (steps) => {
+  it.each([[[1]], [[16]], [[33]], [[7, 33, 16, 1]]])('更新間隔 %j 毫秒：前 600 毫秒位置不變，之後才前進', (steps) => {
     const r = rig();
     r.motion.setMode('walk');
     let t = 0;
@@ -229,12 +204,12 @@ describe('首頁移動：側走', () => {
     r.f.run(TO_STRIDE + 600);
     r.motion.jump();
     for (let i = 0; i < 200 && r.onJumpPhase.mock.calls.length === 0; i++) r.f.run(10);
-    expect(r.locals()).toEqual([2, 6, 7, 8, 9, 10, null]);
+    expect(r.locals()).toEqual([6, 8, 9, 10, null]);
     expect(r.onJumpPhase).toHaveBeenCalledWith('jump_prep');
-    expect(r.position.get()).toMatchObject({ lift: 0, side: null });
+    expect(r.position.get()).toMatchObject({ side: null });
   });
 
-  it('在最高的跳台上轉身：小跳高度完整，貓圖不超出可視範圍', () => {
+  it('在最高的跳台上轉身：高度位置不變，貓圖不超出可視範圍', () => {
     const r = rig();
     r.motion.grab();
     r.motion.dragTo(200, -700);
@@ -244,19 +219,18 @@ describe('首頁移動：側走', () => {
     expect(HOME_CAT.roomFeetY + y * VIEW_HEIGHT).toBeCloseTo(HOME_PERCHES.find((p) => p.id === 'shelf')!.footY, 6);
     r.seen.length = 0;
     r.motion.setMode('walk');
-    r.f.run(RISE + TURN);
+    r.f.run(TURN);
     expect(r.seen.every((v) => v.y === y)).toBe(true);
-    expect(Math.max(...r.seen.map((v) => v.lift))).toBeCloseTo(SIDE_LIFT_MAX, 2);
     for (const v of r.seen) expect(drawnTop(v)).toBeGreaterThanOrEqual(HOME_ROOM_VIEW.top - 1e-6);
   });
 
-  it('途中開啟減少動態：立即回正面，高度直接歸零；關閉後這一趟維持正面', () => {
+  it('途中開啟減少動態：立即回正面；關閉後這一趟維持正面', () => {
     const r = rig();
     r.motion.setMode('walk');
-    r.f.run(RISE + 300);
+    r.f.run(300);
     r.able.on = false;
     r.f.run(10);
-    expect(r.position.get()).toMatchObject({ lift: 0, side: null });
+    expect(r.position.get()).toMatchObject({ side: null });
     expect(r.views.at(-1)).toBeNull();
     r.able.on = true;
     const n = r.views.length;
@@ -265,47 +239,26 @@ describe('首頁移動：側走', () => {
     expect(r.position.get().x).not.toBe(0);
     r.motion.setMode('hold');
     r.motion.setMode('walk');
-    expect(r.views.at(-1)).toMatchObject({ localMotionIndex: 2 });
-  });
-
-  it('放下高度途中開啟減少動態也直接歸零', () => {
-    const r = rig();
-    r.motion.setMode('walk');
-    r.f.run(RISE + 300);
-    r.motion.setMode('hold');
-    r.able.on = false;
-    r.f.run(10);
-    expect(r.position.get().lift).toBe(0);
-    expect(r.f.pending()).toBe(false);
+    expect(r.views.at(-1)).toMatchObject({ localMotionIndex: 6 });
   });
 
   it.each([['離開首頁', (m: ReturnType<typeof rig>['motion']) => m.setActive(false), false], ['切到背景', (m: ReturnType<typeof rig>['motion']) => m.drop(true), true]] as const)(
-    '%s：回正面、高度直接歸零、位置保留',
+    '%s：回正面、位置保留',
     (_name, leave, again) => {
-      for (const ms of [RISE + 300, TO_STRIDE + 800]) {
+      for (const ms of [300, TO_STRIDE + 800]) {
         const r = rig();
         r.motion.setMode('walk');
         r.f.run(ms);
         const x = r.position.get().x;
         leave(r.motion);
-        expect(r.position.get()).toMatchObject({ x, y: 0, lift: 0 });
+        expect(r.position.get()).toMatchObject({ x, y: 0 });
         expect(r.views).toContain(null);
         // 切到背景後仍是走路：重新起步，畫面為正面
-        expect(r.views.at(-1)?.localMotionIndex ?? null).toBe(again ? 2 : null);
+        expect(r.views.at(-1)?.localMotionIndex ?? null).toBe(again ? 6 : null);
         expect(r.f.pending()).toBe(again);
       }
     },
   );
-
-  it('離開首頁時正在放下高度：也直接歸零', () => {
-    const r = rig();
-    r.motion.setMode('walk');
-    r.f.run(RISE + 300);
-    r.motion.setMode('hold');
-    r.motion.setActive(false);
-    expect(r.position.get().lift).toBe(0);
-    expect(r.f.pending()).toBe(false);
-  });
 
   it('不能側走時和現在一樣：同一組亂數與時間，每一格位置相同，也不回報側面', () => {
     const run = (sideWalk: boolean) => {
@@ -313,7 +266,7 @@ describe('首頁移動：側走', () => {
       const position = createCatPosition();
       const xs: number[] = [];
       const onSideWalk = vi.fn();
-      position.subscribe((v) => xs.push(v.x, v.y, v.lift));
+      position.subscribe((v) => xs.push(v.x, v.y));
       const motion = createHomeMotion({
         ...f.clock,
         position,
@@ -391,9 +344,9 @@ describe('首頁控制器：側走的舞台寫入', () => {
     return r;
   };
 
-  it('起步先寫蓄力，不出現正面走路；側走期間不寫姿勢與轉身', async () => {
+  it('起步先寫轉身，不出現正面走路；側走期間不寫姿勢與轉身', async () => {
     const r = await walking(2500);
-    expect(r.take()).toEqual(['side:2', 'side:6', 'side:7', 'side:8', 'side:9']);
+    expect(r.take()).toEqual(['side:6', 'side:8', 'side:9']);
     expect(r.ctrl.getState().pose?.key).toBe('walk');
   });
 
@@ -407,6 +360,39 @@ describe('首頁控制器：側走的舞台寫入', () => {
     r.ctrl.setBasePose(pose('hold', 'sit'));
     await r.play(1200);
     expect(r.take()).toEqual(['side:9', 'side:10', 'side:off', 'pose:sit']);
+  });
+
+  it('走路與減速途中圖示出現、消失：舞台寫入與每一格位置都和沒有圖示時相同', async () => {
+    const run = async (withIcon: boolean) => {
+      const r = await walking(1500);
+      const track: unknown[] = [];
+      r.position.subscribe((p) => track.push(p));
+      const icon = (motion: HomePose['motion'], key: string, iconId: HomePose['iconId']) => {
+        if (withIcon) r.ctrl.setBasePose(pose(motion, key, { iconId }));
+      };
+      const seen: unknown[] = [];
+      const note = () => seen.push(r.ctrl.getState().pose?.iconId);
+      icon('walk', 'walk', 'heart');
+      note();
+      await r.play(500);
+      icon('walk', 'walk', null);
+      note();
+      await r.play(500);
+      r.ctrl.setBasePose(pose('hold', 'sit'));
+      await r.play(100);
+      icon('hold', 'sit', 'heart');
+      note();
+      expect(r.ctrl.getState().pose?.key).toBe('walk'); // 還在減速
+      await r.play(1200);
+      note();
+      return { track, log: r.log, seen };
+    };
+    const plain = await run(false);
+    const icons = await run(true);
+    expect(icons.track.length).toBeGreaterThan(50);
+    expect(icons.track).toEqual(plain.track);
+    expect(icons.log).toEqual(plain.log);
+    expect(icons.seen).toEqual(['heart', null, 'heart', 'heart']);
   });
 
   it('轉回正面時又換動作：播完才套用最新的一個', async () => {
@@ -436,7 +422,7 @@ describe('首頁控制器：側走的舞台寫入', () => {
     r.timers.get(PET_MS)!();
     await r.play(100);
     // 舞台還停在摸頭動作，要先回到站立才能起步
-    expect(r.take()).toEqual(['pose:none', 'side:2']);
+    expect(r.take()).toEqual(['pose:none', 'side:6']);
   });
 
   it('睡覺與哈氣：先離開側面再套新動作', async () => {
@@ -451,11 +437,11 @@ describe('首頁控制器：側走的舞台寫入', () => {
     expect(h.take()).toEqual(['side:off', 'pose:none', 'hiss:true']);
     h.timers.get(HISS_MS)!();
     await h.play(20);
-    expect(h.take()).toEqual(['hiss:false', 'pose:none', 'side:2']);
+    expect(h.take()).toEqual(['hiss:false', 'pose:none', 'side:6']);
 
     await s.ctrl.wake();
     await s.play(20);
-    expect(s.take()).toEqual(['sleep:false', 'pose:none', 'side:2']);
+    expect(s.take()).toEqual(['sleep:false', 'pose:none', 'side:6']);
   });
 
   it('從睡姿、坐姿起步：先回到站立再側走，不留下睡姿', async () => {
@@ -468,7 +454,7 @@ describe('首頁控制器：側走的舞台寫入', () => {
       r.take();
       r.ctrl.setBasePose(pose('walk'));
       await flush();
-      expect(r.take()).toEqual(['pose:none', 'side:2']);
+      expect(r.take()).toEqual(['pose:none', 'side:6']);
     }
   });
 
@@ -482,7 +468,7 @@ describe('首頁控制器：側走的舞台寫入', () => {
     await flush();
     r.take();
     await r.ctrl.syncStage();
-    expect(r.take()).toEqual(['side:2']);
+    expect(r.take()).toEqual(['side:6']);
   });
 
   it('起步的寫入還在排隊就摸頭又播完：仍會回到側走，不停在摸頭', async () => {
@@ -504,7 +490,7 @@ describe('首頁控制器：側走的舞台寫入', () => {
     await flush();
     gate.open!();
     for (let i = 0; i < 5; i++) await flush();
-    expect(log).toEqual(['side:2', 'side:off', 'pose:none', 'core:5', 'pose:none', 'side:2']);
+    expect(log).toEqual(['side:6', 'side:off', 'pose:none', 'core:5', 'pose:none', 'side:6']);
   });
 
   it('拖曳：先離開側面，再換成騰空姿勢', async () => {
@@ -516,7 +502,8 @@ describe('首頁控制器：側走的舞台寫入', () => {
   });
 
   it('放下後直接側走：起步後不再寫轉身', async () => {
-    const r = await walking(2500);
+    // 只前進約 1 秒就抓起，落點在可走的地板上
+    const r = await walking(TO_STRIDE + 1000);
     r.take();
     r.ctrl.startDrag();
     r.ctrl.dragBy(0, -200);
@@ -526,8 +513,8 @@ describe('首頁控制器：側走的舞台寫入', () => {
     expect(log).toContain('pose:landing_squash');
     expect(log).not.toContain('pose:walk');
     // 之後可能走到邊折返，只看到開始前進為止
-    const start = log.indexOf('side:2');
-    expect(log.slice(start, start + 5)).toEqual(['side:2', 'side:6', 'side:7', 'side:8', 'side:9']);
+    const start = log.indexOf('side:6');
+    expect(log.slice(start, start + 3)).toEqual(['side:6', 'side:8', 'side:9']);
   });
 
   it('途中不能側走：補寫正面走路，接著寫轉身', async () => {
@@ -556,14 +543,14 @@ describe('首頁控制器：側走的舞台寫入', () => {
         return new Promise<void>((resolve) => (gate.open = resolve));
       },
     });
-    await r.play(1900); // 第一筆還沒寫完
-    expect(sent).toEqual([2]);
+    await r.play(1000); // 第一筆還沒寫完
+    expect(sent).toEqual([6]);
     gate.open!();
     await flush();
-    expect(sent).toEqual([2, 9]);
+    expect(sent).toEqual([6, 9]);
     gate.open!();
     await flush();
-    expect(sent).toEqual([2, 9]);
+    expect(sent).toEqual([6, 9]);
   });
 
   it('舞台重建後補寫側面', async () => {
@@ -600,8 +587,8 @@ describe('側面的點擊範圍', () => {
   const L = LOCAL_MOTION_INDEX_MAP;
   const NORMAL = { offsets: { otherDy: 0, torsoDy: 0 }, coreAnimIndex: 1 };
   const SHORT = { offsets: { otherDy: 95, torsoDy: 35 }, coreAnimIndex: 1 };
-  const hit = (u: number, v: number, localMotionIndex: number, facing: -1 | 1, body = NORMAL, lift = 0) =>
-    catRegionAt({ x: CAT.left + u * CAT.width, y: CAT.top + (v - lift) * CAT.height }, { x: 0, y: 0, airborne: false, lift, side: { localMotionIndex, facing } }, body);
+  const hit = (u: number, v: number, localMotionIndex: number, facing: -1 | 1, body = NORMAL) =>
+    catRegionAt({ x: CAT.left + u * CAT.width, y: CAT.top + v * CAT.height }, { x: 0, y: 0, airborne: false, side: { localMotionIndex, facing } }, body);
 
   it('朝右時頭在右、尾巴在左；朝左時左右相反', () => {
     for (const local of [L.side_stand, L.side_walk]) {
@@ -634,14 +621,6 @@ describe('側面的點擊範圍', () => {
     for (const local of [L.turn_to_side, L.turn_to_front]) expect(hit(0.62, 0.12, local, 1)).toBe('head');
     expect(hit(0.62, 0.12, L.side_crouch, 1)).toBeNull();
     expect(hit(0.71, 0.4, L.side_crouch, 1)).toBe('head');
-  });
-
-  it('貓被抬高時，點擊範圍跟著上移', () => {
-    expect(hit(0.5, 0.36, L.turn_to_side, 1, NORMAL, 0.2)).toBe('head');
-    const { left, top, width, height } = CAT;
-    const at = (lift: number) => catRegionAt({ x: left + 0.5 * width, y: top + 0.02 * height }, { x: 0, y: 0, airborne: false, lift, side: null }, NORMAL);
-    expect(at(0)).toBeNull();
-    expect(at(0.2)).toBe('head');
   });
 
   it('四組側面範圍都左右鏡射，短腿的最高點都較低', () => {

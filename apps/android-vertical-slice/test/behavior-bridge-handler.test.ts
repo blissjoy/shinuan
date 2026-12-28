@@ -3,7 +3,7 @@
  * 前段用真實 GameSession（Game Core），畫面數值表用假 session 指定動作。開發自測不等於獨立 QA 驗收。
  */
 import type { KittenView } from '@shinuan/adoption-flow';
-import { createInitialDailyLimits, createSeededRandom, requestDailyLitter } from '@shinuan/game-core';
+import { createInitialDailyLimits, createSeededRandom, moodHeartSlot, requestDailyLitter, rollMoodHeart } from '@shinuan/game-core';
 import { describe, expect, it } from 'vitest';
 import { BUILT_IN_DEFAULT_CONFIG } from '../../../packages/config-loader/src/defaults';
 import { BUILT_IN_DEFAULT_PRESET_PARENTS } from '../../../packages/config-loader/src/defaults-preset-parents';
@@ -598,5 +598,25 @@ describe('放養中自己吃喝即回家（#370）', () => {
     const s = setup(hungry(fresh));
     expect((await s.send(T0 + 1000)).returnHome).toBe('now');
     expect(s.makeSession().needsReturnHome()).toBe(false);
+  });
+});
+
+describe('桌面愛心的詢問時間（#405）', () => {
+  it('愛心出現與消失時各帶下一次的時間；動作與起始時間不變', async () => {
+    const s = setup((state) => ({ ...state, pet: { ...state.pet, needs: { hunger: 100, hydration: 100, mood: 100 }, health: 100 } }));
+    let slot = moodHeartSlot(T0) + 1;
+    while (!rollMoodHeart(s.pet().genetics.seed, slot)) slot += 1;
+    const at = slot * 30_000;
+    const landed = [{ kind: 'landed', dropHeightRatio: 0, afterDrag: true }];
+    const replies = [await s.send(at - 100, landed), await s.send(at), await s.send(at + 1999), await s.send(at + 2000)];
+    expect(replies.map((r) => [r.decision.iconIds, r.iconChangesAt])).toEqual([
+      [[], at],
+      [['heart'], at + 2000],
+      [['heart'], at + 2000],
+      [[], at + 30_000],
+    ]);
+    const [before, shown, last, gone] = replies.map((r) => [r.decision.animationId, r.startedAt, r.rive]);
+    expect(shown).toEqual(before);
+    expect(gone).toEqual(last);
   });
 });

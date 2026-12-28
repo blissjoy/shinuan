@@ -94,8 +94,8 @@ export interface HomeControllerDeps {
   setSideWalk?: (view: SideWalkView | null) => Promise<unknown>;
   /** 走動所需的時間、逐格計時與位置；未提供時貓不移動。 */
   motion?: Omit<HomeMotionDeps, 'onSideWalk' | 'onTurn' | 'onJumpPhase' | 'mayJump' | 'onLanded' | 'onStopped'>;
-  /** 跳躍結束，或目前無法跳：Game Core 的跳躍決策可以結束了。 */
-  onLanded?: () => void;
+  /** 跳躍結束，或目前無法跳：Game Core 的跳躍決策可以結束了。[afterDrag]：玩家拖曳放下後站穩。 */
+  onLanded?: (afterDrag: boolean) => void;
   /** 互動結算入口（App 接 Game Session；#325 橋接亦經同一入口）。未提供時只做動畫。 */
   interact?: (kind: InteractKind, headTap?: HeadTap) => Promise<InteractOutcome>;
   /** 此操作會倒掉還能吃的背包食物，須先確認；未提供視為不必。 */
@@ -121,7 +121,7 @@ export interface HomeController {
   /** 面板按鈕：換新補滿、倒掉（需要確認時先詢問）、確認、關閉。 */
   pressBowl(button: BowlButtonId): Promise<void>;
   syncStage(): Promise<void>;
-  /** 更新沒互動時的姿勢；內容相同時不重寫舞台。 */
+  /** 更新沒互動時的姿勢；內容相同時不重寫舞台，只有圖示不同時只更新圖示。 */
   setBasePose(pose: HomePose): void;
   /** 現在能不能抓起貓：首頁與舞台就緒，且不在睡覺、互動或結算中。 */
   canDrag(): boolean;
@@ -129,8 +129,8 @@ export interface HomeController {
   startDrag(): boolean;
   /** 從抓起時算起的總位移（房間座標）。 */
   dragBy(dx: number, dy: number): void;
-  /** 放手；[instant]（減少動態、切到背景）時不播落下，直接站到落點。沒在拖曳或落下時不做事。 */
-  endDrag(instant?: boolean): void;
+  /** 放手；[instant]（減少動態、切到背景）時不播落下，直接站到落點。沒在拖曳或落下時不做事。[byPlayer]：玩家放手，不是切到背景。 */
+  endDrag(instant?: boolean, byPlayer?: boolean): void;
   /** 首頁是否顯示中；離開首頁時停止走動，位置保留，拖曳中則直接放下。 */
   setVisible(visible: boolean): void;
   /** 貓目前的位置能不能走、能不能跳。 */
@@ -278,8 +278,8 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
       if (toy !== null) void play(toy);
     },
     mayJump: () => mayJump(),
-    onLanded: () => {
-      if (!disposed) deps.onLanded?.();
+    onLanded: (afterDrag) => {
+      if (!disposed) deps.onLanded?.(afterDrag);
     },
     onStopped: () => {
       if (stoppingPose !== null) enterBasePose();
@@ -301,7 +301,7 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
     showPose();
     if (basePose?.motion !== 'jump') return;
     if (motion !== null && mayJump()) motion.jump();
-    else deps.onLanded?.();
+    else deps.onLanded?.(false);
   };
   const leaveSide = async (): Promise<void> => {
     sideOnStage = false;
@@ -566,8 +566,16 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
       });
     },
     setBasePose(pose) {
+      if (disposed) return;
       // 減速中改為要立即停住時，姿勢相同也要處理。
-      if (disposed || (basePose?.key === pose.key && !(pose.stopNow && stoppingPose !== null))) return;
+      if (basePose?.key === pose.key && !(pose.stopNow && stoppingPose !== null)) {
+        if (basePose.iconId === pose.iconId) return;
+        // 只有圖示變了：更新畫面，不重寫舞台，也不影響走路與跳躍。
+        basePose = pose;
+        if (stoppingPose !== null) stoppingPose = { ...stoppingPose, iconId: pose.iconId };
+        if (state.pose !== undefined && jumpPose === null) emit(restState());
+        return;
+      }
       const previous = shownPose();
       basePose = pose;
       if (pose.reaction !== undefined && state.coreAnimIndex !== ANIM_IDLE && !state.isSleeping && deps.applyPose !== undefined) {
@@ -589,7 +597,7 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
       return true;
     },
     dragBy: (dx, dy) => motion?.dragTo(dx, dy),
-    endDrag: (instant) => motion?.drop(instant),
+    endDrag: (instant, byPlayer) => motion?.drop(instant, byPlayer),
     setVisible(value) {
       away = !value;
       visible = value;

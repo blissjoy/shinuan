@@ -85,6 +85,19 @@ export const BEHAVIOR_CONSTANTS = Object.freeze({
   STALE_BOWL_SNIFF_DURATION_MS: 2_000,
   STALE_BOWL_SNIFF_COOLDOWN_MS: 10_000,
 
+  /** 拖曳放下後（v2.1.39 §8.B.1-C）：站 1,500 ms、走 `[4000, 6000]` 均勻整數毫秒（夜間固定 4,000 ms）；20,000 ms 內不躺。 */
+  PUT_DOWN_STAND_DURATION_MS: 1_500,
+  PUT_DOWN_WALK_MIN_DURATION_MS: 4_000,
+  PUT_DOWN_WALK_MAX_DURATION_MS: 6_000,
+  PUT_DOWN_NIGHT_WALK_DURATION_MS: 4_000,
+  PUT_DOWN_NO_LIE_MS: 20_000,
+
+  /** 心情愛心（v2.1.39 §8.B.1）：每 30,000 ms 一段，`mood >= 70` 時 1/6 機率於段首顯示 2,000 ms。 */
+  MOOD_HEART_SLOT_MS: 30_000,
+  MOOD_HEART_DURATION_MS: 2_000,
+  MOOD_HEART_PROBABILITY: 1 / 6,
+  MOOD_HEART_MIN_MOOD: 70,
+
   /**
    * 條件持續型行為（Priority 100／80）之 `durationMs` 輸出值。
    * PO 決策 S4-01 Q9-A：`0` = 無固定時長、持續至條件解除（仲裁器內部依條件重評結束）。
@@ -132,6 +145,8 @@ export const BEHAVIOR_VARIANTS = Object.freeze([
   'SELF_FEED',
   'SELF_FEED_SNIFF',
   'STALE_BOWL_SNIFF',
+  'PUT_DOWN_STAND',
+  'PUT_DOWN_WALK',
 ] as const);
 export type BehaviorVariant = (typeof BEHAVIOR_VARIANTS)[number];
 
@@ -363,6 +378,11 @@ export const IDLE_JUMP_DECISION: BehaviorDecision = decision({
   cooldownMs: 0,
   locomotion: 'jump',
 });
+
+/** 10 拖曳放下後的原地站立（v2.1.39 §8.B.1-C）；不能走時也用來代替走路。 */
+export function putDownStandDecision(durationMs: number): BehaviorDecision {
+  return decision({ ...IDLE_JUMP_DECISION, durationMs, locomotion: 'none' });
+}
 
 /** 80 入睡前過場 `drowsy`（§8.B.1-A 表現欄位；D-263-70(2)）。 */
 export const DROWSY_DECISION: BehaviorDecision = decision({

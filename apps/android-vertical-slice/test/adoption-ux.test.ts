@@ -10,6 +10,8 @@ import {
   NO_FREE_LITTER_REMINDER,
   RAISED_KITTEN_ANCHORS,
   abandonPendingLitter,
+  nextDoorPrompt,
+  openDoorIfPermitted,
   backDialogKind,
   cancelFocus,
   clearAllPersisted,
@@ -337,5 +339,28 @@ describe('拉高站位', () => {
     expect(RAISED_KITTEN_ANCHORS).toHaveLength(5);
     RAISED_KITTEN_ANCHORS.forEach((a, i) => expect(a.yPct).toBeLessThan(original[i] ?? 0));
     expect(raisedAnchorOf(99)).toEqual(RAISED_KITTEN_ANCHORS[4]);
+  });
+});
+
+describe('#405 領養後開門提醒（TC-DOOR-06）', () => {
+  const naming = { step: 'NAMING', adopted: null } as unknown as FlowState;
+  const home = (kittenId: string) => ({ step: 'ADOPTED', adopted: { kitten: { kitten: { kittenId } } } }) as unknown as FlowState;
+
+  it('剛完成領養才提醒一次；舊貓不提醒；離開領養即取消', () => {
+    const asked = nextDoorPrompt(null, naming, home('a'));
+    expect(asked).toEqual({ kittenId: 'a', step: 'ASK' });
+    expect(nextDoorPrompt(asked, home('a'), home('a'))).toBe(asked);
+    expect(nextDoorPrompt(null, home('a'), home('a'))).toBeNull();
+    expect(nextDoorPrompt(asked, home('a'), naming)).toBeNull();
+  });
+
+  it('有懸浮窗權限才開門；沒有權限或查詢失敗維持上鎖', async () => {
+    let unlocked = 0;
+    const unlock = () => { unlocked += 1; };
+    expect(await openDoorIfPermitted(async () => false, unlock)).toBe(false);
+    expect(await openDoorIfPermitted(async () => { throw new Error('x'); }, unlock)).toBe(false);
+    expect(unlocked).toBe(0);
+    expect(await openDoorIfPermitted(async () => true, unlock)).toBe(true);
+    expect(unlocked).toBe(1);
   });
 });

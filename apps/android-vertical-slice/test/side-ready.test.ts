@@ -35,7 +35,7 @@ const { createRoot } = createRequire(new URL('../../web-vertical-slice/package.j
 const slotsOf = (names: readonly string[]): Slots => names.map((slot) => ({ slot })) as never as Slots;
 const FRONT = [...ALL_STAGE_SLOT_NAMES, ...FACE_LINE_SLOT_NAMES] as string[];
 const ALL = [...FRONT, ...SIDE_SLOT_NAMES] as string[];
-const VIEW: SideWalkView = { localMotionIndex: 8, turnDir: 1, sideWalkSpeed: 1, lift: 0 };
+const VIEW: SideWalkView = { localMotionIndex: 8, turnDir: 1, sideWalkSpeed: 1 };
 
 function fakeStage() {
   return {

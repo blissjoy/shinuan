@@ -1,5 +1,5 @@
 /**
- * 家門、自己出門與用掉時段的純函式（PRD v2.1.37 §8.B.4）。
+ * 家門、自己出門與用掉時段的純函式（PRD v2.1.39 §8.B.4）。
  *
  * 只計算單一時間點的結果：不推進時間、不讀系統時間；推進與寫回狀態由 `GameEngine` 負責。
  */
@@ -26,6 +26,8 @@ const CHANCE = Object.freeze({
   MAX: 0.95,
   WHIM_BASE: 0.03,
   WHIM_PER_CURIOSITY: 0.0005,
+  /** 出門機率為基礎機率的倍數（v2.1.39）。 */
+  MULTIPLIER: 2,
 });
 
 const DEFAULT_HOME_DOOR: HomeDoor = Object.freeze({ locked: true, lastCheckedSlot: null });
@@ -50,7 +52,7 @@ export interface OutingChance {
   readonly nature: number;
   /** 突發奇想。 */
   readonly whim: number;
-  /** 兩者合計。 */
+  /** 出門機率：兩者合計的 2 倍。 */
   readonly total: number;
 }
 
@@ -61,7 +63,7 @@ export function outingChance(pet: Pick<PetState, 'basePersonality' | 'needs'>): 
   const raw = CHANCE.BASE + CHANCE.PER_CURIOSITY * curiosity - CHANCE.PER_LAZINESS * laziness + moodAdj;
   const nature = Math.min(CHANCE.MAX, Math.max(CHANCE.MIN, raw));
   const whim = CHANCE.WHIM_BASE + CHANCE.WHIM_PER_CURIOSITY * curiosity;
-  return Object.freeze({ nature, whim, total: 1 - (1 - nature) * (1 - whim) });
+  return Object.freeze({ nature, whim, total: CHANCE.MULTIPLIER * (1 - (1 - nature) * (1 - whim)) });
 }
 
 /** 餓了、渴了：低於 40，或已到該貓當下會自己吃喝的門檻。 */
@@ -87,10 +89,7 @@ export function isOutingBlocked(pet: PetState, overlayPermitted: boolean): boole
 /** 該時段要不要出門；使用獨立亂數，不消耗其他亂數序列。 */
 export function rollOuting(pet: PetState, slot: number): boolean {
   const rng = createSeededRandom(`${pet.genetics.seed}:outing:v1:${slot}`);
-  const r1 = nextRandom(rng);
-  const r2 = nextRandom(rng);
-  const { nature, whim } = outingChance(pet);
-  return r1 < nature || r2 < whim;
+  return nextRandom(rng) < outingChance(pet).total;
 }
 
 /** 放養中的貓是否該回家：本次結算有自己吃喝（§8.B.4 第 6 點），與家門是否上鎖無關。 */

@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 1,
+  "layer": "BRIDGE",
+  "side": "app",
+  "name": "app-landed-after-drag-night",
+  "source": "PRD v2.1.39 草稿 §8.B.1-C 第 5 點、TC-PUT-03（#405）。夜間站 1,500 ms、走 4,000 ms 後回到 sleep。",
+  "initial": {
+    "savedGameState": {
+      "ref": "adopted-default"
+    },
+    "clock": {
+      "wallMs": 1796144400000,
+      "timezoneOffsetMinutes": 480
+    },
+    "seed": "bridge"
+  },
+  "steps": [
+    {
+      "atUptimeMs": 1000,
+      "request": {
+        "schemaVersion": 1,
+        "sessionId": "overlay:1796144400000",
+        "seq": 1,
+        "nowMs": 1796144401000,
+        "timezoneOffsetMinutes": 480,
+        "reason": "landed",
+        "stimuli": [
+          {
+            "kind": "landed",
+            "dropHeightRatio": 0.1,
+            "afterDrag": true
+          }
+        ],
+        "motion": {
+          "phase": "grounded",
+          "platformId": null
+        },
+        "affordances": {
+          "canWalk": true,
+          "canJump": false,
+          "onPlatform": true
+        }
+      },
+      "expect": {
+        "replyFields": {
+          "decision": {
+            "animationId": "idle"
+          },
+          "motionIntent": "hold",
+          "startedAt": 1796144401000,
+          "endsAt": 1796144402500
+        }
+      }
+    },
+    {
+      "atUptimeMs": 2500,
+      "request": {
+        "schemaVersion": 1,
+        "sessionId": "overlay:1796144400000",
+        "seq": 2,
+        "nowMs": 1796144402500,
+        "timezoneOffsetMinutes": 480,
+        "reason": "anim_end",
+        "stimuli": [],
+        "motion": {
+          "phase": "grounded",
+          "platformId": null
+        },
+        "affordances": {
+          "canWalk": true,
+          "canJump": false,
+          "onPlatform": true
+        }
+      },
+      "expect": {
+        "replyFields": {
+          "decision": {
+            "animationId": "walk"
+          },
+          "motionIntent": "walk",
+          "startedAt": 1796144402500,
+          "endsAt": 1796144406500
+        }
+      }
+    },
+    {
+      "atUptimeMs": 6500,
+      "request": {
+        "schemaVersion": 1,
+        "sessionId": "overlay:1796144400000",
+        "seq": 3,
+        "nowMs": 1796144406500,
+        "timezoneOffsetMinutes": 480,
+        "reason": "anim_end",
+        "stimuli": [],
+        "motion": {
+          "phase": "grounded",
+          "platformId": null
+        },
+        "affordances": {
+          "canWalk": true,
+          "canJump": false,
+          "onPlatform": true
+        }
+      },
+      "expect": {
+        "replyFields": {
+          "decision": {
+            "animationId": "sleep"
+          },
+          "motionIntent": "hold"
+        }
+      }
+    }
+  ]
+}

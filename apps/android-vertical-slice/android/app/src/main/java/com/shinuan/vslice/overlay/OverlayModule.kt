@@ -25,7 +25,8 @@ import java.lang.ref.WeakReference
 
 /**
  * 桌面懸浮窗 JS 橋（#248 Stage 1）。模組名稱 `ShinuanOverlay`；事件 `ShinuanOverlayStateChanged`、
- * `ShinuanBehaviorRequest`（#325 PR-2c，由 `submitBehaviorDecision` 回覆）、`ShinuanOutingSlot`（#370，背景中進入新時段）。
+ * `ShinuanBehaviorRequest`（#325 PR-2c，由 `submitBehaviorDecision` 回覆）、`ShinuanOutingSlot`（#370，背景中進入新時段）、
+ * `ShinuanOutAgain`（#405，自己回家吃喝滿 60 秒）。
  *
  * 錯誤碼：E_OVERLAY_PERMISSION（未授權 SYSTEM_ALERT_WINDOW）、E_OVERLAY_ASSETS（資產準備失敗）、
  * E_OVERLAY_RUNNING（放養中不可重新準備資產）、E_OVERLAY（其他）。
@@ -56,7 +57,10 @@ class OverlayModule(private val ctx: ReactApplicationContext) : ReactContextBase
 
   override fun onHostResume() = mainHandler.removeCallbacks(slotTick)
 
-  override fun onHostDestroy() = mainHandler.removeCallbacks(slotTick)
+  override fun onHostDestroy() {
+    mainHandler.removeCallbacks(slotTick)
+    outAgainHandler.removeCallbacks(outAgain)
+  }
 
   private var standaloneCalibration: GridCalibrationOverlay? = null
 
@@ -65,7 +69,10 @@ class OverlayModule(private val ctx: ReactApplicationContext) : ReactContextBase
     mainHandler.removeCallbacks(slotTick)
     standaloneCalibration?.dismiss()
     standaloneCalibration = null
-    if (reactContextRef?.get() === ctx) reactContextRef = null
+    if (reactContextRef?.get() === ctx) {
+      reactContextRef = null
+      outAgainHandler.removeCallbacks(outAgain)
+    }
     super.invalidate()
   }
 
@@ -369,6 +376,7 @@ class OverlayModule(private val ctx: ReactApplicationContext) : ReactContextBase
     const val EVENT_STATE_CHANGED = "ShinuanOverlayStateChanged"
     const val EVENT_BEHAVIOR_REQUEST = "ShinuanBehaviorRequest"
     const val EVENT_OUTING_SLOT = "ShinuanOutingSlot"
+    const val EVENT_OUT_AGAIN = "ShinuanOutAgain"
     private const val TAG = "OverlayModule"
     /** 懸浮窗加入後，等系統認定為看得見再啟動服務。 */
     private const val ANCHOR_SHOW_MS = 500L
@@ -379,10 +387,16 @@ class OverlayModule(private val ctx: ReactApplicationContext) : ReactContextBase
 
     @Volatile private var reactContextRef: WeakReference<ReactApplicationContext>? = null
 
+    // #405：同 slotTick 為行程內計時；是否仍在等待、App 是否在背景由 JS 判斷。
+    private val outAgainHandler = Handler(Looper.getMainLooper())
+    private val outAgain = Runnable { emitToJs(EVENT_OUT_AGAIN, null) }
+
     /** 由 CatOverlayService 呼叫；JS 不在時靜默略過（JS 回前景以 getOverlayStatus 為準）。 */
     fun emitState(running: Boolean, kittenId: String?, reason: String) {
       val rc = reactContextRef?.get() ?: return
       if (!rc.hasActiveReactInstance()) return
+      outAgainHandler.removeCallbacks(outAgain)
+      if (!running && reason == "self-feeding") outAgainHandler.postDelayed(outAgain, OutingSlot.OUT_AGAIN_DELAY_MS)
       try {
         val m = Arguments.createMap()
         m.putBoolean("running", running)

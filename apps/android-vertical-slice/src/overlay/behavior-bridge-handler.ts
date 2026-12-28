@@ -115,6 +115,7 @@ export function createBehaviorBridgeHandler(deps: BehaviorBridgeHandlerDeps): Be
       ...(gameSession?.needsReturnHome() === true && {
         returnHome: gameSession.getEngine().getBehaviorState().activePriority === 90 ? 'after_action' : 'now',
       }),
+      ...(s.iconChangesAt != null && s.iconChangesAt > opts.now && { iconChangesAt: s.iconChangesAt }),
     };
     previousCore = reply.rive.coreAnimIndex;
     return reply;
@@ -149,7 +150,7 @@ export function createBehaviorBridgeHandler(deps: BehaviorBridgeHandlerDeps): Be
         log('收到保留刺激 double_tap，略過');
         return null;
       case 'landed':
-        return ops.applyLanding(stimulus.dropHeightRatio, sample);
+        return ops.applyLanding(stimulus.dropHeightRatio, sample, stimulus.afterDrag === true);
       case 'touch': {
         if (mapTouchToStimulus(stimulus.region, now).type === 'PokePet') {
           headTaps.reset();

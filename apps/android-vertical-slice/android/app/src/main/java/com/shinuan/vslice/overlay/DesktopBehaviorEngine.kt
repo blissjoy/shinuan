@@ -149,6 +149,9 @@ class DesktopBehaviorEngine internal constructor(
   /** 本次落下是否以實際高度比回報（拖曳放手、平台消失）；啟動、尺寸變更、錯誤復原為 false，回報 0。 */
   private var reportDropHeight = false
 
+  /** 拖曳放開後尚未著地：下一次落地回報帶 `afterDrag`，用過即清（#405）。 */
+  private var releasedFromDrag = false
+
   // ---- 已套用的決策（L1 結果，來自 App 端） ----
 
   private var applied: DecisionKey? = null
@@ -170,6 +173,23 @@ class DesktopBehaviorEngine internal constructor(
   private var simpleWalking = false
   private var simpleLeftMs = 0
 
+  // ---- 狀態圖示（#405） ----
+
+  private var cueReply: BridgeReplyOutcome.Applied? = null
+
+  /** 貓上方要顯示的圖示代號；沒有為 null（含簡易模式）。動作暫緩套用時（拖曳、落下、按住）圖示仍照最新回覆。 */
+  val cueIcon: String?
+    get() {
+      val r = cueReply ?: return null
+      val followAt = r.riveFollowUpAtUptimeMs
+      val follow = r.reply.riveFollowUp?.takeIf { followAt != null && uptimeMs() >= followAt }
+      return cueIconName(r.reply.decision.iconIds, (follow?.rive ?: r.reply.rive).isSleeping)
+    }
+
+  fun clearCue() {
+    cueReply = null
+  }
+
   // ---- L3 播放 ----
 
   private val playback = OverlayPlayback(output, { lifeRng.next() }, { shownRive?.tailStateIndex?.toFloat() ?: 0f })
@@ -186,12 +206,6 @@ class DesktopBehaviorEngine internal constructor(
   internal var sideWalk = false
 
   private val sidePlayback = SideWalkPlayback()
-
-  /** 貓圖顯示邊長（px）。 */
-  private val imageSizePx: Double get() = catW.toDouble() / CAT_WIDTH_FRACTION
-
-  /** 轉身小跳的外加高度（px，向上為正）；[footY] 不含此值，視窗位置須以 `footY - liftPx` 計算。 */
-  val liftPx: Float get() = (sidePlayback.lift * imageSizePx).toFloat()
 
   /** 減少動態（系統動畫縮放 0）：只眨眼、不張望；轉身與歪頭立即到位。 */
   fun setReducedMotion(reduced: Boolean) {
@@ -252,6 +266,7 @@ class DesktopBehaviorEngine internal constructor(
     sidePlayback.reset()
     engineStarted = true
     draggingBeforeStart = false
+    releasedFromDrag = false
     centerX = initialCenterX
     footY = initialFootY
     currentPlatformId = null
@@ -266,6 +281,7 @@ class DesktopBehaviorEngine internal constructor(
 
   fun onDragStart() {
     if (state == BehaviorState.DRAGGING) return
+    releasedFromDrag = false
     enterPhysicsPose()
     setNum("lookX", 0f)
     setNum("lookY", 0f)
@@ -275,13 +291,7 @@ class DesktopBehaviorEngine internal constructor(
       draggingBeforeStart = true
       return
     }
-    val lift = liftPx
     step(0, MotionIntent.Hold, PointerInput.DragStart)
-    if (lift > 0f) {
-      // 小跳途中被抓起：由畫面上的位置接手，不跳動
-      footY -= lift
-      motion = motion?.copy(footYNorm = (footY / screenH).toDouble())
-    }
     sidePlayback.reset()
   }
 
@@ -298,6 +308,7 @@ class DesktopBehaviorEngine internal constructor(
   fun onDragEnd() {
     if (state != BehaviorState.DRAGGING) return
     draggingBeforeStart = false
+    releasedFromDrag = true
     val prev = motion
     val landed = if (prev == null) {
       forceFall(dropHeight = true)
@@ -379,6 +390,7 @@ class DesktopBehaviorEngine internal constructor(
     val touchCaused = touchSeqs.any { it <= seq }
     touchSeqs.removeAll { it <= seq }
     if (simple) return
+    cueReply = outcome
     val reply = HeldReply(outcome, touchCaused)
     if (motion == null || physicsOwnsPose || waitsForRelease(reply) || (stopping && !reply.stopsAtOnce)) {
       held = reply
@@ -454,7 +466,9 @@ class DesktopBehaviorEngine internal constructor(
   }
 
   private fun sendLanded(dropHeightRatio: Double, canJumpAllowed: Boolean = true) {
-    request(BridgeRequestReason.LANDED, listOf(BridgeStimulus.Landed(dropHeightRatio)), canJumpAllowed)?.let { lastLandedSeq = it }
+    val landed = BridgeStimulus.Landed(dropHeightRatio, releasedFromDrag)
+    releasedFromDrag = false
+    request(BridgeRequestReason.LANDED, listOf(landed), canJumpAllowed)?.let { lastLandedSeq = it }
   }
 
   // ---- 套用回覆 ----
@@ -645,6 +659,7 @@ class DesktopBehaviorEngine internal constructor(
     if (client.simpleMode == simple) return
     simple = client.simpleMode
     if (!simple) return // 恢復：下一筆回覆會完整套用
+    clearCue()
     applied = null
     held = null
     followUpRive = null
@@ -731,14 +746,13 @@ class DesktopBehaviorEngine internal constructor(
     centerX = (f.centerXNorm * screenW).toFloat()
     footY = (f.footYNorm * screenH).toFloat()
     currentPlatformId = f.platformId
-    showSide(f, wasSide = m.side != null, dtMs)
+    showSide(f, wasSide = m.side != null)
     return r.output
   }
 
-  /** 側走播放與外加高度；離開側面後仍要更新，讓高度放下。 */
-  private fun showSide(f: MotionFrame, wasSide: Boolean, dtMs: Int) {
-    val room = footY / imageSizePx - FOOT_FRACTION // 貓圖上方可用的空間，以邊長為 1
-    val view = sidePlayback.update(f.side, f.facing, dtMs.toDouble(), catW / imageSizePx, room)
+  /** 側走播放。 */
+  private fun showSide(f: MotionFrame, wasSide: Boolean) {
+    val view = sidePlayback.update(f.side, f.facing, CAT_WIDTH_FRACTION.toDouble())
     playback.setSide(view)
     if (view != null) reactionUntilMs = null // 進入側走時視線與歪頭已歸零
     if (view == null && wasSide && f.phase == MotionPhase.WALKING) playback.onFacingChanged(f.facing)

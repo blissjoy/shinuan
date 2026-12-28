@@ -27,10 +27,8 @@ import {
   RUN_REVERSE_SPAN_S,
   RUN_SPEED_CATS_PER_SEC,
   SCREEN_FLOOR_Y_NORM,
-  SIDE_CROUCH_MS,
   SIDE_NO_ROOM_NORM,
   SIDE_RETURN_MS,
-  SIDE_RISE_MS,
   SIDE_SETTLE_MS,
   SIDE_TURN_MS,
   WALK_ACCEL_CATS_PER_SEC2,
@@ -56,9 +54,7 @@ const LAND_SQUASH_SEC = LAND_SQUASH_MS / 1000;
 
 /** 側走各階段時間（毫秒，#292）；stride 沒有固定時間。 */
 const SIDE_STAGE_MS: Readonly<Record<Exclude<SideStage, 'stride'>, number>> = {
-  rise: SIDE_RISE_MS,
   turn: SIDE_TURN_MS,
-  crouch: SIDE_CROUCH_MS,
   settle: SIDE_SETTLE_MS,
   return: SIDE_RETURN_MS,
 };
@@ -208,7 +204,7 @@ function startMove(s: S, kind: 'walk' | 'run', input: MotionStepInput, range: Wa
     const right = range.hi - s.centerXNorm;
     const [ahead, behind] = s.moveDir === 1 ? [right, left] : [left, right];
     if (ahead <= SIDE_NO_ROOM_NORM && behind > SIDE_NO_ROOM_NORM) s.moveDir = s.moveDir === 1 ? -1 : 1;
-    enterSideStage(s, 'rise', 'enter');
+    enterSideStage(s, 'turn', 'enter');
   }
   s.facing = s.moveDir;
   s.velocityXNormPerSec = 0;
@@ -256,7 +252,7 @@ function applySideIntent(s: S, side: SideWalkState, input: MotionStepInput): boo
     return false;
   }
   if (intent.kind !== 'stop' || s.velocityXNormPerSec !== 0) return false; // 移動中由 tickMove 減速
-  if (side.stage === 'rise' || (side.stage === 'turn' && side.elapsedMs === 0)) return false; // 還是正面，直接站立
+  if (side.stage === 'turn' && side.elapsedMs === 0) return false; // 還是正面，直接站立
   enterSideStage(s, 'return', 'stop', side.stage === 'turn' ? SIDE_RETURN_MS - side.elapsedMs : 0);
   return true;
 }
@@ -333,13 +329,7 @@ function tickSideStages(s: S, dtMs: number, intent: MotionIntent): number {
     }
     left -= need;
     switch (stage) {
-      case 'rise':
-        enterSideStage(s, 'turn', path);
-        break;
       case 'turn':
-        enterSideStage(s, 'crouch', path);
-        break;
-      case 'crouch':
         enterSideStage(s, path === 'reverse' ? 'stride' : 'settle', path);
         break;
       case 'settle':

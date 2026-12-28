@@ -15,7 +15,7 @@ class GridCalibrationTest {
           val box = calibrationBox(p, w, h)
           assertEquals(footY, box.top, 0.01f)
           // 貓視窗上緣（取整數，容許 1 px）加上腳在視窗內的高度
-          assertEquals(box.top, catWindowTop(footY, 0f, size) + size * DesktopBehaviorEngine.FOOT_FRACTION, 1f)
+          assertEquals(box.top, catWindowTop(footY, size) + size * DesktopBehaviorEngine.FOOT_FRACTION, 1f)
           assertEquals(p.x1Norm * w + 2f, box.left, 0.01f)
           assertEquals(p.x2Norm * w - 2f, box.right, 0.01f)
         }

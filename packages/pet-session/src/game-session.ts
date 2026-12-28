@@ -86,8 +86,8 @@ export type HomeReturnReason = Parameters<GameEngine['recordHomeReturn']>[1];
 export interface BridgeOps {
   /** 觸碰結算：與 `applyInteraction` 同一路徑（需求、積分、每日上限、存檔、失敗回滾）。 */
   applyInteraction(kind: 'pet' | 'poke', sample: SaveClockSample, gesture?: 'double_tap'): Promise<SessionActionResult>;
-  /** 落地：`TriggerLanding`；不逐次寫存檔，跨日結算時寫一次。 */
-  applyLanding(dropHeightRatio: number, sample: SaveClockSample): Promise<SessionActionResult>;
+  /** 落地：`TriggerLanding`；不逐次寫存檔，跨日結算時寫一次。[afterDrag]：玩家拖曳放下。 */
+  applyLanding(dropHeightRatio: number, sample: SaveClockSample, afterDrag?: boolean): Promise<SessionActionResult>;
   /** 推進時間；不逐次寫存檔，只在本次推進發生跨日結算時寫一次（D-263-82 Q1），寫入失敗於下次再試。 */
   advanceForBridge(sample: SaveClockSample): Promise<SessionActionResult>;
   /** 只重建行為決策狀態（契約 §7.3 第 3 點），寵物狀態不變。 */
@@ -100,8 +100,8 @@ export interface GameSession {
   advanceToForeground(sample: SaveClockSample): Promise<SessionActionResult>;
   /** 前景定時推進（P-7 T1）：只推進記憶體狀態，不寫存檔；經同一佇列並更新時鐘樣本。 */
   advanceInMemory(sample: SaveClockSample, affordances?: SessionAffordances): Promise<SessionActionResult>;
-  /** 首頁跳躍結束（#333）：以高度 0 的落地結束 Game Core 的跳躍決策，不觸發掉落反應；不寫存檔。 */
-  finishJump(sample: SaveClockSample, affordances?: SessionAffordances): Promise<SessionActionResult>;
+  /** 首頁跳躍結束（#333）：以高度 0 的落地結束 Game Core 的跳躍決策，不觸發掉落反應；不寫存檔。[afterDrag]：玩家拖曳放下，Game Core 接著先站再走。 */
+  finishJump(sample: SaveClockSample, affordances?: SessionAffordances, afterDrag?: boolean): Promise<SessionActionResult>;
   /**
    * 在單一寫入者佇列內執行一次橋接處理。`affordances` 只在這次處理期間有效，結束後回到缺省（全部不可），
    * 避免叫回家後 Game Core 仍決定跳台而等不到落地回報。
@@ -109,6 +109,8 @@ export interface GameSession {
   runBridge<T>(affordances: SessionAffordances, job: (ops: BridgeOps) => Promise<T>): Promise<T>;
   /** 補算到現在並判定這個時段要不要自己出門（§8.B.4）；存檔成功才算數，失敗即還原並回 false。 */
   checkOuting(sample: SaveClockSample, overlayPermitted: boolean): Promise<boolean>;
+  /** 吃完後能不能再出門（§8.B.4 第 6 點）：補算到現在，不擲機率也不用掉時段；存檔失敗即還原並回 false。 */
+  canGoOutAgain(sample: SaveClockSample, overlayPermitted: boolean): Promise<boolean>;
   /** 放養開始：清掉上一次的「該回家」。 */
   beginOuting(): Promise<void>;
   /** 放養開始後已有自己吃喝，貓該回家（§8.B.4 第 6 點）；維持到下次放養開始。 */
@@ -124,6 +126,8 @@ export interface GameSession {
   close(): Promise<void>;
   getNeedsAndCoins(): NeedsAndCoins;
   getEngine(): GameEngine;
+  /** 最近一次時鐘樣本的時區。 */
+  getTimezoneOffsetMinutes(): number;
 }
 
 export function toNeedsAndCoins(state: AdoptedGameState): NeedsAndCoins {
@@ -277,13 +281,31 @@ export function createGameSession(opts: GameSessionOptions): GameSession {
     return { ok: true, result, outcome: result.outcomes[0] ?? null, needsAndCoins: toNeedsAndCoins(result.state), saveFailed };
   };
 
+  /** 出門判定：`save` 為真時存檔成功才算數，失敗即還原並回 false。 */
+  const settleOuting = (raw: SaveClockSample, judge: (nowMs: number) => { readonly go: boolean; readonly save: boolean }): Promise<boolean> =>
+    enqueue(async () => {
+      const sample = clampSample(raw);
+      const prev = engine.getState();
+      last = sample;
+      try {
+        const { go, save } = judge(sample.wallMs);
+        if (save) await persist(engine.getState());
+        return go;
+      } catch (e) {
+        log(`game-session: 出門判定未完成，還原（${e instanceof Error ? e.message : String(e)}）`);
+        engine.replaceState(prev);
+        return false;
+      }
+    });
+
   const bridgeOps: BridgeOps = {
     applyInteraction: (kind, sample, gesture) => settleInteraction(commandFor(kind, sample.wallMs, gesture), sample),
-    applyLanding: (dropHeightRatio, sample) =>
+    applyLanding: (dropHeightRatio, sample, afterDrag = false) =>
       settleForBridge('落地', sample, () =>
-        engine.dispatch(
-          mapLandedToCommand({ type: 'Landed', platformId: null, dropHeightRatio, source: 'fall' }, sample.wallMs),
-        ),
+        engine.dispatch({
+          ...mapLandedToCommand({ type: 'Landed', platformId: null, dropHeightRatio, source: 'fall' }, sample.wallMs),
+          ...(afterDrag && { afterDrag }),
+        }),
       ),
     advanceForBridge: (sample) => settleForBridge('橋接推進', sample, () => engine.advanceTo(sample.wallMs)),
     resetBehaviorRuntime: () => engine.replaceState(engine.getState()),
@@ -291,6 +313,7 @@ export function createGameSession(opts: GameSessionOptions): GameSession {
 
   return {
     getEngine: () => engine,
+    getTimezoneOffsetMinutes: () => (last ?? opts.initialSample).timezoneOffsetMinutes,
     getNeedsAndCoins: () => toNeedsAndCoins(engine.getState()),
 
     runBridge: (affordances, job) =>
@@ -304,20 +327,14 @@ export function createGameSession(opts: GameSessionOptions): GameSession {
       }),
 
     checkOuting: (raw, overlayPermitted) =>
-      enqueue(async () => {
-        const sample = clampSample(raw);
+      settleOuting(raw, (nowMs) => {
+        const { kind } = engine.checkOuting(nowMs, overlayPermitted);
+        return { go: kind === 'go', save: kind !== 'clock_rollback' };
+      }),
+    canGoOutAgain: (raw, overlayPermitted) =>
+      settleOuting(raw, (nowMs) => {
         const prev = engine.getState();
-        last = sample;
-        try {
-          const { kind } = engine.checkOuting(sample.wallMs, overlayPermitted);
-          if (kind === 'clock_rollback') return false;
-          await persist(engine.getState());
-          return kind === 'go';
-        } catch (e) {
-          log(`game-session: 出門判定未完成，還原（${e instanceof Error ? e.message : String(e)}）`);
-          engine.replaceState(prev);
-          return false;
-        }
+        return { go: engine.canGoOutAgain(nowMs, overlayPermitted), save: engine.getState() !== prev };
       }),
 
     beginOuting: () =>
@@ -380,8 +397,10 @@ export function createGameSession(opts: GameSessionOptions): GameSession {
         return { ok: true, result, outcome: null, needsAndCoins: toNeedsAndCoins(result.state), saveFailed };
       }),
 
-    finishJump: (raw, affordances) =>
-      advance(raw, affordances, (at) => engine.dispatch(mapLandedToCommand({ type: 'Landed', platformId: null, dropHeightRatio: 0, source: 'jump' }, at))),
+    finishJump: (raw, affordances, afterDrag = false) =>
+      advance(raw, affordances, (at) =>
+        engine.dispatch({ ...mapLandedToCommand({ type: 'Landed', platformId: null, dropHeightRatio: 0, source: 'jump' }, at), ...(afterDrag && { afterDrag }) }),
+      ),
     advanceInMemory: (raw, affordances) => advance(raw, affordances, (at) => engine.advanceTo(at)),
   };
 

@@ -484,7 +484,7 @@ describe('首頁控制器與跳躍', () => {
     await petting;
     expect(r.ctrl.affordances().canJump).toBe(false);
     await r.play(1000);
-    expect(r.position.get()).toEqual({ x: 0, y: 0, airborne: false, lift: 0, side: null });
+    expect(r.position.get()).toEqual({ x: 0, y: 0, airborne: false, side: null });
     expect(r.cores).toEqual([CORE_ANIM_INDEX_MAP.pet]);
   });
 
@@ -549,7 +549,7 @@ describe('走動時的點擊與圖示', () => {
   });
 
   const NORMAL = { offsets: { otherDy: 0, torsoDy: 0 } };
-  const at = (x: number, y = 0) => ({ x, y, airborne: false, lift: 0, side: null });
+  const at = (x: number, y = 0) => ({ x, y, airborne: false, side: null });
 
   it('點擊範圍跟著貓', () => {
     const { left, top, width } = catRoomRect();

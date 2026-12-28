@@ -807,7 +807,7 @@ describe('#292 側走寫入', () => {
   const pose = (coreAnimIndex: number, localMotionIndex = 0, tailStateIndex = 0) => ({
     coreAnimIndex, localMotionIndex, isSleeping: false, tailStateIndex, eyelidExprIndex: 0, mouthExprIndex: 0,
   });
-  const view = (localMotionIndex: 0 | 2 | 6 | 7 | 8 | 9 | 10, turnDir: -1 | 0 | 1, sideWalkSpeed = 1) => ({ localMotionIndex, turnDir, sideWalkSpeed, lift: 0 });
+  const view = (localMotionIndex: 0 | 6 | 8 | 9 | 10, turnDir: -1 | 0 | 1, sideWalkSpeed = 1) => ({ localMotionIndex, turnDir, sideWalkSpeed });
   const setup = async () => {
     const rig = makeRig();
     const h = await mountStage({ rivBytes: RIV, slots: makeSlots() }, rig.factory);
@@ -828,7 +828,7 @@ describe('#292 側走寫入', () => {
     expect(await h.setSideWalk(view(6, -1))).toBe(true);
     const order = rig.writes.filter(([n]) => ['turnDir', 'coreAnimIndex', 'localMotionIndex'].includes(n));
     expect(order).toEqual([['turnDir', -1], ['coreAnimIndex', 0], ['localMotionIndex', 6]]);
-    for (const local of [7, 8, 9, 10] as const) {
+    for (const local of [8, 9, 10] as const) {
       expect(await h.setSideWalk(view(local, -1, 1.2))).toBe(true);
       rig.writes.length = 0;
       expect(await h.applyPose(pose(1, 0, 2))).toBe(true);
@@ -951,7 +951,7 @@ describe('#292 側走寫入', () => {
 
   it('速度不合法時改寫安全值，同值不重寫', async () => {
     const { rig, h, num } = await setup();
-    await h.setSideWalk(view(7, 1, Number.NaN));
+    await h.setSideWalk(view(8, 1, Number.NaN));
     expect(await num('sideWalkSpeed')).toBe(1);
     await h.setSideWalk(view(8, 1, 1.25));
     rig.writes.length = 0;

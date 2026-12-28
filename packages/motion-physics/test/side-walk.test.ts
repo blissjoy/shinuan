@@ -54,9 +54,9 @@ function rig(x: number, draws: readonly number[] = [RIGHT], defaults: Extra = {}
 type Rig = ReturnType<typeof rig>;
 
 /** 進場各階段開始的時間（自第一次收到 walk 起算）。 */
-const ENTER = { rise: 0, turn: 350, crouch: 800, settle: 1150, stride: 1500 } as const;
+const ENTER = { turn: 0, settle: 450, stride: 600 } as const;
 /** 折返各階段開始的時間（自到邊那一步結束起算）。 */
-const REVERSE = { return: 0, turn: 450, crouch: 900, stride: 1250 } as const;
+const REVERSE = { return: 0, turn: 450, stride: 900 } as const;
 const enterCases = Object.entries(ENTER) as Array<[keyof typeof ENTER, number]>;
 const reverseCases = Object.entries(REVERSE) as Array<[keyof typeof REVERSE, number]>;
 
@@ -85,7 +85,7 @@ const EXCEPT_RETURN = EVERY_STAGE.filter(([name]) => name !== '折返 return');
 /** 停下時的 return，已播 100 毫秒。 */
 function finalReturn(): Rig {
   const r = rig(0.5, [RIGHT, RIGHT], { world: JUMP_WORLD });
-  r.go(WALK, 900);
+  r.go(WALK, 500);
   expect(r.go(STOP, 100).side).toMatchObject({ stage: 'return', elapsedMs: 100 });
   return r;
 }
@@ -117,9 +117,9 @@ describe('T-2 進場', () => {
   it.each([
     ['右', RIGHT, 1],
     ['左', LEFT, -1],
-  ])('往%s：四段依序播放，位置不變、速度為 0，共 1,500 毫秒', (_name, draw, facing) => {
+  ])('往%s：兩段依序播放，位置不變、速度為 0，共 600 毫秒', (_name, draw, facing) => {
     const r = rig(0.5, [draw]);
-    for (let t = 10; t <= 1500; t += 10) {
+    for (let t = 10; t <= 600; t += 10) {
       const [stage, at] = enterCases.filter(([, start]) => start <= t).at(-1)!;
       expect(r.step(WALK, 10)).toMatchObject({ phase: 'walking', centerXNorm: 0.5, facing, vx: 0, side: { stage, elapsedMs: t - at, speedCatsPerSec: 0 } });
     }
@@ -140,7 +140,7 @@ describe('T-3 沒有可走距離', () => {
     ['左邊界抽到右', 0.05, RIGHT, 1],
   ])('%s', (_name, x, draw, facing) => {
     const r = rig(x, [draw]);
-    expect(r.step(WALK, 10)).toMatchObject({ facing, side: { stage: 'rise' } });
+    expect(r.step(WALK, 10)).toMatchObject({ facing, side: { stage: 'turn' } });
     expect(r.drawn).toEqual([draw]);
   });
 
@@ -163,12 +163,12 @@ describe('T-4 折返', () => {
   it.each([
     ['右', 0.9, RIGHT, 1],
     ['左', 0.1, LEFT, -1],
-  ])('%s邊：return → turn → crouch → 往回走，共 1,250 毫秒', (_name, x, draw, dir) => {
+  ])('%s邊：return → turn → 往回走，共 900 毫秒', (_name, x, draw, dir) => {
     const r = rig(x, [draw]);
     const edge = r.toEdge();
     const edgeX = dir === 1 ? 0.95 : 0.05;
     expect(edge).toMatchObject({ centerXNorm: edgeX, facing: dir, vx: 0, side: { stage: 'return', elapsedMs: 0, speedCatsPerSec: 0 } });
-    for (let t = 10; t <= 1250; t += 10) {
+    for (let t = 10; t <= 900; t += 10) {
       const [stage, at] = reverseCases.filter(([, start]) => start <= t).at(-1)!;
       const f = r.step(WALK, 10);
       expect(f).toMatchObject({ centerXNorm: edgeX, facing: stage === 'return' ? dir : -dir, side: { stage, elapsedMs: t - at, speedCatsPerSec: 0 }, events: [] });
@@ -179,12 +179,6 @@ describe('T-4 折返', () => {
 });
 
 describe('T-5 stop', () => {
-  it('rise 直接站立', () => {
-    const r = rig(0.5);
-    r.go(WALK, 340);
-    expect(r.step(STOP, 10)).toMatchObject({ phase: 'grounded', centerXNorm: 0.5 });
-  });
-
   describe.each([
     ['進場', 1, () => rig(0.5), ENTER],
     [
@@ -210,16 +204,9 @@ describe('T-5 stop', () => {
       if (t > 1) expect(r.go(STOP, t - 1)).toMatchObject({ facing, side: { stage: 'return', elapsedMs: 449 } });
       expect(r.step(STOP, 1)).toMatchObject({ phase: 'grounded', facing });
     });
-
-    it('crouch 改播完整 return', () => {
-      const r = make();
-      r.go(WALK, at.crouch + 100);
-      expect(r.go(STOP, 449)).toMatchObject({ facing, side: { stage: 'return', elapsedMs: 449 } });
-      expect(r.step(STOP, 1)).toMatchObject({ phase: 'grounded', facing });
-    });
   });
 
-  it.each([1200, 1500])('第 %i 毫秒（settle、尚未起步的 stride）改播完整 return', (at) => {
+  it.each([550, 600])('第 %i 毫秒（settle、尚未起步的 stride）改播完整 return', (at) => {
     const r = rig(0.5);
     r.go(WALK, at);
     expect(r.go(STOP, 449)).toMatchObject({ centerXNorm: 0.5, side: { stage: 'return', elapsedMs: 449 } });
@@ -269,7 +256,7 @@ describe('T-6 return 期間的新動作', () => {
     expect(r.step(intent, 1)).toMatchObject({ phase: 'grounded', events: [] });
     expect(r.drawn).toHaveLength(1);
     const next = r.step(intent, 10);
-    if (intent === WALK) expect(next.side).toMatchObject({ stage: 'rise', elapsedMs: 10 });
+    if (intent === WALK) expect(next.side).toMatchObject({ stage: 'turn', elapsedMs: 10 });
     else expect(next).toMatchObject(intent === RUN ? { phase: 'walking' } : { phase: 'jump_prep', events: ['JumpStarted'] });
   });
 
@@ -348,7 +335,7 @@ describe('T-11 更新間隔', () => {
     ['33', [33]],
     ['混合', [7, 50, 16, 1, 33]],
   ];
-  it.each(steps)('間隔 %s 毫秒：進場 1,500、折返 1,250，剩餘時間帶進移動', (_name, dts) => {
+  it.each(steps)('間隔 %s 毫秒：進場 600、折返 900，剩餘時間帶進移動', (_name, dts) => {
     const r = rig(0.9);
     let i = 0;
     const until = (stop: (f: ReturnType<typeof r.step>) => boolean) => {
@@ -361,12 +348,12 @@ describe('T-11 更新間隔', () => {
       }
     };
     const enter = until((f) => f.side!.stage === 'stride');
-    expect(enter.total - enter.f.side!.elapsedMs).toBe(1500);
+    expect(enter.total - enter.f.side!.elapsedMs).toBe(600);
     const carried = enter.f.side!.elapsedMs / 1000;
     expect(enter.f.centerXNorm - 0.9).toBeCloseTo(0.1 * 2 * carried * carried, 12);
     const edge = until((f) => f.events.includes('WalkReachedEdge'));
     expect(edge.f.side).toEqual({ stage: 'return', elapsedMs: 0, speedCatsPerSec: 0 });
     const back = until((f) => f.side!.stage === 'stride');
-    expect(back.total - back.f.side!.elapsedMs).toBe(1250);
+    expect(back.total - back.f.side!.elapsedMs).toBe(900);
   });
 });

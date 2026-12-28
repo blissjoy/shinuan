@@ -39,7 +39,7 @@ const { createRoot } = webRequire('react-dom/client');
 
 const FRONT = [...ALL_STAGE_SLOT_NAMES] as string[];
 const ALL = [...FRONT, ...SIDE_SLOT_NAMES] as string[];
-const VIEW: SideWalkView = { localMotionIndex: 8, turnDir: 1, sideWalkSpeed: 1, lift: 0 };
+const VIEW: SideWalkView = { localMotionIndex: 8, turnDir: 1, sideWalkSpeed: 1 };
 const cat = (kittenId: string): KittenView => ({ kitten: { kittenId, genetics: { appearance: { body: 'standard' } } } }) as never as KittenView;
 const slotsOf = (names: readonly string[]) => names.map((slot) => ({ slot }));
 

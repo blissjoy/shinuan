@@ -59,6 +59,8 @@ export type PokePetCommand = CommandBase<'PokePet'>;
 /** 高空掉落；dropHeightRatio 為垂直落下距離相對螢幕高度之比例。 */
 export interface TriggerLandingCommand extends CommandBase<'TriggerLanding'> {
   readonly dropHeightRatio: number;
+  /** 玩家拖曳放下的落地（PRD v2.1.39 §8.B.1-C）；跳躍落地、平台消失等不帶。 */
+  readonly afterDrag?: boolean;
 }
 
 export interface ToggleCarePauseCommand extends CommandBase<'ToggleCarePause'> {

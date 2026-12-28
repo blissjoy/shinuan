@@ -1,8 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { HOME_DOOR_SLOT_MS } from '@shinuan/game-core';
+import { HOME_CAT, catRoomRect, cueRoomRect } from '@shinuan/pet-session';
 import { describe, expect, it } from 'vitest';
-import { OUTING_SLOT_EVENT, RETURN_REASONS } from '../src/overlay/overlay-bridge';
+import { OUTING_SLOT_EVENT, OUT_AGAIN_EVENT, RETURN_REASONS } from '../src/overlay/overlay-bridge';
 
 const manifest = readFileSync(join(import.meta.dirname, '..', 'android', 'app', 'src', 'main', 'AndroidManifest.xml'), 'utf8');
 const overlayDir = join(import.meta.dirname, '..', 'android', 'app', 'src', 'main', 'java', 'com', 'shinuan', 'vslice', 'overlay');
@@ -23,6 +24,15 @@ describe('行為橋接原生接線（#325 PR-2c 批 6）', () => {
     const slot = readFileSync(join(overlayDir, 'OutingSlot.kt'), 'utf8');
     expect(Number(/SLOT_MS = ([\d_]+)L/.exec(slot)![1]!.replaceAll('_', ''))).toBe(HOME_DOOR_SLOT_MS);
     for (const reason of Object.keys(RETURN_REASONS)) expect(service).toContain(`pendingStopReason = "${reason}"`);
+  });
+
+  it('TC-DOOR-07 吃完再出門：事件名稱、60 秒與排程、取消的接線（#405）', () => {
+    expect(moduleSrc).toContain(`EVENT_OUT_AGAIN = "${OUT_AGAIN_EVENT}"`);
+    const slot = readFileSync(join(overlayDir, 'OutingSlot.kt'), 'utf8');
+    expect(Number(/OUT_AGAIN_DELAY_MS = ([\d_]+)L/.exec(slot)![1]!.replaceAll('_', ''))).toBe(60_000);
+    expect(moduleSrc).toContain('if (!running && reason == "self-feeding") outAgainHandler.postDelayed(outAgain, OutingSlot.OUT_AGAIN_DELAY_MS)');
+    // 新的放養狀態、Activity 銷毀、模組銷毀各取消一次。
+    expect(moduleSrc.match(/outAgainHandler\.removeCallbacks\(outAgain\)/g)).toHaveLength(3);
   });
 
   it('Service 以 send 接上 React 端，鎖屏期間不送也不收觸碰', () => {
@@ -228,5 +238,28 @@ describe('背景中出門（#370）', () => {
     expect(retry).toContain('FLAG_NOT_TOUCHABLE');
     expect(retry.match(/promise\.(resolve|reject)\(/g)).toHaveLength(3);
     expect(retry).toContain('mainHandler.postDelayed(remove, ANCHOR_KEEP_MS)');
+  });
+});
+
+describe('桌面狀態圖示（#405）', () => {
+  const cue = readFileSync(join(overlayDir, 'OverlayCueIcon.kt'), 'utf8');
+  const constant = (name: string): number => Number(new RegExp(`const val ${name} = (-?[\\d.]+)f`).exec(cue)![1]);
+
+  it('位置與大小與貓家首頁的提示圖一致', () => {
+    const cat = catRoomRect();
+    const at = cueRoomRect(true);
+    const k = cat.width / HOME_CAT.canvas;
+    expect(constant('CUE_LEFT')).toBeCloseTo((at.left - cat.left) / k, 0);
+    expect(constant('CUE_TOP')).toBeCloseTo((at.top - cat.top) / k, 0);
+    expect(constant('CUE_SIDE')).toBeCloseTo(at.width / k, 0);
+  });
+
+  it('不接收觸控、不擋下層點擊；收回、結束、關螢幕時移除', () => {
+    expect(cue).toContain('FLAG_NOT_TOUCHABLE');
+    expect(cue).toContain('FLAG_NOT_FOCUSABLE');
+    expect(cue).toContain('maximumObscuringOpacityForTouch');
+    expect(service).toMatch(/ACTION_SCREEN_OFF -> \{[\s\S]*?cueIcon\?\.hide\(\)\s+engine\?\.clearCue\(\)[\s\S]*?ACTION_USER_PRESENT/);
+    expect(/private fun goHomeByDrag\(\) \{[\s\S]*?\n {2}\}/.exec(service)![0]).toContain('cueIcon?.hide()');
+    expect(/override fun onDestroy\(\) \{[\s\S]*?\n {2}\}/.exec(service)![0]).toContain('cueIcon?.hide()');
   });
 });

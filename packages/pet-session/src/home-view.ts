@@ -39,12 +39,12 @@ export function isBallRolling(home: HomeState): boolean {
 
 /**
  * 房間裡的一點落在貓身上的哪個部位；貓走到碗前面時，點到貓就算摸貓。睡著或趴下時貓變矮，露出的地方不算（以實際輪廓判斷）。
- * 側走中以 `catOffset.side` 的動作與朝向取代畫面姿勢；小跳的外加高度（`lift`，貓圖邊長比例）一併扣回。
+ * 側走中以 `catOffset.side` 的動作與朝向取代畫面姿勢。
  */
 export function catRegionAt(point: { readonly x: number; readonly y: number }, catOffset: CatOffset, pose: TouchBodyPose): TouchRegion | null {
   const cat = catRoomRect();
   const x = point.x - cat.left - catOffset.x * HOME_ROOM_SIZE.width;
-  const y = point.y - cat.top - catOffset.y * (HOME_ROOM_VIEW.bottom - HOME_ROOM_VIEW.top) + catOffset.lift * cat.height;
+  const y = point.y - cat.top - catOffset.y * (HOME_ROOM_VIEW.bottom - HOME_ROOM_VIEW.top);
   const { side } = catOffset;
   const shown: TouchBodyPose = side
     ? { ...pose, coreAnimIndex: CORE_ANIM_INDEX_MAP.idle, localMotionIndex: side.localMotionIndex, facing: side.facing }

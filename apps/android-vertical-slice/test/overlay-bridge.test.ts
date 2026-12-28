@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   createOverlayController,
+  type OutingTrigger,
   type OverlayController,
   type OverlayDeps,
   type OverlayNative,
@@ -502,5 +503,126 @@ describe('放養通知內文（#380）', () => {
     expect(await t.ctrl.start(KITTEN)).toEqual({ ok: true });
     expect(t.startConfigs[0]).not.toHaveProperty('statusText');
     expect(() => t.ctrl.setStatusText('A')).not.toThrow();
+  });
+});
+
+describe('TC-DOOR-07 吃完再出門（#405）', () => {
+  /** 貓在外面後自己回家吃喝；`app.bg` 為 App 是否在背景。 */
+  const ate = async () => {
+    const t = setup();
+    const app = { bg: true, slot: 0, again: 0, go: true as boolean, during: async () => {} };
+    const attempt = (trigger: OutingTrigger, kitten: typeof KITTEN | null = KITTEN) =>
+      t.ctrl.tryOuting(trigger, kitten, {
+        inBackground: () => app.bg,
+        checkSlot: async () => (app.slot++, true),
+        checkAgain: async (permitted) => {
+          app.again++;
+          await app.during();
+          return permitted && app.bg && app.go;
+        },
+      });
+    const leave = (reason: string) => {
+      t.setStatus({ running: false, kittenId: null });
+      t.emit({ running: false, kittenId: 'k-1', reason });
+    };
+    await t.ctrl.start(KITTEN);
+    leave('self-feeding');
+    t.calls.length = 0;
+    return { ...t, app, attempt, leave };
+  };
+
+  it('等滿 60 秒才檢查並出門；等待期間不做一般時段判定', async () => {
+    const t = await ate();
+    expect(await t.attempt('background')).toBe(false);
+    expect(await t.attempt('slot')).toBe(false);
+    expect(t.app).toMatchObject({ slot: 0, again: 0 });
+    expect(await t.attempt('out_again')).toBe(true);
+    expect(t.app).toMatchObject({ slot: 0, again: 1 });
+    expect(t.ctrl.getState().phase).toBe('running');
+    expect(t.calls).not.toContain('background');
+  });
+
+  it('到時在前景：不出門，下次進入背景才檢查一次', async () => {
+    const t = await ate();
+    t.app.bg = false;
+    expect(await t.attempt('out_again')).toBe(false);
+    expect(t.app.again).toBe(0);
+    t.app.bg = true;
+    t.app.go = false;
+    expect(await t.attempt('background')).toBe(false);
+    expect(t.app).toMatchObject({ slot: 0, again: 1 });
+    expect(await t.attempt('background')).toBe(true);
+    expect(t.app).toMatchObject({ slot: 1, again: 1 });
+  });
+
+  it('檢查途中回到前景：留到下次進入背景', async () => {
+    const t = await ate();
+    t.app.during = async () => void (t.app.bg = false);
+    expect(await t.attempt('out_again')).toBe(false);
+    t.app.during = async () => {};
+    t.app.bg = true;
+    expect(await t.attempt('background')).toBe(true);
+    expect(t.app).toMatchObject({ slot: 0, again: 2 });
+  });
+
+  it('同時收到新時段與滿 60 秒：只檢查、只啟動一次', async () => {
+    const t = await ate();
+    expect(await Promise.all([t.attempt('out_again'), t.attempt('slot'), t.attempt('background')])).toEqual([true, false, false]);
+    expect(t.app).toMatchObject({ slot: 0, again: 1 });
+    expect(t.calls.filter((c) => c.startsWith('start:'))).toHaveLength(1);
+  });
+
+  it('沒有懸浮窗權限：留在家，不顯示提示', async () => {
+    const t = await ate();
+    t.setCanDraw(false);
+    expect(await t.attempt('out_again')).toBe(false);
+    expect(t.ctrl.getState()).toMatchObject({ phase: 'idle', permissionRequired: false, error: null });
+  });
+
+  it('系統拒絕啟動：留在家，不重試', async () => {
+    const t = await ate();
+    t.setStartError(new Error('FGS 啟動被拒'));
+    await expect(t.attempt('out_again')).rejects.toThrow('FGS 啟動被拒');
+    expect(t.ctrl.getState().phase).toBe('idle');
+    expect(await t.attempt('out_again')).toBe(false);
+    expect(t.app.again).toBe(1);
+  });
+
+  type Ate = Awaited<ReturnType<typeof ate>>;
+  it.each<[string, (t: Ate) => unknown]>([
+    ['玩家叫回', (t) => t.ctrl.stop()],
+    ['重置或換貓（停止放養）', (t) => t.ctrl.stopIfRunning()],
+    ['找不到貓', (t) => t.attempt('slot', null)],
+    ['已是別隻貓', (t) => t.attempt('out_again', { ...KITTEN, kittenId: 'k-2' })],
+    ['通知叫回', (t) => t.leave('notification-stop')],
+    ['拖進小房子', (t) => t.leave('drag-home')],
+    ['手動再放養後由系統停止', async (t) => {
+      await t.ctrl.start(KITTEN);
+      t.leave('system');
+    }],
+  ])('%s：取消等待', async (_label, cancel) => {
+    const t = await ate();
+    await cancel(t);
+    expect(await t.attempt('out_again')).toBe(false);
+    expect(t.app).toMatchObject({ slot: 0, again: 0 });
+  });
+
+  it('檢查途中重置：不出門', async () => {
+    const t = await ate();
+    let stopping: Promise<unknown> = Promise.resolve();
+    t.app.during = async () => void (stopping = t.ctrl.stopIfRunning());
+    expect(await t.attempt('out_again')).toBe(false);
+    await stopping;
+    expect(t.calls.filter((c) => c.startsWith('start:'))).toEqual([]);
+    expect(t.ctrl.getState().phase).toBe('idle');
+  });
+
+  it('再出門後又回家吃喝：重新等待', async () => {
+    const t = await ate();
+    expect(await t.attempt('out_again')).toBe(true);
+    t.leave('self-feeding');
+    expect(await t.attempt('background')).toBe(false);
+    expect(await t.attempt('out_again')).toBe(true);
+    expect(t.app).toMatchObject({ slot: 0, again: 2 });
   });
 });

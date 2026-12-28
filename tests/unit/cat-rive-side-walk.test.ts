@@ -81,18 +81,28 @@ describe('#292 側走 .riv 原始檔', () => {
     }
   });
 
-  it('小跳兩端高度為 0、最高 112；灰塵只在高度為 0 時出現，且不在上移節點內', () => {
+  it('四支動作都不離地；蹲伏以外不縮放、沒有灰塵；灰塵不在上移節點內（#405）', () => {
     for (const n of ACTIONS) {
       const k = keysOf(n);
-      const hop = k.get('side_hop.y') as Key[];
-      const dust = k.get('side_dust.opacity') as Key[];
-      const heights = Array.from({ length: duration(n) + 1 }, (_, f) => -at(hop, f));
-      expect(heights[0], n).toBeCloseTo(0, 6);
-      expect(heights.at(-1), n).toBeCloseTo(0, 6);
-      expect(Math.max(...heights), n).toBeCloseTo(/turn|return/.test(n) ? 112 : 0, 1);
-      heights.forEach((h, f) => { if (at(dust, f) > 0.01) expect(h, `${n} ${f}`).toBeLessThan(0.5); });
+      for (let f = 0; f <= duration(n); f++) {
+        expect(-at(k.get('side_hop.y') as Key[], f), `${n} ${f}`).toBeCloseTo(0, 6);
+        if (n.startsWith('side_crouch')) continue;
+        for (const p of ['side_hop.scaleX', 'side_hop.scaleY']) expect(at(k.get(p) as Key[], f), `${n} ${p} ${f}`).toBeCloseTo(1, 6);
+        expect(at(k.get('side_dust.opacity') as Key[], f), `${n} ${f}`).toBe(0);
+      }
     }
     expect(rig.indexOf('name="side_dust"')).toBeLessThan(rig.indexOf('name="side_hop"'));
+  });
+
+  it('轉身三張圖各占 9 格，在 0／9／18 格換圖（#405）', () => {
+    const POSES = ['turn_15', 'turn_34', 'turn_profile'];
+    for (const s of ['', '_short']) for (const [n, order] of [['side_turn', POSES], ['side_return', [...POSES].reverse()]] as const) {
+      const k = keysOf(`${n}${s}`);
+      for (let f = 0; f < 27; f++) {
+        const shown = POSES.filter((p) => at(k.get(`slot_side_pose_${p}.opacity`) as Key[], f) === 1);
+        expect(shown, `${n}${s} ${f}`).toEqual([order[Math.floor(f / 9)]]);
+      }
+    }
   });
 
   it('6～10 整隻與灰塵固定上移 14.5，對齊正面坐姿腳底；走路循環不另外改動（M-292-50）', () => {
@@ -117,7 +127,8 @@ describe('#292 側走 .riv 原始檔', () => {
       const head = keysOf(`side_turn${s}`).get('fh.x') as Key[];
       const xs = Array.from({ length: 6 }, (_, f) => at(head, f));
       for (let f = 1; f < 6; f++) expect(xs[f] as number, `${s} ${f}`).toBeGreaterThan(xs[f - 1] as number);
-      expect((xs[5] as number) - (xs[0] as number)).toBeGreaterThan(30);
+      // #405：第一張圖改占 9 格，整段頭部位移看第 8 格（單調仍看前 6 格）
+      expect(at(head, 8) - (xs[0] as number)).toBeGreaterThan(30);
     }
   });
 

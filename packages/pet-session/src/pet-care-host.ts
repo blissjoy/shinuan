@@ -95,12 +95,14 @@ export interface PetCareHost {
    * 回傳停止函式。
    */
   playIdle(onPose: (pose: HomePose) => void): () => void;
-  /** 首頁跳躍已結束，或沒辦法跳：結束 Game Core 的跳躍決策並立即詢問下一個動作。 */
-  finishJump(): void;
+  /** 首頁跳躍已結束，或沒辦法跳：結束 Game Core 的跳躍決策並立即詢問下一個動作。[afterDrag]：玩家拖曳放下後站穩，貓先站再走。 */
+  finishJump(afterDrag?: boolean): void;
   /** 「減少動態效果」改變時立即重新決定姿勢，走到一半也會停下。 */
   refreshPose(): void;
   /** 在背景時判定貓要不要自己出門；回 true 才由平台啟動放養。輪到時已回前景就不判定；任何失敗都回 false、不提示。 */
   checkOuting(kittenId: string, overlayPermitted: boolean): Promise<boolean>;
+  /** 自己回家吃喝後，在背景時判定能不能再出門；其餘同 `checkOuting`。 */
+  canGoOutAgain(kittenId: string, overlayPermitted: boolean): Promise<boolean>;
   /** 放養即將開始（平台啟動懸浮窗前等它完成）；之後的自己吃喝才算「該回家」。 */
   beginOuting(): Promise<void>;
   /** 放養中的貓已回家；以呼叫當下的時間記錄，不是目前這隻貓就忽略。 */
@@ -127,6 +129,8 @@ export function createPetCareHost(deps: PetCareHostDeps): PetCareHost {
   let openKittenId: string | null = null;
   /** 跳躍已結束但還沒讓 Game Core 知道；失敗時下次詢問再試。 */
   let jumpDone = false;
+  /** 剛被玩家放下、還沒讓 Game Core 知道的那隻貓；失敗時下次詢問再試。 */
+  let putDownIn: GameSession | null = null;
   /** 本頁最後讀寫的存檔原文；undefined 表示本頁尚未寫入成功，空字串表示開啟時已有存檔但未比對過。 */
   let knownText: string | undefined;
 
@@ -297,12 +301,12 @@ export function createPetCareHost(deps: PetCareHostDeps): PetCareHost {
     if (sess === null || !(await pullExternal(sess))) return null;
     return sess.getEngine().getState().pet.id === kittenId ? sess : null;
   };
-  const checkOuting = (kittenId: string, overlayPermitted: boolean): Promise<boolean> =>
+  const judgeOuting = (kittenId: string, judge: (sess: GameSession, sample: SaveClockSample) => Promise<boolean>): Promise<boolean> =>
     runSerial(async () => {
       const sess = await sessionOf(kittenId);
       const sample = await deps.sampleClock();
       if (sess === null || deps.appState.currentState !== 'background') return false;
-      const go = await sess.checkOuting(sample, overlayPermitted);
+      const go = await judge(sess, sample);
       if (sessions.getSession() !== sess) return false; // 判定途中已重置或換貓
       showSession(sess, sample);
       return go;
@@ -349,9 +353,11 @@ export function createPetCareHost(deps: PetCareHostDeps): PetCareHost {
       const able = deps.affordances?.() ?? NO_AFFORDANCES;
       const caps = reduced ? { ...able, canJump: false } : able;
       let r = await sess.advanceInMemory(sample, caps);
-      if (r.ok && sess.getEngine().getLastDecision().locomotion === 'jump' && (jumpDone || !caps.canJump)) {
-        r = await sess.finishJump(sample, caps);
+      const putDown = putDownIn === sess;
+      if (r.ok && (putDown || (sess.getEngine().getLastDecision().locomotion === 'jump' && (jumpDone || !caps.canJump)))) {
+        r = await sess.finishJump(sample, caps, putDown);
         if (r.ok) jumpsDone++;
+        if (r.ok && putDown) putDownIn = null;
       }
       if (!r.ok || sessions.getSession() !== sess) return null;
       jumpDone = false;
@@ -396,13 +402,15 @@ export function createPetCareHost(deps: PetCareHostDeps): PetCareHost {
         sub.remove();
       };
     },
-    finishJump: () => {
+    finishJump: (afterDrag = false) => {
       jumpDone = true;
+      if (afterDrag) putDownIn = sessions.getSession();
       idlePlayer?.pollNow();
     },
     refreshPose: () => idlePlayer?.pollNow(),
     resume: () => catchUp(true),
-    checkOuting,
+    checkOuting: (kittenId, overlayPermitted) => judgeOuting(kittenId, (sess, sample) => sess.checkOuting(sample, overlayPermitted)),
+    canGoOutAgain: (kittenId, overlayPermitted) => judgeOuting(kittenId, (sess, sample) => sess.canGoOutAgain(sample, overlayPermitted)),
     beginOuting: async () => sessions.getSession()?.beginOuting(),
     recordHomeReturn,
     syncCritical,

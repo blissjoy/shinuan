@@ -183,8 +183,26 @@ abstract class CopyHomeHouse extends DefaultTask {
     }
 }
 
+// #405：桌面狀態圖示沿用同一批場景素材
+abstract class CopyStatusIcons extends DefaultTask {
+    @InputFiles
+    abstract ConfigurableFileCollection getImages()
+
+    @OutputDirectory
+    abstract DirectoryProperty getOutputDir()
+
+    @TaskAction
+    void copy() {
+        images.files.each { new File(outputDir.get().asFile, it.name).bytes = it.bytes }
+    }
+}
+
 androidComponents {
     onVariants(selector().all()) { variant ->
+        def copyIcons = tasks.register("copy${variant.name.capitalize()}StatusIcons", CopyStatusIcons) {
+            images.from(fileTree(layout.projectDirectory.dir("../../../../assets/scene/status-icons")) { include "*.png" })
+        }
+        variant.sources.assets.addGeneratedSourceDirectory(copyIcons, { it.outputDir })
         def copyHouse = tasks.register("copy${variant.name.capitalize()}HomeHouse", CopyHomeHouse) {
             image.set(layout.projectDirectory.file("../../../../assets/scene/props/prop_home_house.png"))
         }

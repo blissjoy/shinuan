@@ -17,7 +17,8 @@ export type OverlayStimulus =
   | { readonly kind: 'touch'; readonly region: TouchRegionId }
   /** 保留不用：雙擊由 App 端依 `touch head` 判斷（D-263-61 P-4 B）。 */
   | { readonly kind: 'double_tap' }
-  | { readonly kind: 'landed'; readonly dropHeightRatio: number };
+  /** `afterDrag`：玩家拖曳放下的落地；其他落地不帶（PRD §8.B.1-C）。 */
+  | { readonly kind: 'landed'; readonly dropHeightRatio: number; readonly afterDrag?: boolean };
 
 export interface BehaviorRequest {
   readonly schemaVersion: typeof BRIDGE_SCHEMA_VERSION;
@@ -56,6 +57,8 @@ export interface BehaviorReply {
    * `after_action`：正在播放 Priority 90，到 `endsAt` 才離開。
    */
   readonly returnHome?: 'now' | 'after_action';
+  /** 圖示下次可能出現或消失的時間，懸浮窗到時重新詢問；缺少＝不用另外詢問。 */
+  readonly iconChangesAt?: number;
 }
 
 export type ParseRequestResult =
@@ -96,7 +99,10 @@ function parseStimulus(v: unknown): OverlayStimulus | null {
       return { kind: 'double_tap' };
     case 'landed': {
       const ratio = v['dropHeightRatio'];
-      return typeof ratio === 'number' && Number.isFinite(ratio) ? { kind: 'landed', dropHeightRatio: ratio } : null;
+      const afterDrag = v['afterDrag'];
+      if (typeof ratio !== 'number' || !Number.isFinite(ratio)) return null;
+      if (afterDrag === undefined) return { kind: 'landed', dropHeightRatio: ratio };
+      return typeof afterDrag === 'boolean' ? { kind: 'landed', dropHeightRatio: ratio, afterDrag } : null;
     }
     default:
       return null;

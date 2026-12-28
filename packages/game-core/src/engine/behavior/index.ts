@@ -4,4 +4,5 @@
 export * from './constants';
 export * from './errors';
 export * from './behavior-engine';
+export * from './mood-heart';
 export * from './view-model';
