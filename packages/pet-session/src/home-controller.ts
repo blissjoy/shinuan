@@ -133,6 +133,8 @@ export interface HomeController {
   endDrag(instant?: boolean, byPlayer?: boolean): void;
   /** 首頁是否顯示中；離開首頁時停止走動，位置保留，拖曳中則直接放下。 */
   setVisible(visible: boolean): void;
+  /** 取消跳躍途中選好、落地後才要玩的玩具（App 切到背景，#408）；其他動作不受影響。 */
+  cancelQueuedToy(): void;
   /** 貓目前的位置能不能走、能不能跳。 */
   affordances(): HomeAffordances;
   dispose(): void;
@@ -606,6 +608,9 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
         toyOnLanding = null;
       }
       motion?.setActive(value);
+    },
+    cancelQueuedToy() {
+      toyOnLanding = null;
     },
     affordances() {
       const now = motion?.affordances() ?? NO_AFFORDANCES;

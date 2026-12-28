@@ -72,7 +72,7 @@ describe('狀態列（#380）', () => {
     const page = readFileSync(join(app, 'src', 'App.tsx'), 'utf8');
     expect(page).toContain("const noTitleBar = screen === 'ADOPTED';");
     expect(page).toContain('{noTitleBar ? <h1 className="visually-hidden" data-testid="screen-title">{title}</h1> : <TopBar ');
-    expect(page).toMatch(/<\/DiagnosticsPanel>\s+\{noTitleBar && <PageActions \{\.\.\.pageActions\} \/>\}/);
+    expect(page).toMatch(/<\/DiagnosticsPanel>\s+\) : null\}\s+\{noTitleBar && <PageActions \{\.\.\.pageActions\} \/>\}/);
   });
 
   it('實際畫出的內容：收合只有積分文字，展開第一行是名字；長條與顏色依數值', () => {

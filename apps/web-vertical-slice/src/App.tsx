@@ -566,7 +566,7 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
   }
 
   const title = screen === 'CONFIRM_PAIRING' ? '拾起你我緣分' : SCREEN_TITLES[screen];
-  const pageActions = { dataSource: flow.dataSource, onReset: testToolsAllowed ? () => setConfirm('reset') : undefined, disabled: locked };
+  const pageActions = { dataSource: testToolsAllowed ? flow.dataSource : null, onReset: testToolsAllowed ? () => setConfirm('reset') : undefined, disabled: locked };
   // 首頁不顯示標題列，狀態列在最上方（#380）；頁面名稱仍給螢幕報讀。
   const noTitleBar = screen === 'ADOPTED';
   return (
@@ -612,33 +612,36 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
           {body}
         </fieldset>
       </main>
-      <DiagnosticsPanel
-        flow={flow}
-        seeds={FIXTURE_SEED_OPTIONS}
-        selectedSeed={seed}
-        seedEditable={flow.step === 'SELECT_PARENTS' || flow.step === 'CONFIRM_PAIRING'}
-        onSeedChange={setSeed}
-      >
-        {testToolsAllowed && flow.session !== undefined ? (
-          <fieldset disabled={locked} style={BUSY_FIELDSET_STYLE}>
-            <TestToolsSection
-              testMode={testMode}
-              confirmingClear={confirm === 'clear'}
-              onToggleTestMode={() => act({ type: 'SET_TEST_MODE', enabled: !testMode })}
-              onAskClear={() => setConfirm('clear')}
-              onCancelClear={() => setConfirm(null)}
-              onConfirmClear={() => {
-                setConfirm(null);
-                void run([{ type: 'CLEAR_BREEDING_RECORD' }], () => {
-                  setPicking(null);
-                  setName('');
-                  releaseComposeCaches();
-                });
-              }}
-            />
-          </fieldset>
-        ) : null}
-      </DiagnosticsPanel>
+      {/* #408：診斷面板只在測試工具旗標開啟時顯示（正式建置不渲染）。 */}
+      {testToolsAllowed ? (
+        <DiagnosticsPanel
+          flow={flow}
+          seeds={FIXTURE_SEED_OPTIONS}
+          selectedSeed={seed}
+          seedEditable={flow.step === 'SELECT_PARENTS' || flow.step === 'CONFIRM_PAIRING'}
+          onSeedChange={setSeed}
+        >
+          {flow.session !== undefined ? (
+            <fieldset disabled={locked} style={BUSY_FIELDSET_STYLE}>
+              <TestToolsSection
+                testMode={testMode}
+                confirmingClear={confirm === 'clear'}
+                onToggleTestMode={() => act({ type: 'SET_TEST_MODE', enabled: !testMode })}
+                onAskClear={() => setConfirm('clear')}
+                onCancelClear={() => setConfirm(null)}
+                onConfirmClear={() => {
+                  setConfirm(null);
+                  void run([{ type: 'CLEAR_BREEDING_RECORD' }], () => {
+                    setPicking(null);
+                    setName('');
+                    releaseComposeCaches();
+                  });
+                }}
+              />
+            </fieldset>
+          ) : null}
+        </DiagnosticsPanel>
+      ) : null}
       {noTitleBar && <PageActions {...pageActions} />}
       {adoptedCard && <AdoptedCard catSettled={catSettled} onDone={() => setAdoptedCard(false)} />}
       {confirm === 'reset' && !locked ? (

@@ -17,6 +17,10 @@ test.describe('正式建置', () => {
     await expect(page.getByTestId('screen-adopt-hub')).toBeVisible();
     await expect(page.getByTestId('test-tools')).toHaveCount(0);
     await expect(page.getByTestId('test-mode-banner')).toHaveCount(0);
+    // #408：診斷面板與資料來源標籤也不渲染
+    await expect(page.getByTestId('diag-panel')).toHaveCount(0);
+    await expect(page.getByTestId('data-source-badge')).toHaveCount(0);
+    await expect(page.locator('body')).not.toContainText(/診斷面板|資料來源|CORE-SIM/);
     expect((await vs(page, (api) => api.getBootInfo()!.testToolsAllowed))).toBe(false);
     watch.assertClean();
   });
