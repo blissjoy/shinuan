@@ -24954,8 +24954,8 @@
         }
       }
     },
-    "rive:shinuan_cat_core_eb98aae3c7f4": {
-      "outputSha256": "eb98aae3c7f45fa3762f4d7c91c6e0915469b715d77a9800ae518d29a1707d7f",
+    "rive:shinuan_cat_core_906e65d23694": {
+      "outputSha256": "906e65d23694c4c83447d7f12cd2428991f48e7b7779f2c60e7d3f51c48db4d1",
       "fields": {
         "source.prompt": {
           "state": "na",
@@ -24981,11 +24981,28 @@
               "statedBy": "PO"
             }
           ]
-        }
+        },
+        "approvals.po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-28",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-08-265",
+                "decision": "D3"
+              }
+            ],
+            "boundSha256": "906e65d23694c4c83447d7f12cd2428991f48e7b7779f2c60e7d3f51c48db4d1",
+            "assetVersion": 1,
+            "note": "PO 裁定 D-265-03（清冊決策欄記為 D3）：垂尾修正依 preview-tail-final.png 採用；其餘動畫沿用前版"
+          }
+        ]
       }
     },
     "rive:shinuan_cat_core": {
-      "outputSha256": "eb98aae3c7f45fa3762f4d7c91c6e0915469b715d77a9800ae518d29a1707d7f",
+      "outputSha256": "906e65d23694c4c83447d7f12cd2428991f48e7b7779f2c60e7d3f51c48db4d1",
       "fields": {
         "source.prompt": {
           "state": "na",
@@ -25011,7 +25028,24 @@
               "statedBy": "PO"
             }
           ]
-        }
+        },
+        "approvals.po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-28",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-08-265",
+                "decision": "D3"
+              }
+            ],
+            "boundSha256": "906e65d23694c4c83447d7f12cd2428991f48e7b7779f2c60e7d3f51c48db4d1",
+            "assetVersion": 2,
+            "note": "PO 裁定 D-265-03（清冊決策欄記為 D3）：垂尾修正依 preview-tail-final.png 採用；其餘動畫沿用前版"
+          }
+        ]
       }
     }
   }

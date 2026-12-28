@@ -123,7 +123,7 @@ for (const e of assets) {
   if (!changed && old.version === 1) continue;
   e.version = changed ? old.version + 1 : old.version;
   e.history = changed ? [...(Array.isArray(old.history) ? old.history : []), { version: old.version, sha256: old.output.sha256, ...REBUILD }] : old.history;
-  e.approvals.po = changed ? unknown('母片換版後重建（#265），PO 尚未逐檔目視側面成品') : old.approvals.po;
+  e.approvals.po = changed ? unknown('母片換版後重建，PO 尚未目視側面成品') : old.approvals.po;
 }
 
 const out = {

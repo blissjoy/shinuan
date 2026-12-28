@@ -29364,10 +29364,23 @@
           "state": "unknown",
           "reason": "本次入庫尚無獨立 QA 紀錄"
         },
-        "po": {
-          "state": "unknown",
-          "reason": "母片換版後重建（#265），PO 尚未逐檔目視側面成品"
-        }
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-28",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-08-265",
+                "decision": "D3"
+              }
+            ],
+            "boundSha256": "ba2635e316020ea3eaeae26bebb26904d5980166b7119e4e27fa00f9ca263b09",
+            "assetVersion": 2,
+            "note": "PO 裁定 D-265-03（清冊決策欄記為 D3）：目視側面走路對照圖後採用"
+          }
+        ]
       },
       "history": [
         {
@@ -30390,10 +30403,23 @@
           "state": "unknown",
           "reason": "本次入庫尚無獨立 QA 紀錄"
         },
-        "po": {
-          "state": "unknown",
-          "reason": "母片換版後重建（#265），PO 尚未逐檔目視側面成品"
-        }
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-28",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-08-265",
+                "decision": "D3"
+              }
+            ],
+            "boundSha256": "94efbedf6756bd2c15c86476c96be56ddfe66a5de99a4bdde812b8095f93743b",
+            "assetVersion": 2,
+            "note": "PO 裁定 D-265-03（清冊決策欄記為 D3）：目視側面走路對照圖後採用"
+          }
+        ]
       },
       "history": [
         {
@@ -31486,10 +31512,23 @@
           "state": "unknown",
           "reason": "本次入庫尚無獨立 QA 紀錄"
         },
-        "po": {
-          "state": "unknown",
-          "reason": "母片換版後重建（#265），PO 尚未逐檔目視側面成品"
-        }
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-28",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-08-265",
+                "decision": "D3"
+              }
+            ],
+            "boundSha256": "7e56b06d078e29de92af20eb4ef278d9eebc8e7ff516fb28de0ff66ac6a5ca92",
+            "assetVersion": 2,
+            "note": "PO 裁定 D-265-03（清冊決策欄記為 D3）：目視側面走路對照圖後採用"
+          }
+        ]
       },
       "history": [
         {
@@ -32897,10 +32936,23 @@
           "state": "unknown",
           "reason": "本次入庫尚無獨立 QA 紀錄"
         },
-        "po": {
-          "state": "unknown",
-          "reason": "母片換版後重建（#265），PO 尚未逐檔目視側面成品"
-        }
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-28",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-08-265",
+                "decision": "D3"
+              }
+            ],
+            "boundSha256": "a7361bebb66719a791494e91f6a4f266245e82db63b298228317afa80b819c87",
+            "assetVersion": 2,
+            "note": "PO 裁定 D-265-03（清冊決策欄記為 D3）：目視側面走路對照圖後採用"
+          }
+        ]
       },
       "history": [
         {
@@ -34483,10 +34535,23 @@
           "state": "unknown",
           "reason": "本次入庫尚無獨立 QA 紀錄"
         },
-        "po": {
-          "state": "unknown",
-          "reason": "母片換版後重建（#265），PO 尚未逐檔目視側面成品"
-        }
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-28",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-08-265",
+                "decision": "D3"
+              }
+            ],
+            "boundSha256": "796e515c563e574761fd443e28beeda4be9650fd120af29f1b2fe8349ddaf5e8",
+            "assetVersion": 2,
+            "note": "PO 裁定 D-265-03（清冊決策欄記為 D3）：目視側面走路對照圖後採用"
+          }
+        ]
       },
       "history": [
         {
@@ -36149,10 +36214,23 @@
           "state": "unknown",
           "reason": "本次入庫尚無獨立 QA 紀錄"
         },
-        "po": {
-          "state": "unknown",
-          "reason": "母片換版後重建（#265），PO 尚未逐檔目視側面成品"
-        }
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-28",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-08-265",
+                "decision": "D3"
+              }
+            ],
+            "boundSha256": "d9ade041139489de4e2a4d6284c293a78c41884676fa327178c447f8de8b513a",
+            "assetVersion": 2,
+            "note": "PO 裁定 D-265-03（清冊決策欄記為 D3）：目視側面走路對照圖後採用"
+          }
+        ]
       },
       "history": [
         {
