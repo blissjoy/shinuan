@@ -44,7 +44,7 @@ function rig() {
   const locals: number[] = [];
   const cores: number[] = [];
   const position = createCatPosition();
-  const onLanded = vi.fn();
+  const onLanded = vi.fn<(afterDrag: boolean) => void>();
   const interact = vi.fn<() => Promise<{ ok: true; hiss: boolean }>>(async () => ({ ok: true, hiss: false }));
   const ctrl = createHomeController({
     apply: async (i) => cores.push(i),
@@ -98,6 +98,62 @@ describe('拖曳與落下', () => {
     expect(r.position.get().airborne).toBe(false);
     expect(r.onLanded).toHaveBeenCalledTimes(1);
     expect(r.pending()).toBe(false);
+  });
+
+  describe('著地回報是不是玩家放下的', () => {
+    const lifted = (reduced = false) => {
+      const r = rig();
+      const target = homeDragTarget(() => r.ctrl, () => reduced);
+      target.startDrag();
+      r.dragTo(384, 700);
+      return { ...r, target };
+    };
+
+    it.each([['落下後站穩', false], ['減少動態直接站穩', true]])('玩家放手：%s才回報，且只帶一次', async (_name, reduced) => {
+      const r = lifted(reduced);
+      r.target.endDrag();
+      expect(r.onLanded).toHaveBeenCalledTimes(reduced ? 1 : 0);
+      await r.run(3000);
+      expect(r.onLanded.mock.calls).toEqual([[true]]);
+      r.ctrl.setBasePose(pose('jump'));
+      await r.run(5000);
+      expect(r.onLanded.mock.calls).toEqual([[true], [false]]);
+    });
+
+    it.each([
+      ['拖曳中切到背景', false, 'background'],
+      ['落下中切到背景', true, 'background'],
+      ['拖曳中離開首頁', false, 'leave'],
+      ['落下中離開首頁', true, 'leave'],
+    ] as const)('%s：不算玩家放下', async (_name, released, how) => {
+      const r = lifted();
+      if (released) {
+        r.target.endDrag();
+        await r.run(64);
+      }
+      if (how === 'background') r.target.endDrag(true);
+      else r.ctrl.setVisible(false);
+      expect(r.onLanded.mock.calls).toEqual([[false]]);
+    });
+
+    it('落下中再被抓起、之後切到背景：前一次放手不算', async () => {
+      const r = lifted();
+      r.target.endDrag();
+      await r.run(64);
+      r.target.startDrag();
+      r.target.endDrag(true);
+      expect(r.onLanded.mock.calls.every(([afterDrag]) => afterDrag === false)).toBe(true);
+    });
+
+    it('輪到跳躍但現在不能跳：不算玩家放下', async () => {
+      const r = rig();
+      r.ctrl.setVisible(false);
+      await r.ctrl.pet('head');
+      r.ctrl.setBasePose(pose('jump'));
+      for (const fn of r.timers) fn();
+      await flush();
+      expect(r.onLanded.mock.calls.every(([afterDrag]) => afterDrag === false)).toBe(true);
+    });
   });
 
   it('從下往上穿過家具不會被擋住；落下過程逐格往下，中途不越過落點', async () => {
@@ -427,14 +483,15 @@ describe('homeDragTarget（兩端畫面共用的控制器入口）', () => {
     expect(current.dragBy).toHaveBeenCalledWith(3, 4);
   });
 
-  it('減少動態時放手直接落定，否則播落下', () => {
+  it('減少動態時放手直接落定，否則播落下；指定立即放下的不算玩家放手', () => {
     const home = spy();
     let reduced = false;
     const target = homeDragTarget(() => home as unknown as HomeController, () => reduced);
     target.endDrag();
     reduced = true;
     target.endDrag();
-    expect(home.endDrag.mock.calls).toEqual([[false], [true]]);
+    target.endDrag(true);
+    expect(home.endDrag.mock.calls).toEqual([[false, true], [true, true], [true, false]]);
   });
 });
 

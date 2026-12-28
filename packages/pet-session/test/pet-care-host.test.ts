@@ -1,6 +1,6 @@
 /** #338：手機與網頁共用養成流程（建立、結算、補算、兩分頁、清除還原、危急旗標、沒互動姿勢）。開發自測不等於獨立 QA 驗收。 */
 import type { KittenView } from '@shinuan/adoption-flow';
-import { HOME_DOOR_SLOT_MS, createInitialDailyLimits, homeDoorSlot, requestDailyLitter, rollOuting } from '@shinuan/game-core';
+import { HOME_DOOR_SLOT_MS, createInitialDailyLimits, homeDoorSlot, moodHeartSlot, requestDailyLitter, rollMoodHeart, rollOuting } from '@shinuan/game-core';
 import { describe, expect, it, vi } from 'vitest';
 import { BUILT_IN_DEFAULT_CONFIG } from '../../config-loader/src/defaults';
 import { BUILT_IN_DEFAULT_PRESET_PARENTS } from '../../config-loader/src/defaults-preset-parents';
@@ -14,6 +14,7 @@ import {
   createSessionHost,
   createSessionLifecycle,
   loadAdoptedSave,
+  readSnapshot,
   serializeAdopted,
   serializeAdoptedV2,
   type AdoptedGameState,
@@ -483,6 +484,81 @@ describe('貓碗與連續照顧', () => {
     await p.host.interact('eat');
     expect(p.seen.care!.bowls.food.itemId).toBe('free_basic_kibble');
     expect(p.host.needsBowlConfirm('food', 'empty')).toBe(false);
+  });
+});
+
+describe('拖曳放下與心情愛心', () => {
+  const ABLE = { canWalk: true, canJump: true, onPlatform: true };
+  const boot = async (patch: (s: AdoptedGameState) => AdoptedGameState = (s) => s) => {
+    const p = page(new Map([[ADOPTED_STORAGE_KEY, saved(catA, stateOf(catA, patch))]]), { affordances: () => ABLE });
+    await p.boot();
+    const stop = p.host.playIdle((pose) => p.seen.poses.push(pose));
+    await settle();
+    return { p, stop, last: () => p.seen.poses.at(-1)! };
+  };
+  const step = async (p: ReturnType<typeof page>, ms: number) => {
+    p.io.now += ms;
+    await p.fireTimers();
+  };
+
+  it('放下站穩後先站 1.5 秒再走，不寫存檔也不生氣；之後不再重複', async () => {
+    const { p, stop, last } = await boot();
+    const { sets } = p.io;
+    p.host.finishJump(true);
+    await settle();
+    const engine = p.sessions.getSession()!.getEngine();
+    expect(last()).toMatchObject({ motion: 'hold', isSleeping: false });
+    expect(engine.getBehaviorState().activeCategory).toBe('IDLE_AND_PATROL');
+    await step(p, 1400);
+    expect(last().motion).toBe('hold');
+    await step(p, 100);
+    expect(last().motion).toBe('walk');
+    await step(p, 3900);
+    expect(last().motion).toBe('walk');
+    expect(p.io.sets).toBe(sets);
+    stop();
+  });
+
+  it('只有玩家放下才帶 afterDrag；推進失敗時下次詢問再送一次', async () => {
+    const { p, stop } = await boot();
+    const sess = p.sessions.getSession()!;
+    const landed = vi.spyOn(sess, 'finishJump');
+    p.host.finishJump();
+    await settle();
+    expect(landed.mock.calls.some((c) => c[2] === true)).toBe(false);
+    landed.mockClear();
+    landed.mockResolvedValueOnce({ ok: false, kind: 'ENGINE_ERROR' } as unknown as Awaited<ReturnType<typeof sess.finishJump>>);
+    p.host.finishJump(true);
+    await settle();
+    await step(p, 10);
+    await step(p, 10);
+    expect(landed.mock.calls.map((c) => c[2])).toEqual([true, true]);
+    stop();
+  });
+
+  it('心情好時，抽中的 30 秒段開頭顯示愛心 2 秒；決策與動作不變', async () => {
+    const seed = stateOf(catA).pet.genetics.seed;
+    let slot = moodHeartSlot(T0) + 1;
+    while (!rollMoodHeart(seed, slot)) slot++;
+    const at = slot * 30_000;
+    const run = async (mood: number) => {
+      const { p, stop } = await boot((s) => ({ ...s, pet: { ...s.pet, needs: { hunger: 100, hydration: 100, mood }, health: 100 } }));
+      p.io.now = at - 1000;
+      p.host.finishJump(true); // 先站再走，這段期間決策本身沒有圖示
+      await settle();
+      const sess = p.sessions.getSession()!;
+      const read = (now: number) => {
+        const s = readSnapshot(sess, now);
+        return [s.decision.iconIds, s.iconChangesAt] as const;
+      };
+      const before = sess.getEngine().getLastDecision();
+      const result = { category: sess.getEngine().getBehaviorState().activeCategory, reads: [at - 1, at, at + 1999, at + 2000].map(read) };
+      expect(sess.getEngine().getLastDecision()).toEqual(before);
+      stop();
+      return result;
+    };
+    expect(await run(100)).toEqual({ category: 'IDLE_AND_PATROL', reads: [[[], at], [['heart'], at + 2000], [['heart'], at + 2000], [[], at + 30_000]] });
+    expect((await run(60)).reads.flatMap(([icons]) => icons)).toEqual([]);
   });
 });
 

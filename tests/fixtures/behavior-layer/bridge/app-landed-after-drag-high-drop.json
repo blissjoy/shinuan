@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 1,
+  "layer": "BRIDGE",
+  "side": "app",
+  "name": "app-landed-after-drag-high-drop",
+  "source": "PRD v2.1.39 草稿 §8.B.1-C 第 3 點、TC-PUT-02（#405）。高處放下先照 Priority 90 生氣 4,000 ms，結束後才站、走。",
+  "initial": {
+    "savedGameState": {
+      "ref": "adopted-default"
+    },
+    "clock": {
+      "wallMs": 1796097600000,
+      "timezoneOffsetMinutes": 480
+    },
+    "seed": "bridge"
+  },
+  "steps": [
+    {
+      "atUptimeMs": 1000,
+      "request": {
+        "schemaVersion": 1,
+        "sessionId": "overlay:1796097600000",
+        "seq": 1,
+        "nowMs": 1796097601000,
+        "timezoneOffsetMinutes": 480,
+        "reason": "landed",
+        "stimuli": [
+          {
+            "kind": "landed",
+            "dropHeightRatio": 0.6,
+            "afterDrag": true
+          }
+        ],
+        "motion": {
+          "phase": "grounded",
+          "platformId": null
+        },
+        "affordances": {
+          "canWalk": true,
+          "canJump": false,
+          "onPlatform": true
+        }
+      },
+      "expect": {
+        "replyFields": {
+          "decision": {
+            "animationId": "turn_back_angry"
+          },
+          "motionIntent": "hold",
+          "startedAt": 1796097601000,
+          "endsAt": 1796097605000
+        }
+      }
+    },
+    {
+      "atUptimeMs": 5000,
+      "request": {
+        "schemaVersion": 1,
+        "sessionId": "overlay:1796097600000",
+        "seq": 2,
+        "nowMs": 1796097605000,
+        "timezoneOffsetMinutes": 480,
+        "reason": "anim_end",
+        "stimuli": [],
+        "motion": {
+          "phase": "grounded",
+          "platformId": null
+        },
+        "affordances": {
+          "canWalk": true,
+          "canJump": false,
+          "onPlatform": true
+        }
+      },
+      "expect": {
+        "replyFields": {
+          "decision": {
+            "animationId": "idle"
+          },
+          "motionIntent": "hold",
+          "startedAt": 1796097605000,
+          "endsAt": 1796097606500
+        }
+      }
+    },
+    {
+      "atUptimeMs": 6500,
+      "request": {
+        "schemaVersion": 1,
+        "sessionId": "overlay:1796097600000",
+        "seq": 3,
+        "nowMs": 1796097606500,
+        "timezoneOffsetMinutes": 480,
+        "reason": "anim_end",
+        "stimuli": [],
+        "motion": {
+          "phase": "grounded",
+          "platformId": null
+        },
+        "affordances": {
+          "canWalk": true,
+          "canJump": false,
+          "onPlatform": true
+        }
+      },
+      "expect": {
+        "replyFields": {
+          "decision": {
+            "animationId": "walk"
+          },
+          "motionIntent": "walk",
+          "startedAt": 1796097606500
+        }
+      }
+    }
+  ]
+}

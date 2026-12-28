@@ -3,7 +3,7 @@
  * 平台端照寫，不自行推導；危急與睡眠只讀 `display` 的旗標。
  */
 import { deriveExpressionIndices, mapViewModelToRiveInputs } from '@shinuan/cat-rive-bridge';
-import type { GameEngine } from '@shinuan/game-core';
+import { BEHAVIOR_CONSTANTS, isMoodHeartVisible, moodHeartSlot, type GameEngine } from '@shinuan/game-core';
 import { mapBehaviorToIntent } from '@shinuan/motion-physics/orchestration';
 import type { GameSession } from './game-session';
 
@@ -31,6 +31,20 @@ export interface BehaviorSnapshot {
   readonly startedAt: number;
   readonly endsAt: number | null;
   readonly motionIntent: ReturnType<typeof mapBehaviorToIntent>['kind'];
+  /** 愛心圖示下一次可能出現或消失的時間，到時要重新詢問；沒有為 null。 */
+  readonly iconChangesAt?: number | null;
+}
+
+/** 待機時疊加的心情愛心（PRD §8.B.1）；只加圖示，不改決策。 */
+function readHeart(session: GameSession, now: number): { readonly visible: boolean; readonly changesAt: number | null } {
+  const engine = session.getEngine();
+  const { behavior } = engine.getViewModel();
+  if (engine.getBehaviorState().activeCategory !== 'IDLE_AND_PATROL' || behavior.iconIds.length > 0) return { visible: false, changesAt: null };
+  const { pet } = engine.getState();
+  const visible = isMoodHeartVisible({ pet, category: 'IDLE_AND_PATROL', decision: behavior, now, timezoneOffsetMinutes: session.getTimezoneOffsetMinutes() });
+  const { MOOD_HEART_SLOT_MS, MOOD_HEART_DURATION_MS } = BEHAVIOR_CONSTANTS;
+  const slotStart = moodHeartSlot(now) * MOOD_HEART_SLOT_MS;
+  return { visible, changesAt: slotStart + (visible ? MOOD_HEART_DURATION_MS : MOOD_HEART_SLOT_MS) };
 }
 
 /** 讀取 session 目前的決策；不推進時間。 */
@@ -38,11 +52,12 @@ export function readSnapshot(session: GameSession, now: number): BehaviorSnapsho
   const engine = session.getEngine();
   const { behavior, display } = engine.getViewModel();
   const runtime = engine.getBehaviorState();
+  const heart = readHeart(session, now);
   return {
     decision: {
       animationId: behavior.animationId,
       tailState: behavior.tailState,
-      iconIds: behavior.iconIds,
+      iconIds: heart.visible ? ['heart'] : behavior.iconIds,
       soundId: behavior.soundId,
       durationMs: behavior.durationMs,
     },
@@ -53,6 +68,7 @@ export function readSnapshot(session: GameSession, now: number): BehaviorSnapsho
       animationId: behavior.animationId,
       locomotion: engine.getLastDecision().locomotion,
     }).kind,
+    iconChangesAt: heart.changesAt,
   };
 }
 

@@ -47,6 +47,8 @@ internal class Sent(json: String) {
   val canJump = MiniJson.obj(root["affordances"])["canJump"] as Boolean
   val touches get() = stimuli.filter { it["kind"] == "touch" }.map { it["region"] as String }
   val drops get() = stimuli.filter { it["kind"] == "landed" }.map { it["dropHeightRatio"] as Double }
+  /** 每次落地的 `afterDrag`；沒有此欄為 null。 */
+  val afterDrags get() = stimuli.filter { it["kind"] == "landed" }.map { it["afterDrag"] }
 }
 
 /** 假 App 端：以真的 [BehaviorBridgeClient] 收送，回覆排隊到下一次 [deliver] 才送達（同正式的非同步行為）。 */
@@ -117,6 +119,7 @@ internal class FakeBridge {
 
   val touches get() = sent.flatMap { it.touches }
   val drops get() = sent.flatMap { it.drops }
+  val afterDrags get() = sent.flatMap { it.afterDrags }
 
   companion object {
     val IDLE = Answer("idle", 1)
@@ -703,6 +706,78 @@ class DesktopBehaviorEngineBridgeTest {
     assertNotEquals(BehaviorState.JUMP_AIR, rotated.e.state)
     rotated.app.until(rotated.e) { rotated.app.drops.size == 2 }
     assertEquals(0.0, rotated.app.drops.last(), 0.0)
+  }
+
+  // ---- 拖曳放下（#405） ----
+
+  @Test fun onlyDragReleaseLandingCarriesAfterDrag() {
+    val r = Rig().also { it.e.setPlatforms(shelfAndDock) }.grounded(1000f)
+    fun nextLanding(act: () -> Unit): Any? {
+      val before = r.app.drops.size
+      act()
+      r.app.until(r.e) { r.app.drops.size > before }
+      val flag = r.app.afterDrags[before]
+      r.app.until(r.e) { r.e.state == BehaviorState.IDLE }
+      return flag
+    }
+    fun dropAt(footY: Float) {
+      r.e.onDragStart()
+      r.e.onDragMove(540f, footY)
+      r.e.onDragEnd()
+    }
+    assertEquals("啟動落下", listOf<Any?>(null), r.app.afterDrags)
+    assertEquals("落下後著地", true, nextLanding { dropAt(1000f) })
+    assertEquals("平台消失", null, nextLanding { r.e.setPlatforms(dockOnly) })
+    assertEquals("放開即著地", true, nextLanding { dropAt(2400f) })
+    assertEquals("錯誤復原", null, nextLanding { r.e.recoverAfterError() })
+    assertEquals("再次放下", true, nextLanding { dropAt(1200f) })
+    r.e.setPlatforms(PerchGrid.createPlatforms(PerchPreset.DEFAULT))
+    r.app.run(r.e, 2f) // 換平台若造成落下，先落定
+    assertEquals(
+      "跳躍落地", null,
+      nextLanding {
+        r.app.answer = FakeBridge.JUMP
+        r.app.until(r.e) { r.e.state == BehaviorState.JUMP_AIR }
+        r.app.answer = FakeBridge.IDLE
+      },
+    )
+  }
+
+  @Test fun rotationLandingDoesNotCarryAfterDrag() {
+    val r = Rig().also { it.e.setPlatforms(shelfAndDock) }.grounded(1000f)
+    r.app.answer = FakeBridge.JUMP
+    r.e.setPlatforms(shelfAndDock + PerchPlatform("tile", PerchKind.APP_TILE, 0.1f, 0.9f, 0.4f))
+    r.app.until(r.e) { r.e.state == BehaviorState.JUMP_AIR }
+    r.e.setScreen(2400f, 1080f, 340f)
+    r.app.until(r.e) { r.app.drops.size == 2 }
+    assertEquals(listOf<Any?>(null, null), r.app.afterDrags)
+  }
+
+  /** App 回覆站 1.5 秒再走 4 秒：站立期間不移動，時間到才走。 */
+  @Test fun standsThenWalksAfterPutDown() {
+    val r = Rig().grounded()
+    var landedAt = 0L
+    r.app.responder = { s ->
+      if (s.afterDrags == listOf<Any?>(true)) landedAt = r.app.wall
+      when {
+        landedAt == 0L -> FakeBridge.SLEEP
+        r.app.wall < landedAt + 1_500L -> Answer("idle", landedAt, endsAt = landedAt + 1_500L)
+        else -> FakeBridge.WALK.copy(startedAt = landedAt + 1_500L, endsAt = landedAt + 5_500L)
+      }
+    }
+    r.e.onDragStart()
+    r.e.onDragMove(540f, 2000f)
+    r.e.onDragEnd()
+    r.app.until(r.e) { landedAt != 0L }
+    val x = r.e.centerX
+    while (r.app.wall < landedAt + 1_450L) {
+      r.app.tick(r.e)
+      assertNotEquals(BehaviorState.WALK, r.e.state)
+      assertEquals(x, r.e.centerX, 0f)
+    }
+    r.app.until(r.e, maxSec = 0.5f) { r.e.state == BehaviorState.WALK }
+    r.app.run(r.e, 2f)
+    assertNotEquals(x, r.e.centerX)
   }
 
   // ---- 觸碰（11.5） ----

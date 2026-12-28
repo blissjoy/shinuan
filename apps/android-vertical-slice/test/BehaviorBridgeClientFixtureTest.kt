@@ -40,7 +40,7 @@ class BehaviorBridgeClientFixtureTest {
     val o = MiniJson.obj(v)
     return when (val kind = o["kind"] as String) {
       "touch" -> BridgeStimulus.Touch(TouchRegion.valueOf((o["region"] as String).uppercase()))
-      "landed" -> BridgeStimulus.Landed(o["dropHeightRatio"] as Double)
+      "landed" -> BridgeStimulus.Landed(o["dropHeightRatio"] as Double, o["afterDrag"] == true)
       else -> throw IllegalArgumentException("未知刺激：$kind")
     }
   }
@@ -274,5 +274,13 @@ class BehaviorBridgeClientFixtureTest {
     val o = MiniJson.obj(MiniJson.parse(h.sent.single()))
     assertEquals(mapOf("phase" to "landing_squash", "platformId" to "p\"1\\\n"), o["motion"])
     assertEquals(listOf(mapOf("kind" to "landed", "dropHeightRatio" to 0.25)), o["stimuli"])
+  }
+
+  @Test
+  fun landedAfterDragSerializes() {
+    val h = harness()
+    h.ask(BridgeRequestReason.LANDED, listOf(BridgeStimulus.Landed(0.25, afterDrag = true)))
+    val o = MiniJson.obj(MiniJson.parse(h.sent.single()))
+    assertEquals(listOf(mapOf("kind" to "landed", "dropHeightRatio" to 0.25, "afterDrag" to true)), o["stimuli"])
   }
 }

@@ -20,7 +20,8 @@ internal enum class BridgeRequestReason {
 
 internal sealed class BridgeStimulus {
   data class Touch(val region: TouchRegion) : BridgeStimulus()
-  data class Landed(val dropHeightRatio: Double) : BridgeStimulus()
+  /** [afterDrag]：玩家拖曳放下的落地；為 false 時不輸出該欄位（#405）。 */
+  data class Landed(val dropHeightRatio: Double, val afterDrag: Boolean = false) : BridgeStimulus()
 }
 
 internal data class BridgeMotion(val phase: MotionPhase, val platformId: String?)
@@ -43,7 +44,8 @@ internal data class BridgeRequest(
         is BridgeStimulus.Touch -> """{"kind":"touch","region":${quote(it.region.name.lowercase(Locale.ROOT))}}"""
         is BridgeStimulus.Landed -> {
           val ratio = if (it.dropHeightRatio.isNaN() || it.dropHeightRatio.isInfinite()) 0.0 else it.dropHeightRatio
-          """{"kind":"landed","dropHeightRatio":$ratio}"""
+          val afterDrag = if (it.afterDrag) ""","afterDrag":true""" else ""
+          """{"kind":"landed","dropHeightRatio":$ratio$afterDrag}"""
         }
       }
     }

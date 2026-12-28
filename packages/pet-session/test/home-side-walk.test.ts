@@ -409,6 +409,39 @@ describe('首頁控制器：側走的舞台寫入', () => {
     expect(r.take()).toEqual(['side:9', 'side:10', 'side:off', 'pose:sit']);
   });
 
+  it('走路與減速途中圖示出現、消失：舞台寫入與每一格位置都和沒有圖示時相同', async () => {
+    const run = async (withIcon: boolean) => {
+      const r = await walking(1500);
+      const track: unknown[] = [];
+      r.position.subscribe((p) => track.push(p));
+      const icon = (motion: HomePose['motion'], key: string, iconId: HomePose['iconId']) => {
+        if (withIcon) r.ctrl.setBasePose(pose(motion, key, { iconId }));
+      };
+      const seen: unknown[] = [];
+      const note = () => seen.push(r.ctrl.getState().pose?.iconId);
+      icon('walk', 'walk', 'heart');
+      note();
+      await r.play(500);
+      icon('walk', 'walk', null);
+      note();
+      await r.play(500);
+      r.ctrl.setBasePose(pose('hold', 'sit'));
+      await r.play(100);
+      icon('hold', 'sit', 'heart');
+      note();
+      expect(r.ctrl.getState().pose?.key).toBe('walk'); // 還在減速
+      await r.play(1200);
+      note();
+      return { track, log: r.log, seen };
+    };
+    const plain = await run(false);
+    const icons = await run(true);
+    expect(icons.track.length).toBeGreaterThan(50);
+    expect(icons.track).toEqual(plain.track);
+    expect(icons.log).toEqual(plain.log);
+    expect(icons.seen).toEqual(['heart', null, 'heart', 'heart']);
+  });
+
   it('轉回正面時又換動作：播完才套用最新的一個', async () => {
     const r = await walking(2500);
     r.ctrl.setBasePose(pose('hold', 'sit'));
