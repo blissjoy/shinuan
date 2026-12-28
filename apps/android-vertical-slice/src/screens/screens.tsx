@@ -186,7 +186,7 @@ export function StageBox(props: {
   onStageRect: (r: StageRect | null) => void;
   onSideReady: (ready: boolean) => void;
   /** 摸貓；螢幕報讀觸發時沒有部位。 */
-  onPress?: (region?: TouchRegion) => void;
+  onPress?: ((region?: TouchRegion) => void) | undefined;
   home?: HomeState;
   /** 貓在桌面：只畫房間，不畫貓。 */
   away?: boolean;
