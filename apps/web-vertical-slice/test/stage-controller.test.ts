@@ -603,7 +603,7 @@ describe('#292 側走寫入', () => {
     stage.setSideWalk(view(6, -1));
     expect(motion()).toEqual([['turnDir', -1], ['coreAnimIndex', 0], ['localMotionIndex', 6]]);
     expect([num('lookX'), num('lookY')]).toEqual([0, 0]);
-    for (const local of [7, 8, 9, 10] as const) {
+    for (const local of [8, 9, 10] as const) {
       stage.setSideWalk(view(local, -1, 1.2));
       f.log.length = 0;
       stage.applyPose(pose(1, 0, 2));

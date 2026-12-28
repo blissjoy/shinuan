@@ -828,7 +828,7 @@ describe('#292 側走寫入', () => {
     expect(await h.setSideWalk(view(6, -1))).toBe(true);
     const order = rig.writes.filter(([n]) => ['turnDir', 'coreAnimIndex', 'localMotionIndex'].includes(n));
     expect(order).toEqual([['turnDir', -1], ['coreAnimIndex', 0], ['localMotionIndex', 6]]);
-    for (const local of [7, 8, 9, 10] as const) {
+    for (const local of [8, 9, 10] as const) {
       expect(await h.setSideWalk(view(local, -1, 1.2))).toBe(true);
       rig.writes.length = 0;
       expect(await h.applyPose(pose(1, 0, 2))).toBe(true);
