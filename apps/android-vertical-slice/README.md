@@ -1,7 +1,7 @@
 # 拾暖伴伴 Android 垂直切片（android-vertical-slice）
 
 SHINUAN-VS-ANDROID-01（Issue #125）。RN 0.88.1 + `@rive-app/react-native` 0.5.18，套件名 `com.shinuan.vslice`。
-流程：配對預覽 → 生一胎 → 看小貓 → 命名領養 → Home（Rive 舞台：摸頭／餵食／睡眠／喝水）。
+流程：配對預覽 → 生一胎 → 看小貓 → 命名領養 → Home（Rive 舞台；圖示工具列：換水／放食物／玩具／出門玩，直接點貓摸牠）。
 
 ## 前置需求
 

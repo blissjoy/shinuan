@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { HOME_BACKGROUND_PATHS, HOME_FURNITURE, HOME_PROPS, HOME_STATUS_COLORS, propImagePath } from '@shinuan/pet-session';
+import { HOME_BACKGROUND_PATHS, HOME_FURNITURE, HOME_ICON_PATHS, HOME_PROPS, HOME_STATUS_COLORS, propImagePath } from '@shinuan/pet-session';
 import { HomeStatusBar } from '../src/screens/home-status-bar';
 
 const app = join(import.meta.dirname, '..');
@@ -20,6 +20,7 @@ describe('網頁首頁房間', () => {
       homeBgNightUrl: HOME_BACKGROUND_PATHS.night,
       ...Object.fromEntries(HOME_FURNITURE.map((f) => [f.id, f.path])),
       ...Object.fromEntries(HOME_PROPS.flatMap((p) => p.images.map((image) => [image, propImagePath(image)]))),
+      feather_wand: HOME_ICON_PATHS.wand,
     };
     const imported = Object.fromEntries(
       [...uiSource.matchAll(/import (\w+) from '\.\.\/\.\.\/\.\.\/\.\.\/(assets\/scene\/(?:backgrounds|furniture|props)\/[^']+)\?url'/g)].map((m) => [m[1]!, m[2]!]),

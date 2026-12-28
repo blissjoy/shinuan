@@ -1,0 +1,111 @@
+/** 首頁的圖示按鈕與跳出選單（#395）：點旁邊或按 Esc 關閉；位置依按鈕計算，不超出畫面，放不下時選單內可捲動。 */
+import { useEffect, useLayoutEffect, useRef, type ReactNode, type Ref, type RefObject } from 'react';
+import { HOME_A11Y_LABELS, menuPlacement } from '@shinuan/pet-session';
+import { pairClass } from '../view-model/ui-tokens';
+
+interface HomeIconButtonProps {
+  readonly label: string;
+  readonly icon: string | undefined;
+  readonly onClick: (() => void) | undefined;
+  readonly testId: string;
+  readonly ref?: Ref<HTMLButtonElement> | undefined;
+  readonly disabled?: boolean;
+  /** 珊瑚粉圓底。 */
+  readonly accent?: boolean;
+  readonly pressed?: boolean;
+  /** 會開啟選單的按鈕才提供。 */
+  readonly expanded?: boolean | undefined;
+}
+
+export function HomeIconButton({ label, icon, onClick, testId, ref, disabled, accent, pressed, expanded }: HomeIconButtonProps): React.JSX.Element {
+  return (
+    <button ref={ref} type="button" className={`home-icon-btn${accent === true ? ' accent' : ''}`} aria-label={label} aria-pressed={pressed}
+      aria-haspopup={expanded === undefined ? undefined : 'dialog'} aria-expanded={expanded} disabled={disabled} onClick={onClick} data-testid={testId}>
+      <img src={icon} alt="" draggable={false} />
+    </button>
+  );
+}
+
+/** 選單與按鈕、選單與畫面邊緣的距離。 */
+const ARROW_GAP = 12;
+const EDGE = 8;
+
+interface HomeMenuProps {
+  readonly label: string;
+  /** 選單箭頭指向的按鈕。 */
+  readonly anchor: RefObject<HTMLElement | null>;
+  readonly onClose: () => void;
+  readonly testId: string;
+  readonly children: ReactNode;
+}
+
+export function HomeMenu({ label, anchor, onClose, testId, children }: HomeMenuProps): React.JSX.Element {
+  const box = useRef<HTMLDivElement>(null);
+  const arrow = useRef<HTMLSpanElement>(null);
+  const backdrop = useRef<HTMLButtonElement>(null);
+  const close = useRef(onClose);
+  close.current = onClose;
+
+  useLayoutEffect(() => {
+    const menu = box.current;
+    const target = anchor.current;
+    const host = menu?.offsetParent;
+    if (menu === null || target === null || !host) return undefined;
+    const place = (): void => {
+      const from = target.getBoundingClientRect();
+      const within = host.getBoundingClientRect();
+      Object.assign(menu.style, { left: '0', width: '', maxHeight: '' });
+      const x = menuPlacement(from.left + from.width / 2 - within.left, menu.offsetWidth, within.width, EDGE);
+      Object.assign(menu.style, { left: `${x.left}px`, width: `${x.width}px` });
+      if (arrow.current !== null) arrow.current.style.left = `${x.arrowX}px`;
+      // 按鈕上方放得下就放上方；放不下時改放空間較大的一側。
+      const view = window.innerHeight - EDGE * 2;
+      const above = Math.min(view, from.top - ARROW_GAP - EDGE);
+      const below = Math.min(view, window.innerHeight - from.bottom - ARROW_GAP - EDGE);
+      const under = menu.offsetHeight > above && below > above;
+      menu.classList.toggle('below', under);
+      menu.style.maxHeight = `${under ? below : above}px`;
+      menu.style.top = `${under ? from.bottom - within.top + ARROW_GAP : from.top - within.top - ARROW_GAP - menu.offsetHeight}px`;
+    };
+    // 從工具列開啟時，貓碗可能已捲到畫面外（橫式）。
+    target.scrollIntoView({ block: 'nearest' });
+    place();
+    const watch = new ResizeObserver(place);
+    watch.observe(host);
+    window.addEventListener('resize', place);
+    return () => {
+      watch.disconnect();
+      window.removeEventListener('resize', place);
+    };
+  }, [anchor]);
+
+  // 開啟時把焦點移進選單，關閉後還給原本的按鈕。
+  useLayoutEffect(() => {
+    const menu = box.current;
+    const outside = backdrop.current;
+    const before = document.activeElement;
+    menu?.focus({ preventScroll: true });
+    return () => {
+      const now = document.activeElement;
+      if (before instanceof HTMLElement && (now === null || now === document.body || now === outside || menu?.contains(now) === true)) before.focus({ preventScroll: true });
+    };
+  }, []);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent): void => {
+      if (e.key === 'Escape') close.current();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  return (
+    <>
+      <div ref={box} className={`home-menu ${pairClass('card.text')}`} role="dialog" tabIndex={-1} aria-label={label} data-testid={testId}>
+        <div className="home-menu-body">{children}</div>
+        <span ref={arrow} className="home-menu-arrow" aria-hidden="true" />
+      </div>
+      <button ref={backdrop} type="button" className="home-menu-backdrop" aria-label={HOME_A11Y_LABELS.closeMenu} onClick={onClose} data-testid="menu-backdrop" />
+    </>
+  );
+}

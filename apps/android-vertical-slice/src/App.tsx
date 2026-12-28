@@ -43,6 +43,7 @@ import foodCatalog from '../../../content/products/food-catalog.v1.json';
 import { bootR1, submitPlan, type PlanStage } from './app/flow-driver';
 import {
   ADOPTED_STORAGE_KEY,
+  DEFAULT_HOME_TOY,
   FUTURE_SAVE_NOTICE,
   createHomeController,
   NO_AFFORDANCES,
@@ -55,6 +56,7 @@ import {
   type HomeCareView,
   type HomeController,
   type HomeState,
+  type HomeToyId,
   type NeedsAndCoins,
 } from '@shinuan/pet-session';
 import { buildLiveSource, layerKeysFromFileNames } from './boot/live-source';
@@ -290,6 +292,8 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
   const [seed, setSeedState] = useState('');
   const [name, setName] = useState('');
   const [home, setHome] = useState<HomeState>(INITIAL_HOME);
+  /** 工具列目前的玩具；不寫入存檔。 */
+  const [toy, setToy] = useState<HomeToyId>(DEFAULT_HOME_TOY);
   const [snap, setSnap] = useState<StageSnapshot | null>(null);
   const [rect, setRect] = useState<StageRect | null>(null);
   const [busy, setBusy] = useState(false);
@@ -560,6 +564,7 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
     setName('');
     setSnap(null);
     setHome(INITIAL_HOME);
+    setToy(DEFAULT_HOME_TOY);
   };
 
   const doReset = async (): Promise<ActionOutcome> => {
@@ -993,9 +998,12 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
           onStageRect={onStageRect}
           onSideReady={onSideReady}
           onPet={region => void homeRef.current?.pet(region)}
-          onPlay={() => void homeRef.current?.play()}
+          toy={toy}
+          onPlay={next => {
+            setToy(next);
+            void homeRef.current?.play(next);
+          }}
           onEat={() => void homeRef.current?.eat()}
-          onSleepToggle={() => void (home.isSleeping ? homeRef.current?.wake() : homeRef.current?.sleep())}
           onWater={() => void homeRef.current?.water()}
           onDoor={locked => void homeRef.current?.setDoor(locked)}
           needs={needs === null ? null : bridgeTestControls.displayNeeds(needs)}
@@ -1013,7 +1021,6 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
                     if (kitten !== null) void overlayRef.current?.start(kitten);
                   },
                   onStop: () => void overlayRef.current?.stop(),
-                  onGoDesktop: () => void overlayRef.current?.goToDesktop(),
                   onOpenSettings: () => void overlayRef.current?.openPermissionSettings(),
                   onGridPreset: (p) => void overlayRef.current?.setGridPreset(p),
                   onPreviewGrid: () => void overlayRef.current?.previewGrid(),
@@ -1038,7 +1045,7 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
       setError(`重設失敗（${e instanceof Error ? e.message : String(e)}）`);
     });
   };
-  // 首頁與放養畫面不顯示標題列，狀態列在最上方（#380）；避開系統列由原生 MainActivity 處理。
+  // 首頁不顯示標題列，狀態列在最上方（#380）；避開系統列由原生 MainActivity 處理。
   const noTitleBar = screen === 'ADOPTED';
   /** 命名時鍵盤彈出會縮小畫面：捲到整個命名視窗（含底部兩個按鈕）都看得到。 */
   const revealNaming = ({ nativeEvent }: LayoutChangeEvent): void => {

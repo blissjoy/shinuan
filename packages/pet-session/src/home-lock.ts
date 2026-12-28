@@ -14,7 +14,7 @@ export function homeInteractionDisabled(futureLocked: boolean): {
   return { pet: futureLocked, play: futureLocked, eat: futureLocked, sleep: futureLocked, water: futureLocked };
 }
 
-/** N8：點舞台本身（摸頭）是否停用；與摸頭按鈕同一旗標（取自 homeInteractionDisabled）。 */
+/** N8：點舞台本身（摸頭）是否停用；與摸貓同一旗標（取自 homeInteractionDisabled）。 */
 export function homeStageTapDisabled(futureLocked: boolean): boolean {
   return homeInteractionDisabled(futureLocked).pet;
 }

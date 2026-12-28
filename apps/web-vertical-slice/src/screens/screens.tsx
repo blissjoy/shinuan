@@ -9,9 +9,8 @@ import {
   BALL_ROLL,
   BALL_TAP_RECT,
   BOWL_KIND,
-  BOWL_PANEL_RECT,
   BOWL_TAP_RECTS,
-  HOME_ACTION_LABELS,
+  HOME_A11Y_LABELS,
   HOME_BACKGROUND_RECT,
   HOME_BALLS,
   HOME_BOWLS,
@@ -20,12 +19,15 @@ import {
   HOME_ROOM_SIZE,
   HOME_ROOM_VIEW,
   HOME_SHADOW_LAYERS,
+  HOME_TOYS,
   CUE_MAX_OFFSET,
   toRoomPoint,
   HOME_STAGE_MAX_WIDTH,
   PLAY_MS,
+  WAND_SWING,
   ballRollDegrees,
   bowlFreshnessLayer,
+  bowlMenu,
   bowlPanel,
   catRegionAt,
   catRoomRect,
@@ -35,11 +37,13 @@ import {
   homeBowls,
   homeCueIcon,
   homeFeedbackText,
-  homeInteractionDisabled,
   homeStageTapDisabled,
+  homeToolbarItems,
+  homeWandPlacement,
   isBallRolling,
   isHomeSleeping,
   onDragStart,
+  playingToy,
   propShadowLayers,
   toStagePercent,
   visiblePropImage,
@@ -50,9 +54,12 @@ import {
   type HomeCareView,
   type HomeDragTarget,
   type HomeFurnitureId,
+  type HomeIconId,
   type HomeProp,
   type HomePropImageId,
   type HomeState,
+  type HomeToolbarItemId,
+  type HomeToyId,
   type NeedsAndCoins,
   type RoomRect,
   type ShadowLayer,
@@ -71,6 +78,7 @@ import food_bowl__empty from '../../../../assets/scene/furniture/furn_food_bowl_
 import food_bowl__half from '../../../../assets/scene/furniture/furn_food_bowl__half.png?url';
 import food_bowl__full from '../../../../assets/scene/furniture/furn_food_bowl__full.png?url';
 import toy_ball_yarn from '../../../../assets/scene/furniture/furn_toy_ball_yarn.png?url';
+import feather_wand from '../../../../assets/scene/props/prop_feather_wand.png?url';
 import icon_angry from '../../../../assets/scene/status-icons/icon_angry.png?url';
 import icon_ball from '../../../../assets/scene/status-icons/icon_ball.png?url';
 import icon_fish from '../../../../assets/scene/status-icons/icon_fish.png?url';
@@ -80,6 +88,7 @@ import icon_sleep_zzz from '../../../../assets/scene/status-icons/icon_sleep_zzz
 import icon_sweat from '../../../../assets/scene/status-icons/icon_sweat.png?url';
 import icon_water from '../../../../assets/scene/status-icons/icon_water.png?url';
 import { Button, ErrorBanner } from '../components/ui';
+import { HomeIconButton, HomeMenu } from './home-menu';
 import { HomeStatusBar } from './home-status-bar';
 import { attachCatDrag, type CatDragOptions } from '../platform/cat-drag';
 import { RiveStage, type HomeStageHandle } from '../rive-stage/RiveStage';
@@ -114,6 +123,11 @@ const PROP_URLS: Readonly<Record<HomePropImageId, string>> = {
 const ICON_URLS: Readonly<Record<NonNullable<ReturnType<typeof homeCueIcon>>, string>> = {
   angry: icon_angry, ball: icon_ball, fish: icon_fish, heart: icon_heart,
   hospital: icon_hospital, sleep_zzz: icon_sleep_zzz, sweat: icon_sweat, water: icon_water,
+};
+/** 工具列與選單的圖示；網頁沒有貓門與小房子。 */
+const HOME_ICON_URLS: Readonly<Partial<Record<HomeIconId, string>>> = {
+  water: water_bowl__full, food: food_bowl__full, yarn: toy_ball_yarn, wand: feather_wand,
+  pour_water: water_bowl__empty, pour_food: food_bowl__empty,
 };
 const ROOM_STYLE: CSSProperties = {
   maxWidth: HOME_STAGE_MAX_WIDTH,
@@ -179,6 +193,24 @@ function YarnBall({ prop, rolling, sleeping }: { prop: HomeProp; rolling: boolea
   );
 }
 
+/** 逗貓棒：跟著貓移動，以握把為軸搖動；貓太靠左時改到右側並左右翻轉。 */
+function FeatherWand({ position }: { position: CatPosition }): React.JSX.Element {
+  const wand = useRef<HTMLImageElement>(null);
+  const [catX, setCatX] = useState(() => position.get().x);
+  useEffect(() => position.subscribe(({ x }) => setCatX(x)), [position]);
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    const run = wand.current?.animate(WAND_SWING.map(({ at: offset, deg }) => ({ offset, easing: 'ease-in-out', transform: `rotate(${deg}deg)` })), { duration: PLAY_MS, easing: 'linear' });
+    return () => run?.cancel();
+  }, []);
+  const { rect, mirrored } = homeWandPlacement(catX);
+  return (
+    <div className="home-layer" style={{ ...at(rect), transform: mirrored ? 'scaleX(-1)' : undefined }} data-testid="home-wand">
+      <img ref={wand} className="home-wand" src={feather_wand} alt="" aria-hidden="true" />
+    </div>
+  );
+}
+
 interface HomeScreenProps {
   readonly name: string;
   readonly kitten: KittenView;
@@ -198,12 +230,51 @@ interface HomeScreenProps {
   readonly onStageReady: () => void;
   readonly onSideReady: (ready: boolean) => void;
   readonly onPet: (region?: TouchRegion) => void;
-  readonly onPlay: () => void;
+  /** 目前選到的玩具；不寫入存檔。 */
+  readonly toy: HomeToyId;
+  readonly onPlay: (toy: HomeToyId) => void;
   readonly onEat: () => void;
   readonly onWater: () => void;
-  readonly onSleepToggle: () => void;
   readonly onShop: () => void;
   readonly onSettings: () => void;
+}
+
+/** 點房間裡的碗跳出的選單；要倒掉仍新鮮的背包食物時改為文字確認。 */
+function BowlPopup({ care, open, anchor, onButton }: { care: HomeCareView; open: NonNullable<HomeState['bowlPanel']>; anchor: RefObject<HTMLElement | null>; onButton: (button: BowlButtonId) => void }): React.JSX.Element {
+  const title = (dot: string | null, text: string): React.JSX.Element => (
+    <p className="home-bowl-title">
+      {dot !== null && <span className="home-bowl-dot" aria-hidden="true" style={{ backgroundColor: dot }} />}
+      {text}
+    </p>
+  );
+  const close = (): void => onButton('close');
+  if (open.confirm === null) {
+    const menu = bowlMenu(care, open.bowl);
+    return (
+      <HomeMenu label="貓碗" anchor={anchor} onClose={close} testId="bowl-panel">
+        {title(menu.dot, menu.text)}
+        <div className="home-menu-items">
+          {menu.items.map((item) => (
+            <HomeIconButton key={item.id} label={item.label} icon={HOME_ICON_URLS[item.icon]} accent={item.id === 'fill'} onClick={() => onButton(item.id)} testId={`btn-bowl-${item.id}`} />
+          ))}
+        </div>
+      </HomeMenu>
+    );
+  }
+  const panel = bowlPanel(care, open.bowl, open.confirm);
+  return (
+    <HomeMenu label="貓碗" anchor={anchor} onClose={close} testId="bowl-panel">
+      {title(panel.dot, panel.title)}
+      {panel.detail !== null && <p className={pairClass('card.textSecondary')}>{panel.detail}</p>}
+      <div className="nav-row">
+        {panel.buttons.map((b) => (
+          <Button key={b.id} kind="secondary" onClick={() => onButton(b.id)} testId={`btn-bowl-${b.id}`}>
+            {b.label}
+          </Button>
+        ))}
+      </div>
+    </HomeMenu>
+  );
 }
 
 export function HomeScreen(props: HomeScreenProps): React.JSX.Element {
@@ -212,8 +283,16 @@ export function HomeScreen(props: HomeScreenProps): React.JSX.Element {
   const cueId = homeCueIcon(home);
   const bowlLevels = homeBowls(care);
   const openBowl = home.bowlPanel;
-  const panel = care === null || openBowl === undefined ? null : bowlPanel(care, openBowl.bowl, openBowl.confirm);
-  const off = homeInteractionDisabled(props.futureLocked);
+  const locked = homeStageTapDisabled(props.futureLocked);
+  const wandPlaying = playingToy(home) === 'wand';
+  const [toyMenuOpen, setToyMenuOpen] = useState(false);
+  const toyButton = useRef<HTMLButtonElement>(null);
+  const waterBowl = useRef<HTMLButtonElement>(null);
+  const foodBowl = useRef<HTMLButtonElement>(null);
+  const bowlRefs = { water: waterBowl, food: foodBowl };
+  const toolbarActions: Readonly<Record<HomeToolbarItemId, (() => void) | undefined>> = {
+    water: props.onWater, food: props.onEat, toy: () => setToyMenuOpen(true), door: undefined,
+  };
   const touchPose = {
     offsets: BODY_LAYOUT_OFFSETS[resolveBodyVariant(kitten.kitten.genetics.appearance)],
     coreAnimIndex: home.pose?.rive.coreAnimIndex ?? home.coreAnimIndex,
@@ -278,58 +357,32 @@ export function HomeScreen(props: HomeScreenProps): React.JSX.Element {
         </CatLayer>
         <CatLayer position={props.catPosition}>
           <div className="home-cat" style={at(catRoomRect())} data-testid="home-cat">
-            <RiveStage kitten={kitten} messageHost={stageBox} stageRef={props.stageRef} onReady={props.onStageReady} onSideReady={props.onSideReady} onStageTap={homeStageTapDisabled(props.futureLocked) ? undefined : props.onPet} />
+            <RiveStage kitten={kitten} messageHost={stageBox} stageRef={props.stageRef} onReady={props.onStageReady} onSideReady={props.onSideReady} onStageTap={locked ? undefined : props.onPet} />
+            {/* 給鍵盤與螢幕報讀摸貓；滑鼠與觸控仍直接點到貓。 */}
+            <button type="button" className="home-cat-button" aria-label={HOME_A11Y_LABELS.cat} disabled={locked} onClick={() => props.onPet()} data-testid="btn-home-cat" />
           </div>
+          {wandPlaying && <FeatherWand position={props.catPosition} />}
         </CatLayer>
         {HOME_BALLS.map((p) => <YarnBall key={p.id} prop={p} rolling={isBallRolling(home)} sleeping={sleeping} />)}
-        {care !== null && !homeStageTapDisabled(props.futureLocked) && (Object.keys(BOWL_TAP_RECTS) as HomeBowlId[]).map((id) => (
-          <button key={id} type="button" className="home-prop-tap" style={at(BOWL_TAP_RECTS[id])} aria-label={id === 'food_bowl' ? '飼料碗' : '水碗'} onClick={(event) => tapBowl(BOWL_KIND[id], event)} data-testid={`btn-${id}`} />
+        {care !== null && !locked && (Object.keys(BOWL_TAP_RECTS) as HomeBowlId[]).map((id) => (
+          <button key={id} ref={bowlRefs[BOWL_KIND[id]]} type="button" className="home-prop-tap" style={at(BOWL_TAP_RECTS[id])} aria-label={id === 'food_bowl' ? '飼料碗' : '水碗'} aria-haspopup="dialog" aria-expanded={openBowl?.bowl === BOWL_KIND[id]} onClick={(event) => tapBowl(BOWL_KIND[id], event)} data-testid={`btn-${id}`} />
         ))}
-        {!homeStageTapDisabled(props.futureLocked) && <button type="button" className="home-prop-tap" style={at(BALL_TAP_RECT)} aria-label="毛線球" onClick={props.onPlay} data-testid="btn-toy_ball_yarn" />}
+        {!locked && <button type="button" className="home-prop-tap" style={at(BALL_TAP_RECT)} aria-label="毛線球" onClick={() => props.onPlay('yarn')} data-testid="btn-toy_ball_yarn" />}
         {cueId !== null && (
           <CatLayer position={props.catPosition} maxOffset={CUE_MAX_OFFSET} cueEars={kitten.kitten.genetics.appearance.ears}>
             <img className="home-cue" style={at(cueRoomRect(true))} alt="" aria-hidden="true" src={ICON_URLS[cueId]} />
           </CatLayer>
         )}
-        {panel !== null && (
-          <div className="home-bowl-panel-area" style={at(BOWL_PANEL_RECT)}>
-            <div className={`card home-bowl-panel ${pairClass('card.text')}`} role="group" aria-label="貓碗" data-testid="bowl-panel">
-              <p className="home-bowl-title">
-                {panel.dot !== null && <span className="home-bowl-dot" aria-hidden="true" style={{ backgroundColor: panel.dot }} />}
-                {panel.title}
-              </p>
-              {panel.detail !== null && <p className={pairClass('card.textSecondary')}>{panel.detail}</p>}
-              <div className="nav-row">
-                {panel.buttons.map((b) => (
-                  <Button key={b.id} kind="secondary" onClick={() => props.onBowlButton(b.id)} testId={`btn-bowl-${b.id}`}>
-                    {b.label}
-                  </Button>
-                ))}
-              </div>
-            </div>
-          </div>
-        )}
       </div>
       <div className="home-content">
+        <div className="home-toolbar" role="group" aria-label="照護互動" data-testid="home-toolbar">
+          {homeToolbarItems({ toy: props.toy, futureLocked: props.futureLocked }).map((item) => (
+            <HomeIconButton key={item.id} ref={item.id === 'toy' ? toyButton : undefined} label={item.label} icon={HOME_ICON_URLS[item.icon]} disabled={item.disabled}
+              expanded={item.id === 'toy' ? toyMenuOpen : undefined} onClick={toolbarActions[item.id]} testId={`btn-home-${item.id}`} />
+          ))}
+        </div>
         <p className={`home-hint ${pairClass('page.text')}`} role="status" data-testid="home-feedback">{homeFeedbackText(home, care)}</p>
         {notice !== null ? <ErrorBanner message={notice} testId="home-notice" /> : null}
-        <div className="nav-row" role="group" aria-label="照護互動">
-          <Button kind="secondary" onClick={() => props.onPet()} disabled={off.pet} testId="btn-home-pet">
-            {HOME_ACTION_LABELS.pet}
-          </Button>
-          <Button kind="secondary" onClick={props.onPlay} disabled={off.play} testId="btn-home-play">
-            {HOME_ACTION_LABELS.play}
-          </Button>
-          <Button kind="secondary" onClick={props.onEat} disabled={off.eat} testId="btn-home-eat">
-            {HOME_ACTION_LABELS.eat}
-          </Button>
-          <Button kind="secondary" onClick={props.onSleepToggle} disabled={off.sleep} testId="btn-home-sleep">
-            {home.isSleeping ? HOME_ACTION_LABELS.wake : HOME_ACTION_LABELS.sleep}
-          </Button>
-          <Button kind="secondary" onClick={props.onWater} disabled={off.water} testId="btn-home-water">
-            {HOME_ACTION_LABELS.water}
-          </Button>
-        </div>
         <nav className="nav-row" aria-label="其他頁面">
           <Button kind="secondary" onClick={onShop} testId="nav-shop">
             商店
@@ -339,6 +392,19 @@ export function HomeScreen(props: HomeScreenProps): React.JSX.Element {
           </Button>
         </nav>
       </div>
+      {care !== null && openBowl !== undefined && (
+        <BowlPopup key={`${openBowl.bowl}-${openBowl.confirm}`} care={care} open={openBowl} anchor={bowlRefs[openBowl.bowl]} onButton={props.onBowlButton} />
+      )}
+      {toyMenuOpen && !locked && (
+        <HomeMenu label="玩具" anchor={toyButton} onClose={() => setToyMenuOpen(false)} testId="toy-menu">
+          <div className="home-menu-items">
+            {HOME_TOYS.map((toy) => (
+              <HomeIconButton key={toy.id} label={toy.label} icon={HOME_ICON_URLS[toy.id]} pressed={toy.id === props.toy} accent={toy.id === props.toy}
+                onClick={() => { setToyMenuOpen(false); props.onPlay(toy.id); }} testId={`btn-toy-${toy.id}`} />
+            ))}
+          </div>
+        </HomeMenu>
+      )}
     </section>
   );
 }

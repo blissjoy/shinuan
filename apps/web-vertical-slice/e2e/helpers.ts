@@ -306,6 +306,12 @@ export async function adoptToHome(page: Page, name = 'Mochi'): Promise<void> {
 }
 
 /** 讀回舞台 ViewModel 目前值（開發版）。 */
+/** 用鍵盤摸貓（不帶部位）；滑鼠點貓要點 `.stage-canvas`。 */
+export async function petByKeyboard(page: Page): Promise<void> {
+  await page.getByTestId('btn-home-cat').focus();
+  await page.keyboard.press('Enter');
+}
+
 export function readVm(page: Page): Promise<Record<string, number | boolean | null>> {
   return page.locator('.stage-canvas').evaluate((el) =>
     (el as HTMLCanvasElement & { readVm(): Record<string, number | boolean | null> }).readVm());

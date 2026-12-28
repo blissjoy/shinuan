@@ -75,9 +75,9 @@ describe('家門（#370）', () => {
 describe('狀態列（#380）', () => {
   const bar = readFileSync(join(import.meta.dirname, '..', 'src', 'screens', 'home-status-bar.tsx'), 'utf8');
 
-  it('首頁與放養畫面都用同一個狀態列包住內容，並取代舊文字列', () => {
-    expect(uiSource.match(/<HomeStatusFrame \{\.\.\.status\}>/g)).toHaveLength(2);
-    expect(uiSource.match(/<\/HomeStatusFrame>/g)).toHaveLength(2);
+  it('在家與放養中共用同一個首頁，狀態列包住內容並取代舊文字列', () => {
+    expect(uiSource.match(/<HomeStatusFrame \{\.\.\.status\}>/g)).toHaveLength(1);
+    expect(uiSource.match(/<\/HomeStatusFrame>/g)).toHaveLength(1);
     expect(uiSource).not.toMatch(/home-needs|home-streak|\} 的家/);
   });
 

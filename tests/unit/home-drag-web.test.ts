@@ -94,7 +94,7 @@ describe('首頁拖曳的網頁指標手勢', () => {
     ['當下不能拖', { canDrag: false }, {}],
     ['存檔鎖住', { locked: true }, {}],
     ['滑鼠右鍵', {}, { button: 2 }],
-    ['按在毛線球或貓碗面板', {}, { target: { closest: () => ({}) } }],
+    ['按在毛線球', {}, { target: { closest: () => ({}) } }],
   ])('%s：不接手勢', (_, setup, init) => {
     const r = rig(setup);
     r.stage.emit('pointerdown', init);

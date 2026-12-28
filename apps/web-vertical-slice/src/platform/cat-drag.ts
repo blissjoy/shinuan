@@ -4,8 +4,8 @@
  */
 import { createHomeDrag, type HomeDrag, type HomeDragTarget } from '@shinuan/pet-session';
 
-/** 毛線球在貓上層、貓碗面板的按鈕不是貓。 */
-const NOT_CAT = '[data-testid="btn-toy_ball_yarn"], .home-bowl-panel';
+/** 毛線球在貓上層，不是貓。 */
+const NOT_CAT = '[data-testid="btn-toy_ball_yarn"]';
 
 interface GestureEvent {
   readonly pointerId: number;

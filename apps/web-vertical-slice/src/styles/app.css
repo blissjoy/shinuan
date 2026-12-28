@@ -1721,7 +1721,25 @@ select {
   object-fit: contain;
 }
 
-/* 道具點擊範圍與貓碗說明面板（#350） */
+/* 滑鼠與觸控直接點貓（要分頭、背、尾）；這顆按鈕只接鍵盤與螢幕報讀。 */
+.home-cat-button {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-card);
+  background: transparent;
+  pointer-events: none;
+}
+/* 以握把為軸搖動。 */
+.home-wand {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: 10% 92%;
+}
+
+/* 房間裡貓碗與毛線球的點擊範圍（#350） */
 .home-prop-tap {
   position: absolute;
   padding: 0;
@@ -1729,31 +1747,105 @@ select {
   background: transparent;
   cursor: pointer;
 }
-.home-bowl-panel-area {
-  position: absolute;
-  display: flex;
-  align-items: flex-end;
-  pointer-events: none;
-}
-.home-bowl-panel {
-  max-width: 100%;
+
+/* 圖示工具列與跳出選單（#395） */
+.home-toolbar {
   box-sizing: border-box;
-  padding: calc(var(--space-unit) * 2) calc(var(--space-unit) * 3);
-  pointer-events: auto;
+  display: flex;
+  justify-content: space-around;
+  width: 100%;
+  padding: calc(var(--space-unit) * 2);
+  border: var(--home-soft-stroke);
+  border-radius: var(--radius-card);
+  background-color: var(--color-bg-card);
 }
-.home-bowl-panel p { margin: 0; }
+.home-room {
+  --home-soft-stroke: calc(var(--stroke-outline-width) / 2) solid color-mix(in srgb, var(--color-text-secondary) 35%, var(--color-bg-card));
+  position: relative;
+}
+.home-icon-btn {
+  flex: none;
+  box-sizing: border-box;
+  width: calc(var(--space-unit) * 18);
+  height: calc(var(--space-unit) * 18);
+  padding: calc(var(--space-unit) * 2);
+  border: 0;
+  border-radius: 50%;
+  background-color: color-mix(in srgb, var(--color-accent-coral) 22%, var(--color-bg-card));
+  cursor: pointer;
+}
+.home-icon-btn.accent { background-color: color-mix(in srgb, var(--color-accent-coral) 75%, var(--color-bg-card)); }
+.home-icon-btn img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.home-icon-btn:disabled { cursor: default; }
+.home-icon-btn:disabled img { opacity: 0.4; }
+
+.home-menu-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+/* 位置由 home-menu.tsx 依按鈕算出。 */
+.home-menu {
+  position: absolute;
+  z-index: 31;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: max-content;
+  outline: none;
+  border: var(--home-soft-stroke);
+  border-radius: var(--radius-card);
+  filter: drop-shadow(var(--shadow-soft));
+}
+.home-menu-body {
+  box-sizing: border-box;
+  min-height: 0;
+  padding: calc(var(--space-unit) * 2) calc(var(--space-unit) * 3);
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+}
+.home-menu-body p { margin: 0 0 var(--space-unit); }
+.home-menu-items {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: calc(var(--space-unit) * 2);
+}
+.home-menu-arrow {
+  position: absolute;
+  top: 100%;
+  width: calc(var(--space-unit) * 5);
+  height: calc(var(--space-unit) * 2.5);
+  background-color: var(--color-bg-card);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transform: translateX(-50%);
+}
+.home-menu.below .home-menu-arrow {
+  top: auto;
+  bottom: 100%;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
 .home-bowl-title {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: var(--space-unit);
   font-weight: 700;
 }
 .home-bowl-dot {
+  flex: none;
   width: calc(var(--space-unit) * 3);
   height: calc(var(--space-unit) * 3);
   border-radius: 50%;
 }
-
 
 .home-content {
   display: flex;

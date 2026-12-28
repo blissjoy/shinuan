@@ -9,8 +9,6 @@ import type { CatOffset } from './home-motion';
 import { DEFAULT_HOME_TOY, type HomeToyId } from './home-toolbar';
 import { catRoomRect, HOME_ROOM_SIZE, HOME_ROOM_VIEW, type HomeBowlId, type HomeBowlLevels } from './home-room';
 
-/** 首頁照護按鈕文字。 */
-export const HOME_ACTION_LABELS = { pet: '摸頭', play: '玩耍', eat: '餵食', water: '喝水', sleep: '睡覺', wake: '醒來' } as const;
 export const SLEEPING_FEEDBACK = '😴 呼嚕呼嚕…';
 
 /** 正在睡（玩家按的趴睡，或 Game Core 決定的睡眠）：夜間背景與 Zzz。 */
