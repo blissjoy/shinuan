@@ -28459,7 +28459,7 @@
         {
           "assetId": "pattern_masks:leg_R__standard__mask_tabby_mackerel",
           "relation": "base-layer",
-          "boundSha256": "a990adcf2516978c63e21b90d83e34ed848b7183b85d39b159bf861ef02dfe0e"
+          "boundSha256": "b4c828e9eb34b70dd0815fd191a56a773e4d2006ef418c887784ce1b7b7cdb8c"
         },
         {
           "assetId": "side_walk:side_leg_far__normal__fur_base",
@@ -28604,7 +28604,7 @@
         {
           "assetId": "pattern_masks:leg_R__standard__mask_tabby_mackerel",
           "relation": "base-layer",
-          "boundSha256": "a990adcf2516978c63e21b90d83e34ed848b7183b85d39b159bf861ef02dfe0e"
+          "boundSha256": "b4c828e9eb34b70dd0815fd191a56a773e4d2006ef418c887784ce1b7b7cdb8c"
         },
         {
           "assetId": "side_walk:side_leg_far__normal__fur_base",
@@ -28749,7 +28749,7 @@
         {
           "assetId": "pattern_masks:leg_R__standard__mask_tabby_mackerel",
           "relation": "base-layer",
-          "boundSha256": "a990adcf2516978c63e21b90d83e34ed848b7183b85d39b159bf861ef02dfe0e"
+          "boundSha256": "b4c828e9eb34b70dd0815fd191a56a773e4d2006ef418c887784ce1b7b7cdb8c"
         },
         {
           "assetId": "side_walk:side_leg_far__normal__fur_base",
@@ -28894,7 +28894,7 @@
         {
           "assetId": "pattern_masks:leg_R__standard__mask_tabby_mackerel",
           "relation": "base-layer",
-          "boundSha256": "a990adcf2516978c63e21b90d83e34ed848b7183b85d39b159bf861ef02dfe0e"
+          "boundSha256": "b4c828e9eb34b70dd0815fd191a56a773e4d2006ef418c887784ce1b7b7cdb8c"
         },
         {
           "assetId": "side_walk:side_leg_far__normal__fur_base",
@@ -29039,7 +29039,7 @@
         {
           "assetId": "pattern_masks:leg_R__standard__mask_tabby_mackerel",
           "relation": "base-layer",
-          "boundSha256": "a990adcf2516978c63e21b90d83e34ed848b7183b85d39b159bf861ef02dfe0e"
+          "boundSha256": "b4c828e9eb34b70dd0815fd191a56a773e4d2006ef418c887784ce1b7b7cdb8c"
         },
         {
           "assetId": "side_walk:side_leg_far__normal__fur_base",
@@ -29184,7 +29184,7 @@
         {
           "assetId": "pattern_masks:leg_R__standard__mask_tabby_mackerel",
           "relation": "base-layer",
-          "boundSha256": "a990adcf2516978c63e21b90d83e34ed848b7183b85d39b159bf861ef02dfe0e"
+          "boundSha256": "b4c828e9eb34b70dd0815fd191a56a773e4d2006ef418c887784ce1b7b7cdb8c"
         },
         {
           "assetId": "side_walk:side_leg_far__normal__fur_base",
@@ -29231,7 +29231,7 @@
     },
     {
       "assetId": "side_rig:side_leg_far__chubby__mask_tabby_mackerel",
-      "version": 1,
+      "version": 2,
       "status": "processed",
       "classification": "formal",
       "runtimeRef": {
@@ -29241,7 +29241,7 @@
       },
       "output": {
         "file": "assets/cats/side_rig/side_leg_far__chubby__mask_tabby_mackerel.png",
-        "sha256": "2d82ea46c7a24d1d3f2039cc431d6fcb3d9bb51026d81880e76011e23d4411fd"
+        "sha256": "ba2635e316020ea3eaeae26bebb26904d5980166b7119e4e27fa00f9ca263b09"
       },
       "source": {
         "origin": {
@@ -29329,7 +29329,7 @@
         {
           "assetId": "pattern_masks:leg_R__standard__mask_tabby_mackerel",
           "relation": "base-layer",
-          "boundSha256": "a990adcf2516978c63e21b90d83e34ed848b7183b85d39b159bf861ef02dfe0e"
+          "boundSha256": "b4c828e9eb34b70dd0815fd191a56a773e4d2006ef418c887784ce1b7b7cdb8c"
         },
         {
           "assetId": "side_walk:side_leg_far__normal__fur_base",
@@ -29366,13 +29366,24 @@
         },
         "po": {
           "state": "unknown",
-          "reason": "做法與座標經 PO 目視核可（D-SW03-19、21、22、23）；正式成品對照圖經 PO 目視核可（D-SW03-24），未逐檔核可"
+          "reason": "母片換版後重建（#265），PO 尚未逐檔目視側面成品"
         }
       },
-      "history": {
-        "state": "na",
-        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
-      }
+      "history": [
+        {
+          "version": 1,
+          "sha256": "2d82ea46c7a24d1d3f2039cc431d6fcb3d9bb51026d81880e76011e23d4411fd",
+          "retiredAt": "2026-12-28",
+          "reason": "正面虎斑後腿母片補花紋（#265）後由母片重建，保留前版 SHA-256 供追溯。",
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-08-265",
+              "decision": "D2"
+            }
+          ]
+        }
+      ]
     },
     {
       "assetId": "side_rig:side_leg_far__normal__fur_base",
@@ -29474,7 +29485,7 @@
         {
           "assetId": "pattern_masks:leg_R__standard__mask_tabby_mackerel",
           "relation": "base-layer",
-          "boundSha256": "a990adcf2516978c63e21b90d83e34ed848b7183b85d39b159bf861ef02dfe0e"
+          "boundSha256": "b4c828e9eb34b70dd0815fd191a56a773e4d2006ef418c887784ce1b7b7cdb8c"
         },
         {
           "assetId": "side_walk:side_leg_far__normal__fur_base",
@@ -29619,7 +29630,7 @@
         {
           "assetId": "pattern_masks:leg_R__standard__mask_tabby_mackerel",
           "relation": "base-layer",
-          "boundSha256": "a990adcf2516978c63e21b90d83e34ed848b7183b85d39b159bf861ef02dfe0e"
+          "boundSha256": "b4c828e9eb34b70dd0815fd191a56a773e4d2006ef418c887784ce1b7b7cdb8c"
         },
         {
           "assetId": "side_walk:side_leg_far__normal__fur_base",
@@ -29764,7 +29775,7 @@
         {
           "assetId": "pattern_masks:leg_R__standard__mask_tabby_mackerel",
           "relation": "base-layer",
-          "boundSha256": "a990adcf2516978c63e21b90d83e34ed848b7183b85d39b159bf861ef02dfe0e"
+          "boundSha256": "b4c828e9eb34b70dd0815fd191a56a773e4d2006ef418c887784ce1b7b7cdb8c"
         },
         {
           "assetId": "side_walk:side_leg_far__normal__fur_base",
@@ -29909,7 +29920,7 @@
         {
           "assetId": "pattern_masks:leg_R__standard__mask_tabby_mackerel",
           "relation": "base-layer",
-          "boundSha256": "a990adcf2516978c63e21b90d83e34ed848b7183b85d39b159bf861ef02dfe0e"
+          "boundSha256": "b4c828e9eb34b70dd0815fd191a56a773e4d2006ef418c887784ce1b7b7cdb8c"
         },
         {
           "assetId": "side_walk:side_leg_far__normal__fur_base",
@@ -30054,7 +30065,7 @@
         {
           "assetId": "pattern_masks:leg_R__standard__mask_tabby_mackerel",
           "relation": "base-layer",
-          "boundSha256": "a990adcf2516978c63e21b90d83e34ed848b7183b85d39b159bf861ef02dfe0e"
+          "boundSha256": "b4c828e9eb34b70dd0815fd191a56a773e4d2006ef418c887784ce1b7b7cdb8c"
         },
         {
           "assetId": "side_walk:side_leg_far__normal__fur_base",
@@ -30199,7 +30210,7 @@
         {
           "assetId": "pattern_masks:leg_R__standard__mask_tabby_mackerel",
           "relation": "base-layer",
-          "boundSha256": "a990adcf2516978c63e21b90d83e34ed848b7183b85d39b159bf861ef02dfe0e"
+          "boundSha256": "b4c828e9eb34b70dd0815fd191a56a773e4d2006ef418c887784ce1b7b7cdb8c"
         },
         {
           "assetId": "side_walk:side_leg_far__normal__fur_base",
@@ -30246,7 +30257,7 @@
     },
     {
       "assetId": "side_rig:side_leg_far__normal__mask_tabby_mackerel",
-      "version": 1,
+      "version": 2,
       "status": "processed",
       "classification": "formal",
       "runtimeRef": {
@@ -30256,7 +30267,7 @@
       },
       "output": {
         "file": "assets/cats/side_rig/side_leg_far__normal__mask_tabby_mackerel.png",
-        "sha256": "17a72095b6cc015a92132dbbd8d0e1f779758a164d4cb150c09093bfa877f26b"
+        "sha256": "94efbedf6756bd2c15c86476c96be56ddfe66a5de99a4bdde812b8095f93743b"
       },
       "source": {
         "origin": {
@@ -30344,7 +30355,7 @@
         {
           "assetId": "pattern_masks:leg_R__standard__mask_tabby_mackerel",
           "relation": "base-layer",
-          "boundSha256": "a990adcf2516978c63e21b90d83e34ed848b7183b85d39b159bf861ef02dfe0e"
+          "boundSha256": "b4c828e9eb34b70dd0815fd191a56a773e4d2006ef418c887784ce1b7b7cdb8c"
         },
         {
           "assetId": "side_walk:side_leg_far__normal__fur_base",
@@ -30381,13 +30392,24 @@
         },
         "po": {
           "state": "unknown",
-          "reason": "做法與座標經 PO 目視核可（D-SW03-19、21、22、23）；正式成品對照圖經 PO 目視核可（D-SW03-24），未逐檔核可"
+          "reason": "母片換版後重建（#265），PO 尚未逐檔目視側面成品"
         }
       },
-      "history": {
-        "state": "na",
-        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
-      }
+      "history": [
+        {
+          "version": 1,
+          "sha256": "17a72095b6cc015a92132dbbd8d0e1f779758a164d4cb150c09093bfa877f26b",
+          "retiredAt": "2026-12-28",
+          "reason": "正面虎斑後腿母片補花紋（#265）後由母片重建，保留前版 SHA-256 供追溯。",
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-08-265",
+              "decision": "D2"
+            }
+          ]
+        }
+      ]
     },
     {
       "assetId": "side_rig:side_leg_far__short_legs__fur_base",
@@ -30484,7 +30506,7 @@
         {
           "assetId": "pattern_masks:leg_R__short_legs__mask_tabby_mackerel",
           "relation": "base-layer",
-          "boundSha256": "6d7677820ebb09cf881a382e2fe4cb24a4033a8fc47a4b15739a4e381374bbeb"
+          "boundSha256": "60fb76ff69f2cf36e9e315c851621c84909caf145389a8c2399471fdee465543"
         },
         {
           "assetId": "shared_variants:leg_R__short_legs__fur_base",
@@ -30639,7 +30661,7 @@
         {
           "assetId": "pattern_masks:leg_R__short_legs__mask_tabby_mackerel",
           "relation": "base-layer",
-          "boundSha256": "6d7677820ebb09cf881a382e2fe4cb24a4033a8fc47a4b15739a4e381374bbeb"
+          "boundSha256": "60fb76ff69f2cf36e9e315c851621c84909caf145389a8c2399471fdee465543"
         },
         {
           "assetId": "shared_variants:leg_R__short_legs__fur_base",
@@ -30794,7 +30816,7 @@
         {
           "assetId": "pattern_masks:leg_R__short_legs__mask_tabby_mackerel",
           "relation": "base-layer",
-          "boundSha256": "6d7677820ebb09cf881a382e2fe4cb24a4033a8fc47a4b15739a4e381374bbeb"
+          "boundSha256": "60fb76ff69f2cf36e9e315c851621c84909caf145389a8c2399471fdee465543"
         },
         {
           "assetId": "shared_variants:leg_R__short_legs__fur_base",
@@ -30949,7 +30971,7 @@
         {
           "assetId": "pattern_masks:leg_R__short_legs__mask_tabby_mackerel",
           "relation": "base-layer",
-          "boundSha256": "6d7677820ebb09cf881a382e2fe4cb24a4033a8fc47a4b15739a4e381374bbeb"
+          "boundSha256": "60fb76ff69f2cf36e9e315c851621c84909caf145389a8c2399471fdee465543"
         },
         {
           "assetId": "shared_variants:leg_R__short_legs__fur_base",
@@ -31104,7 +31126,7 @@
         {
           "assetId": "pattern_masks:leg_R__short_legs__mask_tabby_mackerel",
           "relation": "base-layer",
-          "boundSha256": "6d7677820ebb09cf881a382e2fe4cb24a4033a8fc47a4b15739a4e381374bbeb"
+          "boundSha256": "60fb76ff69f2cf36e9e315c851621c84909caf145389a8c2399471fdee465543"
         },
         {
           "assetId": "shared_variants:leg_R__short_legs__fur_base",
@@ -31259,7 +31281,7 @@
         {
           "assetId": "pattern_masks:leg_R__short_legs__mask_tabby_mackerel",
           "relation": "base-layer",
-          "boundSha256": "6d7677820ebb09cf881a382e2fe4cb24a4033a8fc47a4b15739a4e381374bbeb"
+          "boundSha256": "60fb76ff69f2cf36e9e315c851621c84909caf145389a8c2399471fdee465543"
         },
         {
           "assetId": "shared_variants:leg_R__short_legs__fur_base",
@@ -31321,7 +31343,7 @@
     },
     {
       "assetId": "side_rig:side_leg_far__short_legs__mask_tabby_mackerel",
-      "version": 1,
+      "version": 2,
       "status": "processed",
       "classification": "formal",
       "runtimeRef": {
@@ -31331,7 +31353,7 @@
       },
       "output": {
         "file": "assets/cats/side_rig/side_leg_far__short_legs__mask_tabby_mackerel.png",
-        "sha256": "674299fe6e72f6354052c3b5cedc79343462b6cc92d3aac7392e2e0fe0bd871c"
+        "sha256": "7e56b06d078e29de92af20eb4ef278d9eebc8e7ff516fb28de0ff66ac6a5ca92"
       },
       "source": {
         "origin": {
@@ -31414,7 +31436,7 @@
         {
           "assetId": "pattern_masks:leg_R__short_legs__mask_tabby_mackerel",
           "relation": "base-layer",
-          "boundSha256": "6d7677820ebb09cf881a382e2fe4cb24a4033a8fc47a4b15739a4e381374bbeb"
+          "boundSha256": "60fb76ff69f2cf36e9e315c851621c84909caf145389a8c2399471fdee465543"
         },
         {
           "assetId": "shared_variants:leg_R__short_legs__fur_base",
@@ -31466,13 +31488,24 @@
         },
         "po": {
           "state": "unknown",
-          "reason": "做法與座標經 PO 目視核可（D-SW03-19、21、22、23）；正式成品對照圖經 PO 目視核可（D-SW03-24），未逐檔核可"
+          "reason": "母片換版後重建（#265），PO 尚未逐檔目視側面成品"
         }
       },
-      "history": {
-        "state": "na",
-        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
-      }
+      "history": [
+        {
+          "version": 1,
+          "sha256": "674299fe6e72f6354052c3b5cedc79343462b6cc92d3aac7392e2e0fe0bd871c",
+          "retiredAt": "2026-12-28",
+          "reason": "正面虎斑後腿母片補花紋（#265）後由母片重建，保留前版 SHA-256 供追溯。",
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-08-265",
+              "decision": "D2"
+            }
+          ]
+        }
+      ]
     },
     {
       "assetId": "side_rig:side_leg_near__chubby__fur_base",
@@ -31574,7 +31607,7 @@
         {
           "assetId": "pattern_masks:leg_L__standard__mask_tabby_mackerel",
           "relation": "base-layer",
-          "boundSha256": "521006bc6d48b96b2edb95f8be9afc2db37bd5a6b01af27bcdbfcdfac496d9ea"
+          "boundSha256": "cc53e27e3ef702434334ecb7fa3fcaa69698455ae2aa375a9445ce782f0831fc"
         },
         {
           "assetId": "side_walk:side_leg_near__normal__fur_base",
@@ -31749,7 +31782,7 @@
         {
           "assetId": "pattern_masks:leg_L__standard__mask_tabby_mackerel",
           "relation": "base-layer",
-          "boundSha256": "521006bc6d48b96b2edb95f8be9afc2db37bd5a6b01af27bcdbfcdfac496d9ea"
+          "boundSha256": "cc53e27e3ef702434334ecb7fa3fcaa69698455ae2aa375a9445ce782f0831fc"
         },
         {
           "assetId": "side_walk:side_leg_near__normal__fur_base",
@@ -31924,7 +31957,7 @@
         {
           "assetId": "pattern_masks:leg_L__standard__mask_tabby_mackerel",
           "relation": "base-layer",
-          "boundSha256": "521006bc6d48b96b2edb95f8be9afc2db37bd5a6b01af27bcdbfcdfac496d9ea"
+          "boundSha256": "cc53e27e3ef702434334ecb7fa3fcaa69698455ae2aa375a9445ce782f0831fc"
         },
         {
           "assetId": "side_walk:side_leg_near__normal__fur_base",
@@ -32099,7 +32132,7 @@
         {
           "assetId": "pattern_masks:leg_L__standard__mask_tabby_mackerel",
           "relation": "base-layer",
-          "boundSha256": "521006bc6d48b96b2edb95f8be9afc2db37bd5a6b01af27bcdbfcdfac496d9ea"
+          "boundSha256": "cc53e27e3ef702434334ecb7fa3fcaa69698455ae2aa375a9445ce782f0831fc"
         },
         {
           "assetId": "side_walk:side_leg_near__normal__fur_base",
@@ -32274,7 +32307,7 @@
         {
           "assetId": "pattern_masks:leg_L__standard__mask_tabby_mackerel",
           "relation": "base-layer",
-          "boundSha256": "521006bc6d48b96b2edb95f8be9afc2db37bd5a6b01af27bcdbfcdfac496d9ea"
+          "boundSha256": "cc53e27e3ef702434334ecb7fa3fcaa69698455ae2aa375a9445ce782f0831fc"
         },
         {
           "assetId": "side_walk:side_leg_near__normal__fur_base",
@@ -32449,7 +32482,7 @@
         {
           "assetId": "pattern_masks:leg_L__standard__mask_tabby_mackerel",
           "relation": "base-layer",
-          "boundSha256": "521006bc6d48b96b2edb95f8be9afc2db37bd5a6b01af27bcdbfcdfac496d9ea"
+          "boundSha256": "cc53e27e3ef702434334ecb7fa3fcaa69698455ae2aa375a9445ce782f0831fc"
         },
         {
           "assetId": "side_walk:side_leg_near__normal__fur_base",
@@ -32624,7 +32657,7 @@
         {
           "assetId": "pattern_masks:leg_L__standard__mask_tabby_mackerel",
           "relation": "base-layer",
-          "boundSha256": "521006bc6d48b96b2edb95f8be9afc2db37bd5a6b01af27bcdbfcdfac496d9ea"
+          "boundSha256": "cc53e27e3ef702434334ecb7fa3fcaa69698455ae2aa375a9445ce782f0831fc"
         },
         {
           "assetId": "side_walk:side_leg_near__normal__fur_base",
@@ -32701,7 +32734,7 @@
     },
     {
       "assetId": "side_rig:side_leg_near__chubby__mask_tabby_mackerel",
-      "version": 1,
+      "version": 2,
       "status": "processed",
       "classification": "formal",
       "runtimeRef": {
@@ -32711,7 +32744,7 @@
       },
       "output": {
         "file": "assets/cats/side_rig/side_leg_near__chubby__mask_tabby_mackerel.png",
-        "sha256": "4b4a7aeb2557b0a7b5ab550e932745f249cf84f3898ff8fbf1aea09f6abdbd68"
+        "sha256": "a7361bebb66719a791494e91f6a4f266245e82db63b298228317afa80b819c87"
       },
       "source": {
         "origin": {
@@ -32799,7 +32832,7 @@
         {
           "assetId": "pattern_masks:leg_L__standard__mask_tabby_mackerel",
           "relation": "base-layer",
-          "boundSha256": "521006bc6d48b96b2edb95f8be9afc2db37bd5a6b01af27bcdbfcdfac496d9ea"
+          "boundSha256": "cc53e27e3ef702434334ecb7fa3fcaa69698455ae2aa375a9445ce782f0831fc"
         },
         {
           "assetId": "side_walk:side_leg_near__normal__fur_base",
@@ -32866,13 +32899,24 @@
         },
         "po": {
           "state": "unknown",
-          "reason": "做法與座標經 PO 目視核可（D-SW03-19、21、22、23）；正式成品對照圖經 PO 目視核可（D-SW03-24），未逐檔核可"
+          "reason": "母片換版後重建（#265），PO 尚未逐檔目視側面成品"
         }
       },
-      "history": {
-        "state": "na",
-        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
-      }
+      "history": [
+        {
+          "version": 1,
+          "sha256": "4b4a7aeb2557b0a7b5ab550e932745f249cf84f3898ff8fbf1aea09f6abdbd68",
+          "retiredAt": "2026-12-28",
+          "reason": "正面虎斑後腿母片補花紋（#265）後由母片重建，保留前版 SHA-256 供追溯。",
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-08-265",
+              "decision": "D2"
+            }
+          ]
+        }
+      ]
     },
     {
       "assetId": "side_rig:side_leg_near__chubby__mask_tortoiseshell",
@@ -32974,7 +33018,7 @@
         {
           "assetId": "pattern_masks:leg_L__standard__mask_tabby_mackerel",
           "relation": "base-layer",
-          "boundSha256": "521006bc6d48b96b2edb95f8be9afc2db37bd5a6b01af27bcdbfcdfac496d9ea"
+          "boundSha256": "cc53e27e3ef702434334ecb7fa3fcaa69698455ae2aa375a9445ce782f0831fc"
         },
         {
           "assetId": "side_walk:side_leg_near__normal__fur_base",
@@ -33149,7 +33193,7 @@
         {
           "assetId": "pattern_masks:leg_L__standard__mask_tabby_mackerel",
           "relation": "base-layer",
-          "boundSha256": "521006bc6d48b96b2edb95f8be9afc2db37bd5a6b01af27bcdbfcdfac496d9ea"
+          "boundSha256": "cc53e27e3ef702434334ecb7fa3fcaa69698455ae2aa375a9445ce782f0831fc"
         },
         {
           "assetId": "side_walk:side_leg_near__normal__fur_base",
@@ -33324,7 +33368,7 @@
         {
           "assetId": "pattern_masks:leg_L__standard__mask_tabby_mackerel",
           "relation": "base-layer",
-          "boundSha256": "521006bc6d48b96b2edb95f8be9afc2db37bd5a6b01af27bcdbfcdfac496d9ea"
+          "boundSha256": "cc53e27e3ef702434334ecb7fa3fcaa69698455ae2aa375a9445ce782f0831fc"
         },
         {
           "assetId": "side_walk:side_leg_near__normal__fur_base",
@@ -33499,7 +33543,7 @@
         {
           "assetId": "pattern_masks:leg_L__standard__mask_tabby_mackerel",
           "relation": "base-layer",
-          "boundSha256": "521006bc6d48b96b2edb95f8be9afc2db37bd5a6b01af27bcdbfcdfac496d9ea"
+          "boundSha256": "cc53e27e3ef702434334ecb7fa3fcaa69698455ae2aa375a9445ce782f0831fc"
         },
         {
           "assetId": "side_walk:side_leg_near__normal__fur_base",
@@ -33674,7 +33718,7 @@
         {
           "assetId": "pattern_masks:leg_L__standard__mask_tabby_mackerel",
           "relation": "base-layer",
-          "boundSha256": "521006bc6d48b96b2edb95f8be9afc2db37bd5a6b01af27bcdbfcdfac496d9ea"
+          "boundSha256": "cc53e27e3ef702434334ecb7fa3fcaa69698455ae2aa375a9445ce782f0831fc"
         },
         {
           "assetId": "side_walk:side_leg_near__normal__fur_base",
@@ -33849,7 +33893,7 @@
         {
           "assetId": "pattern_masks:leg_L__standard__mask_tabby_mackerel",
           "relation": "base-layer",
-          "boundSha256": "521006bc6d48b96b2edb95f8be9afc2db37bd5a6b01af27bcdbfcdfac496d9ea"
+          "boundSha256": "cc53e27e3ef702434334ecb7fa3fcaa69698455ae2aa375a9445ce782f0831fc"
         },
         {
           "assetId": "side_walk:side_leg_near__normal__fur_base",
@@ -34024,7 +34068,7 @@
         {
           "assetId": "pattern_masks:leg_L__standard__mask_tabby_mackerel",
           "relation": "base-layer",
-          "boundSha256": "521006bc6d48b96b2edb95f8be9afc2db37bd5a6b01af27bcdbfcdfac496d9ea"
+          "boundSha256": "cc53e27e3ef702434334ecb7fa3fcaa69698455ae2aa375a9445ce782f0831fc"
         },
         {
           "assetId": "side_walk:side_leg_near__normal__fur_base",
@@ -34199,7 +34243,7 @@
         {
           "assetId": "pattern_masks:leg_L__standard__mask_tabby_mackerel",
           "relation": "base-layer",
-          "boundSha256": "521006bc6d48b96b2edb95f8be9afc2db37bd5a6b01af27bcdbfcdfac496d9ea"
+          "boundSha256": "cc53e27e3ef702434334ecb7fa3fcaa69698455ae2aa375a9445ce782f0831fc"
         },
         {
           "assetId": "side_walk:side_leg_near__normal__fur_base",
@@ -34276,7 +34320,7 @@
     },
     {
       "assetId": "side_rig:side_leg_near__normal__mask_tabby_mackerel",
-      "version": 1,
+      "version": 2,
       "status": "processed",
       "classification": "formal",
       "runtimeRef": {
@@ -34286,7 +34330,7 @@
       },
       "output": {
         "file": "assets/cats/side_rig/side_leg_near__normal__mask_tabby_mackerel.png",
-        "sha256": "cd1a8aa2732be439c0e442021223d512c08ef0e837365d74a59df5647c49ee41"
+        "sha256": "796e515c563e574761fd443e28beeda4be9650fd120af29f1b2fe8349ddaf5e8"
       },
       "source": {
         "origin": {
@@ -34374,7 +34418,7 @@
         {
           "assetId": "pattern_masks:leg_L__standard__mask_tabby_mackerel",
           "relation": "base-layer",
-          "boundSha256": "521006bc6d48b96b2edb95f8be9afc2db37bd5a6b01af27bcdbfcdfac496d9ea"
+          "boundSha256": "cc53e27e3ef702434334ecb7fa3fcaa69698455ae2aa375a9445ce782f0831fc"
         },
         {
           "assetId": "side_walk:side_leg_near__normal__fur_base",
@@ -34441,13 +34485,24 @@
         },
         "po": {
           "state": "unknown",
-          "reason": "做法與座標經 PO 目視核可（D-SW03-19、21、22、23）；正式成品對照圖經 PO 目視核可（D-SW03-24），未逐檔核可"
+          "reason": "母片換版後重建（#265），PO 尚未逐檔目視側面成品"
         }
       },
-      "history": {
-        "state": "na",
-        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
-      }
+      "history": [
+        {
+          "version": 1,
+          "sha256": "cd1a8aa2732be439c0e442021223d512c08ef0e837365d74a59df5647c49ee41",
+          "retiredAt": "2026-12-28",
+          "reason": "正面虎斑後腿母片補花紋（#265）後由母片重建，保留前版 SHA-256 供追溯。",
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-08-265",
+              "decision": "D2"
+            }
+          ]
+        }
+      ]
     },
     {
       "assetId": "side_rig:side_leg_near__normal__mask_tortoiseshell",
@@ -34549,7 +34604,7 @@
         {
           "assetId": "pattern_masks:leg_L__standard__mask_tabby_mackerel",
           "relation": "base-layer",
-          "boundSha256": "521006bc6d48b96b2edb95f8be9afc2db37bd5a6b01af27bcdbfcdfac496d9ea"
+          "boundSha256": "cc53e27e3ef702434334ecb7fa3fcaa69698455ae2aa375a9445ce782f0831fc"
         },
         {
           "assetId": "side_walk:side_leg_near__normal__fur_base",
@@ -34719,7 +34774,7 @@
         {
           "assetId": "pattern_masks:leg_L__short_legs__mask_tabby_mackerel",
           "relation": "base-layer",
-          "boundSha256": "83a222d891810e452523c22d1e4125e4dc996afc39793860f736ecdf3ec6accc"
+          "boundSha256": "3bca1a8e7d36b7ec1c399d7ab2c69b14c7e6740fdd3411376d68db562f79683a"
         },
         {
           "assetId": "shared_variants:leg_L__short_legs__fur_base",
@@ -34904,7 +34959,7 @@
         {
           "assetId": "pattern_masks:leg_L__short_legs__mask_tabby_mackerel",
           "relation": "base-layer",
-          "boundSha256": "83a222d891810e452523c22d1e4125e4dc996afc39793860f736ecdf3ec6accc"
+          "boundSha256": "3bca1a8e7d36b7ec1c399d7ab2c69b14c7e6740fdd3411376d68db562f79683a"
         },
         {
           "assetId": "shared_variants:leg_L__short_legs__fur_base",
@@ -35089,7 +35144,7 @@
         {
           "assetId": "pattern_masks:leg_L__short_legs__mask_tabby_mackerel",
           "relation": "base-layer",
-          "boundSha256": "83a222d891810e452523c22d1e4125e4dc996afc39793860f736ecdf3ec6accc"
+          "boundSha256": "3bca1a8e7d36b7ec1c399d7ab2c69b14c7e6740fdd3411376d68db562f79683a"
         },
         {
           "assetId": "shared_variants:leg_L__short_legs__fur_base",
@@ -35274,7 +35329,7 @@
         {
           "assetId": "pattern_masks:leg_L__short_legs__mask_tabby_mackerel",
           "relation": "base-layer",
-          "boundSha256": "83a222d891810e452523c22d1e4125e4dc996afc39793860f736ecdf3ec6accc"
+          "boundSha256": "3bca1a8e7d36b7ec1c399d7ab2c69b14c7e6740fdd3411376d68db562f79683a"
         },
         {
           "assetId": "shared_variants:leg_L__short_legs__fur_base",
@@ -35459,7 +35514,7 @@
         {
           "assetId": "pattern_masks:leg_L__short_legs__mask_tabby_mackerel",
           "relation": "base-layer",
-          "boundSha256": "83a222d891810e452523c22d1e4125e4dc996afc39793860f736ecdf3ec6accc"
+          "boundSha256": "3bca1a8e7d36b7ec1c399d7ab2c69b14c7e6740fdd3411376d68db562f79683a"
         },
         {
           "assetId": "shared_variants:leg_L__short_legs__fur_base",
@@ -35644,7 +35699,7 @@
         {
           "assetId": "pattern_masks:leg_L__short_legs__mask_tabby_mackerel",
           "relation": "base-layer",
-          "boundSha256": "83a222d891810e452523c22d1e4125e4dc996afc39793860f736ecdf3ec6accc"
+          "boundSha256": "3bca1a8e7d36b7ec1c399d7ab2c69b14c7e6740fdd3411376d68db562f79683a"
         },
         {
           "assetId": "shared_variants:leg_L__short_legs__fur_base",
@@ -35829,7 +35884,7 @@
         {
           "assetId": "pattern_masks:leg_L__short_legs__mask_tabby_mackerel",
           "relation": "base-layer",
-          "boundSha256": "83a222d891810e452523c22d1e4125e4dc996afc39793860f736ecdf3ec6accc"
+          "boundSha256": "3bca1a8e7d36b7ec1c399d7ab2c69b14c7e6740fdd3411376d68db562f79683a"
         },
         {
           "assetId": "shared_variants:leg_L__short_legs__fur_base",
@@ -35921,7 +35976,7 @@
     },
     {
       "assetId": "side_rig:side_leg_near__short_legs__mask_tabby_mackerel",
-      "version": 1,
+      "version": 2,
       "status": "processed",
       "classification": "formal",
       "runtimeRef": {
@@ -35931,7 +35986,7 @@
       },
       "output": {
         "file": "assets/cats/side_rig/side_leg_near__short_legs__mask_tabby_mackerel.png",
-        "sha256": "5a1daf0139e91cdd27372675070e453a7fd4f9d8a1ffa382851959004e46ed5d"
+        "sha256": "d9ade041139489de4e2a4d6284c293a78c41884676fa327178c447f8de8b513a"
       },
       "source": {
         "origin": {
@@ -36014,7 +36069,7 @@
         {
           "assetId": "pattern_masks:leg_L__short_legs__mask_tabby_mackerel",
           "relation": "base-layer",
-          "boundSha256": "83a222d891810e452523c22d1e4125e4dc996afc39793860f736ecdf3ec6accc"
+          "boundSha256": "3bca1a8e7d36b7ec1c399d7ab2c69b14c7e6740fdd3411376d68db562f79683a"
         },
         {
           "assetId": "shared_variants:leg_L__short_legs__fur_base",
@@ -36096,13 +36151,24 @@
         },
         "po": {
           "state": "unknown",
-          "reason": "做法與座標經 PO 目視核可（D-SW03-19、21、22、23）；正式成品對照圖經 PO 目視核可（D-SW03-24），未逐檔核可"
+          "reason": "母片換版後重建（#265），PO 尚未逐檔目視側面成品"
         }
       },
-      "history": {
-        "state": "na",
-        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
-      }
+      "history": [
+        {
+          "version": 1,
+          "sha256": "5a1daf0139e91cdd27372675070e453a7fd4f9d8a1ffa382851959004e46ed5d",
+          "retiredAt": "2026-12-28",
+          "reason": "正面虎斑後腿母片補花紋（#265）後由母片重建，保留前版 SHA-256 供追溯。",
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-08-265",
+              "decision": "D2"
+            }
+          ]
+        }
+      ]
     },
     {
       "assetId": "side_rig:side_leg_near__short_legs__mask_tortoiseshell",
@@ -36199,7 +36265,7 @@
         {
           "assetId": "pattern_masks:leg_L__short_legs__mask_tabby_mackerel",
           "relation": "base-layer",
-          "boundSha256": "83a222d891810e452523c22d1e4125e4dc996afc39793860f736ecdf3ec6accc"
+          "boundSha256": "3bca1a8e7d36b7ec1c399d7ab2c69b14c7e6740fdd3411376d68db562f79683a"
         },
         {
           "assetId": "shared_variants:leg_L__short_legs__fur_base",

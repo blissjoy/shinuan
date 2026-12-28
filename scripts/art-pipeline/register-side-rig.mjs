@@ -73,7 +73,8 @@ for (const layer of ['fur_base', 'linework']) {
   const assets = registries.side_walk.assets;
   const i = assets.findIndex((a) => a.assetId === e.assetId);
   if (i < 0) assets.push(e);
-  else assets[i] = e;
+  // 同一輸出沿用現有登錄（含人工補登的 prompt／授權），不以產生值覆蓋。
+  else if (assets[i].output.sha256 !== e.output.sha256) assets[i] = e;
 }
 walkManifest.filesCount = walkManifest.files.length;
 
@@ -106,6 +107,24 @@ const assets = rig.files.map((f) => entry('side_rig', f.file, f.sha256, {
   license: license('衍生自母片，使用權同母片：依 ART-01 D9 記為暫定，條款版本、帳號方案與 Prompt 逐張紀錄尚未取得'),
   approvals: { qa, po: unknown('做法與座標經 PO 目視核可（D-SW03-19、21、22、23）；正式成品對照圖經 PO 目視核可（D-SW03-24），未逐檔核可') },
 }));
+
+// ---- 換版（ART-01-23）：輸出雜湊改變時版本加一並保留前版；未改變則沿用現有版本與歷史 ----
+const REBUILD = {
+  retiredAt: '2026-12-28',
+  reason: '正面虎斑後腿母片補花紋（#265）後由母片重建，保留前版 SHA-256 供追溯。',
+  basis: [{ type: 'po-decision', task: 'SHINUAN-ART-08-265', decision: 'D2' }],
+};
+const previous = existsSync(`${REGISTRY}/side_rig.registry.json`) ? json(`${REGISTRY}/side_rig.registry.json`).assets : [];
+const previousById = new Map(previous.map((a) => [a.assetId, a]));
+for (const e of assets) {
+  const old = previousById.get(e.assetId);
+  if (!old) continue;
+  const changed = old.output.sha256 !== e.output.sha256;
+  if (!changed && old.version === 1) continue;
+  e.version = changed ? old.version + 1 : old.version;
+  e.history = changed ? [...(Array.isArray(old.history) ? old.history : []), { version: old.version, sha256: old.output.sha256, ...REBUILD }] : old.history;
+  e.approvals.po = changed ? unknown('母片換版後重建（#265），PO 尚未逐檔目視側面成品') : old.approvals.po;
+}
 
 const out = {
   'assets/cats/side_walk/manifest.json': `${JSON.stringify(walkManifest, null, 2)}\n`.replace(/\n/g, '\r\n'),
