@@ -62,6 +62,7 @@ import {
 import type { OverlayState, PerchGridPresetId } from '../overlay/overlay-bridge';
 import { BODY_LAYOUT_OFFSETS, resolveBodyVariant } from '../view-model/snapshot-layout';
 import { HomeDoorArt } from './home-door';
+import { DOOR_PROMPT_LATER, DOOR_PROMPT_OPEN, DOOR_PROMPT_TEXT, type DoorPrompt } from '../view-model/adoption-ux';
 import { HomeStatusFrame } from './home-status-bar';
 import { BowlPopup, FeatherWand, HomeToolbar, MenuBackdrop, SettingsButton, SettingsPanel, ToyMenu, toolbarItemCenter, type MenuView } from './home-toolbar';
 import { useStageSlots } from './hooks';
@@ -359,6 +360,8 @@ export function HomeScreen(props: {
   onWater: () => void;
   /** #370：切換家門；參數為要設成的上鎖狀態。 */
   onDoor?: (locked: boolean) => void;
+  /** #405：領養後開門提醒；家門上鎖且貓在家時才顯示。 */
+  doorPrompt?: { step: DoorPrompt['step']; onOpen: () => void; onOpenSettings: () => void; onLater: () => void } | undefined;
   /** 狀態列的需求與積分（#380）；尚無 GameState 時為 null，不顯示狀態列。 */
   needs?: NeedsAndCoins | null;
   /** 貓碗、食性與連續照顧（#350）；尚無 GameState 時為 null。 */
@@ -412,6 +415,7 @@ export function HomeScreen(props: {
     onPress: homeStageTapDisabled(props.futureLocked === true) ? undefined : () => props.onDoor?.(!doorLocked),
   };
   const locked = homeStageTapDisabled(props.futureLocked === true);
+  const prompt = !away && door?.locked && !locked && props.doorPrompt?.step !== 'SETTINGS' ? props.doorPrompt : undefined;
   const stage = homeStageSize(contentWidth);
   const stageLeft = (contentWidth - stage.width) / 2;
   const phase = overlay?.state.phase;
@@ -455,6 +459,15 @@ export function HomeScreen(props: {
           ) : null}
           {overlay?.state.error ? <ErrorBox message={overlay.state.error} testID="overlay-error" /> : null}
         </View>
+        {prompt ? (
+          <View style={s.doorPrompt} testID="door-prompt" accessibilityLiveRegion="polite">
+            <Text style={s.feedback}>{prompt.step === 'ASK' ? DOOR_PROMPT_TEXT : '打開家門需要開啟「顯示在其他應用程式上層」權限。'}</Text>
+            {prompt.step === 'ASK'
+              ? <Button label={DOOR_PROMPT_OPEN} testID="btn-door-prompt-open" onPress={prompt.onOpen} />
+              : <Button label="前往系統設定" testID="btn-door-prompt-settings" onPress={prompt.onOpenSettings} />}
+            <Button label={DOOR_PROMPT_LATER} testID="btn-door-prompt-later" variant="secondary" onPress={prompt.onLater} style={s.actionBtn} />
+          </View>
+        ) : null}
         {menuOpen ? <MenuBackdrop onClose={closeMenus} /> : null}
         {menu === 'toy' ? <ToyMenu onReveal={props.onMenuLayout} toy={props.toy} anchor={toolbarAnchor('toy')} containerWidth={contentWidth} onSelect={toy => { setMenu(null); props.onPlay(toy); }} /> : null}
         {menu === 'settings' && overlay ? (
@@ -518,4 +531,5 @@ const s = StyleSheet.create({
   overlay: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
   feedback: { fontSize: 16, color: COLORS.text, minHeight: 28, marginVertical: 6, textAlign: 'center' },
   actionBtn: { marginRight: 8, marginTop: 6 },
+  doorPrompt: { position: 'absolute', top: 56, left: 16, right: 16, padding: 12, borderRadius: 14, backgroundColor: COLORS.card, borderWidth: 1, borderColor: COLORS.coral, elevation: 6 },
 });

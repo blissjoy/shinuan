@@ -143,8 +143,8 @@ export interface HomeMotionDeps {
   readonly onSideWalk?: (view: SideWalkView | null) => void;
   /** 起跳那一刻再確認一次；false 表示這次不跳。未提供視為可以。 */
   readonly mayJump?: () => boolean;
-  /** 落地站穩，或這次沒有跳：Game Core 的跳躍決策可以結束了。站穩後才回報，下一個動作才會用新位置的條件決定。 */
-  readonly onLanded: () => void;
+  /** 落地站穩，或這次沒有跳：Game Core 的跳躍決策可以結束了。站穩後才回報，下一個動作才會用新位置的條件決定。[afterDrag]：玩家拖曳放下的。 */
+  readonly onLanded: (afterDrag: boolean) => void;
   /** 走路或追逐已停下，貓站穩了。 */
   readonly onStopped: () => void;
 }
@@ -160,8 +160,8 @@ export interface HomeMotion {
   grab(): void;
   /** 貓移到抓起時的位置加上這段位移（房間座標），不超出可視範圍。 */
   dragTo(dx: number, dy: number): void;
-  /** 放手落下；[instant] 時直接站到落點，已在落下中也一樣，側走則立即回正面。 */
-  drop(instant?: boolean): void;
+  /** 放手落下；[instant] 時直接站到落點，已在落下中也一樣，側走則立即回正面；[byPlayer]：玩家放手，不是離開畫面。 */
+  drop(instant?: boolean, byPlayer?: boolean): void;
   /** 從抓起到放手站穩為止。 */
   isHeld(): boolean;
   /** 首頁看得到時才推進；暫停期間位置與跳躍階段保留，拖曳或落下中則直接站到落點。 */
@@ -184,6 +184,8 @@ export function createHomeMotion(deps: HomeMotionDeps): HomeMotion {
   let active = false;
   let jumpRequested = false;
   let held = false;
+  /** 玩家放手後正在落下；途中離開畫面就不算。 */
+  let putDown = false;
   let grabbedAt = { x: START_X, y: FLOOR_Y };
   let handle: unknown = null;
   let last = 0;
@@ -227,7 +229,11 @@ export function createHomeMotion(deps: HomeMotionDeps): HomeMotion {
     if (viewChanged) deps.onSideWalk?.(view);
     if (state.phase !== phase && jumpPhaseOf(state.phase) !== jumpPhaseOf(phase)) deps.onJumpPhase(jumpPhaseOf(state.phase));
     if (state.facing !== facing || state.phase !== phase) deps.onTurn(state.facing * (airborne ? AIR_TURN : WALK_TURN));
-    if (jumpPhaseOf(phase) !== null && standing()) deps.onLanded();
+    if (jumpPhaseOf(phase) !== null && standing()) {
+      const afterDrag = putDown;
+      putDown = false;
+      deps.onLanded(afterDrag);
+    }
     if (phase === 'walking' && state.phase !== 'walking') deps.onStopped();
   };
 
@@ -244,7 +250,7 @@ export function createHomeMotion(deps: HomeMotionDeps): HomeMotion {
     const turningBack = jumpRequested && state.side !== null;
     const kind = turningBack || (mode === 'hold' && gentleStop) ? 'stop' : mode;
     advance(dt, due && deps.mayJump?.() !== false ? { kind: 'jump_to' } : { kind });
-    if (due && standing()) deps.onLanded();
+    if (due && standing()) deps.onLanded(false);
     schedule();
   };
   /** 狀態改變後開始逐格推進，或在不需要時停下。 */
@@ -261,7 +267,8 @@ export function createHomeMotion(deps: HomeMotionDeps): HomeMotion {
     schedule();
   };
 
-  const drop = (instant: boolean): void => {
+  const drop = (instant: boolean, byPlayer: boolean): void => {
+    putDown = held && byPlayer;
     if (held) advance(0, { kind: 'hold' }, { kind: 'drag_end' }, instant);
     else if (instant && state.side !== null) {
       playback.reset();
@@ -272,7 +279,7 @@ export function createHomeMotion(deps: HomeMotionDeps): HomeMotion {
   const setActive = (next: boolean): void => {
     if (next === active) return;
     active = next;
-    if (!active) drop(true);
+    if (!active) drop(true, false);
     refresh();
   };
 
@@ -291,6 +298,7 @@ export function createHomeMotion(deps: HomeMotionDeps): HomeMotion {
     grab() {
       jumpRequested = false;
       held = true;
+      putDown = false;
       playback.reset();
       grabbedAt = { x: state.centerXNorm, y: state.footYNorm };
       advance(0, { kind: 'hold' }, { kind: 'drag_start' });
@@ -303,7 +311,7 @@ export function createHomeMotion(deps: HomeMotionDeps): HomeMotion {
       const yNorm = clamp(grabbedAt.y + dy / height, HOME_DRAG_FEET.top / height, HOME_DRAG_FEET.bottom / height);
       advance(0, { kind: 'hold' }, { kind: 'drag_move', xNorm, yNorm });
     },
-    drop: (instant = false) => drop(instant),
+    drop: (instant = false, byPlayer = false) => drop(instant, byPlayer),
     isHeld: () => held,
     setActive,
     affordances: () => ability,

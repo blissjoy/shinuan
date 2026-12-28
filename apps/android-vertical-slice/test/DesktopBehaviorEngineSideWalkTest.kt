@@ -360,7 +360,8 @@ class DesktopBehaviorEngineSideWalkTest {
     val r = Rig(online = false).untilLocal(6f)
     val mark = r.rec.log.size
     r.until("走完") { r.e.state == BehaviorState.IDLE }
-    assertEquals(listOf(8f, 9f, 10f, 0f), r.locals(mark))
+    // 3 秒內會走到邊並開始折返，時間到時停在正面
+    assertEquals(listOf(8f, 9f, 10f, 6f, 0f), r.locals(mark))
     r.assertFront("簡易模式停下", coreIndex = 0f)
   }
 

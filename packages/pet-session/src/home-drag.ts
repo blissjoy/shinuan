@@ -14,7 +14,7 @@ export function homeDragTarget(home: () => HomeController | null, reducedMotion:
     canDrag: () => home()?.canDrag() ?? false,
     startDrag: () => home()?.startDrag() ?? false,
     dragBy: (dx, dy) => home()?.dragBy(dx, dy),
-    endDrag: (instant) => home()?.endDrag(instant === true || reducedMotion()),
+    endDrag: (instant) => home()?.endDrag(instant === true || reducedMotion(), instant !== true),
   };
 }
 

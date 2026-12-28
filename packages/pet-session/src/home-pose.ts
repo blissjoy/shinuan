@@ -10,7 +10,7 @@ import { NO_AFFORDANCES, type HomeAffordances, type HomeMoveMode } from './home-
 import { composeRive, type BehaviorSnapshot, type BridgeDecision, type RiveValues } from './behavior-rive';
 
 export interface HomePose {
-  /** 畫面內容相同時不變；播放端以此判斷是否需要重寫舞台。 */
+  /** 動作相同時不變（不含圖示）；播放端以此判斷是否需要重寫舞台。 */
   readonly key: string;
   readonly rive: RiveValues;
   readonly isSleeping: boolean;
@@ -59,10 +59,10 @@ export function resolveHomePose(
   let motion: HomePose['motion'] = 'hold';
   if (!standing && (motionIntent === 'walk' || motionIntent === 'run')) motion = motionIntent;
   else if (!byController && motionIntent === 'jump_to' && caps.canJump) motion = 'jump';
-  const ends = [snapshot.endsAt, riveFollowUp?.atMs ?? null].filter((t): t is number => t !== null && t > now);
+  const ends = [snapshot.endsAt, riveFollowUp?.atMs ?? null, snapshot.iconChangesAt ?? null].filter((t): t is number => t !== null && t > now);
   return {
     pose: {
-      key: JSON.stringify([rive, motion, iconId, motion === 'jump' ? [snapshot.startedAt, jumpsDone] : null, reaction === undefined ? null : [reaction, snapshot.startedAt]]),
+      key: JSON.stringify([rive, motion, motion === 'jump' ? [snapshot.startedAt, jumpsDone] : null, reaction === undefined ? null : [reaction, snapshot.startedAt]]),
       rive,
       isSleeping: rive.isSleeping,
       motion,

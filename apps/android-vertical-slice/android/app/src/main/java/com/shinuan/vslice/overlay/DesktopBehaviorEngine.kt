@@ -149,6 +149,9 @@ class DesktopBehaviorEngine internal constructor(
   /** 本次落下是否以實際高度比回報（拖曳放手、平台消失）；啟動、尺寸變更、錯誤復原為 false，回報 0。 */
   private var reportDropHeight = false
 
+  /** 拖曳放開後尚未著地：下一次落地回報帶 `afterDrag`，用過即清（#405）。 */
+  private var releasedFromDrag = false
+
   // ---- 已套用的決策（L1 結果，來自 App 端） ----
 
   private var applied: DecisionKey? = null
@@ -263,6 +266,7 @@ class DesktopBehaviorEngine internal constructor(
     sidePlayback.reset()
     engineStarted = true
     draggingBeforeStart = false
+    releasedFromDrag = false
     centerX = initialCenterX
     footY = initialFootY
     currentPlatformId = null
@@ -277,6 +281,7 @@ class DesktopBehaviorEngine internal constructor(
 
   fun onDragStart() {
     if (state == BehaviorState.DRAGGING) return
+    releasedFromDrag = false
     enterPhysicsPose()
     setNum("lookX", 0f)
     setNum("lookY", 0f)
@@ -303,6 +308,7 @@ class DesktopBehaviorEngine internal constructor(
   fun onDragEnd() {
     if (state != BehaviorState.DRAGGING) return
     draggingBeforeStart = false
+    releasedFromDrag = true
     val prev = motion
     val landed = if (prev == null) {
       forceFall(dropHeight = true)
@@ -460,7 +466,9 @@ class DesktopBehaviorEngine internal constructor(
   }
 
   private fun sendLanded(dropHeightRatio: Double, canJumpAllowed: Boolean = true) {
-    request(BridgeRequestReason.LANDED, listOf(BridgeStimulus.Landed(dropHeightRatio)), canJumpAllowed)?.let { lastLandedSeq = it }
+    val landed = BridgeStimulus.Landed(dropHeightRatio, releasedFromDrag)
+    releasedFromDrag = false
+    request(BridgeRequestReason.LANDED, listOf(landed), canJumpAllowed)?.let { lastLandedSeq = it }
   }
 
   // ---- 套用回覆 ----

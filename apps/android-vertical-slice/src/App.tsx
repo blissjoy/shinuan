@@ -84,6 +84,9 @@ import {
   startupRoute,
   type LastParents,
   type PersistedUx,
+  nextDoorPrompt,
+  openDoorIfPermitted,
+  type DoorPrompt,
 } from './view-model/adoption-ux';
 import { testToolsAllowed } from './platform/test-tools';
 import { ReduceMotionContext, useSystemReduceMotion } from './platform/reduce-motion';
@@ -388,7 +391,12 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
   const [resetAsking, setResetAsking] = useState(false);
   const resetAsk = useMemo(() => createResetAsk(() => busyRef.current || corruptRef.current !== null, setResetAsking), []);
 
+  /** #405：領養後開門提醒（只存記憶體）。 */
+  const [doorPrompt, setDoorPrompt] = useState<DoorPrompt | null>(null);
+  const canDrawOverlaysRef = useRef<(() => Promise<boolean>) | null>(null);
   const setFlow = (f: FlowState): void => {
+    const prev = flowRef.current; // updater 延後執行，先取舊值
+    setDoorPrompt((p) => nextDoorPrompt(p, prev, f));
     flowRef.current = f;
     setFlowState(f);
   };
@@ -479,6 +487,7 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
       onReturnedHome: (kittenId, how) => void petCare.recordHomeReturn(kittenId, how),
     });
     if (!deps) return undefined; // 非 Android 或 APK 未含模組：不顯示放養入口
+    canDrawOverlaysRef.current = () => deps.native.canDrawOverlays();
     const ctrl = createOverlayController(deps);
     overlayRef.current = ctrl;
     ctrl.setStatusText(awayTextRef.current);
@@ -508,6 +517,21 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
       if (overlayRef.current === ctrl) overlayRef.current = null;
     };
   }, [petCare]);
+
+  const canDrawOverlays = (): Promise<boolean> => canDrawOverlaysRef.current?.() ?? Promise.resolve(false);
+  /** 開得了門就結束提醒；沒有權限則依 `otherwise` 引導或結束（維持上鎖）。 */
+  const answerDoorPrompt = async (otherwise: 'PERMISSION' | null): Promise<void> => {
+    const opened = await openDoorIfPermitted(canDrawOverlays, () => homeRef.current?.setDoor(false));
+    setDoorPrompt((p) => (p === null || opened || otherwise === null ? null : { ...p, step: otherwise }));
+  };
+  // #405：從系統設定返回時再檢查一次，仍未授權就維持上鎖。
+  useEffect(() => {
+    if (doorPrompt?.step !== 'SETTINGS') return undefined;
+    const sub = AppState.addEventListener('change', (st) => {
+      if (st === 'active') void answerDoorPrompt(null);
+    });
+    return () => sub.remove();
+  }, [doorPrompt?.step]);
 
   // #338：首頁顯示期間，沒互動時的動作由 Game Core 決定（與網頁共用）；放養中室內沒有貓，不詢問。
   const atHome = adoptedId !== null && route === 'FLOW' && overlayState.phase !== 'running' && overlayState.phase !== 'stopping';
@@ -1016,7 +1040,23 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
           }}
           onEat={() => void homeRef.current?.eat()}
           onWater={() => void homeRef.current?.water()}
-          onDoor={locked => void homeRef.current?.setDoor(locked)}
+          onDoor={locked => {
+            setDoorPrompt(null); // 玩家自己動了家門就不再提醒
+            if (locked) return void homeRef.current?.setDoor(true);
+            // §8.D：開門需要懸浮窗權限，沒有就引導授權
+            void openDoorIfPermitted(canDrawOverlays, () => homeRef.current?.setDoor(false)).then((opened) => {
+              if (!opened && adoptedId !== null) setDoorPrompt({ kittenId: adoptedId, step: 'PERMISSION' });
+            });
+          }}
+          doorPrompt={doorPrompt === null ? undefined : {
+            step: doorPrompt.step,
+            onOpen: () => void answerDoorPrompt('PERMISSION'),
+            onOpenSettings: () => {
+              setDoorPrompt({ ...doorPrompt, step: 'SETTINGS' });
+              void overlayRef.current?.openPermissionSettings();
+            },
+            onLater: () => setDoorPrompt(null),
+          }}
           needs={needs === null ? null : bridgeTestControls.displayNeeds(needs)}
           care={care}
           onBowl={(bowl) => homeRef.current?.tapBowl(bowl)}

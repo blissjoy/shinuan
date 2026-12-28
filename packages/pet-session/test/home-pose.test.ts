@@ -47,6 +47,15 @@ describe('resolveHomePose', () => {
     expect(resolveHomePose(s, 'PLAYER_INTERACTION', 0, 0, { canWalk: true, canJump: false }).pose.motion).toBe('hold');
   });
 
+  it('圖示出現或消失不算換動作；到了變化時間要重新詢問', () => {
+    const heart = { iconIds: ['heart'] as unknown as Decision['iconIds'] };
+    const on = resolveHomePose(snap(heart, { endsAt: 9000, iconChangesAt: 2000 }), 'IDLE_AND_PATROL', 500, 0);
+    const off = resolveHomePose(snap({}, { endsAt: 9000, iconChangesAt: 30_000 }), 'IDLE_AND_PATROL', 2000, 0);
+    expect([on.pose.iconId, off.pose.iconId]).toEqual(['heart', null]);
+    expect(on.pose.key).toBe(off.pose.key);
+    expect([on.nextAt, off.nextAt]).toEqual([2000, 9000]);
+  });
+
   it('跳躍：能跳時交給首頁且每次決策都是新的姿勢；不能跳時維持站立', () => {
     const jump = (startedAt: number) => snap({}, { motionIntent: 'jump_to', startedAt });
     const first = resolveHomePose(jump(1), 'IDLE_AND_PATROL', 0, 0, { canWalk: true, canJump: true }).pose;
@@ -178,6 +187,23 @@ describe('首頁控制器與沒互動姿勢', () => {
     await r.fire(PET_MS);
     expect(r.calls.at(-1)).toBe('pose:groom');
     expect(r.state().pose?.key).toBe('groom');
+  });
+
+  it('只有圖示變了：更新圖示但不重寫舞台；互動播放中先記住，結束後才顯示', async () => {
+    const r = rig();
+    r.c.setBasePose(poseOf('sit'));
+    r.c.setBasePose(poseOf('sit', { iconId: 'heart' }));
+    await flush();
+    expect(homeCueIcon(r.state())).toBe('heart');
+    r.c.setBasePose(poseOf('sit'));
+    await flush();
+    expect(homeCueIcon(r.state())).toBeNull();
+    expect(r.calls).toEqual(['pose:sit']);
+    await r.c.pet();
+    r.c.setBasePose(poseOf('sit', { iconId: 'heart' }));
+    expect(r.state().pose).toBeUndefined();
+    await r.fire(PET_MS);
+    expect(homeCueIcon(r.state())).toBe('heart');
   });
 
   it('玩家按睡覺時不被沒互動姿勢蓋掉；醒來後套用最新姿勢', async () => {

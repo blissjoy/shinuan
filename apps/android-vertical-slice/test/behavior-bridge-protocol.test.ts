@@ -27,6 +27,11 @@ describe('parseRequest', () => {
     expect(parse(v)).toEqual({ ok: true, request: v });
   });
 
+  it.each([true, false])('落地可帶選填的 afterDrag（%s）', (afterDrag) => {
+    const v = { ...valid(), stimuli: [{ kind: 'landed', dropHeightRatio: 0.1, afterDrag }] };
+    expect(parse(v)).toEqual({ ok: true, request: v });
+  });
+
   it('忽略未知欄位（含巢狀）', () => {
     const v = valid();
     const r = parse({
@@ -65,6 +70,8 @@ describe('parseRequest', () => {
     ['stimuli', { stimuli: [{ kind: 'touch', region: 'belly' }] }],
     ['stimuli', { stimuli: [{ kind: 'feed' }] }],
     ['stimuli', { stimuli: [{ kind: 'landed', dropHeightRatio: null }] }],
+    ['stimuli', { stimuli: [{ kind: 'landed', dropHeightRatio: 0, afterDrag: 1 }] }],
+    ['stimuli', { stimuli: [{ kind: 'landed', dropHeightRatio: 0, afterDrag: null }] }],
     ['motion.phase', { motion: { phase: 'flying', platformId: null } }],
     ['motion.platformId', { motion: { phase: 'grounded' } }],
     ['affordances', { affordances: { canWalk: 1, canJump: false, onPlatform: false } }],

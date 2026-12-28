@@ -95,8 +95,8 @@ export interface PetCareHost {
    * 回傳停止函式。
    */
   playIdle(onPose: (pose: HomePose) => void): () => void;
-  /** 首頁跳躍已結束，或沒辦法跳：結束 Game Core 的跳躍決策並立即詢問下一個動作。 */
-  finishJump(): void;
+  /** 首頁跳躍已結束，或沒辦法跳：結束 Game Core 的跳躍決策並立即詢問下一個動作。[afterDrag]：玩家拖曳放下後站穩，貓先站再走。 */
+  finishJump(afterDrag?: boolean): void;
   /** 「減少動態效果」改變時立即重新決定姿勢，走到一半也會停下。 */
   refreshPose(): void;
   /** 在背景時判定貓要不要自己出門；回 true 才由平台啟動放養。輪到時已回前景就不判定；任何失敗都回 false、不提示。 */
@@ -127,6 +127,8 @@ export function createPetCareHost(deps: PetCareHostDeps): PetCareHost {
   let openKittenId: string | null = null;
   /** 跳躍已結束但還沒讓 Game Core 知道；失敗時下次詢問再試。 */
   let jumpDone = false;
+  /** 剛被玩家放下、還沒讓 Game Core 知道的那隻貓；失敗時下次詢問再試。 */
+  let putDownIn: GameSession | null = null;
   /** 本頁最後讀寫的存檔原文；undefined 表示本頁尚未寫入成功，空字串表示開啟時已有存檔但未比對過。 */
   let knownText: string | undefined;
 
@@ -349,9 +351,11 @@ export function createPetCareHost(deps: PetCareHostDeps): PetCareHost {
       const able = deps.affordances?.() ?? NO_AFFORDANCES;
       const caps = reduced ? { ...able, canJump: false } : able;
       let r = await sess.advanceInMemory(sample, caps);
-      if (r.ok && sess.getEngine().getLastDecision().locomotion === 'jump' && (jumpDone || !caps.canJump)) {
-        r = await sess.finishJump(sample, caps);
+      const putDown = putDownIn === sess;
+      if (r.ok && (putDown || (sess.getEngine().getLastDecision().locomotion === 'jump' && (jumpDone || !caps.canJump)))) {
+        r = await sess.finishJump(sample, caps, putDown);
         if (r.ok) jumpsDone++;
+        if (r.ok && putDown) putDownIn = null;
       }
       if (!r.ok || sessions.getSession() !== sess) return null;
       jumpDone = false;
@@ -396,8 +400,9 @@ export function createPetCareHost(deps: PetCareHostDeps): PetCareHost {
         sub.remove();
       };
     },
-    finishJump: () => {
+    finishJump: (afterDrag = false) => {
       jumpDone = true;
+      if (afterDrag) putDownIn = sessions.getSession();
       idlePlayer?.pollNow();
     },
     refreshPose: () => idlePlayer?.pollNow(),

@@ -150,6 +150,41 @@ export function findNextDecision(status: R1LitterStatus | null): FindNextDecisio
 }
 
 // ---------------------------------------------------------------------------
+// #405：領養後開門提醒（§8.D、TC-DOOR-06）；只存在記憶體，不寫入存檔
+// ---------------------------------------------------------------------------
+
+export const DOOR_PROMPT_TEXT = '打開家門後，牠偶爾會自己跑到你的手機桌面找你。';
+export const DOOR_PROMPT_OPEN = '打開家門';
+export const DOOR_PROMPT_LATER = '先不要';
+
+export interface DoorPrompt {
+  readonly kittenId: string;
+  /** ASK＝詢問；PERMISSION＝引導授權；SETTINGS＝已前往系統設定，返回時再檢查。 */
+  readonly step: 'ASK' | 'PERMISSION' | 'SETTINGS';
+}
+
+const adoptedKittenId = (f: FlowState): string | null => (f.step === 'ADOPTED' && f.adopted ? f.adopted.kitten.kitten.kittenId : null);
+
+/** 只有本次流程剛完成領養才提醒（啟動時還原的舊貓沒有狀態轉換）；離開領養即取消。 */
+export function nextDoorPrompt(current: DoorPrompt | null, prev: FlowState, next: FlowState): DoorPrompt | null {
+  const id = adoptedKittenId(next);
+  if (id === null) return null;
+  return id === adoptedKittenId(prev) ? current : { kittenId: id, step: 'ASK' };
+}
+
+/** 有懸浮窗權限才開門；沒有權限（或查不到）回傳 false，家門維持上鎖。 */
+export async function openDoorIfPermitted(canDrawOverlays: () => Promise<boolean>, unlock: () => unknown): Promise<boolean> {
+  let can = false;
+  try {
+    can = await canDrawOverlays();
+  } catch {
+    can = false;
+  }
+  if (can) await unlock();
+  return can;
+}
+
+// ---------------------------------------------------------------------------
 // 育兒房／貓咪房：單擊聚焦、雙擊選取
 // ---------------------------------------------------------------------------
 
