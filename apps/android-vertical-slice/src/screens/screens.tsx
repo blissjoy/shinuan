@@ -195,6 +195,8 @@ export function StageBox(props: {
   care?: HomeCareView | null;
   onPlay?: (() => void) | undefined;
   onBowl?: ((bowl: BowlKind) => void) | undefined;
+  /** 領養完成畫面還蓋著：不畫載入文字，淡入時才不會透出來（#408）。 */
+  covered?: boolean | undefined;
   /** 牆角家門；未提供時不畫。沒有 onPress 時不能切換。 */
   door?: { locked: boolean; onPress?: (() => void) | undefined } | undefined;
 }): React.JSX.Element {
@@ -327,7 +329,7 @@ export function StageBox(props: {
             <Image source={cue} style={s.cueImage} resizeMode="contain" />
           </View>
         </CatLayer>}
-        {!away && !error && (snap === null || snap.status === 'loading' || snap.status === 'idle') ? (
+        {!away && !error && props.covered !== true && (snap === null || snap.status === 'loading' || snap.status === 'idle') ? (
           <View style={s.overlay} pointerEvents="none">
             <ActivityIndicator />
             <Text style={ui.secondary}>載入小貓中…</Text>
@@ -348,6 +350,8 @@ export function HomeScreen(props: {
   catPosition: CatPosition;
   drag: HomeDragTarget;
   snapshot: StageSnapshot | null;
+  /** 領養完成畫面還蓋著（#408）。 */
+  covered: boolean;
   onState: (s: StageSnapshot) => void;
   onStageRect: (r: StageRect | null) => void;
   onSideReady: (ready: boolean) => void;
@@ -445,7 +449,7 @@ export function HomeScreen(props: {
       <View onLayout={e => setContentWidth(e.nativeEvent.layout.width)}>
         {/* 不可省略 collapsable：切換報讀屬性時原生會增減這一層，貓的畫面會重新掛載而閃掉。 */}
         <View collapsable={false} importantForAccessibility={menuOpen ? 'no-hide-descendants' : 'auto'} accessibilityElementsHidden={menuOpen}>
-          <StageBox view={props.kitten} stageRef={props.stageRef} catPosition={props.catPosition} snapshot={props.snapshot} onState={props.onState} onStageRect={props.onStageRect} onSideReady={props.onSideReady} onPress={homeStageTapDisabled(props.futureLocked === true) ? undefined : props.onPet} home={home} away={away}
+          <StageBox view={props.kitten} stageRef={props.stageRef} catPosition={props.catPosition} snapshot={props.snapshot} covered={props.covered} onState={props.onState} onStageRect={props.onStageRect} onSideReady={props.onSideReady} onPress={homeStageTapDisabled(props.futureLocked === true) ? undefined : props.onPet} home={home} away={away}
             drag={homeStageTapDisabled(props.futureLocked === true) ? undefined : drag}
             care={props.care} onBowl={locked ? undefined : bowl => { setBowlFromToolbar(false); props.onBowl(bowl); }} onPlay={locked || away ? undefined : () => props.onPlay('yarn')} door={door} />
           {overlay ? <SettingsButton style={{ top: 4, right: stageLeft + 4 }} expanded={menu === 'settings'} onPress={open('settings')} /> : null}

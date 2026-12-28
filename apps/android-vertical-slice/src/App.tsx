@@ -555,7 +555,12 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
     const ctrl = homeRef.current;
     ctrl?.setVisible(true);
     const stopIdle = petCare.playIdle((pose) => homeRef.current?.setBasePose(pose));
+    // #408：跳躍途中選了玩具又把 App 切到背景，回來不補玩（與離開貓家相同）。
+    const sub = AppState.addEventListener('change', (st) => {
+      if (st === 'background') homeRef.current?.cancelQueuedToy();
+    });
     return () => {
+      sub.remove();
       stopIdle();
       ctrl?.setVisible(false);
     };
@@ -1040,6 +1045,7 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
           catPosition={catPosition}
           drag={dragTarget}
           snapshot={snap}
+          covered={adoptedCard}
           onState={snapshot => {
             setSnap(snapshot);
             // A replacement VM starts at idle even when Home is asleep.
@@ -1115,6 +1121,8 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
   };
   // 首頁不顯示標題列，狀態列在最上方（#380）；避開系統列由原生 MainActivity 處理。
   const noTitleBar = screen === 'ADOPTED';
+  /** 資料來源標籤只在測試工具旗標開啟時顯示（#408）。 */
+  const dataSourceLabel = allowed ? flow.dataSource : null;
   /** 命名時鍵盤彈出會縮小畫面：捲到整個命名視窗（含底部兩個按鈕）都看得到。 */
   const revealNaming = ({ nativeEvent }: LayoutChangeEvent): void => {
     if (screen !== 'NAMING') {
@@ -1136,7 +1144,7 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
         <HiddenTitle title={SCREEN_TITLES[screen]} />
       ) : (
         <View pointerEvents={locked ? 'none' : 'auto'}>
-          <TopBar title={SCREEN_TITLES[screen]} dataSource={flow.dataSource} onBack={backAllowed[screen] ?? null} onReset={onReset} />
+          <TopBar title={SCREEN_TITLES[screen]} dataSource={dataSourceLabel} onBack={backAllowed[screen] ?? null} onReset={onReset} />
         </View>
       )}
       {allowed && testMode ? <TestModeBanner /> : null}
@@ -1146,48 +1154,51 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
         <View pointerEvents={locked ? 'none' : 'auto'} testID="body-lock" accessibilityState={{ busy: locked }}>
           {body}
         </View>
-        <DiagnosticsPanel
-          dataSource={flow.dataSource}
-          seeds={FIXTURE_SEED_OPTIONS}
-          selectedSeed={seed}
-          seedEditable={seedButtonsEnabled(allowed, flow.step)}
-          onSeedChange={rememberSeed}
-          readback={snap ? { coreAnimIndex: snap.coreAnimIndex, isSleeping: snap.isSleeping } : null}
-          stageStatus={snap ? `${snap.status}（${snap.kittenKey}）` : '—'}
-          stageRect={rect}
-        >
-          {allowed && flow.session !== undefined ? (
-            <View pointerEvents={locked ? 'none' : 'auto'}>
-              <TestToolsSection
-                testMode={testMode}
-                confirmingClear={confirm === 'clear'}
-                onToggleTestMode={() => act({ type: 'SET_TEST_MODE', enabled: !testMode })}
-                onAskClear={() => setConfirm('clear')}
-                onCancelClear={() => setConfirm(null)}
-                onConfirmClear={() => {
-                  setConfirm(null);
-                  run([{ type: 'CLEAR_BREEDING_RECORD' }], () => {
-                    setFatherId(null);
-                    setMotherId(null);
-                    setName('');
-                    releaseComposeCaches();
-                  });
-                }}
-              />
-            </View>
-          ) : null}
-          {allowed ? (
-            <View pointerEvents={locked ? 'none' : 'auto'}>
-              <Button label="清除資料重來（測試版）" testID="btn-clear-all-restart" onPress={() => void clearAllAndRestart()} />
-            </View>
-          ) : null}
-        </DiagnosticsPanel>
+        {/* #408：診斷面板只在測試工具旗標開啟時顯示（release 不渲染）。 */}
+        {allowed ? (
+          <DiagnosticsPanel
+            dataSource={flow.dataSource}
+            seeds={FIXTURE_SEED_OPTIONS}
+            selectedSeed={seed}
+            seedEditable={seedButtonsEnabled(allowed, flow.step)}
+            onSeedChange={rememberSeed}
+            readback={snap ? { coreAnimIndex: snap.coreAnimIndex, isSleeping: snap.isSleeping } : null}
+            stageStatus={snap ? `${snap.status}（${snap.kittenKey}）` : '—'}
+            stageRect={rect}
+          >
+            {flow.session !== undefined ? (
+              <View pointerEvents={locked ? 'none' : 'auto'}>
+                <TestToolsSection
+                  testMode={testMode}
+                  confirmingClear={confirm === 'clear'}
+                  onToggleTestMode={() => act({ type: 'SET_TEST_MODE', enabled: !testMode })}
+                  onAskClear={() => setConfirm('clear')}
+                  onCancelClear={() => setConfirm(null)}
+                  onConfirmClear={() => {
+                    setConfirm(null);
+                    run([{ type: 'CLEAR_BREEDING_RECORD' }], () => {
+                      setFatherId(null);
+                      setMotherId(null);
+                      setName('');
+                      releaseComposeCaches();
+                    });
+                  }}
+                />
+              </View>
+            ) : null}
+            {allowed ? (
+              <View pointerEvents={locked ? 'none' : 'auto'}>
+                <Button label="清除資料重來（測試版）" testID="btn-clear-all-restart" onPress={() => void clearAllAndRestart()} />
+              </View>
+            ) : null}
+          </DiagnosticsPanel>
+        ) : null}
         {noTitleBar ? (
           <View pointerEvents={locked ? 'none' : 'auto'}>
-            <PageFooter dataSource={flow.dataSource} onReset={onReset} />
+            <PageFooter dataSource={dataSourceLabel} onReset={onReset} />
           </View>
         ) : null}
-        <Text style={styles.footer}>拾暖伴伴垂直切片（Android）</Text>
+        {allowed ? <Text style={styles.footer}>拾暖伴伴垂直切片（Android）</Text> : null}
       </ScrollView>
       {adoptedCard ? <AdoptedCard reduceMotion={reduceMotion} catSettled={snap?.status === 'ready' || snap?.status === 'error'} onDone={() => setAdoptedCard(false)} /> : null}
       <ResetConfirmModal visible={resetAsking && !locked} safeSize={safeSize} onConfirm={() => resetAsk.confirm(runReset)} onCancel={resetAsk.cancel} />

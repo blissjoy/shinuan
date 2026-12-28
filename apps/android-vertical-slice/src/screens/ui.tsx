@@ -67,13 +67,14 @@ export function ErrorBox(props: { title?: string; message: string; testID?: stri
   );
 }
 
-export function TopBar(props: { title: string; dataSource: string; onBack: (() => void) | null; onReset: () => void }): React.JSX.Element {
+/** `dataSource` 為 null 時不顯示資料來源標籤（正式版，#408）。 */
+export function TopBar(props: { title: string; dataSource: string | null; onBack: (() => void) | null; onReset: () => void }): React.JSX.Element {
   return (
     <View style={styles.topBar}>
       <View style={styles.topSide}>{props.onBack ? <Button label="返回" variant="secondary" onPress={props.onBack} testID="btn-back" style={styles.small} /> : null}</View>
       <View style={styles.topCenter}>
         <Text style={styles.title}>{props.title}</Text>
-        <Chip label={props.dataSource} bg={COLORS.sage} />
+        {props.dataSource === null ? null : <Chip label={props.dataSource} bg={COLORS.sage} />}
       </View>
       <View style={styles.topSide}>
         <Button label="重置" variant="secondary" onPress={props.onReset} testID="btn-reset" style={styles.small} />
@@ -87,11 +88,11 @@ export function HiddenTitle(props: { title: string }): React.JSX.Element {
   return <Text style={styles.hiddenTitle} accessibilityRole="header" testID="page-name">{props.title}</Text>;
 }
 
-/** 首頁的資料來源與重置放在頁面最下方（#380）。 */
-export function PageFooter(props: { dataSource: string; onReset: () => void }): React.JSX.Element {
+/** 首頁的資料來源與重置放在頁面最下方（#380）；`dataSource` 為 null 時只留重置（正式版，#408）。 */
+export function PageFooter(props: { dataSource: string | null; onReset: () => void }): React.JSX.Element {
   return (
     <View style={styles.pageFooter}>
-      <Chip label={props.dataSource} bg={COLORS.sage} />
+      {props.dataSource === null ? <View /> : <Chip label={props.dataSource} bg={COLORS.sage} />}
       <Button label="重置" variant="secondary" onPress={props.onReset} testID="btn-reset" style={styles.small} />
     </View>
   );

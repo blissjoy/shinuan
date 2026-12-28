@@ -415,6 +415,19 @@ describe('來源守門（AC-18／AC-22）', () => {
     expect(text(join(srcDir, 'boot', 'live-source.ts'))).not.toMatch(/react-native/);
     expect(text(join(srcDir, 'view-model', 'r1.ts'))).not.toMatch(/react-native/);
   });
+  it('#408：診斷面板、資料來源標籤、開發頁尾只在測試工具旗標開啟時渲染', () => {
+    const app = text(join(srcDir, 'App.tsx')).replace(/\r\n/g, '\n');
+    expect(app.match(/<DiagnosticsPanel\b/g)).toHaveLength(1);
+    expect(app).toMatch(/\{allowed \? \(\s+<DiagnosticsPanel\b/);
+    expect(app).toContain('const dataSourceLabel = allowed ? flow.dataSource : null;');
+    for (const bar of ['TopBar', 'PageFooter']) {
+      expect(app.match(new RegExp(`<${bar} [^\\n]*`, 'g'))?.every((l) => l.includes('dataSource={dataSourceLabel}')), bar).toBe(true);
+    }
+    expect(app).toContain('{allowed ? <Text style={styles.footer}>');
+    const ui = text(join(srcDir, 'screens', 'ui.tsx'));
+    expect(ui.match(/props\.dataSource === null \?/g)).toHaveLength(2);
+  });
+
   it('App 不使用 __DEV__ 判斷測試工具', () => {
     const code = text(join(srcDir, 'App.tsx'))
       .split('\n')

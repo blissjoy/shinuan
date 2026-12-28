@@ -466,6 +466,21 @@ describe('首頁控制器與跳躍', () => {
     }
   });
 
+  it('跳躍途中選玩具後 App 切到背景：照常落地但不玩，之後仍可再玩（#408）', async () => {
+    const r = rig();
+    r.ctrl.setVisible(true);
+    r.ctrl.setBasePose(jumpPose('j1'));
+    await r.play(400);
+    await r.ctrl.play('wand');
+    r.ctrl.cancelQueuedToy();
+    await r.play(2500);
+    expect(r.position.get().airborne).toBe(false);
+    expect(r.onLanded).toHaveBeenCalledTimes(1);
+    expect(r.interact).not.toHaveBeenCalled();
+    await r.ctrl.play('yarn');
+    expect(r.interact).toHaveBeenCalledTimes(1);
+  });
+
   it('摸頭結算中、播放中都不起跳，也不回報能跳；結束後恢復', async () => {
     const r = rig();
     r.ctrl.setVisible(true);

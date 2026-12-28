@@ -108,7 +108,7 @@ describe('狀態列（#380）', () => {
     expect(app).toContain("const noTitleBar = screen === 'ADOPTED';");
     expect(app).toContain('<StatusBar barStyle="dark-content" />');
     expect(app).toMatch(/\{noTitleBar \? \(\s+<HiddenTitle title=\{SCREEN_TITLES\[screen\]\} \/>\s+\) : \([\s\S]*?<TopBar /);
-    expect(app).toMatch(/<\/DiagnosticsPanel>\s+\{noTitleBar \? \(\s+<View pointerEvents=\{locked \? 'none' : 'auto'\}>\s+<PageFooter dataSource=\{flow\.dataSource\} onReset=\{onReset\} \/>/);
+    expect(app).toMatch(/<\/DiagnosticsPanel>\s+\) : null\}\s+\{noTitleBar \? \(\s+<View pointerEvents=\{locked \? 'none' : 'auto'\}>\s+<PageFooter dataSource=\{dataSourceLabel\} onReset=\{onReset\} \/>/);
     expect(ui).toMatch(/style=\{styles\.hiddenTitle\} accessibilityRole="header"/);
     expect(ui.match(/onPress=\{props\.onReset\} testID="btn-reset"/g)).toHaveLength(2);
   });
