@@ -102,12 +102,16 @@ export interface MenuAnchor {
   readonly top: number;
 }
 
+/** 選單的原生元件，用來量位置。 */
+export type MenuView = React.ComponentRef<typeof View>;
+
 /** 按鈕上方的氣泡，箭頭朝下；左右不超出內容區，太高時在氣泡內捲動。 */
-function Bubble(props: { anchor: MenuAnchor; width: number; containerWidth: number; testID: string; children: React.ReactNode }): React.JSX.Element {
+function Bubble(props: { onReveal?: ((menu: MenuView) => void) | undefined; anchor: MenuAnchor; width: number; containerWidth: number; testID: string; children: React.ReactNode }): React.JSX.Element {
+  const ref = React.useRef<MenuView>(null);
   const { left, width, arrowX } = menuPlacement(props.anchor.x, props.width, props.containerWidth);
   return (
     <View pointerEvents="box-none" style={[s.bubbleArea, { left, width, height: Math.max(0, props.anchor.top - ARROW_GAP) }]}>
-      <View style={s.bubble} testID={props.testID} accessibilityViewIsModal>
+      <View ref={ref} collapsable={false} onLayout={() => { if (ref.current) props.onReveal?.(ref.current); }} style={s.bubble} testID={props.testID} accessibilityViewIsModal>
         <ScrollView style={s.bubbleScroll} contentContainerStyle={s.bubbleContent} nestedScrollEnabled>{props.children}</ScrollView>
         <View pointerEvents="none" style={[s.arrow, { left: arrowX - ARROW_SIZE / 2 }]} />
       </View>
@@ -115,15 +119,15 @@ function Bubble(props: { anchor: MenuAnchor; width: number; containerWidth: numb
   );
 }
 
-/** 選單底下的透明層：點旁邊就關閉，也擋住底下的點擊。 */
+/** 選單底下的透明層：點旁邊就關閉，也擋住底下的點擊；左右與下方延伸到首頁內容以外。 */
 export function MenuBackdrop(props: { onClose: () => void }): React.JSX.Element {
-  return <Pressable testID="menu-backdrop" style={StyleSheet.absoluteFill} accessibilityRole="button" accessibilityLabel={HOME_A11Y_LABELS.closeMenu} onPress={props.onClose} />;
+  return <Pressable testID="menu-backdrop" style={s.backdrop} accessibilityRole="button" accessibilityLabel={HOME_A11Y_LABELS.closeMenu} onPress={props.onClose} />;
 }
 
 /** 玩具選單；新增玩具只改共用的 HOME_TOYS，一排放不下會換行並可捲動。 */
-export function ToyMenu(props: { toy: HomeToyId; anchor: MenuAnchor; containerWidth: number; onSelect: (toy: HomeToyId) => void }): React.JSX.Element {
+export function ToyMenu(props: { onReveal?: ((menu: MenuView) => void) | undefined; toy: HomeToyId; anchor: MenuAnchor; containerWidth: number; onSelect: (toy: HomeToyId) => void }): React.JSX.Element {
   return (
-    <Bubble anchor={props.anchor} width={HOME_TOYS.length * (ICON_SIZE + PADDING) + PADDING * 3 + 2} containerWidth={props.containerWidth} testID="toy-menu">
+    <Bubble onReveal={props.onReveal} anchor={props.anchor} width={HOME_TOYS.length * (ICON_SIZE + PADDING) + PADDING * 3 + 2} containerWidth={props.containerWidth} testID="toy-menu">
       <View style={s.menuItems}>
         {HOME_TOYS.map(({ id, label }) => (
           <IconButton key={id} icon={id} label={label} testID={`btn-toy-${id}`} accent={id === props.toy} selected={id === props.toy} onPress={() => props.onSelect(id)} />
@@ -134,7 +138,7 @@ export function ToyMenu(props: { toy: HomeToyId; anchor: MenuAnchor; containerWi
 }
 
 /** 貓碗選單；要換掉或倒掉仍新鮮的背包食物時，改為文字確認。 */
-export function BowlPopup(props: { care: HomeCareView; open: NonNullable<HomeState['bowlPanel']>; anchor: MenuAnchor; containerWidth: number; onButton: (button: BowlButtonId) => void }): React.JSX.Element {
+export function BowlPopup(props: { onReveal?: ((menu: MenuView) => void) | undefined; care: HomeCareView; open: NonNullable<HomeState['bowlPanel']>; anchor: MenuAnchor; containerWidth: number; onButton: (button: BowlButtonId) => void }): React.JSX.Element {
   const { care, open, onButton } = props;
   const title = (dot: string | null, text: string) => (
     <View style={s.titleRow}>
@@ -145,7 +149,7 @@ export function BowlPopup(props: { care: HomeCareView; open: NonNullable<HomeSta
   if (open.confirm === null) {
     const menu = bowlMenu(care, open.bowl);
     return (
-      <Bubble anchor={props.anchor} width={250} containerWidth={props.containerWidth} testID="bowl-panel">
+      <Bubble onReveal={props.onReveal} anchor={props.anchor} width={250} containerWidth={props.containerWidth} testID="bowl-panel">
         {title(menu.dot, menu.text)}
         <View style={s.menuItems}>
           {menu.items.map(item => (
@@ -157,7 +161,7 @@ export function BowlPopup(props: { care: HomeCareView; open: NonNullable<HomeSta
   }
   const panel = bowlPanel(care, open.bowl, open.confirm);
   return (
-    <Bubble anchor={props.anchor} width={320} containerWidth={props.containerWidth} testID="bowl-panel">
+    <Bubble onReveal={props.onReveal} anchor={props.anchor} width={320} containerWidth={props.containerWidth} testID="bowl-panel">
       {title(panel.dot, panel.title)}
       {panel.detail === null ? null : <Text style={ui.secondary} maxFontSizeMultiplier={MAX_FONT_SCALE}>{panel.detail}</Text>}
       <View style={s.panelButtons}>
@@ -225,6 +229,7 @@ const s = StyleSheet.create({
   pressed: { backgroundColor: COLORS.coralPressed },
   iconImage: { width: 42, height: 42 },
   faded: { opacity: 0.35 },
+  backdrop: { position: 'absolute', top: 0, left: -1000, right: -1000, bottom: -1000 },
   bubbleArea: { position: 'absolute', top: 0, justifyContent: 'flex-end' },
   bubble: { maxHeight: '100%', borderRadius: 20, backgroundColor: COLORS.card, ...softBorder },
   bubbleScroll: { flexGrow: 0, flexShrink: 1 },

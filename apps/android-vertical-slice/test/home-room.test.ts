@@ -42,8 +42,8 @@ describe('家門（#370）', () => {
 
   it('手機畫門、網頁沒有門', () => {
     expect(uiSource).toContain('<HomeDoorArt locked={door.locked}');
-    expect(uiSource).toContain('testID="btn-home-door"');
-    expect(web).not.toMatch(/HomeDoor|HOME_DOOR|btn-home-door/);
+    expect(uiSource).toContain('testID="btn-room-door"');
+    expect(web).not.toMatch(/HomeDoor|HOME_DOOR|btn-room-door/);
   });
 
   it('上鎖顯示關著的門、沒上鎖顯示打開的門；兩張都先掛載且關閉淡入', () => {

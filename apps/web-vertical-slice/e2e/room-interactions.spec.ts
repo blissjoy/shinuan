@@ -146,7 +146,8 @@ test('room touch, food, water and sleep cues', async ({ page }, info) => {
   await expect(id('bowl-panel')).toHaveCount(0);
   for (const [width, height] of [[320, 680], [390, 844], [480, 900]] as const) {
     await page.setViewportSize({ width, height });
-    await expect.poll(async () => (await read())['coreAnimIndex'], { timeout: 15_000 }).not.toBe(5);
+    // 摸頭（5）或玩耍（7）播放中會忽略摸貓，等播完。
+    await expect.poll(async () => [5, 7].includes(Number((await read())['coreAnimIndex'])), { timeout: 15_000 }).toBe(false);
     await petByKeyboard(page);
     await expect(canvas).toBeInViewport({ ratio: 0.95 });
     await expect(page.locator('.home-cue')).toHaveAttribute('src', /icon_heart/);

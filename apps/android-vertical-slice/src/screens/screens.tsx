@@ -63,7 +63,7 @@ import type { OverlayState, PerchGridPresetId } from '../overlay/overlay-bridge'
 import { BODY_LAYOUT_OFFSETS, resolveBodyVariant } from '../view-model/snapshot-layout';
 import { HomeDoorArt } from './home-door';
 import { HomeStatusFrame } from './home-status-bar';
-import { BowlPopup, FeatherWand, HomeToolbar, MenuBackdrop, SettingsButton, SettingsPanel, ToyMenu, toolbarItemCenter } from './home-toolbar';
+import { BowlPopup, FeatherWand, HomeToolbar, MenuBackdrop, SettingsButton, SettingsPanel, ToyMenu, toolbarItemCenter, type MenuView } from './home-toolbar';
 import { useStageSlots } from './hooks';
 import { Button, COLORS, ErrorBox, styles as ui } from './ui';
 
@@ -319,7 +319,7 @@ export function StageBox(props: {
         {door ? (
           <CatGrab style={at(HOME_DOOR_RECT)} drag={props.drag} stageWidth={stage.width} onCat={(x, y) => catIn(HOME_DOOR_RECT, x, y) !== null} onTap={(x, y) => catFirst(HOME_DOOR_RECT, x, y, door.onPress)}>
             <Pressable disabled={!door.onPress} style={StyleSheet.absoluteFill} onPress={e => catFirst(HOME_DOOR_RECT, e.nativeEvent.locationX, e.nativeEvent.locationY, door.onPress)}
-              accessibilityRole="button" accessibilityLabel={door.locked ? '家門，上鎖' : '家門，沒上鎖'} testID="btn-home-door" />
+              accessibilityRole="button" accessibilityLabel={door.locked ? '家門，上鎖' : '家門，沒上鎖'} testID="btn-room-door" />
           </CatGrab>
         ) : null}
         {props.onPlay ? <Pressable style={at(BALL_TAP_RECT)} onPress={props.onPlay} accessibilityRole="button" accessibilityLabel="毛線球" testID="btn-toy_ball_yarn" /> : null}
@@ -371,6 +371,8 @@ export function HomeScreen(props: {
   notice?: string | null;
   /** D-263-40：存檔版本較新、互動鎖住時為 true，照護圖示與房間停用。 */
   futureLocked?: boolean;
+  /** 選單打開或改變大小：捲到看得見整個選單。 */
+  onMenuLayout?: ((menu: MenuView) => void) | undefined;
   /** #248：放養到桌面；未提供（非 Android／模組缺）時不顯示入口。 */
   overlay?: HomeOverlayProps;
 }): React.JSX.Element {
@@ -434,7 +436,8 @@ export function HomeScreen(props: {
   return (
     <HomeStatusFrame {...status}>
       <View onLayout={e => setContentWidth(e.nativeEvent.layout.width)}>
-        <View importantForAccessibility={menuOpen ? 'no-hide-descendants' : 'auto'} accessibilityElementsHidden={menuOpen}>
+        {/* 不可省略 collapsable：切換報讀屬性時原生會增減這一層，貓的畫面會重新掛載而閃掉。 */}
+        <View collapsable={false} importantForAccessibility={menuOpen ? 'no-hide-descendants' : 'auto'} accessibilityElementsHidden={menuOpen}>
           <StageBox view={props.kitten} stageRef={props.stageRef} catPosition={props.catPosition} snapshot={props.snapshot} onState={props.onState} onStageRect={props.onStageRect} onSideReady={props.onSideReady} onPress={homeStageTapDisabled(props.futureLocked === true) ? undefined : props.onPet} home={home} away={away}
             drag={homeStageTapDisabled(props.futureLocked === true) ? undefined : drag}
             care={props.care} onBowl={locked ? undefined : bowl => { setBowlFromToolbar(false); props.onBowl(bowl); }} onPlay={locked || away ? undefined : () => props.onPlay('yarn')} door={door} />
@@ -455,14 +458,14 @@ export function HomeScreen(props: {
           {overlay?.state.error ? <ErrorBox message={overlay.state.error} testID="overlay-error" /> : null}
         </View>
         {menuOpen ? <MenuBackdrop onClose={closeMenus} /> : null}
-        {menu === 'toy' ? <ToyMenu toy={props.toy} anchor={toolbarAnchor('toy')} containerWidth={contentWidth} onSelect={toy => { setMenu(null); props.onPlay(toy); }} /> : null}
+        {menu === 'toy' ? <ToyMenu onReveal={props.onMenuLayout} toy={props.toy} anchor={toolbarAnchor('toy')} containerWidth={contentWidth} onSelect={toy => { setMenu(null); props.onPlay(toy); }} /> : null}
         {menu === 'settings' && overlay ? (
           <SettingsPanel style={{ top: 56, right: stageLeft + 8, width: Math.min(320, stage.width - 16), maxHeight: Math.max(0, stage.height - 64) }}>
             {/* 預覽的格線與權限提示都在面板後面，按了先收合。 */}
             <GridControls overlay={{ ...overlay, onPreviewGrid: () => { setMenu(null); overlay.onPreviewGrid(); } }} />
           </SettingsPanel>
         ) : null}
-        {props.care !== null && openBowl !== undefined ? <BowlPopup care={props.care} open={openBowl} anchor={bowlAnchor(openBowl.bowl)} containerWidth={contentWidth} onButton={props.onBowlButton} /> : null}
+        {props.care !== null && openBowl !== undefined ? <BowlPopup onReveal={props.onMenuLayout} care={props.care} open={openBowl} anchor={bowlAnchor(openBowl.bowl)} containerWidth={contentWidth} onButton={props.onBowlButton} /> : null}
       </View>
     </HomeStatusFrame>
   );

@@ -157,6 +157,12 @@ describe('玩具選單', () => {
     expect(has('toy-menu')).toBe(false);
   });
 
+  it('開關選單時，包住貓的那一層固定存在（否則實機上貓會閃一下）', () => {
+    const source = readFileSync(new URL('../src/screens/screens.tsx', import.meta.url), 'utf8');
+    for (const [tag] of source.matchAll(/<View[^>]*importantForAccessibility=[^>]*>/g)) expect(tag).toContain('collapsable={false}');
+    expect(source).toContain('collapsable={false} importantForAccessibility={menuOpen');
+  });
+
   it('點旁邊或按返回鍵關閉，不會玩；沒有選單時不攔返回鍵', async () => {
     await show();
     expect(ui.back).toHaveLength(0);

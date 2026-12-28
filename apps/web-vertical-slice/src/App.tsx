@@ -29,6 +29,7 @@ import {
   type HomeState,
   type HomeToyId,
   type NeedsAndCoins,
+  playingToy,
 } from '@shinuan/pet-session';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { releaseComposeCaches } from './compositing/compose-service';
@@ -257,6 +258,7 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
     });
     homeRef.current = ctrl;
     setHome(ctrl.getState());
+    setToy(DEFAULT_HOME_TOY);
     return () => {
       ctrl.dispose();
       if (homeRef.current === ctrl) homeRef.current = null;
@@ -545,7 +547,7 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
           onPet={(region) => void homeRef.current?.pet(region)}
           toy={toy}
           onPlay={(next) => {
-            setToy(next);
+            if (playingToy(home) === null) setToy(next); // 玩耍中不換玩具，圖示也不換
             void homeRef.current?.play(next);
           }}
           onEat={() => void homeRef.current?.eat()}
