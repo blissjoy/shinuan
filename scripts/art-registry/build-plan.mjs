@@ -435,7 +435,7 @@ export async function buildPlan({ fs, repoRoot, schema, curated, dropboxRoot = n
     trace = { rows: computeTrace({ byCollection, realSha: realShaMap, runtimeSha: runtimeShaMap, upstreamCount: s4bResult.upstreamCount }), fields: fieldStats(byCollection), s4b: s4bResult, pending };
   }
 
-  Object.assign(byCollection, await loadManualCollections({ collections: idx.collections.filter((c) => manualNames.has(c.collection)), readRepoJson: (rel) => readJson(fs, repoRoot, rel), realSha, findings }));
+  Object.assign(byCollection, await loadManualCollections({ collections: idx.collections.filter((c) => manualNames.has(c.collection)), readRepoJson: (rel) => readJson(fs, repoRoot, rel), realSha, checkCoverage, findings }));
 
   // 組成各份文件
   /** @type {{ rel: string, doc: any }[]} */

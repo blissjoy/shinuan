@@ -602,6 +602,28 @@
         { "commit": "0911f39954fc72c301c50f3a05fb07ef73679303", "match": "^body_torso__pose_(side_crouch|turn_15|turn_34|turn_profile)__mask_", "expectedCount": 20 }
       ],
       "commit": "dde21fbe787f6174794488c6e813a74bf1ec73ad",
+      "replaced": {
+        "provenance": "#260 重繪換圖且登錄版本仍為 1 的 15 張（M-398-3）；不沿用 D13 核准，目前位元組須等於下列 commit 內容。",
+        "issue": 260,
+        "commit": "547ab60d0470670785fb812ee0827908bab8c407",
+        "files": [
+          "assets/cats/poses/body_torso__pose_belly_roll__fur_base.png",
+          "assets/cats/poses/body_torso__pose_belly_roll__linework.png",
+          "assets/cats/poses/body_torso__pose_belly_roll__mask_bicolor_tuxedo.png",
+          "assets/cats/poses/body_torso__pose_belly_roll__mask_starry_rare.png",
+          "assets/cats/poses/body_torso__pose_belly_roll__mask_tabby_mackerel.png",
+          "assets/cats/poses/body_torso__pose_jump_leap__fur_base.png",
+          "assets/cats/poses/body_torso__pose_jump_leap__linework.png",
+          "assets/cats/poses/body_torso__pose_jump_leap__mask_bicolor_tuxedo.png",
+          "assets/cats/poses/body_torso__pose_jump_leap__mask_starry_rare.png",
+          "assets/cats/poses/body_torso__pose_jump_leap__mask_tabby_mackerel.png",
+          "assets/cats/poses/body_torso__pose_sleep_curl__fur_base.png",
+          "assets/cats/poses/body_torso__pose_sleep_curl__linework.png",
+          "assets/cats/poses/body_torso__pose_sleep_curl__mask_bicolor_tuxedo.png",
+          "assets/cats/poses/body_torso__pose_sleep_curl__mask_starry_rare.png",
+          "assets/cats/poses/body_torso__pose_sleep_curl__mask_tabby_mackerel.png"
+        ]
+      },
       "prNumber": 253,
       "recordDate": "2026-12-16",
       "task": "SHINUAN-ART-01",

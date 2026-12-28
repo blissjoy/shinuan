@@ -3,7 +3,7 @@
 // 開發自測，不等於獨立 QA 驗收。
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { join, relative, resolve } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { main } from '../../scripts/art-registry/migrate.mjs';
 import { assertRootSafe, createRealIo, createSafeFs, sha256Hex } from '../../scripts/art-registry/fs-safe.mjs';
@@ -157,10 +157,54 @@ describe('check', () => {
   }, HEAVY_TIMEOUT);
 });
 
+describe('人工維護集合的 coverageGlobs', () => {
+  it.each(['side_walk', 'side_rig'])(
+    '%s 目錄有未登錄圖時 check 回 1 並列出檔名',
+    async (name) => {
+      const repo = freshRepo(`manual-${name}`);
+      const dir = `assets/cats/${name}`;
+      const bytes = Buffer.from(`${name} bytes\n`);
+      mkdirSync(join(repo, dir), { recursive: true });
+      writeFileSync(join(repo, dir, 'listed.png'), bytes);
+      writeFileSync(join(repo, dir, 'manifest.json'), JSON.stringify({ files: [{ file: 'listed.png' }] }));
+      const overridesPath = join(work, `manual-${name}.json`);
+      writeFileSync(overridesPath, JSON.stringify({ manualCollections: [name], entries: {} }));
+      const registryFile = `assets/registry/${name}.registry.json`;
+      const curated = {
+        ...curatedNoS2b,
+        overridesFile: relative(resolve(__dirname, '..', '..', 'scripts', 'art-registry'), overridesPath),
+        index: {
+          ...curatedNoS2b.index,
+          collections: [
+            ...curatedNoS2b.index.collections,
+            { collection: name, registryFile, runtimeManifest: `${dir}/manifest.json`, coverageGlobs: [`${dir}/*.png`] },
+          ],
+        },
+      };
+      // 以乾淨建置的 shared_variants 條目當樣板，寫出人工維護的登錄檔
+      const sample = JSON.parse(Buffer.from(cleanBytes['assets/registry/shared_variants.registry.json'] ?? '', 'base64').toString('utf8')).assets[0];
+      const asset = { ...sample, assetId: `${name}:listed`, output: { file: `${dir}/listed.png`, sha256: sha256Hex(bytes) } };
+      mkdirSync(join(repo, 'assets/registry'), { recursive: true });
+      writeFileSync(join(repo, registryFile), JSON.stringify({ kind: 'collection', registrySchemaVersion: 1, collection: name, runtimeManifest: `${dir}/manifest.json`, assets: [asset] }));
+      const invoke = (args: string[]) => run([...args, '--repo-root', repo], createRealIo(), { curated });
+      const built = await invoke(['build', '--as-of', AS_OF]);
+      expect(built.code, built.err).toBe(0);
+      const clean = await invoke(['check']);
+      expect(clean.code, clean.err).toBe(0);
+      writeFileSync(join(repo, dir, 'unlisted.png'), 'x\n');
+      const r = await invoke(['check']);
+      expect(r.code).toBe(1);
+      expect(r.err).toContain(`${dir}/unlisted.png`);
+    },
+    HEAVY_TIMEOUT,
+  );
+});
+
 describe('T2 中斷於每個 rename 後重跑，結果等同乾淨執行', () => {
-  it('k = 0..N 皆可續跑且無殘留暫存檔', async () => {
-    const n = ALL_FILES.length;
-    for (let k = 0; k <= n; k++) {
+  const n = ALL_FILES.length;
+  it.each(Array.from({ length: n + 1 }, (_, k) => k))(
+    'k = %i 可續跑且無殘留暫存檔',
+    async (k) => {
       const repo = freshRepo(`t2-${k}`);
       const faulted = await run(['build', '--as-of', AS_OF, '--repo-root', repo, '--fault-after-renames', String(k), '--i-know-this-is-a-test']);
       expect(faulted.code).toBe(k < n ? 3 : 0);
@@ -169,8 +213,9 @@ describe('T2 中斷於每個 rename 後重跑，結果等同乾淨執行', () =>
       expect(snapshot(repo)).toEqual(cleanBytes);
       const leftovers = readdirSync(join(repo, 'assets/registry')).filter((f) => f.endsWith('.dev3tmp'));
       expect(leftovers).toEqual([]);
-    }
-  }, HEAVY_TIMEOUT);
+    },
+    HEAVY_TIMEOUT,
+  );
 
   it('中斷後殘留的暫存檔會在下次啟動時清除', async () => {
     const repo = freshRepo('t2-stale');
@@ -539,19 +584,50 @@ describe('S2b 回填', () => {
     expect(readAssets(repo, 'rive')[0].license.status).toBe('unknown');
   }, HEAVY_TIMEOUT);
 
-  it('D13 位元組不符：該檔維持 processed，且不造新核准', async () => {
-    let first: string | null = null;
-    const { repo, res } = await buildS2b('s2b-mismatch', undefined, async (_c, p) => {
-      first ??= p;
-      return p === first ? Buffer.from('不同的位元組') : readFileSync(join(MINI, p));
-    });
+  const REPLACED_COMMIT = '547ab60d0470670785fb812ee0827908bab8c407';
+  const OLD = Buffer.from('不同的位元組');
+
+  /** 讓第一張姿勢在 D13 commit 內為舊圖；listed 決定是否列入換圖清單，replacedBytes 決定換圖 commit 內容。 */
+  function buildMismatch(name: string, listed: boolean, replacedBytes?: Buffer) {
+    let first = '';
+    const git = async (c: string, p: string) => {
+      if (c === REPLACED_COMMIT) return replacedBytes ?? readFileSync(join(MINI, p));
+      return p === first ? OLD : readFileSync(join(MINI, p));
+    };
+    const built = buildS2b(
+      name,
+      (s2b, ids) => {
+        first = ids.poses[0].output.file;
+        if (listed) s2b.d13.replaced = { commit: REPLACED_COMMIT, files: [first] };
+      },
+      git,
+    );
+    return built.then((b) => ({ ...b, first }));
+  }
+
+  it('D13 位元組不符且未列換圖清單：結束碼 1', async () => {
+    const { res, first } = await buildMismatch('s2b-mismatch', false);
+    expect(res.code).toBe(1);
+    expect(res.err).toContain(first);
+    expect(res.err).toContain('未列於換圖清單');
+  }, HEAVY_TIMEOUT);
+
+  it('D13 已列換圖清單：該檔維持 processed，且不造新核准', async () => {
+    const { repo, res, first } = await buildMismatch('s2b-replaced', true);
     expect(res.code, res.err).toBe(0);
     const poses = readAssets(repo, 'poses');
     const bad = poses.find((p) => p.output.file === first);
     expect(bad.status).toBe('processed');
-    expect(sha256Hex(Buffer.from('不同的位元組'))).not.toBe(bad.output.sha256);
+    expect(sha256Hex(OLD)).not.toBe(bad.output.sha256);
     expect(Array.isArray(bad.approvals.po)).toBe(false);
     expect(poses.filter((p) => p.status === 'approved')).toHaveLength(poses.length - 1);
+  }, HEAVY_TIMEOUT);
+
+  it('D13 已列換圖清單但目前檔案不等於換圖 commit 內容：結束碼 1', async () => {
+    const { res, first } = await buildMismatch('s2b-replaced-bad', true, Buffer.from('另一份位元組'));
+    expect(res.code).toBe(1);
+    expect(res.err).toContain(first);
+    expect(res.err).toContain('換圖 commit');
   }, HEAVY_TIMEOUT);
 
   it('D13 檔案在 commit 不存在：結束碼 1；待用數與預期不符：結束碼 1', async () => {

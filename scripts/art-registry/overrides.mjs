@@ -66,20 +66,22 @@ export async function applyOverrides({ byCollection, entries, findings, readRaw 
 }
 
 /**
- * 整份由人工維護的集合：原樣保留，但逐筆驗證 runtime 清冊、實檔雜湊。
+ * 整份由人工維護的集合：原樣保留，但逐筆驗證 runtime 清冊、實檔雜湊與 coverageGlobs。
  * @param {object} cfg
  * @param {any[]} cfg.collections curated.index.collections 中列為人工維護者
  * @param {(rel: string) => Promise<any>} cfg.readRepoJson
  * @param {(rel: string) => Promise<string>} cfg.realSha
+ * @param {(collection: string, manifestFiles: string[]) => Promise<void>} cfg.checkCoverage
  * @param {string[]} cfg.findings
  */
-export async function loadManualCollections({ collections, readRepoJson, realSha, findings }) {
+export async function loadManualCollections({ collections, readRepoJson, realSha, checkCoverage, findings }) {
   /** @type {Record<string, any[]>} */
   const out = {};
   for (const c of collections) {
     const doc = await readRepoJson(c.registryFile);
     const manifest = await readRepoJson(c.runtimeManifest);
     const listed = new Set((manifest.files ?? manifest.assets).map((/** @type {any} */ it) => it.path ?? join(c.runtimeManifest, '..', it.file).replaceAll('\\', '/')));
+    await checkCoverage(c.collection, [...listed]);
     for (const e of doc.assets) {
       if (!listed.delete(e.output.file)) findings.push(`${c.collection}：${e.output.file} 不在 runtime 清冊或重複登錄`);
       if ((await realSha(e.output.file)) !== e.output.sha256) findings.push(`${c.collection}：${e.output.file} 實際雜湊與登錄不一致`);
