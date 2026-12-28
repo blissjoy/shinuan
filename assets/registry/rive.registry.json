@@ -398,7 +398,7 @@
     },
     {
       "assetId": "rive:shinuan_cat_core",
-      "version": 1,
+      "version": 2,
       "status": "processed",
       "classification": "formal",
       "runtimeRef": {
@@ -408,7 +408,7 @@
       },
       "output": {
         "file": "assets/rive/shinuan_cat_core.riv",
-        "sha256": "eb98aae3c7f45fa3762f4d7c91c6e0915469b715d77a9800ae518d29a1707d7f"
+        "sha256": "906e65d23694c4c83447d7f12cd2428991f48e7b7779f2c60e7d3f51c48db4d1"
       },
       "source": {
         "origin": {
@@ -497,24 +497,35 @@
           "reason": "Q13 B 未涵蓋：盤點沒有任務層級或逐資產的 PO 核准紀錄可回填"
         }
       },
-      "history": {
-        "state": "na",
-        "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
-      }
+      "history": [
+        {
+          "version": 1,
+          "sha256": "eb98aae3c7f45fa3762f4d7c91c6e0915469b715d77a9800ae518d29a1707d7f",
+          "retiredAt": "2026-12-27",
+          "reason": "重建時輸出 SHA-256 與前版不同，保留前版雜湊供追溯。",
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV3",
+              "decision": "D12"
+            }
+          ]
+        }
+      ]
     },
     {
-      "assetId": "rive:shinuan_cat_core_eb98aae3c7f4",
+      "assetId": "rive:shinuan_cat_core_906e65d23694",
       "version": 1,
       "status": "processed",
       "classification": "formal",
       "runtimeRef": {
         "manifest": "assets/rive/shinuan_cat_core.manifest.json",
         "keyField": "versionedFile",
-        "key": "shinuan_cat_core.eb98aae3c7f4.riv"
+        "key": "shinuan_cat_core.906e65d23694.riv"
       },
       "output": {
-        "file": "assets/rive/shinuan_cat_core.eb98aae3c7f4.riv",
-        "sha256": "eb98aae3c7f45fa3762f4d7c91c6e0915469b715d77a9800ae518d29a1707d7f"
+        "file": "assets/rive/shinuan_cat_core.906e65d23694.riv",
+        "sha256": "906e65d23694c4c83447d7f12cd2428991f48e7b7779f2c60e7d3f51c48db4d1"
       },
       "source": {
         "origin": {
