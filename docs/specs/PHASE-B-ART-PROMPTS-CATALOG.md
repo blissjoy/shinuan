@@ -4,7 +4,7 @@
 
 > **導覽與追溯：** [← 回到規格入口](README.md#phase-b) ｜ [參考圖集中目錄（`docs/art-references/`）](../art-references/README.md) ｜ [2D 美術管線規格書](PHASE-B-2D-ART-PIPELINE-SPEC.md) ｜ [手機 UI/UX 與桌面 App 跳台設計](PHASE-B-MOBILE-UIUX-OVERLAY-DESIGN.md) ｜ [領養繁育 UX 規格書](SPEC-ADOPT-01-adoption-breeding-ux.md)
 >
-> **文件性質：** Phase B / C 美術與 UI 產圖 Prompt **單一最終確定版**（涵蓋全部現行有效定稿批次，版本基準：**Master PRD v2.1.38**，最後整編日期：**2026-12-27**）
+> **文件性質：** Phase B / C 美術與 UI 產圖 Prompt **單一最終確定版**（涵蓋全部現行有效定稿批次，版本基準：**Master PRD v2.1.38**，最後整編日期：**2026-12-28**）
 >
 > **路徑約定：** 本文件已移除所有本機絕對路徑；`docs/...` 與 `assets/...` 為本 Repo 相對路徑，`art-assets/...` 與 `tasks/...` 為內部交接目錄相對路徑。
 
@@ -16,6 +16,7 @@
 
 | 章節 | 來源 Issue / 規格 | 狀態 | 主題與產出範圍 | Prompt 數量 |
 | --- | --- | --- | --- | --- |
+| [十八、`#402`（`#395`）](#sec-402) | [#402](https://github.com/blissjoy/shinuan/issues/402) | 定稿收錄（2026-12-28 入庫） | 貓家「倒掉飼料／倒掉水」按鈕圖示（`batch-395-bowl-pour`） | 2 張（2 段 Prompt） |
 | [十七、`#371`（`#292`／`#370`）](#sec-371) | [#371](https://github.com/blissjoy/shinuan/issues/371) | `CLOSED` / 定稿（2026-12-25 入庫） | 無耳標準圓頭（2 張，`batch-292-stage3-variants`）＋小貓門開／關與桌面小房子（3 張，`batch-370-door-house`） | 5 張（5 段 Prompt） |
 | [十六、`#347`（`SHINUAN-ART-ROOM-02`）](#sec-347) | [#347](https://github.com/blissjoy/shinuan/issues/347) | `CLOSED` / 定稿（2026-12-24 入庫） | 房間生活道具零件：水碗 3 態＋飼料碗 3 態＋毛線球（微立體繪本風，`batch-347-room-props`） | 7 張（7 段 Prompt） |
 | [十五、`#335`（`#333`）](#sec-335) | [#335](https://github.com/blissjoy/shinuan/issues/335) | `CLOSED` / 定稿（2026-12-24 入庫） | 房間背景重畫（日／夜）＋5 種家具零件化（微立體繪本風，`batch-335-room-3d`） | 7 張（7 段 Prompt） |
@@ -5189,3 +5190,66 @@ BACKGROUND: 100% pure solid flat magenta chroma-key background (#FF00FF), crisp 
 3. **小尺寸辨識：** 縮到實際大小（`104 × 136`），關著、打開可一眼分辨。
 4. **桌布適應度：** 小房子縮到 `68～92 dp` 放在亮、暗、花的桌布上皆清楚可辨。
 5. **去背乾淨度：** 去背後無洋紅色邊。
+
+---
+
+<a id="sec-402"></a>
+
+## 十八、#402｜貓家「倒掉飼料／倒掉水」按鈕圖示（2 張）（Part of #395）
+
+- **來源 Issue：** [#402](https://github.com/blissjoy/shinuan/issues/402)
+- **裁定依據：** D-382-06（PO 2026-12-28）
+- **製作紀錄：** `art-assets/batches/batch-395-bowl-pour/final/record.md`
+- **成品規格：** `512 × 512` RGBA 去背 PNG
+
+### BP-01｜倒掉飼料（`prop_kibble_pour.png`，`512 × 512`）
+
+- **上傳 1：** `art-assets/batches/batch-395-bowl-pour/ref/furn_food_bowl__full.png`
+- **上傳 2：** `art-assets/batches/batch-395-bowl-pour/ref/furn_food_bowl__empty.png`
+- **存檔：** `art-assets/batches/batch-395-bowl-pour/final/prop_kibble_pour.png`
+- **入庫目標：** `assets/scene/props/prop_kibble_pour.png`
+
+```text
+Create a single cozy hand-drawn UI action icon of the EXACT SAME terracotta ceramic cat food bowl from the two reference images, actively tilted downward to the right at about a 50 to 55 degree angle to pour out dry cat kibble.
+
+STRICT BOWL & STYLE MATCH (match reference images 100%):
+- Exact same thick-walled round ceramic bowl: warm terracotta / peach-apricot watercolor glaze on the exterior, creamy ivory-white glazed interior, subtle debossed minimalist fish emblem on the front exterior wall (still clearly visible on the tilted bowl), and the exact same light natural warm wood circular base with fine wood grain attached at the bottom-left side due to the tilt.
+- Exact same cozy Japanese picture-book illustration style: delicate hand-drawn warm dark brown (#3A281E) colored-pencil outlines, soft watercolor washes, gentle 2.5D volumetric shading, soft warm highlight on the ceramic glaze.
+- Exact same kibble pellets as the full-bowl reference: small rounded-cube / pillow-shaped warm medium-to-dark brown dry cat kibble pieces with soft textured shading.
+
+POURING ACTION & SMALL-ICON READABILITY:
+- The bowl sits in the upper-left-to-center area, tilted sharply downward toward the lower-right (around 50-55 degrees) so the pouring action is unmistakable even when scaled down to a tiny 36px button icon.
+- Partial kibble remains inside the tilted bowl while a clear, dynamic cascade of kibble pellets tumbles and spills out over the lower-right rim, forming a readable diagonal pouring stream from dense near the rim to scattered individual pellets falling toward the lower-right corner.
+- Keep a clean, bold silhouette with clear separation between the tilted bowl and the falling kibble stream.
+
+CANVAS & NEGATIVE CONSTRAINTS:
+- 1:1 square canvas (1024x1024), centered composition occupying ~80% of the canvas with at least 10% clean white margin on all four sides (no cropped bowl base or falling pellets).
+- Isolated on a 100% pure flat solid white background (#FFFFFF) for clean background removal.
+- NO cast shadow on any floor, NO ground surface, NO hands, NO arrows, NO trash can, NO motion-speed lines, NO text, NO letters, NO numbers, NO sparkles, NO UI border.
+```
+
+### BP-02｜倒掉水（`prop_water_pour.png`，`512 × 512`）
+
+- **上傳 1：** `art-assets/batches/batch-395-bowl-pour/ref/furn_water_bowl__full.png`
+- **上傳 2：** `art-assets/batches/batch-395-bowl-pour/ref/furn_water_bowl__empty.png`
+- **存檔：** `art-assets/batches/batch-395-bowl-pour/final/prop_water_pour.png`
+- **入庫目標：** `assets/scene/props/prop_water_pour.png`
+
+```text
+Create a single cozy hand-drawn UI action icon of the EXACT SAME sage-teal / celadon ceramic cat water bowl from the reference images, actively tilted downward to the right at about a 50 to 55 degree angle to pour out clean water.
+
+STRICT BOWL & STYLE MATCH (match reference images 100%):
+- Exact same thick-walled round ceramic bowl: muted sage-teal / celadon blue-grey watercolor glaze on the exterior, creamy ivory-white glazed interior, subtle embossed minimalist water-droplet emblem on the front exterior wall (still clearly visible on the tilted bowl), and the exact same light natural warm wood circular base with fine wood grain attached at the bottom-left side due to the tilt.
+- Exact same cozy Japanese picture-book illustration style: delicate hand-drawn warm dark brown (#3A281E) colored-pencil outlines, soft watercolor washes, gentle 2.5D volumetric shading, soft warm highlight on the ceramic glaze.
+- Exact same water appearance as the full-bowl reference: clear, luminous soft sky-blue translucent water with crisp white specular highlights and gentle watercolor blending.
+
+POURING ACTION & SMALL-ICON READABILITY:
+- The bowl sits in the upper-left-to-center area, tilted sharply downward toward the lower-right (around 50-55 degrees) so the pouring action is unmistakable even when scaled down to a tiny 36px button icon.
+- Softly sloshing sky-blue water remains inside the tilted bowl while a smooth, clearly defined curved ribbon/stream of translucent light-blue water pours out over the lower-right rim, tapering slightly with a few clean falling water droplets separating near the lower-right end.
+- Keep a clean, bold silhouette with high contrast between the sage-teal bowl, creamy interior, and bright sky-blue pouring stream.
+
+CANVAS & NEGATIVE CONSTRAINTS:
+- 1:1 square canvas (1024x1024), centered composition occupying ~80% of the canvas with at least 10% clean white margin on all four sides (no cropped bowl base, stream, or droplets).
+- Isolated on a 100% pure flat solid white background (#FFFFFF) for clean background removal.
+- NO puddle on any floor, NO cast shadow, NO ground surface, NO hands, NO arrows, NO trash can, NO motion-speed lines, NO text, NO letters, NO numbers, NO sparkles, NO UI border.
+```

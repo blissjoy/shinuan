@@ -32,11 +32,11 @@ const HOME_ICONS: Record<HomeIconId, number> = {
   wand: require('../../../../assets/scene/props/prop_feather_wand.png'),
   door: require('../../../../assets/scene/furniture/furn_cat_door__open.png'),
   house: require('../../../../assets/scene/props/prop_home_house.png'),
-  pour_water: require('../../../../assets/scene/furniture/furn_water_bowl__empty.png'),
-  pour_food: require('../../../../assets/scene/furniture/furn_food_bowl__empty.png'),
+  pour_water: require('../../../../assets/scene/props/prop_water_pour.png'),
+  pour_food: require('../../../../assets/scene/props/prop_kibble_pour.png'),
 };
 /** 圖檔四周的透明留白不同，放大到看起來差不多大。 */
-const ICON_SCALE: Partial<Record<HomeIconId, number>> = { water: 1.25, food: 1.25, pour_water: 1.25, pour_food: 1.25, door: 1.6 };
+const ICON_SCALE: Partial<Record<HomeIconId, number>> = { water: 1.25, food: 1.25, door: 1.6 };
 
 const ICON_SIZE = 60;
 const PADDING = 8;

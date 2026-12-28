@@ -727,16 +727,16 @@ describe('Gate A 既有缺口補齊', () => {
 });
 
 // ---------------------------------------------------------------------------
-// 真實 Repo 全正式資產驗證（含全部 738 張正式 PNG＝原 204＋pattern_masks 68＋#262 新姿勢 28＋側面走路 stage1 31＋stage2 花色遮罩 31＋#335 房間零件 7＋#331 側面走路變體 32＋#347 房間生活道具 7＋#371 無耳標準圓頭 2＋#292 側面零件 side_rig 325＋#370 小貓門與小房子 3，排除 20 張啟動圖示）
+// 真實 Repo 全正式資產驗證（含全部 740 張正式 PNG＝原 204＋pattern_masks 68＋#262 新姿勢 28＋側面走路 stage1 31＋stage2 花色遮罩 31＋#335 房間零件 7＋#331 側面走路變體 32＋#347 房間生活道具 7＋#371 無耳標準圓頭 2＋#292 側面零件 side_rig 325＋#370 小貓門與小房子 3＋#395 倒掉圖示 2，排除 20 張啟動圖示）
 // ---------------------------------------------------------------------------
 
 describe('Repo 全正式 PNG 與雙格式報告整合驗證', () => {
-  it('全部正式 PNG（738/738，涵蓋原 204/204）通過驗證，啟動圖示 20 張排除，並產出 JSON＋Markdown 報告', () => {
+  it('全部正式 PNG（740/740，涵蓋原 204/204）通過驗證，啟動圖示 20 張排除，並產出 JSON＋Markdown 報告', () => {
     const res = verifyAllAssets({ repoRoot: REPO_ROOT, rawRoot: null, strictRaw: false });
     expect(res.errors).toEqual([]);
     expect(res.ok).toBe(true);
-    expect(res.formalPngTotal).toBe(738);
-    expect(res.formalPngVerified).toBe(738);
+    expect(res.formalPngTotal).toBe(740);
+    expect(res.formalPngVerified).toBe(740);
     expect(res.collections.map((c) => [c.collection, c.verifiedCount])).toEqual([
       ['exotic_flat_face', 50],
       ['shared_variants', 85],
@@ -757,7 +757,7 @@ describe('Repo 全正式 PNG 與雙格式報告整合驗證', () => {
     const mdText = formatVerifyReportMarkdown(res);
     expect(JSON.parse(jsonText).ok).toBe(true);
     expect(mdText).toContain('# 拾暖伴伴 `art:verify` 資產驗證報告');
-    expect(mdText).toContain('738/738');
+    expect(mdText).toContain('740/740');
     expect(mdText).toContain('UNAVAILABLE');
   }, HEAVY_TIMEOUT);
 });

@@ -6,7 +6,7 @@ import { HOME_ROOM_SIZE, type RoomRect } from './home-room';
 export type HomeToyId = 'yarn' | 'wand';
 export type HomeIconId = 'water' | 'food' | HomeToyId | 'door' | 'house' | 'pour_water' | 'pour_food';
 
-/** 圖示對應的素材。倒掉的圖示只在這裡定義；`prop_water_pour.png`、`prop_kibble_pour.png` 到圖前先用空碗。 */
+/** 圖示對應的素材。手機與網頁的圖檔表須與此一致。 */
 export const HOME_ICON_PATHS: Readonly<Record<HomeIconId, string>> = Object.freeze({
   water: 'assets/scene/furniture/furn_water_bowl__full.png',
   food: 'assets/scene/furniture/furn_food_bowl__full.png',
@@ -14,8 +14,8 @@ export const HOME_ICON_PATHS: Readonly<Record<HomeIconId, string>> = Object.free
   wand: 'assets/scene/props/prop_feather_wand.png',
   door: 'assets/scene/furniture/furn_cat_door__open.png',
   house: 'assets/scene/props/prop_home_house.png',
-  pour_water: 'assets/scene/furniture/furn_water_bowl__empty.png',
-  pour_food: 'assets/scene/furniture/furn_food_bowl__empty.png',
+  pour_water: 'assets/scene/props/prop_water_pour.png',
+  pour_food: 'assets/scene/props/prop_kibble_pour.png',
 });
 
 /** 換新補滿與倒掉的圖示。 */

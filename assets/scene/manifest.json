@@ -626,6 +626,22 @@
       }
     },
     {
+      "path": "assets/scene/props/prop_kibble_pour.png",
+      "category": "prop",
+      "sha256": "85f9637e25143abb5acd9f1f17969ff802a49b63faace20a61d9360829fda80d",
+      "bytes": 216918,
+      "width": 512,
+      "height": 512,
+      "bitDepth": 8,
+      "colorType": 6,
+      "hasTrns": false,
+      "hasAlpha": true,
+      "source": {
+        "path": "art-assets/batches/batch-395-bowl-pour/final/prop_kibble_pour.png",
+        "sha256": "85f9637e25143abb5acd9f1f17969ff802a49b63faace20a61d9360829fda80d"
+      }
+    },
+    {
       "path": "assets/scene/props/prop_water_bowl.png",
       "category": "prop",
       "sha256": "e354b15e804de37e16c17bcde21db29efb735aa8348680195e61f115bab119e8",
@@ -639,6 +655,22 @@
       "source": {
         "path": "art-assets/batches/batch-02/cutouts/prop_water_bowl.png",
         "sha256": "e354b15e804de37e16c17bcde21db29efb735aa8348680195e61f115bab119e8"
+      }
+    },
+    {
+      "path": "assets/scene/props/prop_water_pour.png",
+      "category": "prop",
+      "sha256": "e9eb65fa03250b89410776fd3af722eda524b6d80945e74f9e6e8a23e0c63b4a",
+      "bytes": 190631,
+      "width": 512,
+      "height": 512,
+      "bitDepth": 8,
+      "colorType": 6,
+      "hasTrns": false,
+      "hasAlpha": true,
+      "source": {
+        "path": "art-assets/batches/batch-395-bowl-pour/final/prop_water_pour.png",
+        "sha256": "e9eb65fa03250b89410776fd3af722eda524b6d80945e74f9e6e8a23e0c63b4a"
       }
     },
     {

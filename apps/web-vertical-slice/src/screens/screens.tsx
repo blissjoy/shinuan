@@ -79,6 +79,8 @@ import food_bowl__half from '../../../../assets/scene/furniture/furn_food_bowl__
 import food_bowl__full from '../../../../assets/scene/furniture/furn_food_bowl__full.png?url';
 import toy_ball_yarn from '../../../../assets/scene/furniture/furn_toy_ball_yarn.png?url';
 import feather_wand from '../../../../assets/scene/props/prop_feather_wand.png?url';
+import kibble_pour from '../../../../assets/scene/props/prop_kibble_pour.png?url';
+import water_pour from '../../../../assets/scene/props/prop_water_pour.png?url';
 import icon_angry from '../../../../assets/scene/status-icons/icon_angry.png?url';
 import icon_ball from '../../../../assets/scene/status-icons/icon_ball.png?url';
 import icon_fish from '../../../../assets/scene/status-icons/icon_fish.png?url';
@@ -127,7 +129,7 @@ const ICON_URLS: Readonly<Record<NonNullable<ReturnType<typeof homeCueIcon>>, st
 /** 工具列與選單的圖示；網頁沒有貓門與小房子。 */
 const HOME_ICON_URLS: Readonly<Partial<Record<HomeIconId, string>>> = {
   water: water_bowl__full, food: food_bowl__full, yarn: toy_ball_yarn, wand: feather_wand,
-  pour_water: water_bowl__empty, pour_food: food_bowl__empty,
+  pour_water: water_pour, pour_food: kibble_pour,
 };
 const ROOM_STYLE: CSSProperties = {
   maxWidth: HOME_STAGE_MAX_WIDTH,

@@ -558,7 +558,7 @@
       }
     ],
     "reserved": {
-      "provenance": "ART-01 D8（PO 2026-12-16 前後裁定，見 SHINUAN-ART-01 po-decisions.md D8）：30 張沒有程式引用的資產標待用。名單規則：limb_masks 全部 16、scene 的 icon_ 與 prop_ 開頭共 12、加 ico_12_guide_book 與 room_bg__cozy_night。",
+      "provenance": "ART-01 D8（PO 2026-12-16 前後裁定，見 SHINUAN-ART-01 po-decisions.md D8）：30 張沒有程式引用的資產標待用。名單規則：limb_masks 全部 16、scene 的 icon_ 與 prop_ 開頭共 12、加 ico_12_guide_book 與 room_bg__cozy_night。prop_feather_wand 已由首頁玩具接線（#395 D-382-06），自名單移除，現為 29 張。",
       "reason": "沒有程式引用，待對應功能 Issue 接線",
       "basis": [
         {
@@ -578,7 +578,10 @@
             "prop_"
           ],
           "excludeKeys": [
-            "prop_home_house"
+            "prop_feather_wand",
+            "prop_home_house",
+            "prop_kibble_pour",
+            "prop_water_pour"
           ]
         },
         {
@@ -589,7 +592,7 @@
           ]
         }
       ],
-      "expectedCount": 30
+      "expectedCount": 29
     },
     "d13": {
       "provenance": "ART-01 D13（PO 2026-12-17 追認 PR #253 合併 commit 的 poses 21 張）；位元組 SHA-256 由 git show 實查，不抄寫。",
