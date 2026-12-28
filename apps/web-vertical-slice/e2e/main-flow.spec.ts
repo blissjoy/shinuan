@@ -138,7 +138,7 @@ test('完整領養流程＋重置重現（診斷面板指定 seed vs-core-001）
   await expect(page.locator('.topbar')).toHaveCount(0);
   const barBox = (await page.getByTestId('home-status').boundingBox())!;
   expect(barBox.y + barBox.height).toBeLessThanOrEqual((await page.getByTestId('home-stage').boundingBox())!.y);
-  expect((await page.getByTestId('btn-reset').boundingBox())!.y).toBeGreaterThan((await page.getByTestId('btn-home-pet').boundingBox())!.y);
+  expect((await page.getByTestId('btn-reset').boundingBox())!.y).toBeGreaterThan((await page.getByTestId('home-toolbar').boundingBox())!.y);
   // 窄畫面、字級 1.3 倍、大積分：長條至少 24px、列高不變、不水平捲動、重置按鈕不折行。
   const viewport = page.viewportSize()!;
   for (const width of [320, 360]) {

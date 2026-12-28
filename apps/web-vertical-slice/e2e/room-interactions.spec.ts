@@ -1,6 +1,6 @@
 import { writeFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
-import { adoptToHome, birthAndWaitCards, litterPickCat, openParents, pickPairAndConfirm, readVm, selectSeed, startAtHour, waitStageSettled } from './helpers';
+import { adoptToHome, birthAndWaitCards, litterPickCat, openParents, petByKeyboard, pickPairAndConfirm, readVm, selectSeed, startAtHour, waitStageSettled } from './helpers';
 
 /** 時間與時區（`playwright.config.ts`）固定時，Game Core 的隨機種子與決策也固定：此刻的姿勢一定是站立。 */
 const STANDING_AT = new Date('2027-03-01T12:00:00+08:00');
@@ -68,22 +68,26 @@ test('room touch, food, water and sleep cues', async ({ page }, info) => {
     await expect.poll(async () => (await read())['petTilt'], { timeout: 15_000 }).toBe(0);
     await expect.poll(async () => (await read())['tailStateIndex'], { timeout: 15_000 }).not.toBe(reaction['tailStateIndex']);
   }
-  // 玩耍：按按鈕或點球，貓做玩耍動作、球滾動後回到原位。
+  // 玩耍：從工具列選毛線球或點房間的球，貓做玩耍動作、球滾動後回到原位。
   const ballX = async () => (await id('home-prop-toy_ball_yarn').locator('img').boundingBox())!.x;
   await expect.poll(async () => (await read())['coreAnimIndex'], { timeout: 15_000 }).not.toBe(5);
   const ballHome = await ballX();
-  for (const button of ['btn-home-play', 'btn-toy_ball_yarn']) {
+  const playYarn = async () => {
+    await id('btn-home-toy').click();
+    await id('btn-toy-yarn').click();
+  };
+  for (const [shot, press] of [['toy-menu-yarn', playYarn], ['room-yarn', () => id('btn-toy_ball_yarn').click()]] as const) {
     await page.emulateMedia({ reducedMotion: 'no-preference' }); // 測試設定預設「減少動態」，球不會滾
-    await id(button).click();
+    await press();
     await expect.poll(async () => Math.abs((await ballX()) - ballHome), { intervals: [50] }).toBeGreaterThan(10);
     expect(await read()).toMatchObject({ coreAnimIndex: 7 });
     await expect(page.locator('.home-cue')).toHaveAttribute('src', /icon_ball/);
-    await page.screenshot({ path: info.outputPath(button + '.png') });
+    await page.screenshot({ path: info.outputPath(shot + '.png') });
     await expect.poll(ballX, { timeout: 15_000 }).toBeCloseTo(ballHome, 0);
     await page.emulateMedia({ reducedMotion: 'reduce' }); // 玩完就停在原地，不讓貓走到碗前面影響後續步驟
     await page.waitForTimeout(2200);
   }
-  await id('btn-home-play').click();
+  await playYarn();
   await expect.poll(async () => (await read())['coreAnimIndex']).toBe(7);
   await page.waitForTimeout(500);
   expect(await ballX()).toBeCloseTo(ballHome, 0);
@@ -98,7 +102,7 @@ test('room touch, food, water and sleep cues', async ({ page }, info) => {
   await expectBowl('food_bowl', 'empty');
   await expectBowl('water_bowl', 'empty');
   // 放碗後食物留在碗裡（剛領養不餓，不會立刻吃完）；再按一次提示還是滿的。
-  for (const [action, bowl, filled, full] of [['eat', 'food_bowl', '飼料裝滿了 🐟', '飼料還是滿的，也很新鮮'], ['water', 'water_bowl', '水裝滿了 💧', '水還是滿的，也很新鮮']] as const) {
+  for (const [action, bowl, filled, full] of [['food', 'food_bowl', '飼料裝滿了 🐟', '飼料還是滿的，也很新鮮'], ['water', 'water_bowl', '水裝滿了 💧', '水還是滿的，也很新鮮']] as const) {
     await id('btn-home-' + action).click();
     await expect(id('home-feedback')).toHaveText(filled);
     await expectBowl(bowl, 'full');
@@ -128,10 +132,9 @@ test('room touch, food, water and sleep cues', async ({ page }, info) => {
   await page.screenshot({ path: info.outputPath('status-panel.png') });
   await id('home-status').click();
   await expect(id('home-status-panel')).toHaveCount(0);
-  // 點碗：顯示新鮮度與份數；倒掉後變空碗、沒有倒掉按鈕。
+  // 點碗：只顯示新鮮度；倒掉後變空碗、沒有倒掉按鈕。
   await id('btn-food_bowl').click();
-  await expect(id('bowl-panel')).toContainText('飼料・還很新鮮');
-  await expect(id('bowl-panel')).toContainText('剩 3／3 份');
+  await expect(id('bowl-panel')).toHaveText('飼料・還很新鮮');
   await page.screenshot({ path: info.outputPath('bowl-panel.png') });
   await id('btn-bowl-empty').click();
   await expect(id('bowl-panel')).toHaveCount(0);
@@ -139,34 +142,13 @@ test('room touch, food, water and sleep cues', async ({ page }, info) => {
   await id('btn-food_bowl').click();
   await expect(id('bowl-panel')).toContainText('飼料碗是空的');
   await expect(id('btn-bowl-empty')).toHaveCount(0);
-  await id('btn-bowl-close').click();
-  await id('btn-home-sleep').click();
-  await expect(id('home-bg')).toHaveAttribute('src', /cozy_night_empty/);
-  await expect(page.locator('.home-cue')).toHaveAttribute('src', /sleep_zzz/);
-  const sleep = await read();
-  expect(sleep).toMatchObject({ coreAnimIndex: 3, isSleeping: true, eyelidExprIndex: 2 });
-  for (const action of ['pet', 'play', 'eat', 'water']) {
-    await id('btn-home-' + action).click();
-    await expect(id('home-feedback')).toHaveText('睡覺中，先叫醒牠');
-    expect(await read()).toEqual(sleep);
-    await expectBowl('food_bowl', 'empty');
-    await expectBowl('water_bowl', 'full');
-  }
-  await canvas.click({ position: { x: box.width / 2, y: box.height * 0.36 } });
-  await move();
-  await page.waitForTimeout(4700);
-  expect(await read()).toEqual(sleep);
-  await expect(id('home-bg')).toHaveAttribute('src', /cozy_night_empty/);
-  await expect(page.locator('.home-cue')).toHaveAttribute('src', /sleep_zzz/);
-  await expect(id('home-feedback')).toHaveText('😴 呼嚕呼嚕…');
-  await page.screenshot({ path: info.outputPath('night.png') });
-  await id('btn-home-sleep').click();
-  await expect(id('home-bg')).toHaveAttribute('src', /warm_day_empty/);
-  expect(await read()).toMatchObject({ isSleeping: false });
+  await id('menu-backdrop').click({ position: { x: 5, y: 5 } });
+  await expect(id('bowl-panel')).toHaveCount(0);
   for (const [width, height] of [[320, 680], [390, 844], [480, 900]] as const) {
     await page.setViewportSize({ width, height });
-    await expect.poll(async () => (await read())['coreAnimIndex'], { timeout: 15_000 }).not.toBe(5);
-    await id('btn-home-pet').click();
+    // 摸頭（5）或玩耍（7）播放中會忽略摸貓，等播完。
+    await expect.poll(async () => [5, 7].includes(Number((await read())['coreAnimIndex'])), { timeout: 15_000 }).toBe(false);
+    await petByKeyboard(page);
     await expect(canvas).toBeInViewport({ ratio: 0.95 });
     await expect(page.locator('.home-cue')).toHaveAttribute('src', /icon_heart/);
     await page.waitForTimeout(400);
@@ -235,23 +217,24 @@ test('貓在地板上走路：陰影與點擊範圍跟著貓、摸頭時停下�
   await page.waitForTimeout(500);
   expect((await cat()).x).toBeCloseTo(stopped, 0);
   await page.screenshot({ path: info.outputPath('petted.png') });
-  // 走到飼料碗前睡覺：碗上緣露在貓的上方，點了要開面板；點到貓身則不開。
+  // 走到碗前停下：水碗右側被貓擋住、左側露出，點露出的部分要開選單；點到貓身則不開。
   await walkFromReload(page);
   const homeX = stage.x + stage.width / 2;
   await expect.poll(async () => { const b = await cat(); return (b.x + b.width / 2 - homeX) / stage.width; }, { timeout: 30_000, intervals: [50] }).toBeLessThan(-0.23);
-  await page.getByTestId('btn-home-sleep').click();
-  await expect.poll(core).toBe(3);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect.poll(async () => isWalkingVm(await readVm(page))).toBe(false);
   await page.evaluate(() => window.scrollTo(0, 0));
-  const bowl = (await page.getByTestId('btn-food_bowl').boundingBox())!;
-  await page.screenshot({ path: info.outputPath('asleep-by-bowl.png') });
-  // 碗左緣內側：貓停在 -0.23 到最左緣之間的任何位置，下緣這一點都在貓身上，上緣都不在。
-  await page.mouse.click(bowl.x + bowl.width * 0.06, bowl.y + bowl.height - 3);
-  await expect(page.getByTestId('home-feedback')).toHaveText('睡覺中，先叫醒牠');
+  const bowl = (await page.getByTestId('btn-water_bowl').boundingBox())!;
+  await page.screenshot({ path: info.outputPath('stopped-by-bowl.png') });
+  // 貓停在 -0.23 到最左緣之間的任何位置，右側這一點都在貓身上，左緣都不在。
+  await page.mouse.click(bowl.x + bowl.width * 0.94, bowl.y + bowl.height * 0.7);
+  await expect.poll(core).toBe(5);
   await expect(page.getByTestId('bowl-panel')).toHaveCount(0);
-  await page.mouse.click(bowl.x + bowl.width * 0.06, bowl.y + bowl.height * 0.2);
+  await page.mouse.click(bowl.x + bowl.width * 0.06, bowl.y + bowl.height * 0.7);
   await expect(page.getByTestId('bowl-panel')).toBeVisible();
-  await page.getByTestId('btn-bowl-close').click();
-  await page.getByTestId('btn-home-sleep').click();
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('bowl-panel')).toHaveCount(0);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.evaluate(() => window.scrollTo(0, 0));
   // 走到一半開啟「減少動態效果」：立刻停下。
   await walkFromReload(page);

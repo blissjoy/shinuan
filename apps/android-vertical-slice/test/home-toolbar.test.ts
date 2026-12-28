@@ -1,0 +1,253 @@
+/**
+ * 首頁圖示工具列、玩具與貓碗選單、放養中的房間（#395）：實際掛載 HomeScreen，只把原生元件與 Rive 舞台換成替身。
+ * 開發自測不等於獨立 QA 驗收。
+ */
+import { existsSync, readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { join } from 'node:path';
+import { act, createElement, useLayoutEffect, type ComponentProps, type ReactNode } from 'react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { ANIM_PLAY, HOME_ICON_PATHS, createCatPosition, type HomeCareView, type HomeState } from '@shinuan/pet-session';
+import type { OverlayState } from '../src/overlay/overlay-bridge';
+
+/** 目前掛載中、有 testID 的元件；`back` 為返回鍵的處理函式。 */
+const ui = vi.hoisted(() => ({ byId: new Map<string, Record<string, any>>(), back: [] as (() => boolean)[], cats: 0 }));
+
+vi.mock('react-native', () => {
+  const host = (leaf: boolean) => function Host(props: Record<string, any>): ReactNode {
+    useLayoutEffect(() => {
+      if (props.testID === undefined) return undefined;
+      ui.byId.set(props.testID, props);
+      return () => { if (ui.byId.get(props.testID) === props) ui.byId.delete(props.testID); };
+    });
+    return leaf ? null : props.children;
+  };
+  class Value {
+    setValue(): void {}
+    interpolate(): number { return 0; }
+  }
+  const run = () => ({ start() {}, stop() {} });
+  const View = host(false);
+  return {
+    View, ScrollView: View, Pressable: View, Text: host(true), Image: host(true), TextInput: host(true), ActivityIndicator: host(true),
+    Animated: { View, Image: host(true), Value, timing: run, sequence: run },
+    Easing: { inOut: () => 0, quad: 0 },
+    PanResponder: { create: () => ({ panHandlers: {} }) },
+    AccessibilityInfo: { isReduceMotionEnabled: async () => true, addEventListener: () => ({ remove() {} }) },
+    BackHandler: { addEventListener: (_: string, fn: () => boolean) => { ui.back.push(fn); return { remove: () => void ui.back.splice(ui.back.indexOf(fn), 1) }; } },
+    Platform: { OS: 'android', select: () => undefined },
+    StyleSheet: { create: (s: unknown) => s, absoluteFill: {}, flatten: (s: unknown) => s },
+  };
+});
+vi.mock('../src/rive-stage/CatStage', () => ({
+  CatStage: () => {
+    useLayoutEffect(() => { ui.cats += 1; return () => { ui.cats -= 1; }; }, []);
+    return null;
+  },
+}));
+vi.mock('../src/screens/hooks', () => ({ useStageSlots: () => ({ slots: null, error: null }) }));
+
+// Metro 的圖檔 require 在 Node 讀不到，改成回傳檔案路徑。
+const require = createRequire(import.meta.url);
+(require('node:module') as { _extensions: Record<string, (m: { exports: unknown }, file: string) => void> })._extensions['.png'] = (m, file) => { m.exports = file; };
+
+const { HomeScreen } = await import('../src/screens/screens');
+const { createRoot } = createRequire(new URL('../../web-vertical-slice/package.json', import.meta.url))('react-dom/client');
+type Props = ComponentProps<typeof HomeScreen>;
+
+const care: HomeCareView = {
+  bowls: { food: { itemId: 'free_basic_kibble', servings: 2, fill: 'half', freshness: 'fresh' }, water: { itemId: null, servings: 0, fill: 'empty', freshness: null } },
+  traits: { appetite: null, thirst: null },
+  streak: { days: 0, fed: false, watered: false, interacted: false },
+  valuable: { food: false, water: false },
+  doorLocked: true,
+};
+const idle: HomeState = { coreAnimIndex: 0, isSleeping: false, feedback: null };
+const overlayState = (patch: Partial<OverlayState> = {}): OverlayState =>
+  ({ phase: 'idle', kittenId: null, permissionRequired: false, notificationDenied: false, error: null, gridPreset: '4x6', ...patch }) as OverlayState;
+
+let root: { render(node: ReactNode): void; unmount(): void };
+const on = { onPet: vi.fn(), onPlay: vi.fn(), onEat: vi.fn(), onWater: vi.fn(), onBowl: vi.fn(), onBowlButton: vi.fn(), onDoor: vi.fn(), onStart: vi.fn(), onStop: vi.fn(), onGridPreset: vi.fn(), onPreviewGrid: vi.fn(), onOpenSettings: vi.fn() };
+
+async function show(patch: Partial<Props> = {}, state: Partial<OverlayState> | null = {}): Promise<void> {
+  const props = {
+    name: 'Qa3',
+    kitten: { kitten: { kittenId: 'k-1', genetics: { appearance: { ears: 'NORMAL', tail: 'NORMAL', legs: 'NORMAL' } } } },
+    home: idle, care, toy: 'yarn', needs: null, notice: null, futureLocked: false, snapshot: null,
+    stageRef: { current: null }, catPosition: createCatPosition(),
+    drag: { canDrag: () => false }, onState() {}, onStageRect() {}, onSideReady() {}, ...on,
+    overlay: state === null ? undefined : { state: overlayState(state), ...on },
+    ...patch,
+  } as unknown as Props;
+  await act(async () => root.render(createElement(HomeScreen, props)));
+}
+const get = (id: string): Record<string, any> => {
+  const found = ui.byId.get(id);
+  if (found === undefined) throw new Error(`畫面上沒有 ${id}`);
+  return found;
+};
+const has = (id: string): boolean => ui.byId.has(id);
+const press = async (id: string): Promise<void> => act(async () => void get(id).onPress({ nativeEvent: {} }));
+const toolbar = () => ['water', 'food', 'toy', 'door'].filter((id) => has(`btn-home-${id}`)).map((id) => [get(`btn-home-${id}`).accessibilityLabel, get(`btn-home-${id}`).disabled]);
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+  vi.stubGlobal('window', { HTMLIFrameElement: class {}, document: {} });
+  root = createRoot({ nodeType: 1, tagName: 'DIV', addEventListener() {}, ownerDocument: { addEventListener() {} } });
+});
+afterEach(async () => {
+  await act(async () => root.unmount());
+  vi.unstubAllGlobals();
+});
+
+describe('圖示工具列', () => {
+  it('由左到右為水、飼料、玩具、貓門，只有圖示與無障礙名稱；舊的文字按鈕都不見', async () => {
+    await show();
+    expect(toolbar()).toEqual([['換水', false], ['放食物', false], ['玩具', false], ['出門玩', false]]);
+    for (const id of ['btn-pet', 'btn-play', 'btn-eat', 'btn-sleep', 'btn-water', 'btn-overlay-start', 'overlay-grid-controls']) expect(has(id), id).toBe(false);
+    await press('btn-home-water');
+    await press('btn-home-food');
+    await press('btn-home-door');
+    expect([on.onWater, on.onEat, on.onStart].map((f) => f.mock.calls.length)).toEqual([1, 1, 1]);
+  });
+
+  it('不能放養時沒有貓門與齒輪；正在出門時貓門停用；存檔版本較新時照護停用', async () => {
+    await show({}, null);
+    expect(toolbar().map(([label]) => label)).toEqual(['換水', '放食物', '玩具']);
+    expect(has('btn-home-settings')).toBe(false);
+    await show({}, { phase: 'starting' });
+    expect(get('btn-home-door')).toMatchObject({ disabled: true, accessibilityState: { disabled: true } });
+    await show({ futureLocked: true });
+    expect(toolbar().slice(0, 3).map(([, disabled]) => disabled)).toEqual([true, true, true]);
+    expect(get('btn-home-cat').disabled).toBe(true);
+  });
+
+  it('圖示素材與共用定義一致，檔案存在', () => {
+    const src = readFileSync(join(import.meta.dirname, '..', 'src', 'screens', 'home-toolbar.tsx'), 'utf8');
+    for (const [id, path] of Object.entries(HOME_ICON_PATHS)) {
+      expect(src).toContain(`  ${id}: require('../../../../${path}'),`);
+      expect(existsSync(join(import.meta.dirname, '..', '..', '..', path)), path).toBe(true);
+    }
+    for (const [tag] of src.matchAll(/<(?:Animated\.)?Image\b[\s\S]*?\/>/g)) {
+      expect(tag).toContain('fadeDuration={0}');
+      expect(tag).toContain('resizeMethod="resize"');
+    }
+  });
+});
+
+describe('摸貓', () => {
+  it('螢幕報讀點貓沒有座標，直接摸貓', async () => {
+    await show();
+    expect(get('btn-home-cat')).toMatchObject({ accessibilityRole: 'button', accessibilityLabel: '摸貓', disabled: false });
+    await press('btn-home-cat');
+    expect(on.onPet.mock.calls).toEqual([[]]);
+  });
+});
+
+describe('玩具選單', () => {
+  it('選了就用它玩並關閉；目前的玩具標示為已選；開啟時底下內容不報讀', async () => {
+    await show({ toy: 'wand' });
+    await press('btn-home-toy');
+    expect(get('btn-toy-yarn')).toMatchObject({ accessibilityLabel: '毛線球', accessibilityState: { selected: false } });
+    expect(get('btn-toy-wand')).toMatchObject({ accessibilityLabel: '逗貓棒', accessibilityState: { selected: true } });
+    expect(get('btn-home-toy').accessibilityState.expanded).toBe(true);
+    await press('btn-toy-yarn');
+    expect(on.onPlay.mock.calls).toEqual([['yarn']]);
+    expect(has('toy-menu')).toBe(false);
+  });
+
+  it('開關選單時，包住貓的那一層固定存在（否則實機上貓會閃一下）', () => {
+    const source = readFileSync(new URL('../src/screens/screens.tsx', import.meta.url), 'utf8');
+    for (const [tag] of source.matchAll(/<View[^>]*importantForAccessibility=[^>]*>/g)) expect(tag).toContain('collapsable={false}');
+    expect(source).toContain('collapsable={false} importantForAccessibility={menuOpen');
+  });
+
+  it('點旁邊或按返回鍵關閉，不會玩；沒有選單時不攔返回鍵', async () => {
+    await show();
+    expect(ui.back).toHaveLength(0);
+    await press('btn-home-toy');
+    await press('menu-backdrop');
+    expect(has('toy-menu')).toBe(false);
+    await press('btn-home-toy');
+    await act(async () => expect(ui.back[0]!()).toBe(true));
+    expect(has('toy-menu')).toBe(false);
+    expect(ui.back).toHaveLength(0);
+    expect(on.onPlay).not.toHaveBeenCalled();
+  });
+
+  it('點房間的毛線球就玩毛線球；用逗貓棒玩時畫面出現逗貓棒', async () => {
+    await show({ toy: 'wand' });
+    await press('btn-toy_ball_yarn');
+    expect(on.onPlay.mock.calls).toEqual([['yarn']]);
+    expect(has('home-wand')).toBe(false);
+    await show({ home: { ...idle, coreAnimIndex: ANIM_PLAY, toy: 'yarn' } });
+    expect(has('home-wand')).toBe(false);
+    await show({ home: { ...idle, coreAnimIndex: ANIM_PLAY, toy: 'wand' } });
+    expect(has('home-wand')).toBe(true);
+  });
+});
+
+describe('貓碗選單', () => {
+  it('有內容的碗有換新補滿與倒掉，空碗只有換新補滿；不寫剩餘份數', async () => {
+    await show({ home: { ...idle, bowlPanel: { bowl: 'food', confirm: null } } });
+    expect([get('btn-bowl-fill').accessibilityLabel, get('btn-bowl-empty').accessibilityLabel]).toEqual(['換新補滿', '倒掉']);
+    await press('btn-bowl-fill');
+    await press('btn-bowl-empty');
+    await press('menu-backdrop');
+    expect(on.onBowlButton.mock.calls).toEqual([['fill'], ['empty'], ['close']]);
+    await show({ home: { ...idle, bowlPanel: { bowl: 'water', confirm: null } } });
+    expect([has('btn-bowl-fill'), has('btn-bowl-empty')]).toEqual([true, false]);
+  });
+
+  it('需要確認時改為文字確認', async () => {
+    await show({ home: { ...idle, bowlPanel: { bowl: 'food', confirm: 'empty' } } });
+    expect([has('btn-bowl-confirm'), has('btn-bowl-close'), has('btn-bowl-empty')]).toEqual([true, true, false]);
+    await press('btn-bowl-confirm');
+    expect(on.onBowlButton.mock.calls).toEqual([['confirm']]);
+  });
+});
+
+describe('放養中的房間', () => {
+  it('同一個房間但沒有貓；玩具停用，貓門變小房子叫貓回家；碗仍可用', async () => {
+    await show();
+    expect(ui.cats).toBe(1);
+    await show({}, { phase: 'running' });
+    expect(ui.cats).toBe(0);
+    expect([has('stage'), has('btn-home-cat'), has('btn-toy_ball_yarn'), has('home-ball')]).toEqual([true, false, false, true]);
+    expect(toolbar()).toEqual([['換水', false], ['放食物', false], ['玩具', true], ['叫牠回家', false]]);
+    await press('btn-home-door');
+    await press('btn-food_bowl');
+    await press('btn-home-water');
+    expect([on.onStop, on.onStart, on.onWater].map((f) => f.mock.calls.length)).toEqual([1, 0, 1]);
+    expect(on.onBowl.mock.calls).toEqual([['food']]);
+    await show({}, { phase: 'stopping' });
+    expect([ui.cats, get('btn-home-door').disabled]).toEqual([0, true]);
+  });
+
+  it('回饋、通知被拒、錯誤與唯讀提示都保留；確認仍可用', async () => {
+    await show({ notice: '儲存失敗', home: { ...idle, feedback: '水裝滿了', bowlPanel: { bowl: 'food', confirm: 'fill' } } }, { phase: 'running', notificationDenied: true, error: '叫回失敗：x' });
+    expect(get('home-feedback').children).toBe('水裝滿了');
+    for (const id of ['overlay-notification-denied', 'overlay-error', 'home-notice', 'btn-bowl-confirm']) expect(has(id), id).toBe(true);
+  });
+
+  it('在家時的權限提示保留', async () => {
+    await show({}, { permissionRequired: true });
+    await press('btn-overlay-settings');
+    expect(on.onOpenSettings).toHaveBeenCalledOnce();
+  });
+});
+
+describe('設定', () => {
+  it('格線收在齒輪裡；選格線不關閉，預覽會先收合', async () => {
+    await show();
+    expect(get('btn-home-settings').accessibilityLabel).toBe('設定');
+    await press('btn-home-settings');
+    await press('btn-grid-4x5');
+    expect(on.onGridPreset.mock.calls).toEqual([['4x5']]);
+    expect(has('home-settings-panel')).toBe(true);
+    await press('btn-grid-preview');
+    expect(on.onPreviewGrid).toHaveBeenCalledOnce();
+    expect(has('home-settings-panel')).toBe(false);
+  });
+});

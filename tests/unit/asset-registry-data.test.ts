@@ -75,7 +75,7 @@ describe('assets/registry 資料（T8 S1 部分）', () => {
     const all = docs.filter((d) => d.doc.kind === 'collection').flatMap((d) => d.doc.assets ?? []);
     expect(new Set(all.map((a) => a.assetId)).size).toBe(all.length);
     for (const a of all) expect('productionEligible' in a).toBe(false);
-    // 沒有 production；approved 只有 D13 的 poses 21 張；verified 授權只有字型 2 筆（OFL 1.1）；reserved 30 張（D8）
+    // 沒有 production；approved 只有 D13 的 poses 21 張；verified 授權只有字型 2 筆（OFL 1.1）；reserved 29 張（D8；逗貓棒已於 #395 接線）
     const dist = (key: (a: any) => string) => all.reduce((m: Record<string, number>, a) => ((m[key(a)] = (m[key(a)] ?? 0) + 1), m), {});
     const status = dist((a) => a.status);
     const patternMaskCount = all.filter((a) => a.assetId.startsWith('pattern_masks:')).length;
@@ -85,13 +85,13 @@ describe('assets/registry 資料（T8 S1 部分）', () => {
       r.boundSha256 !== a.output.sha256
     )).length;
     expect(status.approved ?? 0).toBe(21 - staleD13Count);
-    expect(status.processed).toBe(161 + 28 + 31 + 31 + 7 + 32 + 7 + 2 + 325 + 3 + patternMaskCount + staleD13Count);
+    expect(status.processed).toBe(161 + 28 + 31 + 31 + 7 + 32 + 7 + 2 + 325 + 3 + 2 + 1 + patternMaskCount + staleD13Count);
     expect(status.raw).toBe(6);
-    expect(status.reserved).toBe(30);
+    expect(status.reserved).toBe(29);
     expect(all.filter((a) => a.status === 'approved').every((a) => a.assetId.startsWith('poses:'))).toBe(true);
     const verified = all.filter((a) => a.license.status === 'verified');
     expect(verified.map((a) => a.assetId.split(':')[0])).toEqual(['fonts', 'fonts']);
-    expect(all.filter((a) => a.license.status === 'provisional')).toHaveLength(204 + 28 + 31 + 31 + 7 + 32 + 7 + 2 + 325 + 3 + patternMaskCount + 6 + 6); // #398 D2（PO 2026-12-27）：花色遮罩、Rive 6、參考圖 6 由 unknown 補記為 provisional；#370 小貓門與小房子 3 張比照同一暫定授權；#371 無耳圓頭 2 張與 #292 side_rig 325 張比照同一暫定授權；#347 房間生活道具 7 張比照同一暫定授權；#331 side_walk 變體 32 張比照同一暫定授權；#335 房間背景與家具 7 張比照同一暫定授權； 階段 2 新增 31 張 mask 比照同一暫定授權；#316 side_walk stage1 31 張（poses +8、side_walk +23）比照同一暫定授權；#262 PR-B 新姿勢 28 張比照 ART-01 D9 暫定授權（D-262-08）
+    expect(all.filter((a) => a.license.status === 'provisional')).toHaveLength(204 + 28 + 31 + 31 + 7 + 32 + 7 + 2 + 325 + 3 + 2 + patternMaskCount + 6 + 6); // #395 倒掉圖示 2 張比照同一暫定授權； #398 D2（PO 2026-12-27）：花色遮罩、Rive 6、參考圖 6 由 unknown 補記為 provisional；#370 小貓門與小房子 3 張比照同一暫定授權；#371 無耳圓頭 2 張與 #292 side_rig 325 張比照同一暫定授權；#347 房間生活道具 7 張比照同一暫定授權；#331 side_walk 變體 32 張比照同一暫定授權；#335 房間背景與家具 7 張比照同一暫定授權； 階段 2 新增 31 張 mask 比照同一暫定授權；#316 side_walk stage1 31 張（poses +8、side_walk +23）比照同一暫定授權；#262 PR-B 新姿勢 28 張比照 ART-01 D9 暫定授權（D-262-08）
     expect(all.filter((a) => a.assetId.startsWith('pattern_masks:')).every((a) => a.license.status === 'provisional')).toBe(true);
     // approved 的雜湊綁定必須等於目前 output.sha256（D13）
     for (const a of all.filter((x) => x.status === 'approved')) {

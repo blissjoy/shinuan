@@ -110,14 +110,26 @@ describe('overlay-bridge 狀態機（#248）', () => {
     expect(t.ctrl.getState()).toMatchObject({ phase: 'idle', permissionRequired: true });
   });
 
-  it('啟動成功：順序為通知權限 → 資產 → prepare → start；D4 留在 App，不自動 moveAppToBackground', async () => {
+  it('啟動成功：順序為通知權限 → 資產 → prepare → start → 退到手機桌面（#395）', async () => {
     const t = setup();
     expect(await t.ctrl.start(KITTEN)).toEqual({ ok: true });
-    expect(t.calls).toEqual(['notif', 'assets', 'prepare:RIV:2', 'start:k-1']);
+    expect(t.calls).toEqual(['notif', 'assets', 'prepare:RIV:2', 'start:k-1', 'background']);
     expect(t.ctrl.getState()).toMatchObject({ phase: 'running', kittenId: 'k-1', notificationDenied: false });
-    expect(t.calls).not.toContain('background');
-    await t.ctrl.goToDesktop();
-    expect(t.calls).toContain('background');
+  });
+
+  it('退到桌面失敗：貓仍算出門，留在 App 並顯示錯誤；沒權限或啟動失敗時不退到桌面（#395）', async () => {
+    const t = setup();
+    t.native.moveAppToBackground = async () => {
+      throw new Error('no task');
+    };
+    expect(await t.ctrl.start(KITTEN)).toEqual({ ok: true });
+    expect(t.ctrl.getState()).toMatchObject({ phase: 'running', error: '無法回到桌面：no task' });
+    const denied = setup({ canDraw: false });
+    await denied.ctrl.start(KITTEN);
+    const failed = setup();
+    failed.setStartError(new Error('E_OVERLAY_ASSETS'));
+    await failed.ctrl.start(KITTEN);
+    expect([...denied.calls, ...failed.calls]).not.toContain('background');
   });
 
   it('D7：POST_NOTIFICATIONS 被拒（或請求拋錯）仍可放養，並標記 notificationDenied', async () => {
@@ -128,10 +140,8 @@ describe('overlay-bridge 狀態機（#248）', () => {
     }
   });
 
-  it('D2：放養中不可再啟動（互斥）；叫回家後回 idle，且非放養時不可「去桌面」', async () => {
+  it('D2：放養中不可再啟動（互斥）；叫回家後回 idle', async () => {
     const t = setup();
-    await t.ctrl.goToDesktop();
-    expect(t.calls).toEqual([]);
     await t.ctrl.start(KITTEN);
     const again = await t.ctrl.start(KITTEN);
     expect(again).toEqual({ ok: false, reason: 'busy' });

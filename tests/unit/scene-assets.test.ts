@@ -85,8 +85,8 @@ const EXPECTED_FILES: Record<string, string[]> = {
     'icon_sweat.png',
     'icon_water.png',
   ],
-  // prop_home_house.png：#370 桌面小房子
-  props: ['prop_feather_wand.png', 'prop_home_house.png', 'prop_kibble_bowl.png', 'prop_water_bowl.png', 'prop_wet_can.png'],
+  // prop_home_house.png：#370 桌面小房子；prop_*_pour.png：#395 倒掉飼料、倒掉水圖示
+  props: ['prop_feather_wand.png', 'prop_home_house.png', 'prop_kibble_bowl.png', 'prop_kibble_pour.png', 'prop_water_bowl.png', 'prop_water_pour.png', 'prop_wet_can.png'],
 };
 
 const CATEGORY_DIR: Record<ManifestAsset['category'], string> = {
@@ -123,13 +123,13 @@ describe('assets/scene 檔案清冊（AC-1）', () => {
     expect(entries.map((e) => e.name).sort()).toEqual([...expected].sort());
   });
 
-  it('manifest 的 path 集合等於實際檔案集合（共 49 張）', () => {
+  it('manifest 的 path 集合等於實際檔案集合（共 51 張）', () => {
     const actual: string[] = [];
     for (const [dir, names] of Object.entries(EXPECTED_FILES)) {
       for (const n of names) actual.push(`assets/scene/${dir}/${n}`);
     }
     expect(manifest.assets.map((a) => a.path).sort()).toEqual(actual.sort());
-    expect(manifest.assets).toHaveLength(49);
+    expect(manifest.assets).toHaveLength(51);
   });
 });
 

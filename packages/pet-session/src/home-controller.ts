@@ -12,7 +12,7 @@
  * 連戳哈氣（D-263-37）：不再由 App 重寫窗口邏輯。點身體下半部（摸背 back 或尾巴 tail）走 `interact('poke')`（Game Core `PokePet`），
  *   其餘走 `interact('pet')`（`PetCat`）；是否哈氣完全依 engine 回傳的行為決策（`hiss`）。哈氣表現（4 秒、中斷進行中動畫）為純前端動畫。
  * 餵食走 `interact('eat')`、喝水走 `interact('water')`：把免費飼料／水補滿碗（`FillBowl`，#350）；貓吃不吃由 Game Core 決定，
- *   吃喝動作與其他沒互動姿勢一樣由 `setBasePose` 交入。點碗開啟小面板，可倒掉（`EmptyBowl`）；會倒掉還能吃的背包食物時先確認。
+ *   吃喝動作與其他沒互動姿勢一樣由 `setBasePose` 交入。點碗開啟選單，可換新補滿或倒掉（`EmptyBowl`）；會倒掉還能吃的背包食物時先確認。
  * 沒有互動時的姿勢（#338）：`setBasePose` 交入 Game Core 決策換算的姿勢；互動、哈氣或手動睡眠進行中先記住，結束後套用最新姿勢。
  *   舞台未提供 `applyPose` 或尚未收到姿勢時，回到站立待機。
  * 走動（#333）：姿勢要求移動且沒有互動時，才由 `home-motion` 推進位置；互動一開始就停在原地。
@@ -30,6 +30,7 @@ import type { InteractionKind, SessionActionResult } from './game-session';
 import { bowlFeedback, careOutcome, rewardFeedback, type BowlAction, type BowlButtonId, type BowlKind, type CareOutcome } from './home-care';
 import { createHomeMotion, NO_AFFORDANCES, type HomeAffordances, type HomeMotionDeps, type JumpPhase } from './home-motion';
 import type { HomePose } from './home-pose';
+import { DEFAULT_HOME_TOY, type HomeToyId } from './home-toolbar';
 
 export const PET_MS = BEHAVIOR_CONSTANTS.INTERACTION_DURATION_PET_MS;
 export const SLEEP_BLOCK_MS = 2000;
@@ -60,6 +61,8 @@ export interface HomeState {
   readonly pose?: HomePose | undefined;
   /** 開啟中的貓碗面板；`confirm` 為等待玩家確認的操作。 */
   readonly bowlPanel?: { readonly bowl: BowlKind; readonly confirm: BowlAction | null } | undefined;
+  /** 最近一次玩耍用的玩具；是否正在玩看 `playingToy`。 */
+  readonly toy?: HomeToyId | undefined;
 }
 
 export type InteractKind = InteractionKind;
@@ -105,8 +108,8 @@ export interface HomeControllerDeps {
 export interface HomeController {
   getState(): HomeState;
   pet(region?: TouchRegion): Promise<void>;
-  /** 按「玩耍」或點毛線球。 */
-  play(): Promise<void>;
+  /** 用指定的玩具玩，未指定為毛線球；玩具只影響畫面，效果相同。 */
+  play(toy?: HomeToyId): Promise<void>;
   eat(): Promise<void>;
   sleep(): Promise<void>;
   wake(): Promise<void>;
@@ -115,7 +118,7 @@ export interface HomeController {
   setDoor(locked: boolean): Promise<void>;
   /** 點碗：開啟或關閉該碗的面板。 */
   tapBowl(bowl: BowlKind): void;
-  /** 面板按鈕：倒掉（需要確認時先詢問）、確認、關閉。 */
+  /** 面板按鈕：換新補滿、倒掉（需要確認時先詢問）、確認、關閉。 */
   pressBowl(button: BowlButtonId): Promise<void>;
   syncStage(): Promise<void>;
   /** 更新沒互動時的姿勢；內容相同時不重寫舞台。 */
@@ -490,9 +493,10 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
       if (r.ok && r.shown === true) return;
       await playTimed(ANIM_PET, PET_MS, region);
     },
-    async play() {
+    async play(toy = DEFAULT_HOME_TOY) {
       if (disposed || blockedBySleep() || jumpPose !== null) return;
-      if (isPlaying()) return; // 播放或哈氣中：忽略，不重複結算
+      if (settling || isPlaying()) return; // 結算、播放或哈氣中：忽略，不重複結算，也不換玩具
+      state = { ...state, toy }; // 結算途中就可能照決策開始播放，先記住玩具
       const r = await settleOnce('play');
       if (r === null || disposed || (r.ok && r.shown === true)) return;
       await playTimed(ANIM_PLAY, PLAY_MS);
@@ -525,7 +529,8 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
         return;
       }
       emit({ bowlPanel: undefined });
-      if (button === 'empty') await runBowl(panel.bowl, 'empty');
+      if (button === 'fill') await fill(panel.bowl);
+      else if (button === 'empty') await runBowl(panel.bowl, 'empty');
       else if (button === 'confirm' && panel.confirm !== null) await runBowl(panel.bowl, panel.confirm);
     },
     syncStage() {

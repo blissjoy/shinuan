@@ -43,6 +43,7 @@ import foodCatalog from '../../../content/products/food-catalog.v1.json';
 import { bootR1, submitPlan, type PlanStage } from './app/flow-driver';
 import {
   ADOPTED_STORAGE_KEY,
+  DEFAULT_HOME_TOY,
   FUTURE_SAVE_NOTICE,
   createHomeController,
   NO_AFFORDANCES,
@@ -55,7 +56,9 @@ import {
   type HomeCareView,
   type HomeController,
   type HomeState,
+  type HomeToyId,
   type NeedsAndCoins,
+  playingToy,
 } from '@shinuan/pet-session';
 import { buildLiveSource, layerKeysFromFileNames } from './boot/live-source';
 import { COMPOSE_LOG, POOL_TIMINGS, releaseComposeCaches } from './compose/compose-service';
@@ -97,6 +100,7 @@ import {
 } from './screens/r1-ui';
 import { AdoptHubScreen } from './screens/hub-ui';
 import { HomeScreen } from './screens/screens';
+import type { MenuView } from './screens/home-toolbar';
 import { BirthTransition, LitterRoomScreen, NamingModal } from './screens/litter-room-ui';
 import { swapParentsActions } from './view-model/hub';
 import { Button, COLORS, ErrorBox, HiddenTitle, PageFooter, TopBar } from './screens/ui';
@@ -290,6 +294,8 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
   const [seed, setSeedState] = useState('');
   const [name, setName] = useState('');
   const [home, setHome] = useState<HomeState>(INITIAL_HOME);
+  /** 工具列目前的玩具；不寫入存檔。 */
+  const [toy, setToy] = useState<HomeToyId>(DEFAULT_HOME_TOY);
   const [snap, setSnap] = useState<StageSnapshot | null>(null);
   const [rect, setRect] = useState<StageRect | null>(null);
   const [busy, setBusy] = useState(false);
@@ -310,7 +316,16 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
   const stageRef = useRef<CatStageController>(null);
   const homeRef = useRef<HomeController | null>(null);
   const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const scrollY = useRef(0);
   const namingRef = useRef<React.ComponentRef<typeof View>>(null);
+  /** 首頁選單的上緣在畫面外時（橫式）捲上去。 */
+  const revealMenu = (menu: MenuView): void => {
+    const content = scrollRef.current?.getInnerViewRef();
+    if (!content) return;
+    menu.measureLayout(content, (_x, y) => {
+      if (y < scrollY.current) scrollRef.current?.scrollTo({ y: Math.max(0, y - 8), animated: false });
+    });
+  };
   const namingScroll = useMemo(() => createNamingScroll(() => scrollRef.current?.scrollTo({ y: 0, animated: false })), []);
   const catPosition = useMemo(() => createCatPosition(), []);
   /** 側走（#292）：由舞台回報目前是否有完整側面圖；false 時照正面方式走路。 */
@@ -560,6 +575,7 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
     setName('');
     setSnap(null);
     setHome(INITIAL_HOME);
+    setToy(DEFAULT_HOME_TOY);
   };
 
   const doReset = async (): Promise<ActionOutcome> => {
@@ -993,15 +1009,19 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
           onStageRect={onStageRect}
           onSideReady={onSideReady}
           onPet={region => void homeRef.current?.pet(region)}
-          onPlay={() => void homeRef.current?.play()}
+          toy={toy}
+          onPlay={next => {
+            if (playingToy(home) === null) setToy(next); // 玩耍中不換玩具，圖示也不換
+            void homeRef.current?.play(next);
+          }}
           onEat={() => void homeRef.current?.eat()}
-          onSleepToggle={() => void (home.isSleeping ? homeRef.current?.wake() : homeRef.current?.sleep())}
           onWater={() => void homeRef.current?.water()}
           onDoor={locked => void homeRef.current?.setDoor(locked)}
           needs={needs === null ? null : bridgeTestControls.displayNeeds(needs)}
           care={care}
           onBowl={(bowl) => homeRef.current?.tapBowl(bowl)}
           onBowlButton={(button) => void homeRef.current?.pressBowl(button)}
+          onMenuLayout={revealMenu}
           notice={futureLocked ? FUTURE_SAVE_NOTICE : notice}
           futureLocked={futureLocked}
           overlay={
@@ -1013,7 +1033,6 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
                     if (kitten !== null) void overlayRef.current?.start(kitten);
                   },
                   onStop: () => void overlayRef.current?.stop(),
-                  onGoDesktop: () => void overlayRef.current?.goToDesktop(),
                   onOpenSettings: () => void overlayRef.current?.openPermissionSettings(),
                   onGridPreset: (p) => void overlayRef.current?.setGridPreset(p),
                   onPreviewGrid: () => void overlayRef.current?.previewGrid(),
@@ -1038,7 +1057,7 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
       setError(`重設失敗（${e instanceof Error ? e.message : String(e)}）`);
     });
   };
-  // 首頁與放養畫面不顯示標題列，狀態列在最上方（#380）；避開系統列由原生 MainActivity 處理。
+  // 首頁不顯示標題列，狀態列在最上方（#380）；避開系統列由原生 MainActivity 處理。
   const noTitleBar = screen === 'ADOPTED';
   /** 命名時鍵盤彈出會縮小畫面：捲到整個命名視窗（含底部兩個按鈕）都看得到。 */
   const revealNaming = ({ nativeEvent }: LayoutChangeEvent): void => {
@@ -1066,7 +1085,7 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
       )}
       {allowed && testMode ? <TestModeBanner /> : null}
       {corrupt !== null ? <CorruptRecordNotice reason={corrupt} disabled={busy} onClear={() => void clearCorrupt()} /> : null}
-      <ScrollView ref={scrollRef} onLayout={revealNaming} onScrollBeginDrag={namingScroll.drag} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <ScrollView ref={scrollRef} onLayout={revealNaming} onScroll={e => { scrollY.current = e.nativeEvent.contentOffset.y; }} scrollEventThrottle={16} onScrollBeginDrag={namingScroll.drag} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         {error && screen !== 'NAMING' ? <ErrorBox message={error} testID="flow-error" /> : null}
         <View pointerEvents={locked ? 'none' : 'auto'} testID="body-lock" accessibilityState={{ busy: locked }}>
           {body}

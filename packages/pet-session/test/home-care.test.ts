@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   SLEEPING_BLOCK_FEEDBACK,
+  bowlMenu,
   bowlPanel,
   createHomeController,
   formatStreakLine,
@@ -43,6 +44,19 @@ describe('點碗面板', () => {
     const care = view('fresh', { traits: { appetite: 'low', thirst: 'high' } });
     expect(bowlPanel(care, 'food', null).detail).toContain('食慾：不愛吃');
     expect(bowlPanel(care, 'water', null).detail).toBe('喝水：很愛喝');
+  });
+
+  it('圖示選單：一行新鮮度、食性接在後面、不寫份數；空碗沒有倒掉（#395）', () => {
+    const fresh = bowlMenu(view('fresh', { traits: { appetite: 'low', thirst: 'high' } }), 'food');
+    expect(fresh.text).toBe('飼料・還很新鮮　食慾：不愛吃');
+    expect(fresh.items).toEqual([
+      { id: 'fill', icon: 'food', label: '換新補滿' },
+      { id: 'empty', icon: 'pour_food', label: '倒掉' },
+    ]);
+    expect(bowlMenu(view('stale'), 'food').text).toBe('飼料・不太新鮮了');
+    expect(bowlMenu(view('spoiled'), 'food').dot).toBe(bowlPanel(view('spoiled'), 'food', null).dot);
+    expect(bowlMenu(view('fresh', { valuable: { food: true, water: false } }), 'food').text).toBe('背包食物・還很新鮮');
+    expect(bowlMenu(view('fresh'), 'water')).toEqual({ dot: null, text: '水碗是空的', items: [{ id: 'fill', icon: 'water', label: '換新補滿' }] });
   });
 
   it('存量對應碗圖；沒有資料時為空碗', () => {
@@ -94,6 +108,21 @@ describe('控制器', () => {
     await c.pressBowl('empty');
     expect(calls).toEqual(['empty_food']);
     expect(c.getState()).toMatchObject({ bowlPanel: undefined, feedback: '飼料倒掉了' });
+  });
+
+  it('選單換新補滿：免費飼料直接換；背包食物先確認（#395）', async () => {
+    const free = setup();
+    free.c.tapBowl('water');
+    await free.c.pressBowl('fill');
+    expect(free.calls).toEqual(['water']);
+    expect(free.c.getState()).toMatchObject({ bowlPanel: undefined, feedback: '水裝滿了 💧' });
+    const bag = setup(['fill']);
+    bag.c.tapBowl('food');
+    await bag.c.pressBowl('fill');
+    expect(bag.calls).toEqual([]);
+    expect(bag.c.getState().bowlPanel).toEqual({ bowl: 'food', confirm: 'fill' });
+    await bag.c.pressBowl('confirm');
+    expect(bag.calls).toEqual(['eat']);
   });
 
   it('會倒掉還能吃的背包食物：先確認，先不要就不動作', async () => {

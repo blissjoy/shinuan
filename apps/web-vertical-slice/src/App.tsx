@@ -16,6 +16,7 @@ import {
   type LiveAdoptionDataSource,
 } from '@shinuan/adoption-flow';
 import {
+  DEFAULT_HOME_TOY,
   FUTURE_SAVE_NOTICE,
   createHomeController,
   NO_AFFORDANCES,
@@ -26,7 +27,9 @@ import {
   type HomeCareView,
   type HomeController,
   type HomeState,
+  type HomeToyId,
   type NeedsAndCoins,
+  playingToy,
 } from '@shinuan/pet-session';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { releaseComposeCaches } from './compositing/compose-service';
@@ -103,6 +106,7 @@ const BUSY_FIELDSET_STYLE = { border: 0, margin: 0, padding: 0, minWidth: 0, dis
 export function App({ source, initialFlow, store, seedProvider, sampleClock, testToolsAllowed, corruptReason, initialError, kv, persisted, save, bootClock }: AppProps): React.JSX.Element {
   // 啟動分流（#254）：不再有「開始領養」入口頁；未領養→拾起你我緣分，已領養→貓咪首頁，待領養胎→育兒房。
   const [route, setRoute] = useState<UiRoute>('FLOW');
+  const [toy, setToy] = useState<HomeToyId>(DEFAULT_HOME_TOY);
   const [returnRoute, setReturnRoute] = useState<UiRoute>('FLOW');
   const pickedRef = useRef<string | null>(null);
   const lastParentsRef = useRef<LastParents | null>(persisted.lastParents);
@@ -254,6 +258,7 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
     });
     homeRef.current = ctrl;
     setHome(ctrl.getState());
+    setToy(DEFAULT_HOME_TOY);
     return () => {
       ctrl.dispose();
       if (homeRef.current === ctrl) homeRef.current = null;
@@ -540,10 +545,13 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
           onStageReady={onStageReady}
           onSideReady={onSideReady}
           onPet={(region) => void homeRef.current?.pet(region)}
-          onPlay={() => void homeRef.current?.play()}
+          toy={toy}
+          onPlay={(next) => {
+            if (playingToy(home) === null) setToy(next); // 玩耍中不換玩具，圖示也不換
+            void homeRef.current?.play(next);
+          }}
           onEat={() => void homeRef.current?.eat()}
           onWater={() => void homeRef.current?.water()}
-          onSleepToggle={() => void (home.isSleeping ? homeRef.current?.wake() : homeRef.current?.sleep())}
           onShop={() => openPlaceholder('SHOP')} onSettings={() => openPlaceholder('SETTINGS')}
         />
       ) : (

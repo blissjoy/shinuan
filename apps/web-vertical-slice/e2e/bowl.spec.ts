@@ -31,11 +31,11 @@ test('餓了放飼料：貓低頭吃、碗裡少一份；重新整理後碗還�
   await startAtHour(page, 12);
   await adoptToHome(page);
   await reloadWith(page, { hunger: 45, hydration: 90 });
-  await page.getByTestId('btn-home-eat').click();
+  await page.getByTestId('btn-home-food').click();
   await expect.poll(async () => (await readVm(page))['coreAnimIndex'], { intervals: [50] }).toBe(4);
   await page.screenshot({ path: info.outputPath('eating.png') });
   await page.getByTestId('btn-food_bowl').click();
-  await expect(page.getByTestId('bowl-panel')).toContainText('剩 2／3 份');
+  await expect(page.getByTestId('bowl-panel')).toHaveText('飼料・還很新鮮'); // 只寫新鮮度，不寫剩餘份數
   await expect(page.getByTestId('home-prop-food_bowl')).toHaveAttribute('data-image', 'food_bowl__half');
   await page.reload();
   expect(await waitStageSettled(page)).toBe('ready');
@@ -57,5 +57,5 @@ test('不新鮮：碗變暗、說明改變；太舊時貓聞一聞不吃', async
   }
   await expect(page.getByTestId('home-feedback')).toHaveText('聞一聞，不想吃 💦', { timeout: 40_000 });
   await expect(page.locator('.home-cue')).toHaveAttribute('src', /icon_sweat/);
-  await expect(page.getByTestId('bowl-panel')).toContainText('剩 3／3 份');
+  await expect(bowl).toHaveAttribute('data-image', 'food_bowl__full');
 });

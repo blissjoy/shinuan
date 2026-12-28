@@ -1206,6 +1206,40 @@
       "notes": "快照檔名帶日期；原檔日後增修時另存新快照，不覆寫舊副本"
     },
     {
+      "id": "po-decisions.shinuan-art-08-265.20261228",
+      "file": "assets/registry/evidence/tasks/SHINUAN-ART-08-265/po-decisions.20261228.md",
+      "sha256": "03d89e706825cd3fa05b21f5d8d23f20a4fc1353af3734ce21c0e8aaf06ebceb",
+      "role": "po-decisions",
+      "task": "SHINUAN-ART-08-265",
+      "sourceKind": "dropbox",
+      "sourcePath": "tasks\\SHINUAN-ART-08-265\\po-decisions.md",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-28",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-28"
+      },
+      "notes": "快照檔名帶日期；原檔日後增修時另存新快照，不覆寫舊副本"
+    },
+    {
+      "id": "po-decisions.shinuan-art-08-265.20261228.r2",
+      "file": "assets/registry/evidence/tasks/SHINUAN-ART-08-265/po-decisions.20261228.r2.md",
+      "sha256": "e980791ba9e7a10a84b6767cf59cc7182d60462599e39e7690972bc1f2e5b172",
+      "role": "po-decisions",
+      "task": "SHINUAN-ART-08-265",
+      "sourceKind": "dropbox",
+      "sourcePath": "tasks\\SHINUAN-ART-08-265\\po-decisions.md",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-28",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-28"
+      },
+      "notes": "快照檔名帶日期；原檔日後增修時另存新快照，不覆寫舊副本"
+    },
+    {
       "id": "po-decisions.shinuan-art-dev1.20261218",
       "file": "assets/registry/evidence/tasks/SHINUAN-ART-DEV1/po-decisions.20261218.md",
       "sha256": "bb1daee6b2034020a125c9fea8b480919e6a226502717eefddf8815ea9092532",

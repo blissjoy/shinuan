@@ -23,7 +23,6 @@ import {
   HOME_ROOM_SIZE,
   BALL_ROLL,
   BALL_TAP_RECT,
-  BOWL_PANEL_RECT,
   ballRollDegrees,
   BOWL_TAP_RECTS,
   homeStageSize,
@@ -276,14 +275,13 @@ describe('碗的狀態', () => {
     }
   });
 
-  it('點擊範圍包住各自的碗且互不重疊；面板不蓋住碗', () => {
+  it('點擊範圍包住各自的碗且互不重疊', () => {
     for (const p of bowls) {
       const tap = BOWL_TAP_RECTS[p.id as keyof typeof BOWL_TAP_RECTS];
       expect(tap.left).toBeLessThanOrEqual(p.target.left);
       expect(tap.top).toBeLessThanOrEqual(p.target.top);
       expect(tap.left + tap.width).toBeGreaterThanOrEqual(p.target.right);
       expect(tap.top + tap.height).toBeGreaterThanOrEqual(p.target.bottom);
-      expect(BOWL_PANEL_RECT.top + BOWL_PANEL_RECT.height).toBeLessThanOrEqual(p.target.top);
     }
     expect(BOWL_TAP_RECTS.water_bowl.left + BOWL_TAP_RECTS.water_bowl.width).toBeLessThanOrEqual(BOWL_TAP_RECTS.food_bowl.left);
   });

@@ -6374,7 +6374,7 @@
     {
       "assetId": "scene:prop_feather_wand",
       "version": 1,
-      "status": "reserved",
+      "status": "processed",
       "classification": "formal",
       "runtimeRef": {
         "manifest": "assets/scene/manifest.json",
@@ -6601,20 +6601,6 @@
             "note": "A 組 14 張入庫；任務層級核准，雜湊未綁定"
           }
         ]
-      },
-      "reserved": {
-        "reason": "沒有程式引用，待對應功能 Issue 接線",
-        "basis": [
-          {
-            "type": "po-decision",
-            "task": "SHINUAN-ART-01",
-            "decision": "D8"
-          }
-        ],
-        "wiring": {
-          "state": "unknown",
-          "reason": "尚無對應功能 Issue 編號，待接線時指定"
-        }
       },
       "history": {
         "state": "na",
@@ -6992,6 +6978,110 @@
       }
     },
     {
+      "assetId": "scene:prop_kibble_pour",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/scene/manifest.json",
+        "keyField": "path",
+        "key": "assets/scene/props/prop_kibble_pour.png"
+      },
+      "output": {
+        "file": "assets/scene/props/prop_kibble_pour.png",
+        "sha256": "85f9637e25143abb5acd9f1f17969ff802a49b63faace20a61d9360829fda80d"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-395-bowl-pour\\final\\prop_kibble_pour.png",
+        "rawSha256": "85f9637e25143abb5acd9f1f17969ff802a49b63faace20a61d9360829fda80d",
+        "rawStage": "cutout",
+        "prompt": {
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "repo-file",
+            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
+            "anchor": "sec-402｜BP-01｜倒掉飼料"
+          }
+        },
+        "generator": {
+          "service": "other",
+          "serviceDetail": "antigravity-image-generator（2026-12-28 生成）",
+          "model": "nano-banana",
+          "parameters": {
+            "state": "unknown",
+            "reason": "紀錄未載明生成參數"
+          },
+          "basis": [
+            {
+              "type": "content-hash",
+              "sha256": "0dd1434f7bcd98d60e66acb10e2d8c836638da95dca5625384ef749fb4a45071",
+              "label": "Dropbox 批次 batch-395-bowl-pour 的 final/record.md（LF 正規化雜湊）"
+            }
+          ]
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "批次 record.md 記載參考圖：furn_food_bowl__full.png、furn_food_bowl__empty.png；無逐次上傳的系統紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "批次 record.md 記載以 Pillow 12.3.0＋numpy 2.4.6 去白底並縮至 512×512；未留存可重跑的腳本與中間檔；入庫位元組與批次 final 相同"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "沒有機器可證的依賴"
+      },
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "PO 2026-12-27 裁定：AI 生成圖以付費帳號產出，可商用",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-27",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "依 D-382-06 製作；成品尚待 PO 目視核准"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
       "assetId": "scene:prop_water_bowl",
       "version": 1,
       "status": "reserved",
@@ -7239,6 +7329,110 @@
       "history": {
         "state": "na",
         "reason": "登錄前歷史不回推（DEV1 D2 Q11）"
+      }
+    },
+    {
+      "assetId": "scene:prop_water_pour",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/scene/manifest.json",
+        "keyField": "path",
+        "key": "assets/scene/props/prop_water_pour.png"
+      },
+      "output": {
+        "file": "assets/scene/props/prop_water_pour.png",
+        "sha256": "e9eb65fa03250b89410776fd3af722eda524b6d80945e74f9e6e8a23e0c63b4a"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-395-bowl-pour\\final\\prop_water_pour.png",
+        "rawSha256": "e9eb65fa03250b89410776fd3af722eda524b6d80945e74f9e6e8a23e0c63b4a",
+        "rawStage": "cutout",
+        "prompt": {
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "repo-file",
+            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
+            "anchor": "sec-402｜BP-02｜倒掉水"
+          }
+        },
+        "generator": {
+          "service": "other",
+          "serviceDetail": "antigravity-image-generator（2026-12-28 生成）",
+          "model": "nano-banana",
+          "parameters": {
+            "state": "unknown",
+            "reason": "紀錄未載明生成參數"
+          },
+          "basis": [
+            {
+              "type": "content-hash",
+              "sha256": "0dd1434f7bcd98d60e66acb10e2d8c836638da95dca5625384ef749fb4a45071",
+              "label": "Dropbox 批次 batch-395-bowl-pour 的 final/record.md（LF 正規化雜湊）"
+            }
+          ]
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "批次 record.md 記載參考圖：furn_water_bowl__full.png、furn_water_bowl__empty.png；無逐次上傳的系統紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "批次 record.md 記載以 Pillow 12.3.0＋numpy 2.4.6 去白底並縮至 512×512；未留存可重跑的腳本與中間檔；入庫位元組與批次 final 相同"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "沒有機器可證的依賴"
+      },
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "PO 2026-12-27 裁定：AI 生成圖以付費帳號產出，可商用",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-27",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "依 D-382-06 製作；成品尚待 PO 目視核准"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
       }
     },
     {

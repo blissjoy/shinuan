@@ -199,9 +199,6 @@ export function ballRollDegrees(dx: number): number {
   return (dx / ((target.right - target.left) / 2)) * (180 / Math.PI);
 }
 
-/** 點碗面板的範圍：內容貼齊底邊，不蓋住碗。 */
-export const BOWL_PANEL_RECT: RoomRect = Object.freeze({ left: 32, top: 760, width: 704, height: 270 });
-
 export type BowlFreshnessLevel = 'fresh' | 'stale' | 'spoiled';
 
 /** 食物與水在碗圖內的範圍（px）；新鮮度以同位置的半透明橢圓呈現，不另做圖。 */

@@ -893,13 +893,20 @@
       "height": 1024,
       "bitDepth": 8,
       "colorType": 6,
-      "bytes": 28842,
-      "sha256": "83a222d891810e452523c22d1e4125e4dc996afc39793860f736ecdf3ec6accc",
+      "bytes": 59848,
+      "sha256": "3bca1a8e7d36b7ec1c399d7ab2c69b14c7e6740fdd3411376d68db562f79683a",
       "contentBBox": {
-        "x": 105,
-        "y": 469,
-        "width": 294,
-        "height": 221
+        "x": 97,
+        "y": 254,
+        "width": 302,
+        "height": 436
+      },
+      "extendStripes": {
+        "cutRow": 604,
+        "offsets": [
+          110,
+          215
+        ]
       }
     },
     {
@@ -962,13 +969,20 @@
       "height": 1024,
       "bitDepth": 8,
       "colorType": 6,
-      "bytes": 34403,
-      "sha256": "521006bc6d48b96b2edb95f8be9afc2db37bd5a6b01af27bcdbfcdfac496d9ea",
+      "bytes": 62945,
+      "sha256": "cc53e27e3ef702434334ecb7fa3fcaa69698455ae2aa375a9445ce782f0831fc",
       "contentBBox": {
         "x": 38,
-        "y": 452,
-        "width": 373,
-        "height": 252
+        "y": 210,
+        "width": 374,
+        "height": 494
+      },
+      "extendStripes": {
+        "cutRow": 610,
+        "offsets": [
+          125,
+          245
+        ]
       }
     },
     {
@@ -1031,13 +1045,20 @@
       "height": 1024,
       "bitDepth": 8,
       "colorType": 6,
-      "bytes": 28261,
-      "sha256": "6d7677820ebb09cf881a382e2fe4cb24a4033a8fc47a4b15739a4e381374bbeb",
+      "bytes": 58031,
+      "sha256": "60fb76ff69f2cf36e9e315c851621c84909caf145389a8c2399471fdee465543",
       "contentBBox": {
         "x": 626,
-        "y": 475,
-        "width": 296,
-        "height": 226
+        "y": 260,
+        "width": 301,
+        "height": 441
+      },
+      "extendStripes": {
+        "cutRow": 604,
+        "offsets": [
+          110,
+          215
+        ]
       }
     },
     {
@@ -1100,13 +1121,20 @@
       "height": 1024,
       "bitDepth": 8,
       "colorType": 6,
-      "bytes": 40656,
-      "sha256": "a990adcf2516978c63e21b90d83e34ed848b7183b85d39b159bf861ef02dfe0e",
+      "bytes": 69895,
+      "sha256": "b4c828e9eb34b70dd0815fd191a56a773e4d2006ef418c887784ce1b7b7cdb8c",
       "contentBBox": {
-        "x": 619,
-        "y": 436,
-        "width": 358,
-        "height": 280
+        "x": 613,
+        "y": 194,
+        "width": 364,
+        "height": 522
+      },
+      "extendStripes": {
+        "cutRow": 610,
+        "offsets": [
+          125,
+          245
+        ]
       }
     },
     {

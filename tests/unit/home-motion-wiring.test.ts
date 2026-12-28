@@ -42,8 +42,8 @@ const RULES: ReadonlyArray<readonly [string, string, string, RegExp]> = [
   ['網頁：點到的部位交給共用控制器', WEB, 'App.tsx', /onPet=\{\(region\) => void homeRef\.current\?\.pet\(region\)\}/],
   ['手機：互動用共用結算（含雙擊判斷）', ANDROID, 'App.tsx', /interact: petCare\.interact,/],
   ['網頁：互動用共用結算（含雙擊判斷）', WEB, 'App.tsx', /interact: petCare\.interact,/],
-  ['手機：「摸頭」按鈕不帶部位，不算雙擊', ANDROID, SCREENS, /testID="btn-pet" onPress=\{\(\) => props\.onPet\(\)\}/],
-  ['網頁：「摸頭」按鈕不帶部位，不算雙擊', WEB, SCREENS, /onClick=\{\(\) => props\.onPet\(\)\}[^>]*testId="btn-home-pet"/],
+  ['手機：螢幕報讀摸貓不帶部位，不算雙擊', ANDROID, SCREENS, /testID="btn-home-cat"\s+onPress=\{[^\n]*locationX === undefined \? props\.onPress\?\.\(\) : tapCat\(/],
+  ['網頁：鍵盤與報讀摸貓不帶部位，不算雙擊', WEB, SCREENS, /onClick=\{\(\) => props\.onPet\(\)\} data-testid="btn-home-cat"/],
 ];
 
 describe('首頁走路、跳躍、拖曳與摸貓反應的兩端接線', () => {

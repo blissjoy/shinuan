@@ -4,7 +4,7 @@
  * - 狀態機 {@link createOverlayController} 不 import react-native，所有外部能力（原生模組、資產準備、
  *   通知權限、事件訂閱）皆由 {@link OverlayDeps} 注入，Node Vitest 可直接以 mock 測試。
  * - 原生模組為 `NativeModules.ShinuanOverlay`（OverlayModule.kt）；事件為 `ShinuanOverlayStateChanged`。
- * - 規則：D2 放養／在家互斥（放養中不可再啟動）、D4 啟動成功後留在 App、「去桌面看牠」才 moveAppToBackground、
+ * - 規則：D2 放養／在家互斥（放養中不可再啟動）、從 App 送牠出門成功後直接退到手機桌面（#395；失敗或缺權限留在 App）、
  *   D7 原生為單一真相（冷啟動與回前景呼叫 refresh）、POST_NOTIFICATIONS 被拒仍可放養。
  * - 純視覺開關：不呼叫 GameEngine.dispatch、不寫存檔；自己出門的判定與回家的記錄由呼叫端注入（#370）。
  */
@@ -132,8 +132,6 @@ export interface OverlayController {
   startOuting(kitten: OverlayKitten, decide: (permitted: boolean) => Promise<boolean>): Promise<boolean>;
   /** 玩家叫牠回家。啟動途中呼叫會等啟動收尾後停下。 */
   stop(): Promise<void>;
-  /** 去桌面看牠（D4）。僅放養中有效。 */
-  goToDesktop(): Promise<void>;
   openPermissionSettings(): Promise<void>;
   /** 重設／清除紀錄前呼叫：放養中才停止；回傳是否有執行停止。 */
   stopIfRunning(): Promise<boolean>;
@@ -298,7 +296,14 @@ export function createOverlayController(deps: OverlayDeps): OverlayController {
             granted = false;
           }
           set({ notificationDenied: !granted });
-          return (await sendOut(kitten)) ? { ok: true } : { ok: false, reason: 'stopped' };
+          if (!(await sendOut(kitten))) return { ok: false, reason: 'stopped' };
+          if (launch?.cancelled) return { ok: true }; // 啟動途中已被叫回，留在 App
+          try {
+            await deps.native.moveAppToBackground();
+          } catch (e) {
+            set({ error: `無法回到桌面：${msg(e)}` }); // 貓已經出門，只是 App 還在前面
+          }
+          return { ok: true };
         } catch (e) {
           if (isPermissionError(e)) {
             set({ phase: 'idle', kittenId: null, permissionRequired: true });
@@ -336,15 +341,6 @@ export function createOverlayController(deps: OverlayDeps): OverlayController {
       // 還沒出門就取消不算叫回，不能用掉之後的出門時段。
       const kittenId = state.phase === 'running' ? state.kittenId : null;
       if ((await halt()) && kittenId !== null) deps.onReturnedHome?.(kittenId, 'called');
-    },
-
-    async goToDesktop() {
-      if (state.phase !== 'running') return;
-      try {
-        await deps.native.moveAppToBackground();
-      } catch (e) {
-        set({ error: `無法回到桌面：${msg(e)}` });
-      }
     },
 
     async openPermissionSettings() {

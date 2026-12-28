@@ -605,7 +605,7 @@ describe('ART-05 Android 動畫分層', () => {
     h.tickMotion(3600000);
     expect(await read('tailStateIndex')).toBe(0);
     await h.setCoreAnim(2);
-    advance(3800);
+    advance(3500); // 上面的長時間 tick 已計入 250 ms，合計仍為 3750 ms；轉頭最早 1500 ms 開始、持續 2500 ms
     expect(await read('tailStateIndex')).toBe(3);
     await h.dispose();
     advance(4000);

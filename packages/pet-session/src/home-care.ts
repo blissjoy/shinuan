@@ -13,6 +13,7 @@ import {
 import type { CareStreakStatus, GameEngine } from '@shinuan/game-core';
 import type { AdoptedGameConfig } from './adopted-save';
 import { EAT_ITEM_ID, WATER_ITEM_ID, type GameSessionEngineResult } from './game-session';
+import { BOWL_MENU_ICONS, type HomeIconId } from './home-toolbar';
 
 type ViewModel = ReturnType<GameEngine['getViewModel']>;
 export type HomeBowls = NonNullable<ViewModel['bowls']>;
@@ -86,7 +87,7 @@ const TRAIT_TEXT: Readonly<Record<BowlKind, Readonly<Record<'low' | 'normal' | '
 };
 const TRAIT_KEY = { food: 'appetite', water: 'thirst' } as const;
 
-export type BowlButtonId = 'empty' | 'confirm' | 'close';
+export type BowlButtonId = 'fill' | 'empty' | 'confirm' | 'close';
 
 export interface BowlPanel {
   readonly title: string;
@@ -96,14 +97,46 @@ export interface BowlPanel {
   readonly buttons: readonly { readonly id: BowlButtonId; readonly label: string }[];
 }
 
+const traitText = (care: HomeCareView, kind: BowlKind): string | null => {
+  const level = care.traits[TRAIT_KEY[kind]];
+  return level === null ? null : TRAIT_TEXT[kind][level];
+};
+const bowlTitle = (care: HomeCareView, kind: BowlKind): string => {
+  const { freshness } = care.bowls[kind];
+  if (freshness === null) return `${kind === 'food' ? '飼料碗' : '水碗'}是空的`;
+  return `${care.valuable[kind] ? '背包食物' : BOWL_NAME[kind]}・${FRESHNESS_TEXT[freshness]}`;
+};
+
+export interface BowlMenu {
+  /** 新鮮度圓點顏色；空碗為 null。 */
+  readonly dot: string | null;
+  /** 圖示上方的一行文字：新鮮度，已揭露的食性接在後面。 */
+  readonly text: string;
+  readonly items: readonly { readonly id: 'fill' | 'empty'; readonly icon: HomeIconId; readonly label: string }[];
+}
+
+/** 點房間裡的碗跳出的圖示選單（#395）；空碗沒有「倒掉」。等待確認時改用 `bowlPanel`。 */
+export function bowlMenu(care: HomeCareView, kind: BowlKind): BowlMenu {
+  const { freshness } = care.bowls[kind];
+  const trait = traitText(care, kind);
+  const title = bowlTitle(care, kind);
+  const icons = BOWL_MENU_ICONS[kind];
+  const fill = { id: 'fill', icon: icons.fill, label: '換新補滿' } as const;
+  return {
+    dot: freshness === null ? null : FRESHNESS_DOT[freshness],
+    text: trait === null ? title : `${title}　${trait}`,
+    items: freshness === null ? [fill] : [fill, { id: 'empty', icon: icons.empty, label: '倒掉' }],
+  };
+}
+
 /** 點碗面板的內容；`confirm` 為等待確認的操作。 */
 export function bowlPanel(care: HomeCareView, kind: BowlKind, confirm: BowlAction | null): BowlPanel {
   const b = care.bowls[kind];
-  const level = care.traits[TRAIT_KEY[kind]];
-  const trait = level === null ? null : TRAIT_TEXT[kind][level];
+  const trait = traitText(care, kind);
+  const title = bowlTitle(care, kind);
   const close = { id: 'close', label: '關閉' } as const;
-  if (b.freshness === null) return { title: `${kind === 'food' ? '飼料碗' : '水碗'}是空的`, dot: null, detail: trait, buttons: [close] };
-  const base = { title: `${care.valuable[kind] ? '背包食物' : BOWL_NAME[kind]}・${FRESHNESS_TEXT[b.freshness]}`, dot: FRESHNESS_DOT[b.freshness] };
+  if (b.freshness === null) return { title, dot: null, detail: trait, buttons: [close] };
+  const base = { title, dot: FRESHNESS_DOT[b.freshness] };
   if (confirm !== null) {
     return {
       ...base,

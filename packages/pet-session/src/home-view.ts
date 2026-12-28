@@ -6,10 +6,9 @@ import type { BowlKind, HomeCareView } from './home-care';
 import { ANIM_PET, ANIM_PLAY, type HomeState } from './home-controller';
 import type { HomePose } from './home-pose';
 import type { CatOffset } from './home-motion';
+import { DEFAULT_HOME_TOY, type HomeToyId } from './home-toolbar';
 import { catRoomRect, HOME_ROOM_SIZE, HOME_ROOM_VIEW, type HomeBowlId, type HomeBowlLevels } from './home-room';
 
-/** 首頁照護按鈕文字。 */
-export const HOME_ACTION_LABELS = { pet: '摸頭', play: '玩耍', eat: '餵食', water: '喝水', sleep: '睡覺', wake: '醒來' } as const;
 export const SLEEPING_FEEDBACK = '😴 呼嚕呼嚕…';
 
 /** 正在睡（玩家按的趴睡，或 Game Core 決定的睡眠）：夜間背景與 Zzz。 */
@@ -21,14 +20,21 @@ export function isHomeSleeping(home: HomeState): boolean {
 export function homeCueIcon(home: HomeState): HomePose['iconId'] {
   if (isHomeSleeping(home)) return 'sleep_zzz';
   if (home.hissing === true) return 'angry'; // 哈氣中的姿勢不帶圖示，與放養一致（#395）
+  if (playingToy(home) === 'wand') return null; // 畫面上已有逗貓棒，不再顯示毛線球圖示
   if (home.coreAnimIndex === ANIM_PET) return home.region === 'tail' ? 'ball' : 'heart';
   if (home.coreAnimIndex === ANIM_PLAY) return 'ball';
   return home.pose?.iconId ?? null;
 }
 
-/** 毛線球正在滾動（玩家按玩耍或點球，含把貓叫醒後才開始玩）。 */
+/** 玩家正在用哪個玩具跟貓玩（含把貓叫醒後才開始玩）；沒在玩為 null。 */
+export function playingToy(home: HomeState): HomeToyId | null {
+  const playing = home.coreAnimIndex === ANIM_PLAY || (home.pose?.reaction === 'interaction' && home.pose.rive.coreAnimIndex === ANIM_PLAY);
+  return playing ? (home.toy ?? DEFAULT_HOME_TOY) : null;
+}
+
+/** 毛線球正在滾動。 */
 export function isBallRolling(home: HomeState): boolean {
-  return home.coreAnimIndex === ANIM_PLAY || (home.pose?.reaction === 'interaction' && home.pose.rive.coreAnimIndex === ANIM_PLAY);
+  return playingToy(home) === 'yarn';
 }
 
 /**

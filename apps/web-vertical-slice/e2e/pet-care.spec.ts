@@ -1,6 +1,6 @@
 /** #338：網頁接上共用養成流程——重新整理不洗進度、兩個分頁不互相覆蓋、危急表情、深夜自己睡、較新存檔鎖定。 */
 import { expect, test, type Page } from '@playwright/test';
-import { ADOPTED_STORAGE_KEY, ConsoleWatch, adoptToHome, readVm, startAtHour, vs, waitStageSettled } from './helpers';
+import { ADOPTED_STORAGE_KEY, ConsoleWatch, adoptToHome, petByKeyboard, readVm, startAtHour, vs, waitStageSettled } from './helpers';
 
 interface Pet {
   readonly id: string;
@@ -45,7 +45,7 @@ test('照顧結果會保存；重新整理、進出商店都不洗掉', async ({
   expect((await status.boundingBox())!.height).toBeGreaterThanOrEqual(44);
   await reloadWith(page, { hunger: 40 });
   expect(await hunger(page)).toBeCloseTo(40, 0);
-  await page.getByTestId('btn-home-eat').click();
+  await page.getByTestId('btn-home-food').click();
   await expect.poll(() => hunger(page)).toBeGreaterThan(45);
   const fed = await hunger(page);
   await page.getByTestId('nav-shop').click();
@@ -66,12 +66,12 @@ test('兩個分頁：另一頁的照顧會同步過來；另一頁清除資料�
   await startAtHour(other, 12);
   await other.goto('/');
   await settled(other);
-  await other.getByTestId('btn-home-eat').click();
+  await other.getByTestId('btn-home-food').click();
   await expect.poll(() => hunger(other)).toBeGreaterThan(45);
   const fed = await hunger(other);
   await expect.poll(() => hunger(page)).toBeCloseTo(fed, 0);
   await page.bringToFront();
-  await page.getByTestId('btn-home-pet').click();
+  await petByKeyboard(page);
   await expect.poll(async () => (await readVm(page))['coreAnimIndex']).toBe(5);
   const saved = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)!).gameState.pet.needs.hunger as number, ADOPTED_STORAGE_KEY);
   expect(saved).toBeCloseTo(fed, 0);
@@ -101,9 +101,9 @@ test('清除資料確認視窗：Tab 只在視窗內循環，關閉後恢復正�
   await expect(confirm).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(cancel).toHaveCount(0);
-  await page.getByTestId('btn-home-eat').focus();
+  await page.getByTestId('btn-home-food').focus();
   await page.keyboard.press('Tab');
-  await expect(page.getByTestId('btn-home-eat')).not.toBeFocused();
+  await expect(page.getByTestId('btn-home-food')).not.toBeFocused();
 });
 
 test('健康危急：舞台旗標與表情跟著 Game Core；恢復後解除', async ({ page }) => {
@@ -113,14 +113,13 @@ test('健康危急：舞台旗標與表情跟著 Game Core；恢復後解除', a
   await reloadWith(page, { health: 35, hunger: 20 }); // 夠餓，放飼料後會自己吃；健康低於 30 時求助提醒優先，不播吃飯
   expect((await snapshot(page)).display.isHealthCritical).toBe(true);
   await expect.poll(async () => (await readVm(page))['isHealthCritical']).toBe(true);
-  // 危急時摸摸、吃飯、睡覺、醒來都不會把旗標洗掉。
-  for (const [button, core] of [['pet', 5], ['eat', 4], ['sleep', 3]] as const) {
-    await page.getByTestId(`btn-home-${button}`).click();
+  // 危急時摸摸、吃飯都不會把旗標洗掉。
+  for (const [act, core] of [[() => petByKeyboard(page), 5], [() => page.getByTestId('btn-home-food').click(), 4]] as const) {
+    await act();
     await expect.poll(async () => (await readVm(page))['coreAnimIndex']).toBe(core);
     expect((await readVm(page))['isHealthCritical']).toBe(true);
-    if (button !== 'sleep') await expect.poll(async () => (await readVm(page))['coreAnimIndex'], { timeout: 30_000 }).not.toBe(core);
+    await expect.poll(async () => (await readVm(page))['coreAnimIndex'], { timeout: 30_000 }).not.toBe(core);
   }
-  await page.getByTestId('btn-home-sleep').click();
   // 進出商店會重建舞台，旗標須重送。
   await page.getByTestId('nav-shop').click();
   await page.getByTestId('btn-back').click();
@@ -136,7 +135,7 @@ test('深夜：貓自己睡著，畫面換成夜間；摸牠仍有反應', async
   await expect(page.getByTestId('home-bg')).toHaveAttribute('src', /cozy_night_empty/, { timeout: 90_000 });
   expect(await readVm(page)).toMatchObject({ coreAnimIndex: 3, isSleeping: true });
   await expect(page.locator('.home-cue')).toHaveAttribute('src', /sleep_zzz/);
-  await page.getByTestId('btn-home-pet').click();
+  await petByKeyboard(page);
   await expect.poll(async () => (await readVm(page))['coreAnimIndex']).toBe(5);
 });
 
@@ -145,6 +144,6 @@ test('較新版本的存檔：顯示提示、停用互動、不改寫', async ({
   await adoptToHome(page);
   await reloadWith(page, { saveVersion: 99 });
   await expect(page.getByTestId('home-notice')).toBeVisible();
-  for (const id of ['pet', 'eat', 'water', 'sleep']) await expect(page.getByTestId(`btn-home-${id}`)).toBeDisabled();
+  for (const id of ['cat', 'food', 'water', 'toy']) await expect(page.getByTestId(`btn-home-${id}`)).toBeDisabled();
   expect(await page.evaluate((key) => JSON.parse(localStorage.getItem(key)!).adoptedSaveVersion as number, ADOPTED_STORAGE_KEY)).toBe(99);
 });
