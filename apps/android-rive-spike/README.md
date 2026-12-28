@@ -265,7 +265,7 @@ App 的原生設定：
 ### 5.2 模式 A：預合成與推送
 
 ```powershell
-# 1. 預合成 4 組外觀 × 17 槽（1024 解析度），並複製 .riv 與負向測試用的損毀 PNG
+# 1. 預合成 4 組外觀 × 24 槽、備妥 9 張嘴線與閉眼線（皆 1024），並複製 .riv 與負向測試用的損毀 PNG
 corepack pnpm android-spike:assets precompose
 # 2. 先安裝並啟動一次 App（建立 App 專屬目錄），再推送到 S21
 corepack pnpm android-spike:assets push --serial <S21 序號>
@@ -273,9 +273,9 @@ corepack pnpm android-spike:assets push --serial <S21 序號>
 
 預期：
 
-- `precompose`：第一行 `契約比對通過：17 槽（assetId／uniqueName）、12 VM 屬性（CatMainVM）、ShinuanCatRoot／CatMainSM、4 組外觀、.riv SHA-256 de14d503cbc0…`，接著 4 行 `<外觀> @1024: 17 槽（合成 … ms，PNG 編碼 … ms…）`，最後一行含完整 `.riv SHA-256 de14d503cbc08647b31717349a6b9c8a0b98c4112ec4135ef3b591c5f8c1624c`（以 `assets/rive/shinuan_cat_core.manifest.json` 為準）。
+- `precompose`：第一行 `契約比對通過：53 槽（assetId／uniqueName）、14 VM 屬性（CatMainVM）、ShinuanCatRoot／CatMainSM、4 組外觀、.riv SHA-256 …`，接著 4 行 `<外觀> @1024: 24 槽（合成 … ms，PNG 編碼 … ms…）`、一行 `嘴線、閉眼線 9 張（原圖 1024）`，最後一行含完整 `.riv SHA-256`（以 `assets/rive/shinuan_cat_core.manifest.json` 為準）。
 - 產物在 `apps/android-rive-spike/build/spike-c/device/`（已被本 App `.gitignore` 的 `build/` 忽略，不入庫）。
-- `push`：`已推送到 /storage/emulated/0/Android/data/com.shinuan.rivespike/files/spike-c（75 個檔案）`。若顯示「擁有者是 shell」或「不存在」，先執行 `adb -s <序號> shell rm -rf /storage/emulated/0/Android/data/com.shinuan.rivespike`，再啟動一次 App 後重推。
+- `push`：`已推送到 /storage/emulated/0/Android/data/com.shinuan.rivespike/files/spike-c（112 個檔案）`。若顯示「擁有者是 shell」或「不存在」，先執行 `adb -s <序號> shell rm -rf /storage/emulated/0/Android/data/com.shinuan.rivespike`，再啟動一次 App 後重推。
 
 合成與契約比對透過套件名稱匯入 `@shinuan/cat-compositor`、`@shinuan/cat-compositor/node`、`@shinuan/cat-rive-bridge` 的公開匯出。外觀參數由 `@shinuan/cat-compositor/fixtures` 公開匯出讀取（Web／Android 共用單一來源，#134）；`check-contract` 會檢核 `VARIANT_IDS` 與其順序及內容一致。
 
@@ -295,6 +295,8 @@ corepack pnpm android-spike:assets push --serial <S21 序號>
 | `slot_nose` | `slot_nose-8` | `slot_tail` | `slot_tail-17` |
 | `slot_body_torso` | `slot_body_torso-9` | | |
 
+上表為早期 17 槽紀錄；現行 `uniqueName` 一律以 `src/rivManifest.generated.ts` 為準（姿勢槽 `assetId` 18..24、嘴線與閉眼線 45..53）。
+
 assetId 由 Rive 匯出時指派，並已納入 `assets/rive/shinuan_cat_core.manifest.json`（由 `rivManifest.generated.ts` 核對）。程式見 `src/contract.ts` 的 `slotUniqueName()`、`RIV_SHA256`。
 
 ### 5.4 換圖失敗偵測
@@ -310,6 +312,8 @@ assetId 由 Rive 匯出時指派，並已納入 `assets/rive/shinuan_cat_core.ma
 | 鍵值不是 uniqueName | 參數 `keyMode=name`（只供重現 C0） | 全部 `error` |
 
 一般情況只有 `loaded` 的槽位會交給 Runtime；**唯一例外是 `keyMode=name`**（C0 對照用）：該模式下槽位雖判為 `error`，仍以資產名稱交給 Runtime，用來重現「Runtime 不套用也不報錯」。畫面上方顯示 `槽位 loaded N／missing N／error N`；Logcat 有每槽 `SLOT_PREFLIGHT` 與 `SLOT_SUMMARY`。電腦端 `c2` 另以 Logcat 交叉核對：每個 `loaded` 的鍵值都要有 `Image '<鍵值>' registered`，且不得有解碼失敗或 `Failed to load/update asset`；Logcat 字串格式無法辨識（App 有交出 `loaded` 槽位卻讀不到足量的 registered／Registering 紀錄）時一律判不一致，不會偏向通過。
+
+9 張嘴線、閉眼線（`mouth_expr__*__linework`、`eyelid_expr__*__linework`）為必備：原圖 1024、不換色，四組外觀共用裝置上的 `face-lines/`。`.riv` 雜湊相符時，任一張缺少或損毀即不載入 `.riv`，畫面與 Logcat（`LOAD_FILE_ERROR`）指出缺哪一張。
 
 ### 5.5 實機驗證步驟
 
@@ -340,7 +344,7 @@ adb -s <序號> shell settings put system user_rotation 0
 預期（開發自測結果，數值會有差異）：
 
 - `c0`：`positive.backend` 為 `experimental`；`artboardNames` 含 `ShinuanCatRoot`；`positive.riveErrors` 為 `[]`；`badStateMachine` 回報 `Could not create state machine with name "NoSuchSM"…`；`vmProbe` 由單一 `probe` 命令產生，須有 12 筆（`VM_PROBE`；Number／Boolean 寫入後讀回一致、Trigger 觸發）；`vmProbeSummary` 的 `expected`、`reported`、`appTotal` 皆為 12。
-- `c2`：4 組外觀皆 `loaded 17`，`logcat.consistent: true`；6 個負向案例皆 `verdict: PASS`（`skip`→`missing`、檔案不存在→`missing`、損毀→`error`、組合案例 13／2／2、`.riv` 雜湊不符→全部 `error` 且 0 個注入、名稱鍵值→全部 `error`）。
+- `c2`：4 組外觀皆 `loaded 33`，`logcat.consistent: true`；7 個負向案例皆 `verdict: PASS`（`skip`→`missing`、檔案不存在→`missing`、損毀→`error`、組合案例 29／2／2（loaded／missing／error）、`.riv` 雜湊不符→全部 `error` 且 0 個注入、名稱鍵值→全部 `error`、缺一張必備線稿→拒絕載入 `LOAD_FILE_ERROR`）。
 - `c5`：`pidStable: true`、`fatal: []`；背景／恢復與螢幕開關後同一個 PID、不重新載入；轉向不重新載入；重新載入 10 次每輪 `reload[].released` 皆為 `true`（逐輪判定：本輪載入開始後有收到釋放上一個檔案的 `RELEASED`），`totalPssKb` 約持平（不持續上升），`after-unload` 明顯下降。
 - `c7`、`c8`：只記錄，不比較門檻；`c8` 的 ①～⑦ 由人工檢視並排圖判定。
 
@@ -363,7 +367,7 @@ App 結果一律以 `[ShinuanSpikeC] <事件> <JSON>` 寫入 Logcat（tag `React
 
 ### 5.7 錯誤處理與資源釋放
 
-- 重新載入、卸載、畫面卸載時：先讓 RiveView 卸載（套件會 `dispose` 原生 View），再對 Rive 檔案呼叫 `dispose()`（釋放 `.riv` 與已註冊的 17 張圖）。Nitro 在 `dispose` 後重設內部屬性時可能拋出 `failed to define internal native state property`，套件自己的 `callDispose` 也視為已釋放；App 記為 `RELEASED`（`benign: true`）。
+- 重新載入、卸載、畫面卸載時：先讓 RiveView 卸載（套件會 `dispose` 原生 View），再對 Rive 檔案呼叫 `dispose()`（釋放 `.riv` 與已註冊的槽位圖）。Nitro 在 `dispose` 後重設內部屬性時可能拋出 `failed to define internal native state property`，套件自己的 `callDispose` 也視為已釋放；App 記為 `RELEASED`（`benign: true`）。
 - `.riv` 載入失敗時：釋放已建立的檔案後回報 `LOAD_FILE_ERROR`。
 - 換圖檢查失敗的圖片不交給 Runtime；檢查用的點陣圖解碼後立即 `recycle()`。
 
@@ -373,7 +377,7 @@ App 結果一律以 `[ShinuanSpikeC] <事件> <JSON>` 寫入 Logcat（tag `React
 
 ### 5.9 ViewModel 綁定架構與 S21 補驗（Issue #170，第 2b 單；開發自測，不等於獨立 QA 驗收）
 
-**架構：** `src/SpikeC.tsx` 不再使用 State Machine Input；以 `CatMainVM` 的 `ViewModelInstance` 綁定（`dataBind={instance}`）驅動 12 個 ViewModel 屬性（契約 §3.2）。`src/contract.ts` 的 `uniqueName`（17 槽）與屬性名稱由 `rivManifest.generated.ts`（由 `assets/rive/shinuan_cat_core.manifest.json` 產生）核對，`.riv` SHA-256 於載入前由原生計算、不符即 fail-closed。`hostNormalize`：`lookX`／`lookY`／`turnDir`／`petTilt` clamp 至 [-1,1]（NaN→0）、`coreAnimIndex` 不在 0..5（Phase B 實作範圍，6..14 為 Phase C 保留槽）一律回退 0（idle）。觸控寫入（start／move／end）串行化，避免讀回競態。
+**架構：** `src/SpikeC.tsx` 不再使用 State Machine Input；以 `CatMainVM` 的 `ViewModelInstance` 綁定（`dataBind={instance}`）驅動 12 個 ViewModel 屬性（契約 §3.2）。`src/contract.ts` 的 `uniqueName`（本節為當次紀錄；現行注入 24 個正面槽與 9 張嘴線、閉眼線）與屬性名稱由 `rivManifest.generated.ts`（由 `assets/rive/shinuan_cat_core.manifest.json` 產生）核對，`.riv` SHA-256 於載入前由原生計算、不符即 fail-closed。`hostNormalize`：`lookX`／`lookY`／`turnDir`／`petTilt` clamp 至 [-1,1]（NaN→0）、`coreAnimIndex` 不在 0..5（Phase B 實作範圍，6..14 為 Phase C 保留槽）一律回退 0（idle）。觸控寫入（start／move／end）串行化，避免讀回競態。
 
 **執行指令（一律 S21，`--serial 192.168.0.175:39331`，不得用 Emulator／legacy backend；改 JS 後腳本會冷啟動 App 載入 Metro 最新 bundle）：**
 

@@ -6,7 +6,7 @@
  * - 只使用 `globalThis.crypto.subtle`（瀏覽器與 Node 20+ 皆有），不引入平台專屬依賴。
  */
 
-import { ALL_STAGE_SLOT_NAMES, SIDE_SLOT_ASSET_IDS, SIDE_SLOT_NAMES, STAGE_SLOT_ASSET_IDS, slotUniqueName } from '@shinuan/cat-compositor';
+import { RIV_SLOT_ASSET_IDS, RIV_SLOT_NAMES, slotUniqueName } from '@shinuan/cat-compositor';
 import { CAT_MAIN_VM_PROPERTIES, RIVE_VIEW_MODEL_NAME } from '@shinuan/cat-rive-bridge';
 
 export interface RivManifestSlot {
@@ -42,13 +42,9 @@ export class RivIntegrityError extends Error {
   }
 }
 
-/** `.riv` 要求的全部槽位：17 基本＋7 姿勢＋20 側面。 */
-const SLOT_NAMES = [...ALL_STAGE_SLOT_NAMES, ...SIDE_SLOT_NAMES] as const;
-const SLOT_ASSET_IDS = { ...STAGE_SLOT_ASSET_IDS, ...SIDE_SLOT_ASSET_IDS };
-
 const VERSIONED_RE = /^shinuan_cat_core\.[0-9a-f]{12}\.riv$/;
 
-/** 解析並驗證 manifest 結構（含 44 槽〔17 基本＋7 姿勢＋20 側面〕與 14 VM 屬性與單一真相來源常數逐一相符）；不符拋 {@link RivIntegrityError}。 */
+/** 解析並驗證 manifest 結構（含 53 槽〔17 基本＋7 姿勢＋20 側面＋9 嘴線與閉眼線〕與 14 VM 屬性與單一真相來源常數逐一相符）；不符拋 {@link RivIntegrityError}。 */
 export function parseRivManifest(json: unknown): RivManifest {
   if (typeof json !== 'object' || json === null) throw new RivIntegrityError('manifest 不是物件');
   const m = json as Record<string, unknown>;
@@ -65,11 +61,11 @@ export function parseRivManifest(json: unknown): RivManifest {
   if (m['viewModel'] !== RIVE_VIEW_MODEL_NAME) fail(`viewModel 必須為 ${RIVE_VIEW_MODEL_NAME}`);
 
   const slots = m['slots'];
-  if (!Array.isArray(slots) || slots.length !== SLOT_NAMES.length) fail(`slots 必須為 ${SLOT_NAMES.length} 筆`);
+  if (!Array.isArray(slots) || slots.length !== RIV_SLOT_NAMES.length) fail(`slots 必須為 ${RIV_SLOT_NAMES.length} 筆`);
   (slots as RivManifestSlot[]).forEach((s, i) => {
-    const name = SLOT_NAMES[i]!;
-    if (s?.name !== name || s.assetId !== SLOT_ASSET_IDS[name] || s.uniqueName !== slotUniqueName(name)) {
-      fail(`slots[${i}] 與單一真相來源（${name}／${SLOT_ASSET_IDS[name]}／${slotUniqueName(name)}）不符`);
+    const name = RIV_SLOT_NAMES[i]!;
+    if (s?.name !== name || s.assetId !== RIV_SLOT_ASSET_IDS[name] || s.uniqueName !== slotUniqueName(name)) {
+      fail(`slots[${i}] 與單一真相來源（${name}／${RIV_SLOT_ASSET_IDS[name]}／${slotUniqueName(name)}）不符`);
     }
   });
 

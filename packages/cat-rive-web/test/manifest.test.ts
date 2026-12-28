@@ -3,11 +3,9 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { ALL_STAGE_SLOT_NAMES, SIDE_SLOT_ASSET_IDS, SIDE_SLOT_NAMES, STAGE_SLOT_ASSET_IDS, slotUniqueName } from '@shinuan/cat-compositor';
+import { RIV_SLOT_ASSET_IDS, RIV_SLOT_NAMES, slotUniqueName } from '@shinuan/cat-compositor';
 import { CAT_MAIN_VM_PROPERTIES } from '@shinuan/cat-rive-bridge';
 import { RivIntegrityError, parseRivManifest, sha256Hex, verifyRivAgainstManifest } from '../src/index';
-
-const SLOT_ASSET_IDS = { ...STAGE_SLOT_ASSET_IDS, ...SIDE_SLOT_ASSET_IDS };
 
 // #120 R-3／ADR-004 P-10：manifest 結構、SHA-256 與實體 .riv 的 fail-closed 核對。
 
@@ -26,7 +24,7 @@ function goodManifest(sha = 'ab'.repeat(32), size = 10): Record<string, unknown>
     watermarked: true,
     signed: false,
     viewModel: 'CatMainVM',
-    slots: [...ALL_STAGE_SLOT_NAMES, ...SIDE_SLOT_NAMES].map((name) => ({ name, assetId: SLOT_ASSET_IDS[name], uniqueName: slotUniqueName(name) })),
+    slots: RIV_SLOT_NAMES.map((name) => ({ name, assetId: RIV_SLOT_ASSET_IDS[name], uniqueName: slotUniqueName(name) })),
     vmProperties: CAT_MAIN_VM_PROPERTIES.map((p) => ({ name: p.name, type: p.type })),
   };
 }
@@ -40,7 +38,7 @@ describe('parseRivManifest', () => {
     const m = goodManifest();
     const r = parseRivManifest(m);
     expect(r.sha256).toBe('ab'.repeat(32));
-    expect(r.slots).toHaveLength(44);
+    expect(r.slots).toHaveLength(53);
     expect(r.vmProperties).toHaveLength(14);
   });
 
@@ -64,11 +62,11 @@ describe('parseRivManifest', () => {
     ['file 非 shinuan_cat_core.riv', (m) => void (m['file'] = 'other.riv'), /file/],
     ['viewModel 名稱錯誤', (m) => void (m['viewModel'] = 'OtherVM'), /viewModel/],
     ['slots 少一筆', (m) => void (m['slots'] = (m['slots'] as unknown[]).slice(1)), /slots/],
-    ['slots 只少最後一筆（43 筆，其餘正確）', (m) => void (m['slots'] = (m['slots'] as unknown[]).slice(0, -1)), /slots 必須為 44 筆/],
+    ['slots 只少最後一筆（52 筆，其餘正確）', (m) => void (m['slots'] = (m['slots'] as unknown[]).slice(0, -1)), /slots 必須為 53 筆/],
     [
-      'slots 多一筆（45 筆，前 44 筆正確）',
-      (m) => void (m['slots'] as unknown[]).push({ name: 'extra', assetId: 45, uniqueName: 'extra-45' }),
-      /slots 必須為 44 筆/,
+      'slots 多一筆（54 筆，前 53 筆正確）',
+      (m) => void (m['slots'] as unknown[]).push({ name: 'extra', assetId: 54, uniqueName: 'extra-54' }),
+      /slots 必須為 53 筆/,
     ],
     [
       'slots[0] assetId 漂移',
@@ -79,6 +77,17 @@ describe('parseRivManifest', () => {
       'slots[16] uniqueName 不符',
       (m) => void ((m['slots'] as Array<Record<string, unknown>>)[16]!['uniqueName'] = 'slot_tail-16'),
       /slots\[16\]/,
+    ],
+    ['舊版 44 筆（沒有嘴線與閉眼線）', (m) => void (m['slots'] = (m['slots'] as unknown[]).slice(0, 44)), /slots 必須為 53 筆/],
+    [
+      'slots[44] 嘴線錯名',
+      (m) => void ((m['slots'] as Array<Record<string, unknown>>)[44]!['name'] = 'mouth_expr__smile'),
+      /slots\[44\]/,
+    ],
+    [
+      'slots[51]、slots[52] 閉眼線對調',
+      (m) => void (m['slots'] as unknown[]).splice(51, 2, ...(m['slots'] as unknown[]).slice(51).reverse()),
+      /slots\[51\]/,
     ],
     ['vmProperties 少一筆', (m) => void (m['vmProperties'] = (m['vmProperties'] as unknown[]).slice(1)), /vmProperties/],
     [

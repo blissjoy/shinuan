@@ -63,6 +63,7 @@ private val SIDE_GROUPS = mapOf(
 /** 側面動作（6～10）的範圍，只存朝右（尾巴在左），依序取第一個命中者；數值與 `touch.ts` 相同（#292）。 */
 private val SIDE_REGIONS = mapOf(
   SideGroup.TURN_TO_SIDE to listOf(
+    RegionEllipse(TouchRegion.BACK, 0.385f, 0.455f, 0.13f, 0.13f),
     RegionEllipse(TouchRegion.HEAD, 0.548f, 0.34f, 0.25f, 0.205f),
     RegionEllipse(TouchRegion.HEAD, 0.72f, 0.36f, 0.195f, 0.23f),
     RegionEllipse(TouchRegion.HEAD, 0.37f, 0.17f, 0.05f, 0.09f),
@@ -85,6 +86,7 @@ private val SIDE_REGIONS = mapOf(
     RegionEllipse(TouchRegion.BACK, 0.48f, 0.82f, 0.31f, 0.09f),
   ),
   SideGroup.TURN_TO_FRONT to listOf(
+    RegionEllipse(TouchRegion.BACK, 0.385f, 0.455f, 0.13f, 0.13f),
     RegionEllipse(TouchRegion.HEAD, 0.545f, 0.335f, 0.25f, 0.215f),
     RegionEllipse(TouchRegion.HEAD, 0.7f, 0.35f, 0.21f, 0.25f),
     RegionEllipse(TouchRegion.HEAD, 0.37f, 0.18f, 0.05f, 0.09f),
@@ -99,6 +101,7 @@ private val SIDE_REGIONS = mapOf(
 /** 短腿：上身較低，腳的位置不變。 */
 private val SIDE_REGIONS_SHORT = mapOf(
   SideGroup.TURN_TO_SIDE to listOf(
+    RegionEllipse(TouchRegion.BACK, 0.385f, 0.53f, 0.13f, 0.13f),
     RegionEllipse(TouchRegion.HEAD, 0.548f, 0.415f, 0.25f, 0.205f),
     RegionEllipse(TouchRegion.HEAD, 0.72f, 0.415f, 0.195f, 0.22f),
     RegionEllipse(TouchRegion.HEAD, 0.37f, 0.25f, 0.05f, 0.085f),
@@ -121,6 +124,7 @@ private val SIDE_REGIONS_SHORT = mapOf(
     RegionEllipse(TouchRegion.BACK, 0.48f, 0.82f, 0.31f, 0.09f),
   ),
   SideGroup.TURN_TO_FRONT to listOf(
+    RegionEllipse(TouchRegion.BACK, 0.385f, 0.53f, 0.13f, 0.13f),
     RegionEllipse(TouchRegion.HEAD, 0.545f, 0.41f, 0.25f, 0.205f),
     RegionEllipse(TouchRegion.HEAD, 0.7f, 0.41f, 0.21f, 0.22f),
     RegionEllipse(TouchRegion.HEAD, 0.37f, 0.25f, 0.05f, 0.085f),

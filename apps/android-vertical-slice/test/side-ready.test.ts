@@ -3,7 +3,7 @@
  * 開發自測不等於獨立 QA 驗收。
  */
 import { createRequire } from 'node:module';
-import { ALL_STAGE_SLOT_NAMES, SIDE_SLOT_NAMES } from '@shinuan/cat-compositor';
+import { ALL_STAGE_SLOT_NAMES, FACE_LINE_SLOT_NAMES, SIDE_SLOT_NAMES } from '@shinuan/cat-compositor';
 import type { SideWalkView } from '@shinuan/cat-rive-bridge';
 import { act, createElement, createRef } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -33,7 +33,7 @@ const { CatStage, openSideReadyGate, sideWalkAllowed } = await import('../src/ri
 const { createRoot } = createRequire(new URL('../../web-vertical-slice/package.json', import.meta.url))('react-dom/client');
 
 const slotsOf = (names: readonly string[]): Slots => names.map((slot) => ({ slot })) as never as Slots;
-const FRONT = [...ALL_STAGE_SLOT_NAMES] as string[];
+const FRONT = [...ALL_STAGE_SLOT_NAMES, ...FACE_LINE_SLOT_NAMES] as string[];
 const ALL = [...FRONT, ...SIDE_SLOT_NAMES] as string[];
 const VIEW: SideWalkView = { localMotionIndex: 8, turnDir: 1, sideWalkSpeed: 1, lift: 0 };
 

@@ -193,7 +193,8 @@ class OverlayGestureTest {
 
 /** 側面圖載入失敗時退回正面圖（#292）。 */
 class OverlayLoadFallbackTest {
-  private val front = (OverlaySlots.BASE_UNIQUE_NAMES + OverlaySlots.POSE_UNIQUE_NAMES).associateWith { ByteArray(0) }
+  private val front =
+    (OverlaySlots.BASE_UNIQUE_NAMES + OverlaySlots.POSE_UNIQUE_NAMES + OverlaySlots.FACE_LINE_UNIQUE_NAMES).associateWith { ByteArray(0) }
   private val all = front + OverlaySlots.SIDE_UNIQUE_NAMES.associateWith { ByteArray(0) }
   private val loads = mutableListOf<Set<String>>()
   private val retries = mutableListOf<Exception>()

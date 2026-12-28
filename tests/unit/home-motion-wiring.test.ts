@@ -10,8 +10,10 @@ const WEB = 'web-vertical-slice';
 const SCREENS = 'screens/screens.tsx';
 
 const RULES: ReadonlyArray<readonly [string, string, string, RegExp]> = [
-  ['手機：可走可跳由首頁回報，減少動態時都不行', ANDROID, 'App.tsx', /affordances: \(\) => \(reduceMotionRef\.current \? NO_AFFORDANCES : \(homeRef\.current\?\.affordances\(\)/],
-  ['網頁：可走可跳由首頁回報，減少動態時都不行', WEB, 'App.tsx', /affordances: \(\) => \([^?]*prefers-reduced-motion: reduce[^?]*\? NO_AFFORDANCES : \(homeRef\.current\?\.affordances\(\)/],
+  ['手機：可走可跳由首頁回報', ANDROID, 'App.tsx', /affordances: \(\) => homeRef\.current\?\.affordances\(\) \?\? NO_AFFORDANCES,/],
+  ['手機：回報減少動態（只走路）', ANDROID, 'App.tsx', /reducedMotion: \(\) => reduceMotionRef\.current,/],
+  ['網頁：可走可跳由首頁回報', WEB, 'App.tsx', /affordances: \(\) => homeRef\.current\?\.affordances\(\) \?\? NO_AFFORDANCES,/],
+  ['網頁：回報減少動態（只走路）', WEB, 'App.tsx', /reducedMotion: \(\) => window\.matchMedia\('\(prefers-reduced-motion: reduce\)'\)\.matches,/],
   ['手機：落地回報', ANDROID, 'App.tsx', /onLanded: petCare\.finishJump,/],
   ['網頁：落地回報', WEB, 'App.tsx', /onLanded: petCare\.finishJump,/],
   ['手機：減少動態改變時重新詢問', ANDROID, 'App.tsx', /useEffect\(\(\) => petCare\.refreshPose\(\), \[petCare, reduceMotion\]\)/],

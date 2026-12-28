@@ -172,7 +172,7 @@
 
 ## 三、`SHINUAN-B2-01`｜Rive `.riv` 槽位命名與 `CatMainVM` ViewModel 屬性契約
 
-> **ADR-004 遷移註記（`#169`，依 [ADR-004](../decisions/ADR-004-rive-data-binding-migration.md) P-03～P-05、P-09、P-10）：** `CatMainSM` 已由 State Machine Inputs 全量遷移至 Rive Data Binding，改由 ViewModel `CatMainVM` 的屬性驅動（遷移當時 12 個，現為 14 個，見 §3.2）；外部圖片槽位（遷移當時 17 個，現為 44 個，見 §3.1、§3.1.2）改以 `referenced` `ImageAsset` 於 RML 明寫 `assetId` 1..44 注入。本節槽位名稱、屬性名稱、值域與資料來源均維持不變。
+> **ADR-004 遷移註記（`#169`，依 [ADR-004](../decisions/ADR-004-rive-data-binding-migration.md) P-03～P-05、P-09、P-10）：** `CatMainSM` 已由 State Machine Inputs 全量遷移至 Rive Data Binding，改由 ViewModel `CatMainVM` 的屬性驅動（遷移當時 12 個，現為 14 個，見 §3.2）；外部圖片槽位（遷移當時 17 個，現為 53 個，見 §3.1、§3.1.2、§3.1.3）改以 `referenced` `ImageAsset` 於 RML 明寫 `assetId` 1..53 注入。本節槽位名稱、屬性名稱、值域與資料來源均維持不變。
 
 ### 3.1 Artboard 與 `referenced` `ImageAsset` 資產槽位命名表
 
@@ -190,29 +190,29 @@
 | `slot_body_torso` | `9` | `slot_body_torso-9` | 合成後 `body_torso` RGBA | 掛載於 `torso` 骨骼 |
 | `slot_chest_ruff` | `10` | `slot_chest_ruff-10` | 長毛時注入 `chest_ruff` RGBA；短毛注入 `1×1` 全透明 PNG | 避免短毛模型需維護第二套 `.riv` |
 | `slot_arm_L` / `slot_arm_R` | `11` / `12` | `slot_arm_L-11` / `slot_arm_R-12` | 合成後 `arm_L` / `arm_R` RGBA | 掛載於 `arm_L` / `arm_R` 骨骼 |
-| `slot_paw_pad_L` / `slot_paw_pad_R` | `13` / `14` | `slot_paw_pad_L-13` / `slot_paw_pad_R-14` | 染色後 `paw_pad_L` / `R` RGBA | 掛載於前掌底部；一般姿勢與靜態快照預設隱藏（`scene.rml` 各動畫 opacity 為 0，`REST_POSE_SLOTS` 不繪製），保留槽位（17／24 槽契約不變）供後續特寫／舉掌互動使用 |
+| `slot_paw_pad_L` / `slot_paw_pad_R` | `13` / `14` | `slot_paw_pad_L-13` / `slot_paw_pad_R-14` | 染色後 `paw_pad_L` / `R` RGBA | 掛載於前掌底部；一般姿勢與靜態快照預設隱藏（`scene.rml` 各動畫 opacity 為 0，`REST_POSE_SLOTS` 不繪製），保留槽位（正面 17／24 槽契約不變）供後續特寫／舉掌互動使用 |
 | `slot_leg_L` / `slot_leg_R` | `15` / `16` | `slot_leg_L-15` / `slot_leg_R-16` | 合成後 `leg_L` / `leg_R` RGBA | 掛載於 `leg_L` / `leg_R` 骨骼 |
 | `slot_tail` | `17` | `slot_tail-17` | 合成後 `tail` RGBA | 綁定 `tail_1 → tail_2 → tail_3` 3 節骨骼（Track 2 獨立運作） |
-| `slot_pose_sleep_curl` | `18` | `slot_pose_sleep_curl-18` | 姿勢母片 `body_torso__pose_sleep_curl` 合成後 RGBA | 專用整身姿勢槽；蜷睡（`sleep` 動作使用）；選配槽位（全無＝17 槽；有則 18..24 須齊全，共 24 槽） |
-| `slot_pose_jump_leap` | `19` | `slot_pose_jump_leap-19` | 姿勢母片 `body_torso__pose_jump_leap` 合成後 RGBA | 專用整身姿勢槽；跳躍（本地 `local_jump_*` 使用）；選配槽位（全無＝17 槽；有則 18..24 須齊全，共 24 槽） |
-| `slot_pose_belly_roll` | `20` | `slot_pose_belly_roll-20` | 姿勢母片 `body_torso__pose_belly_roll` 合成後 RGBA | 專用整身姿勢槽；翻肚（本地 `local_belly_roll` 使用）；選配槽位（全無＝17 槽；有則 18..24 須齊全，共 24 槽） |
-| `slot_pose_loaf` | `21` | `slot_pose_loaf-21` | 姿勢母片 `body_torso__pose_loaf` 合成後 RGBA | 專用整身姿勢槽；臥息（`coreAnimIndex = 6 cat_loaf`）；選配槽位（全無＝17 槽；有則 18..24 須齊全，共 24 槽） |
-| `slot_pose_play` | `22` | `slot_pose_play-22` | 姿勢母片 `body_torso__pose_play` 合成後 RGBA | 專用整身姿勢槽；玩耍（`coreAnimIndex = 7 play`）；選配槽位（全無＝17 槽；有則 18..24 須齊全，共 24 槽） |
-| `slot_pose_side_sleep` | `23` | `slot_pose_side_sleep-23` | 姿勢母片 `body_torso__pose_side_sleep` 合成後 RGBA | 專用整身姿勢槽；側睡（`coreAnimIndex = 14 side_sleep`）；選配槽位（全無＝17 槽；有則 18..24 須齊全，共 24 槽） |
-| `slot_pose_stretch` | `24` | `slot_pose_stretch-24` | 姿勢母片 `body_torso__pose_stretch` 合成後 RGBA | 專用整身姿勢槽；伸懶腰（內部 `idle_stretch`，約 60 秒由 Rive 自行觸發，不經 ViewModel）；選配槽位（全無＝17 槽；有則 18..24 須齊全，共 24 槽） |
+| `slot_pose_sleep_curl` | `18` | `slot_pose_sleep_curl-18` | 姿勢母片 `body_torso__pose_sleep_curl` 合成後 RGBA | 專用整身姿勢槽；蜷睡（`sleep` 動作使用）；選配槽位（全無＝正面 17 槽；有則 18..24 須齊全，共正面 24 槽；另須加 §3.1.3 必備 9 槽） |
+| `slot_pose_jump_leap` | `19` | `slot_pose_jump_leap-19` | 姿勢母片 `body_torso__pose_jump_leap` 合成後 RGBA | 專用整身姿勢槽；跳躍（本地 `local_jump_*` 使用）；選配槽位（全無＝正面 17 槽；有則 18..24 須齊全，共正面 24 槽；另須加 §3.1.3 必備 9 槽） |
+| `slot_pose_belly_roll` | `20` | `slot_pose_belly_roll-20` | 姿勢母片 `body_torso__pose_belly_roll` 合成後 RGBA | 專用整身姿勢槽；翻肚（本地 `local_belly_roll` 使用）；選配槽位（全無＝正面 17 槽；有則 18..24 須齊全，共正面 24 槽；另須加 §3.1.3 必備 9 槽） |
+| `slot_pose_loaf` | `21` | `slot_pose_loaf-21` | 姿勢母片 `body_torso__pose_loaf` 合成後 RGBA | 專用整身姿勢槽；臥息（`coreAnimIndex = 6 cat_loaf`）；選配槽位（全無＝正面 17 槽；有則 18..24 須齊全，共正面 24 槽；另須加 §3.1.3 必備 9 槽） |
+| `slot_pose_play` | `22` | `slot_pose_play-22` | 姿勢母片 `body_torso__pose_play` 合成後 RGBA | 專用整身姿勢槽；玩耍（`coreAnimIndex = 7 play`）；選配槽位（全無＝正面 17 槽；有則 18..24 須齊全，共正面 24 槽；另須加 §3.1.3 必備 9 槽） |
+| `slot_pose_side_sleep` | `23` | `slot_pose_side_sleep-23` | 姿勢母片 `body_torso__pose_side_sleep` 合成後 RGBA | 專用整身姿勢槽；側睡（`coreAnimIndex = 14 side_sleep`）；選配槽位（全無＝正面 17 槽；有則 18..24 須齊全，共正面 24 槽；另須加 §3.1.3 必備 9 槽） |
+| `slot_pose_stretch` | `24` | `slot_pose_stretch-24` | 姿勢母片 `body_torso__pose_stretch` 合成後 RGBA | 專用整身姿勢槽；伸懶腰（內部 `idle_stretch`，約 60 秒由 Rive 自行觸發，不經 ViewModel）；選配槽位（全無＝正面 17 槽；有則 18..24 須齊全，共正面 24 槽；另須加 §3.1.3 必備 9 槽） |
 
-- **內建靜態線稿件（直接打包於 `.riv` 內，不走毛色預合成）：** `eyelid_expr` 6 款線稿（`neutral`、`happy_squint`、`sleep_closed`、`angry_brow`、`sad_droopy`、`sleepy_half`）、`mouth_expr` 6 款（`smile`、`blep_tongue`、`eat_open`、`grumpy_frown`、`hiss_angry`、`yawn`）、`whiskers` 1 組。
+- **內建靜態線稿件（直接打包於 `.riv` 內，不走毛色預合成）：** 只剩 4 張：`eyelid_expr` 3 款（`neutral`、`angry_brow`、`sad_droopy`）與 `whiskers` 1 組。`mouth_expr` 6 款與 `eyelid_expr` 閉眼 3 款（`happy_squint`、`sleep_closed`、`sleepy_half`）自 #395 起改為外部圖片，見 §3.1.3。
 - **頭頂圖示錨點：** 導出 Bone / Node 名稱 `status_icon_anchor`，供前端依 `PetViewModel.behavior.iconIds`（`ICON_IDS` 8 種）掛載狀態氣泡。
 
 #### 3.1.1 各端鍵值規則與 R-1（`uniqueName` 單一真相來源）
 
 - **各端鍵值規則：** Web（`@rive-app/webgl2` `assetLoader`）以 `asset.name`（即槽位名稱）比對；Android 新引擎以 `uniqueName`（`<槽位名稱>-<assetId>`）比對；iOS 待 Phase C 實測後補入。三端鍵值必須由同一份常數產生。
-- **R-1（RML 明定 `assetId`）：** `assets/rive/shinuan-cat-rml/assets.rml` 的 44 個 `referenced` `ImageAsset`（上表 24 個＋§3.1.2 側面 20 個）依順序明寫 `assetId="1"`～`"44"`，使 `uniqueName` 由原始碼決定、不依賴建置時隱性指派；經 `--publish`（零腳本專案寫出未簽章 `.riv`，含浮水印）後，`rive inspect --json --all` 與輸出 sidecar 檔名須精確保留 `1..44` 不漂移。
-- **程式唯一常數：** 44 槽 `assetId`／`uniqueName` 以 `@shinuan/cat-compositor` 匯出之 `STAGE_SLOT_ASSET_IDS`（1..24）、`SIDE_SLOT_ASSET_IDS`（25..44）與 `slotUniqueName()` 為單一真相來源；各端不得各自推算，並由單元測試鎖定與本表一致。
+- **R-1（RML 明定 `assetId`）：** `assets/rive/shinuan-cat-rml/assets.rml` 的 53 個 `referenced` `ImageAsset`（上表 24 個＋§3.1.2 側面 20 個＋§3.1.3 臉部線稿 9 個）逐一明寫 `assetId="1"`～`"53"`，使 `uniqueName` 由原始碼決定、不依賴建置時隱性指派；經 `--publish`（零腳本專案寫出未簽章 `.riv`，含浮水印）後，`rive inspect --json --all` 與輸出 sidecar 檔名須精確保留 `1..53` 不漂移。
+- **程式唯一常數：** 53 槽 `assetId`／`uniqueName` 以 `@shinuan/cat-compositor` 匯出之 `STAGE_SLOT_ASSET_IDS`（1..24）、`SIDE_SLOT_ASSET_IDS`（25..44）、`FACE_LINE_SLOT_ASSET_IDS`（45..53）、三者合併之 `RIV_SLOT_ASSET_IDS`（1..53）與 `slotUniqueName()` 為單一真相來源；各端不得各自推算，並由單元測試鎖定與本表一致。
 
 #### 3.1.2 側面槽（#292 A-2；選配 20 槽，`assetId` 25～44）
 
-供側面走路、轉身與蹲伏使用。素材為 `assets/cats/side_rig/`（325 張）。`.riv` 已宣告這 20 槽（`SideRig` 畫板，每槽一個 `Image` 加四頂點 `Mesh`，512 與 1024 圖顯示大小相同），只在 `localMotionIndex` 為 `6`～`10` 時顯示；合成器未注入時不影響既有 17／24 槽。
+供側面走路、轉身與蹲伏使用。素材為 `assets/cats/side_rig/`（325 張）。`.riv` 已宣告這 20 槽（`SideRig` 畫板，每槽一個 `Image` 加四頂點 `Mesh`，512 與 1024 圖顯示大小相同），只在 `localMotionIndex` 為 `6`～`10` 時顯示；合成器未注入時不影響正面 17／24 槽與臉部線稿 9 槽。
 
 | 槽位名稱 | `assetId` | `uniqueName` | 注入來源 |
 | --- | :---: | --- | --- |
@@ -254,6 +254,27 @@
   - 頭部在花色之後以 `mask_nose` 換成鼻色；遠側眼以 `mask_iris_far` 換色，只有 `standard_round` 有。
 - **Kotlin 原生合成器（Android）：** `NativeCompositorEngine.composeStageSlots`／`submitStageSlots` 的 `includeSideSlots`（預設 `false`）與上述各條行為相同，槽序與編號為 `CompositorConstants.SIDE_SLOT_NAMES`、`SIDE_SLOT_ASSET_IDS`；側面槽排在正面與姿勢槽之後輸出。側面母片由建構時注入或每次呼叫帶入的 `SideAssetPool`（名稱不含副檔名）提供，兩者都沒有時視同整組缺檔；整組檢查在輸出任何槽之前完成。Kotlin 不計算快取鍵，沿用 TS 傳入的字串。Nitro 介面 `composeStageSlots` 的 `side` 參數傳入檔案清單、開關與尺寸，預設關閉；手機與網頁的清單、齊全判斷與快取識別共用 `packages/cat-compositor/src/side-load.ts`（M-292-18）。
 - **跨語言比對：** `tests/golden/gen-native-compositor-golden.ts` 另輸出 `side/` 側面基準（10 組，每組 20 槽 PNG 與像素 SHA-256，不入庫），由 `SideGoldenPixelTest.kt` 逐槽比對，每個 RGBA 通道誤差不得超過 1。基準不存在或不完整時測試失敗，不略過。
+
+#### 3.1.3 臉部線稿槽（#395；必備 9 槽，`assetId` 45～53）
+
+6 種嘴線與 3 種閉眼線由各端載入時提供，槽位名稱等於素材檔名去掉 `.png`。
+
+| 槽位名稱 | `assetId` | `uniqueName` | 用途 |
+| --- | --- | --- | --- |
+| `mouth_expr__smile__linework` | `45` | `mouth_expr__smile__linework-45` | 微笑嘴（`mouthExprIndex = 0`） |
+| `mouth_expr__blep_tongue__linework` | `46` | `mouth_expr__blep_tongue__linework-46` | 吐舌（`1`） |
+| `mouth_expr__eat_open__linework` | `47` | `mouth_expr__eat_open__linework-47` | 進食張嘴（`2`） |
+| `mouth_expr__grumpy_frown__linework` | `48` | `mouth_expr__grumpy_frown__linework-48` | 不悅（`3`） |
+| `mouth_expr__hiss_angry__linework` | `49` | `mouth_expr__hiss_angry__linework-49` | 哈氣（`4`） |
+| `mouth_expr__yawn__linework` | `50` | `mouth_expr__yawn__linework-50` | 呵欠（`5`） |
+| `eyelid_expr__happy_squint__linework` | `51` | `eyelid_expr__happy_squint__linework-51` | 開心瞇眼（`eyelidExprIndex = 1`） |
+| `eyelid_expr__sleep_closed__linework` | `52` | `eyelid_expr__sleep_closed__linework-52` | 睡眠閉眼（`2`） |
+| `eyelid_expr__sleepy_half__linework` | `53` | `eyelid_expr__sleepy_half__linework-53` | 睏倦半閉（`5`） |
+
+- **永遠必備：** 9 槽不分外觀、姿勢與側面圖是否可用，每次載入都必須提供；缺任一張、讀取失敗或解碼失敗即拒絕載入，不得以透明圖或舊圖暫代。
+- **合法注入組合：** `26`（基本 17＋線稿 9）、`33`（再加姿勢 7）、`53`（再加側面 20）；其他數量一律拒絕。側面圖失敗退回正面時為 33，9 槽仍須保留。
+- **圖片內容：** 1024×1024 PNG；深色貓的嘴線與閉眼線依裁定 M-395-3、M-395-6 換成提亮的主色後重新編碼；不換色的花色交付素材原圖。換色不影響槽位與必備規則。
+- **共用常數：** 名稱與 `assetId` 以 `@shinuan/cat-compositor` 的 `FACE_LINE_SLOT_NAMES`、`FACE_LINE_SLOT_ASSET_IDS` 為準，缺圖檢查用 `missingFaceLineSlots()`。
 
 ### 3.2 唯一主 State Machine：`CatMainSM` 之 `CatMainVM` ViewModel 屬性契約
 
@@ -312,14 +333,14 @@
 
 | 階段 | 檢查 | 失敗處理 |
 | --- | --- | --- |
-| 建置期（`scripts/rive-build.mjs`） | `rive verify` 為 `0 errors, 0 warnings`；`rive inspect --json --all` 之 `problems` 為 `[]`；`referenced` `ImageAsset` 恰 44 個（基本 17、姿勢 7、側面 20）且 `name`／`assetId`／`uniqueName` 與 R-1 常數逐一相同、無契約外 `referenced` 資產；sidecar 檔恰為 `<槽位名稱>-<assetId>.png` 44 個；結構計數（舊 Input／Condition／`BlendState1DInput` 皆 `0`、`TransitionViewModelCondition` 與 `BlendState1DViewModel` 精確數量、`CatMainVM` 14 屬性名稱與型別）相符 | 任一不符即 exit 非 0，不得覆寫 `assets/rive/` 正式產物 |
+| 建置期（`scripts/rive-build.mjs`） | `rive verify` 為 `0 errors, 0 warnings`；`rive inspect --json --all` 之 `problems` 為 `[]`；`referenced` `ImageAsset` 恰 53 個（基本 17、姿勢 7、側面 20、臉部線稿 9）且 `name`／`assetId`／`uniqueName` 與 R-1 常數逐一相同、無契約外 `referenced` 資產；sidecar 檔恰為 `<槽位名稱>-<assetId>.png` 53 個；結構計數（舊 Input／Condition／`BlendState1DInput` 皆 `0`、`TransitionViewModelCondition` 與 `BlendState1DViewModel` 精確數量、`CatMainVM` 14 屬性名稱與型別）相符 | 任一不符即 exit 非 0，不得覆寫 `assets/rive/` 正式產物 |
 | 載入前（各端） | `.riv` SHA-256 與 manifest 相同（R-3）；槽位圖片存在且 PNG 結構有效 | SHA 不符時全部槽位判 `error` 且不注入；單一槽位失敗回報 `missing`／`error` 並附原因 |
-| 載入後（各端） | Web：本次注入的 17／24／44 槽皆 `requestedByRiv: true` 且 `status: 'loaded'`（`chest_ruff` 短毛可為 `fallback`）；Android：每個交給 Runtime 的鍵值皆有 `registered` 紀錄且無解碼失敗 | 任一不符即判換圖失敗，須於 UI 或日誌明確呈現 |
+| 載入後（各端） | Web：本次注入的 26／33／53 槽皆 `requestedByRiv: true` 且 `status: 'loaded'`（`chest_ruff` 短毛可為 `fallback`；§3.1.3 的 9 槽不得為 `fallback`）；Android：每個交給 Runtime 的鍵值皆有 `registered` 紀錄且無解碼失敗 | 任一不符即判換圖失敗，須於 UI 或日誌明確呈現 |
 | 測試期 | 單元測試鎖定 R-1 常數與本契約表格一致；E2E／實機以像素探針確認至少 1 個高對比槽位實際換圖 | 測試失敗即阻擋合併 |
 
 **R-3（manifest＋SHA-256，fail-closed）：**
 
-1. `scripts/rive-build.mjs` 於 `--publish` 成功後輸出 `assets/rive/shinuan_cat_core.manifest.json`，至少含 `file`、`versionedFile`／`version`、`sha256`、`size`、`riveCliVersion`、`watermarked`、`signed`、44 槽 `{ name, assetId, uniqueName }` 與 14 個 ViewModel 屬性 `{ name, type }`。
+1. `scripts/rive-build.mjs` 於 `--publish` 成功後輸出 `assets/rive/shinuan_cat_core.manifest.json`，至少含 `file`、`versionedFile`／`version`、`sha256`、`size`、`riveCliVersion`、`watermarked`、`signed`、53 槽 `{ name, assetId, uniqueName }` 與 14 個 ViewModel 屬性 `{ name, type }`。
 2. **Web：** 僅於建置／測試期核對 `.riv` SHA-256（manifest 與實體檔逐位元組一致）；正式執行期不強制計算，改以**檔名帶版本號**（`shinuan_cat_core.<SHA-256 前 12 碼>.riv`，內容變動檔名必變）防止瀏覽器快取舊檔。
 3. **Android：** 維持載入前原生計算 SHA-256，不符即不注入。
 4. 多份 `.riv` 副本之 SHA-256 須一致；SHA 缺漏、格式錯誤或不一致一律判失敗，不得預設通過（fail-closed）。

@@ -209,7 +209,7 @@ describe('N-3＝D-05 onLoad 同步觸發', () => {
     expect(c.unrefs).toHaveLength(0);
     h.dispose();
     expect(c.cleanups()).toBe(1);
-    expect(c.unrefs).toHaveLength(17);
+    expect(c.unrefs).toHaveLength(26);
   });
 
   it('探針 p2-m4-02：同步 onLoad 後又同步 onLoadError（先到先贏）→ 仍成功，不重複清理', async () => {
@@ -224,7 +224,7 @@ describe('N-3＝D-05 onLoad 同步觸發', () => {
     h.dispose();
     h.dispose();
     expect(c.cleanups()).toBe(1);
-    expect(c.unrefs).toHaveLength(17);
+    expect(c.unrefs).toHaveLength(26);
   });
 
   for (const [label, value] of [['null', null], ['undefined', undefined], ['字串（非物件）', 'oops']] as const) {
@@ -236,8 +236,8 @@ describe('N-3＝D-05 onLoad 同步觸發', () => {
       const p = createCatRiveWeb({ ...base, runtime: c.runtime });
       await expect(p).rejects.toBeInstanceOf(CatRiveLoadError);
       await expect(p).rejects.toThrow(/有效的 Rive 實例/);
-      expect(c.unrefs).toHaveLength(17);
-      expect(new Set(c.unrefs).size).toBe(17);
+      expect(c.unrefs).toHaveLength(26);
+      expect(new Set(c.unrefs).size).toBe(26);
     });
 
     it(`createRive 回傳 ${label}（非同步 onLoad）→ 立即以 CatRiveLoadError 拒絕、影像各 unref 一次`, async () => {
@@ -246,7 +246,7 @@ describe('N-3＝D-05 onLoad 同步觸發', () => {
         return value as never;
       });
       await expect(createCatRiveWeb({ ...base, runtime: c.runtime })).rejects.toBeInstanceOf(CatRiveLoadError);
-      expect(c.unrefs).toHaveLength(17);
+      expect(c.unrefs).toHaveLength(26);
     });
   }
 
@@ -268,7 +268,7 @@ describe('N-3＝D-05 onLoad 同步觸發', () => {
       return null;
     });
     await expect(createCatRiveWeb({ ...base, runtime: c.runtime })).rejects.toThrow(/Runtime 回報載入失敗/);
-    expect(c.unrefs).toHaveLength(17);
+    expect(c.unrefs).toHaveLength(26);
   });
 
   it('探針 p2-m4-02：逾時後遲到的 onLoad 無效；實例 cleanup 一次、影像各 unref 一次', async () => {
@@ -280,7 +280,7 @@ describe('N-3＝D-05 onLoad 同步觸發', () => {
     await expect(createCatRiveWeb({ ...base, runtime: c.runtime, loadTimeoutMs: 10 })).rejects.toThrow(/逾時/);
     (late as (() => void) | null)?.();
     expect(c.cleanups()).toBe(1);
-    expect(c.unrefs).toHaveLength(17);
+    expect(c.unrefs).toHaveLength(26);
   });
 
   it('onLoadError（非同步）：cleanup 實例一次、影像各 unref 一次（既有行為回歸）', async () => {
@@ -291,7 +291,7 @@ describe('N-3＝D-05 onLoad 同步觸發', () => {
     });
     await expect(createCatRiveWeb({ ...base, runtime: c.runtime })).rejects.toBeInstanceOf(CatRiveLoadError);
     expect(c.cleanups()).toBe(1);
-    expect(c.unrefs).toHaveLength(17);
+    expect(c.unrefs).toHaveLength(26);
   });
 
   it('預審 NB-1：createRive 同步拋例外 → CatRiveLoadError（建立 Rive 實例失敗）、影像各 unref 一次', async () => {
@@ -302,8 +302,8 @@ describe('N-3＝D-05 onLoad 同步觸發', () => {
     await expect(p).rejects.toBeInstanceOf(CatRiveLoadError);
     await expect(p).rejects.toThrow(/建立 Rive 實例失敗/);
     await expect(p).rejects.toThrow(/create boom/);
-    expect(c.unrefs).toHaveLength(17);
-    expect(new Set(c.unrefs).size).toBe(17);
+    expect(c.unrefs).toHaveLength(26);
+    expect(new Set(c.unrefs).size).toBe(26);
   });
 
   it('預審 NB-1：同步 onLoad 觸發後 createRive 才拋錯 → 仍以 CatRiveLoadError 拒絕、影像各 unref 一次', async () => {
@@ -314,8 +314,8 @@ describe('N-3＝D-05 onLoad 同步觸發', () => {
     const p = createCatRiveWeb({ ...base, runtime: c.runtime });
     await expect(p).rejects.toBeInstanceOf(CatRiveLoadError);
     await expect(p).rejects.toThrow(/建立 Rive 實例失敗/);
-    expect(c.unrefs).toHaveLength(17);
-    expect(new Set(c.unrefs).size).toBe(17);
+    expect(c.unrefs).toHaveLength(26);
+    expect(new Set(c.unrefs).size).toBe(26);
   });
 
   it('預審 NB-2：其中一張 unref 拋錯 → 其餘仍各釋放一次，且 onLoadError 拒絕原因仍為原始 CatRiveLoadError', async () => {
@@ -340,8 +340,8 @@ describe('N-3＝D-05 onLoad 同步觸發', () => {
     const p = createCatRiveWeb({ ...base, runtime });
     await expect(p).rejects.toBeInstanceOf(CatRiveLoadError);
     await expect(p).rejects.toThrow(/Runtime 回報載入失敗/);
-    expect(unrefs).toHaveLength(17);
-    expect(new Set(unrefs).size).toBe(17);
+    expect(unrefs).toHaveLength(26);
+    expect(new Set(unrefs).size).toBe(26);
   });
 
   it('預審 NB-2：dispose() 時單張 unref 拋錯不外拋、不中斷其餘釋放', async () => {
@@ -365,9 +365,9 @@ describe('N-3＝D-05 onLoad 同步觸發', () => {
     };
     const h = await createCatRiveWeb({ ...base, runtime });
     expect(() => h.dispose()).not.toThrow();
-    expect(unrefs).toHaveLength(17);
+    expect(unrefs).toHaveLength(26);
     h.dispose();
-    expect(unrefs).toHaveLength(17);
+    expect(unrefs).toHaveLength(26);
   });
 
   // 預審 NB-4：載入完成後讀取實例／建立診斷途中的任何例外 → CatRiveLoadError（載入後初始化失敗）
@@ -425,8 +425,8 @@ describe('N-3＝D-05 onLoad 同步觸發', () => {
         expect((err as CatRiveLoadError).message).toMatch(msg);
         checkDetail((err as CatRiveLoadError).detail);
         expect(c.cleanups()).toBe(1);
-        expect(c.unrefs).toHaveLength(17);
-        expect(new Set(c.unrefs).size).toBe(17);
+        expect(c.unrefs).toHaveLength(26);
+        expect(new Set(c.unrefs).size).toBe(26);
       });
     }
   }
@@ -452,7 +452,7 @@ describe('N-3＝D-05 onLoad 同步觸發', () => {
     expect(err).toBe(original);
     expect((err as CatRiveLoadError).message).toBe('原始載入錯誤');
     expect(c.cleanups()).toBe(1);
-    expect(c.unrefs).toHaveLength(17);
+    expect(c.unrefs).toHaveLength(26);
   });
 });
 
@@ -489,7 +489,7 @@ describe('N-4 dispose() 後阻擋 writeProperties()', () => {
     h.dispose();
     expect(() => h.dispose()).not.toThrow();
     expect(cleanups).toBe(1);
-    expect(unrefs).toHaveLength(17);
+    expect(unrefs).toHaveLength(26);
     expect(new CatRiveDisposedError().name).toBe('CatRiveDisposedError');
   });
 });
@@ -559,12 +559,12 @@ describe('N-6 prepareSlotInjection 中途拋錯須釋放已解碼影像', () => 
     expect(unrefs).toHaveLength(2);
   });
 
-  it('正常路徑不受影響：不在準備階段 unref，dispose 才釋放全部 17 張', async () => {
+  it('正常路徑不受影響：不在準備階段 unref，dispose 才釋放全部 26 張', async () => {
     const { runtime, unrefs } = fakeRuntime();
     const inj = await prepareSlotInjection(runtime, { sources: fullSources() });
     expect(unrefs).toHaveLength(0);
     inj.dispose();
-    expect(unrefs).toHaveLength(17);
+    expect(unrefs).toHaveLength(26);
   });
 });
 

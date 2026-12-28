@@ -7,6 +7,7 @@
 import type { PetAppearance } from '../../contracts/src/index';
 import { SUPPORTED_RESOLUTIONS, type CompositorResolution } from './asset-pool';
 import { SIDE_SLOT_NAMES } from './constants';
+import { SIDE_LOOK_TAG } from './mask-edges';
 import type { ExtendedVisualOptions } from './options';
 import { SIDE_LAYER_NAMES } from './side-assets';
 import { listSideLayersToPreload } from './side-preload';
@@ -37,9 +38,9 @@ export function resolveSideLoadOptions(options: Partial<SideLoadOptions> = {}): 
  */
 export const SIDE_WALK_LOAD_OPTIONS: SideLoadOptions = resolveSideLoadOptions({ enabled: true, resolution: 512 });
 
-/** 快取識別：關閉時沿用原識別；啟用時加上尺寸，避免不同設定互相沿用。 */
+/** 快取識別：關閉時沿用原識別；啟用時加上尺寸與側面圖修整標籤，避免不同設定互相沿用。 */
 export function sideCacheId(baseId: string, options: SideLoadOptions): string {
-  return options.enabled ? `${baseId}|side-${options.resolution}` : baseId;
+  return options.enabled ? `${baseId}|side-${options.resolution}|edge-${SIDE_LOOK_TAG}` : baseId;
 }
 
 export type SideSetStatus = 'absent' | 'incomplete' | 'complete';

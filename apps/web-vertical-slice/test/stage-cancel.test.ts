@@ -3,7 +3,7 @@
  * 直接執行 `RiveStage.tsx` 的元件函式與載入 effect；React hook、合成服務與舞台控制器以測試替身取代（未安裝 jsdom）。
  * 開發自測不等於獨立 QA 驗收。
  */
-import { SIDE_SLOT_NAMES } from '@shinuan/cat-compositor';
+import { FACE_LINE_SLOT_NAMES, SIDE_SLOT_NAMES } from '@shinuan/cat-compositor';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 /** 一個元件實例的 hook 狀態；`writes` 記錄每次 setState 之後的值。 */
@@ -97,8 +97,9 @@ const flush = (): Promise<void> => new Promise((r) => setTimeout(r, 0));
 const cat = (kittenId: string) => ({ kitten: { kittenId, genetics: { appearance: { body: 'normal' } } }, placeholderWarnings: [] });
 
 const FRONT = 'slot_front';
-const IMAGES = { slots: [{ slot: FRONT }], sideSlots: SIDE_SLOT_NAMES.map((slot) => ({ slot })) };
-const ALL = [FRONT, ...SIDE_SLOT_NAMES] as string[];
+const IMAGES = { slots: [{ slot: FRONT }], faceSlots: FACE_LINE_SLOT_NAMES.map((slot) => ({ slot })), sideSlots: SIDE_SLOT_NAMES.map((slot) => ({ slot })) };
+const FRONT_ALL = [FRONT, ...FACE_LINE_SLOT_NAMES] as string[];
+const ALL = [...FRONT_ALL, ...SIDE_SLOT_NAMES] as string[];
 
 const fakeStage = () => ({
   dispose: vi.fn(),

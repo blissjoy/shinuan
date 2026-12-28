@@ -13,7 +13,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import pngjs from 'pngjs';
-import { SLOT_NAMES, VARIANT_IDS, VM_PROPERTIES, slotUniqueName } from '../src/contract';
+import { INJECT_SLOT_NAMES, VARIANT_IDS, VM_PROPERTIES, slotUniqueName } from '../src/contract';
 import {
   ACTIVITY,
   BUILD_DIR,
@@ -86,7 +86,7 @@ async function c0(): Promise<void> {
       viewReady: byName.ready?.data ?? null,
       assetLoader: registeredFromRaw(w.raw.slice(byName.rawFrom)),
       screenshot: 'c0/c0-load-name-keys.png',
-      note: '鍵值為資產名稱時，17 張圖都註冊成功，但畫面不套用（只剩內嵌線稿）',
+      note: '鍵值為資產名稱時，槽位圖都註冊成功，但畫面不套用（只剩內嵌線稿）',
     };
 
     // 3. 負向：錯誤的 State Machine／Artboard 名稱
@@ -122,7 +122,7 @@ async function c0(): Promise<void> {
 
 
 // ---------------------------------------------------------------------------
-// C2：模式 A 槽位注入（4 外觀 × 17 槽）＋負向測試
+// C2：模式 A 槽位注入（4 外觀 × 33 槽）＋負向測試
 // ---------------------------------------------------------------------------
 
 interface SlotRow {
@@ -179,6 +179,7 @@ async function loadCase(w: LogcatWatcher, name: string, params: Parameters<typeo
     name,
     params,
     summary,
+    fileEvent: r.fileOk.event,
     fileLoad: r.fileOk.data,
     viewReady: r.ready?.data ?? null,
     riveErrors: r.events.filter((e) => e.event === 'RIVE_ERROR').map((e) => e.data.message),
@@ -200,13 +201,14 @@ async function c2(): Promise<void> {
       variants.push(res);
       for (const r of res.rows) csvRows.push([v, r.slot, slotUniqueName(r.slot as never), r.status, r.width, r.height, r.checkMs?.toFixed(1), r.reason ?? '']);
     }
-    const negDefs: Array<{ name: string; params: Parameters<typeof loadAndWait>[1]; expect: Record<string, string>; expectOthers: string }> = [
+    const negDefs: Array<{ name: string; params: Parameters<typeof loadAndWait>[1]; expect: Record<string, string>; expectOthers: string; expectLoadError?: boolean }> = [
       { name: 'skip-slot_head（未提供來源）', params: { variant: 'cream_tabby', skip: 'slot_head' }, expect: { slot_head: 'missing' }, expectOthers: 'loaded' },
       { name: 'absent-slot_nose（檔案不存在）', params: { variant: 'cream_tabby', absent: 'slot_nose' }, expect: { slot_nose: 'missing' }, expectOthers: 'loaded' },
       { name: 'corrupt-slot_tail（損毀 PNG）', params: { variant: 'cream_tabby', corrupt: 'slot_tail' }, expect: { slot_tail: 'error' }, expectOthers: 'loaded' },
       { name: 'combo（skip ear_L＋absent nose＋corrupt tail、eye_iris_R）', params: { variant: 'tortoiseshell', skip: 'slot_ear_L', absent: 'slot_nose', corrupt: 'slot_tail,slot_eye_iris_R' }, expect: { slot_ear_L: 'missing', slot_nose: 'missing', slot_tail: 'error', slot_eye_iris_R: 'error' }, expectOthers: 'loaded' },
       { name: 'riv-sha-mismatch（.riv 與對照表不符的保護路徑）', params: { variant: 'cream_tabby', expectRivSha: '0'.repeat(64) }, expect: {}, expectOthers: 'error' },
       { name: 'name-keys（鍵值不是 uniqueName）', params: { variant: 'cream_tabby', keyMode: 'name' }, expect: {}, expectOthers: 'error' },
+      { name: 'absent-face-line（缺必備線稿，拒絕載入）', params: { variant: 'cream_tabby', absent: 'mouth_expr__yawn__linework' }, expect: { mouth_expr__yawn__linework: 'missing' }, expectOthers: 'loaded', expectLoadError: true },
     ];
     const negatives = [];
     for (const [i, n] of negDefs.entries()) {
@@ -215,13 +217,14 @@ async function c2(): Promise<void> {
         .map((r) => ({ slot: r.slot, expected: n.expect[r.slot] ?? n.expectOthers, actual: r.status }))
         .filter((m) => m.expected !== m.actual);
       const silent = res.rows.filter((r) => r.status !== 'loaded' && !r.reason);
-      negatives.push({ ...res, expect: n.expect, expectOthers: n.expectOthers, mismatches, silentFailures: silent.length, verdict: mismatches.length === 0 && silent.length === 0 ? 'PASS' : 'FAIL' });
+      const fileEventOk = res.fileEvent === (n.expectLoadError ? 'LOAD_FILE_ERROR' : 'LOAD_FILE_OK');
+      negatives.push({ ...res, expect: n.expect, expectOthers: n.expectOthers, mismatches, silentFailures: silent.length, verdict: fileEventOk && mismatches.length === 0 && silent.length === 0 ? 'PASS' : 'FAIL' });
     }
     // 收尾：回到正常外觀
     await loadAndWait(w, { variant: 'cream_tabby' });
     writeJson(join(OUT, 'c2', 'c2-slots.json'), {
-      uniqueNameTable: SLOT_NAMES.map((s) => ({ slot: s, uniqueName: slotUniqueName(s) })),
-      variants: variants.map((v) => ({ ...v, verdict: v.rows.length === 17 && v.rows.every((r) => r.status === 'loaded') && v.logcat.consistent ? 'PASS' : 'FAIL' })),
+      uniqueNameTable: INJECT_SLOT_NAMES.map((s) => ({ slot: s, uniqueName: slotUniqueName(s) })),
+      variants: variants.map((v) => ({ ...v, verdict: v.rows.length === INJECT_SLOT_NAMES.length && v.rows.every((r) => r.status === 'loaded') && v.logcat.consistent ? 'PASS' : 'FAIL' })),
     });
     writeJson(join(OUT, 'c2', 'c2-negative.json'), negatives);
     writeCsv(join(OUT, 'c2', 'c2-slots.csv'), ['variant', 'slot', 'uniqueName', 'status', 'width', 'height', 'checkMs', 'reason'], csvRows);
@@ -365,9 +368,9 @@ async function c7(): Promise<void> {
   const out: Record<string, unknown> = { definitions: {
     coldStartTotalTimeMs: '`am force-stop` 後 `am start -W` 的 TotalTime（Activity 首次繪製）',
     coldStartToRiveFirstFrameMs: '電腦端：送出 am start 到收到 App 的 VIEW_READY（含 debug 版向 Metro 取 bundle 與 adb／Logcat 延遲）',
-    appLoadToFirstFrameMs: 'App 內：開始載入（檔案檢查＋.riv＋17 圖註冊）到 Rive 第一個影格繪出（awaitViewReady，原生端於第一次 draw 完成時 resolve）',
-    fileLoadMs: 'RiveFileFactory.fromFileURL（讀 .riv、17 張圖讀檔＋解碼＋註冊）',
-    injectCheckMs: '換圖失敗偵測（17 張 PNG 的 CRC／解壓／系統解碼）＋.riv SHA-256',
+    appLoadToFirstFrameMs: 'App 內：開始載入（檔案檢查＋.riv＋33 圖註冊）到 Rive 第一個影格繪出（awaitViewReady，原生端於第一次 draw 完成時 resolve）',
+    fileLoadMs: 'RiveFileFactory.fromFileURL（讀 .riv、33 張圖讀檔＋解碼＋註冊）',
+    injectCheckMs: '換圖失敗偵測（33 張 PNG 的 CRC／解壓／系統解碼）＋.riv SHA-256',
     fps: '`dumpsys gfxinfo <pkg>` 的 Total frames rendered：reset 後約每秒取樣；平均＝總影格／經過時間，最低＝各約 1 秒區間的 FPS 最小值',
   } };
   const only = (argValue('only') ?? 'cold,warm,load,fps,soak').split(',');
@@ -437,7 +440,7 @@ async function c7(): Promise<void> {
     ['coldAppLoadToFirstFrameMs', ...cold.map((c) => c.appLoadToFirstFrameMs as number), avg(cold.map((c) => c.appLoadToFirstFrameMs as number))],
     ['warmStartTotalTimeMs', ...warm.map((c) => c.totalTime), avg(warm.map((c) => c.totalTime))],
     ['inAppLoadToFirstFrameMs', ...load.map((c) => c.appLoadToFirstFrameMs as number), avg(load.map((c) => c.appLoadToFirstFrameMs as number))],
-    ['fileLoadMs(含17圖註冊)', ...load.map((c) => c.fileLoadMs as number), avg(load.map((c) => c.fileLoadMs as number))],
+    ['fileLoadMs(含33圖註冊)', ...load.map((c) => c.fileLoadMs as number), avg(load.map((c) => c.fileLoadMs as number))],
     ['injectCheckMs', ...load.map((c) => c.injectCheckMs as number), avg(load.map((c) => c.injectCheckMs as number))],
     ['fps30sAvg', ...fps.map((f) => f.avgFps.toFixed(2)), avg(fps.map((f) => f.avgFps))],
     ['fps30sMinPerSecond', ...fps.map((f) => f.minFpsPerSecond), avg(fps.map((f) => f.minFpsPerSecond))],

@@ -107,11 +107,11 @@ class OverlayModule(private val ctx: ReactApplicationContext) : ReactContextBase
   }
 
   /**
-   * 原子複製 .riv 與 17／24／44 槽 PNG 至 `filesDir/overlay-active/`（`cat.riv`＋`<uniqueName>.png`）。
+   * 原子複製 .riv 與 26／33／53 槽 PNG 至 `filesDir/overlay-active/`（`cat.riv`＋`<uniqueName>.png`）。
    *
    * @param rivSource 三種形式擇一：`file://<絕對路徑>`／絕對路徑（須位於 App filesDir 或 cacheDir 內）、
    *   `res:<res/raw 或 drawable 資源名>`、其餘視為 base64 位元組。
-   * @param slotFileUrisJson JSON 物件 `{ "<uniqueName>": "file://<絕對路徑>" ×17、×24 或 ×44 }`，
+   * @param slotFileUrisJson JSON 物件 `{ "<uniqueName>": "file://<絕對路徑>" ×26、×33 或 ×53 }`，
    *   uniqueName 例 `slot_head-1`（僅允許 `[A-Za-z0-9_-]`），路徑須位於 App filesDir 或 cacheDir 內。
    * @return overlay-active 目錄絕對路徑。
    */
@@ -165,7 +165,7 @@ class OverlayModule(private val ctx: ReactApplicationContext) : ReactContextBase
   }
 
   /**
-   * @param configJson `{ "kittenId": string, "kittenName": string, "sizeDp"?: number(預設136，64..240), "initialCoreAnimIndex"?: number(預設0), "presetId"?: "4x5"|"4x6"|"5x6"(預設沿用目前，初始 4x6), "statusText"?: string(通知內文), "body"?: { "shapeIndex": number, "otherDy": number, "torsoDy": number }(預設一般體型；位移為畫布比例) }`
+   * @param configJson `{ "kittenId": string, "kittenName": string, "sizeDp"?: number(預設136，64..240), "initialCoreAnimIndex"?: number(預設0), "presetId"?: "4x5"|"4x6"|"5x6"(預設沿用目前，初始 4x6), "statusText"?: string(通知內文), "body"?: { "shapeIndex": number, "otherDy": number, "torsoDy": number }(預設一般體型；位移為畫布比例), "look"?: { "body": string, "head": string, "tail": string }(外觀名稱；缺漏時視窗取全部款式的聯集) }`
    * 須先呼叫 prepareOverlayAssets。未授權 SYSTEM_ALERT_WINDOW 時 reject E_OVERLAY_PERMISSION。
    */
   @ReactMethod

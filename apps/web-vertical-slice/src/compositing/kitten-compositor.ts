@@ -7,20 +7,27 @@
  */
 import {
   ALL_STAGE_SLOT_NAMES,
+  FACE_LINE_SLOT_NAMES,
   SIDE_SLOT_NAMES,
   SLOT_NAMES,
   composeStaticWidgetSnapshot,
   createCatAssetPool,
   createCatCompositor,
   createCatSideAssetPool,
+  faceLineColor,
+  faceLineSlotColor,
   isCompositorLayerName,
+  recolorFaceLine,
+  resolveVisualOptions,
   type CatAssetPool,
   type CatCompositor,
   type CatSideAssetPool,
   type CompositorResolution,
   type CompositorWarning,
   type ExtendedVisualOptions,
+  type FaceLineSlotName,
   type PoseSlotName,
+  type Rgb255,
   type RgbaImage,
   type SideSlotName,
   type SlotName,
@@ -179,6 +186,8 @@ export interface ComposedKitten {
   readonly composeMs: number;
   /** 體型（取自 `appearance.body`，供卡片版面調整前後腳；缺值視為預設 `normal`）。 */
   readonly bodyVariant?: BodyVariant;
+  /** 嘴線的顯示色（深色貓才有值，M-395-3）；供卡片疊加嘴型線稿時換色。 */
+  readonly mouthLine?: Rgb255 | null;
 }
 
 export type Appearance = Parameters<CatCompositor['composeCatParts']>[0];
@@ -210,6 +219,7 @@ export function composeKitten(
       warnings: parts.warnings,
       composeMs: now() - t0,
       bodyVariant: resolveBodyVariant(appearance),
+      mouthLine: faceLineColor('mouth', resolveVisualOptions(appearance).coatPattern, appearance.colorParams),
     };
   } catch (e) {
     throw new CompositingError('compose', `合成失敗：${msg(e)}`, e);
@@ -243,7 +253,7 @@ export async function loadFaceOverlays(io: AssetPoolIo): Promise<FaceOverlays> {
 
 /**
  * 一胎卡片靜態圖（`composeStaticWidgetSnapshot`）。
- * `headVariant` 預設 `flat_face`（維持舊座標）；提供 `overlays` 時於最上層 alpha-over 疊加嘴與鬍鬚。
+ * `headVariant` 預設 `flat_face`（維持舊座標）；提供 `overlays` 時於最上層 alpha-over 疊加嘴與鬍鬚；深色貓的嘴線換成 `kitten.mouthLine`。
  */
 export function composeCardSnapshot(
   kitten: ComposedKitten,
@@ -259,7 +269,8 @@ export function composeCardSnapshot(
     const ext: Record<string, RgbaImage> = { ...kitten.slots };
     const extra = buildFaceOverlayLayers(outputSize, overlays.mouth.width, headVariant, kitten.bodyVariant).map((o) => {
       const key = `__overlay_${o.overlay}`;
-      ext[key] = overlays[o.overlay];
+      const line = overlays[o.overlay];
+      ext[key] = o.overlay === 'mouth' ? recolorFaceLine(line, kitten.mouthLine ?? null) : line;
       return { slot: key as SlotName, scale: o.scale, dx: o.dx, dy: o.dy };
     });
     return composeStaticWidgetSnapshot(ext as Record<SlotName, RgbaImage>, { ...layout, layers: [...layout.layers, ...extra] });
@@ -287,6 +298,59 @@ export async function encodeSlots(
       out.push({ slot, pngBytes: await encodePng(img), origin: `瀏覽器內合成 ${INJECT_RESOLUTION}px cacheKey=${kitten.cacheKey.slice(0, 12)}` });
     } catch (e) {
       throw new CompositingError('encode', `PNG 編碼失敗：${slot}（${msg(e)}）`, e);
+    }
+  }
+  return out;
+}
+
+export interface EncodedFaceLineSlot {
+  readonly slot: FaceLineSlotName;
+  readonly pngBytes: Uint8Array;
+  readonly origin: string;
+}
+
+/** 讀取 9 張嘴線與閉眼線的原始 PNG 位元組（不解碼、不重新編碼）；缺任一張即拋錯，不以透明圖或舊圖代替（#395 D-395-04）。 */
+export async function loadFaceLineSlots(io: Pick<AssetPoolIo, 'files' | 'fetchBytes'>): Promise<EncodedFaceLineSlot[]> {
+  return Promise.all(
+    FACE_LINE_SLOT_NAMES.map(async (slot) => {
+      const file = `${slot}.png`;
+      const url = io.files[file];
+      if (url === undefined) throw new CompositingError('asset-fetch', `找不到臉部線稿：${file}`);
+      try {
+        return { slot, pngBytes: await io.fetchBytes(url), origin: `face-line/${file}` };
+      } catch (e) {
+        throw new CompositingError('asset-fetch', `臉部線稿讀取失敗：${file}（${msg(e)}）`, e);
+      }
+    }),
+  );
+}
+
+/** 依毛色換色並重新編碼；不換色的槽原樣回傳。逐張處理，不保留解碼後的像素（每張約 4 MB）。 */
+export async function recolorFaceLineSlots(
+  originals: readonly EncodedFaceLineSlot[],
+  coatPattern: string,
+  colors: Appearance['colorParams'],
+  io: Pick<AssetPoolIo, 'decodePng'> & { readonly encodePng: (img: RgbaImage) => Promise<Uint8Array> },
+  checkCancelled: () => void,
+): Promise<EncodedFaceLineSlot[]> {
+  const out: EncodedFaceLineSlot[] = [];
+  for (const original of originals) {
+    const color = faceLineSlotColor(original.slot, coatPattern, colors);
+    if (!color) {
+      out.push(original);
+      continue;
+    }
+    checkCancelled();
+    let line: RgbaImage;
+    try {
+      line = await io.decodePng(original.pngBytes);
+    } catch (e) {
+      throw new CompositingError('asset-decode', `臉部線稿解碼失敗：${original.slot}（${msg(e)}）`, e);
+    }
+    try {
+      out.push({ ...original, pngBytes: await io.encodePng(recolorFaceLine(line, color)) });
+    } catch (e) {
+      throw new CompositingError('encode', `PNG 編碼失敗：${original.slot}（${msg(e)}）`, e);
     }
   }
   return out;

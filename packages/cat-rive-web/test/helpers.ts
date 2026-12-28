@@ -1,5 +1,5 @@
 import { deflateSync } from 'node:zlib';
-import { SLOT_NAMES } from '@shinuan/cat-compositor';
+import { FACE_LINE_SLOT_NAMES, SLOT_NAMES } from '@shinuan/cat-compositor';
 import { expect } from 'vitest';
 import { CAT_MAIN_VM_PROPERTIES } from '@shinuan/cat-rive-bridge';
 import {
@@ -139,12 +139,19 @@ export function png(tag: string): Uint8Array {
 }
 export function tagOf(bytes: Uint8Array): string {
   // 不用展開運算子，避免大型輸入超出呼叫堆疊
-  const m = /tag=(\w+)/.exec(new TextDecoder('latin1').decode(bytes));
-  return m?.[1] ?? '';
+  const text = new TextDecoder('latin1').decode(bytes);
+  const at = text.indexOf(`tEXt${TAG_PREFIX}`);
+  if (at < 0) return '';
+  // 依 chunk 長度取值，避免把緊接在後的 CRC 位元組當成標籤
+  const length = new DataView(bytes.buffer, bytes.byteOffset).getUint32(at - 4);
+  return text.slice(at + 4 + TAG_PREFIX.length, at + 4 + length);
 }
 
+/** 17 基本槽＋9 張必備的嘴線與閉眼線（26 槽）。 */
+export const REQUIRED_NAMES = [...SLOT_NAMES, ...FACE_LINE_SLOT_NAMES] as const;
+
 export function fullSources(): SlotImageSet['sources'] {
-  return Object.fromEntries(SLOT_NAMES.map((s) => [s, { pngBytes: png(s), origin: `fake/${s}.png` }]));
+  return Object.fromEntries(REQUIRED_NAMES.map((s) => [s, { pngBytes: png(s), origin: `fake/${s}.png` }]));
 }
 
 export interface FakeRuntimeOptions {
@@ -181,7 +188,7 @@ export function fakeRuntime(opt: FakeRuntimeOptions = {}): { runtime: RiveRuntim
           params.onLoadError('boom');
           return;
         }
-        for (const a of opt.requestedAssets ?? SLOT_NAMES.map((s) => new FakeAsset(s))) params.assetLoader(a, new Uint8Array());
+        for (const a of opt.requestedAssets ?? REQUIRED_NAMES.map((s) => new FakeAsset(s))) params.assetLoader(a, new Uint8Array());
         params.onLoad();
       });
       return inst;
@@ -212,7 +219,7 @@ export async function expectRejected(bytes: Uint8Array, reason: RegExp): Promise
   // 以實際被拒絕那張 PNG 的 tEXt 標籤判斷是否被解碼（不再寫死 'bad'）。
   const tag = tagOf(bytes);
   expect(tag, '被拒絕的 PNG 必須帶有可辨識的 tEXt 標籤').not.toBe('');
-  expect(SLOT_NAMES as readonly string[], '標籤不得與其他槽位 PNG 標籤相同').not.toContain(tag);
+  expect(REQUIRED_NAMES as readonly string[], '標籤不得與其他槽位 PNG 標籤相同').not.toContain(tag);
   const { runtime, decoded } = fakeRuntime();
   const inj = await prepareSlotInjection(runtime, { sources: { ...fullSources(), slot_nose: { pngBytes: bytes, origin: 'bad.png' } } });
   inj.assetLoader(new FakeAsset('slot_nose'));

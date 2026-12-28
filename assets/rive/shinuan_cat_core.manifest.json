@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
   "file": "shinuan_cat_core.riv",
-  "versionedFile": "shinuan_cat_core.0089aa3c8ea8.riv",
-  "version": "0089aa3c8ea8",
-  "sha256": "0089aa3c8ea889816e35cb476a2785394757205c39be2766343b32525f6e28b8",
-  "size": 1131308,
+  "versionedFile": "shinuan_cat_core.eb98aae3c7f4.riv",
+  "version": "eb98aae3c7f4",
+  "sha256": "eb98aae3c7f45fa3762f4d7c91c6e0915469b715d77a9800ae518d29a1707d7f",
+  "size": 600808,
   "sourceSha256": {
     "scene": "d996fe7c00607bc871af6505e4c002f44e39b1099227fbfcc3cf6e73cb011724",
-    "assets": "742f14d5277abf7ca4f565d14249a948dc4f5786b2abfe666e808b3b452af703",
+    "assets": "49686b321e62c41bca007cfb3649a70f7bf47986a830d80139cce25f86fef64b",
     "project": "827a1bdda669e0744c91090412bb82442cf72e07a2280e8deddf003a4b42ee5c"
   },
   "riveCliVersion": "1.12.0",
@@ -234,6 +234,51 @@
       "name": "slot_side_chest_ruff",
       "assetId": 44,
       "uniqueName": "slot_side_chest_ruff-44"
+    },
+    {
+      "name": "mouth_expr__smile__linework",
+      "assetId": 45,
+      "uniqueName": "mouth_expr__smile__linework-45"
+    },
+    {
+      "name": "mouth_expr__blep_tongue__linework",
+      "assetId": 46,
+      "uniqueName": "mouth_expr__blep_tongue__linework-46"
+    },
+    {
+      "name": "mouth_expr__eat_open__linework",
+      "assetId": 47,
+      "uniqueName": "mouth_expr__eat_open__linework-47"
+    },
+    {
+      "name": "mouth_expr__grumpy_frown__linework",
+      "assetId": 48,
+      "uniqueName": "mouth_expr__grumpy_frown__linework-48"
+    },
+    {
+      "name": "mouth_expr__hiss_angry__linework",
+      "assetId": 49,
+      "uniqueName": "mouth_expr__hiss_angry__linework-49"
+    },
+    {
+      "name": "mouth_expr__yawn__linework",
+      "assetId": 50,
+      "uniqueName": "mouth_expr__yawn__linework-50"
+    },
+    {
+      "name": "eyelid_expr__happy_squint__linework",
+      "assetId": 51,
+      "uniqueName": "eyelid_expr__happy_squint__linework-51"
+    },
+    {
+      "name": "eyelid_expr__sleep_closed__linework",
+      "assetId": 52,
+      "uniqueName": "eyelid_expr__sleep_closed__linework-52"
+    },
+    {
+      "name": "eyelid_expr__sleepy_half__linework",
+      "assetId": 53,
+      "uniqueName": "eyelid_expr__sleepy_half__linework-53"
     }
   ],
   "vmProperties": [

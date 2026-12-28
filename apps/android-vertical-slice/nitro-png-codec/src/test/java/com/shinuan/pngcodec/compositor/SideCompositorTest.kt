@@ -237,14 +237,20 @@ class SideCompositorTest {
       val v = original[i].toInt() and 255
       if (i % 4 == 3) original[i] else minOf(255, (v * 3 + 1) / 2).toByte()
     }
-    for ((primary, pattern) in listOf("#2B2B2B" to "solid", "#2E2E2E" to "bicolor_tuxedo", "#313131" to "solid")) {
+    // 玳瑁、重點色不套用閉眼線顯示色，沿用乘 1.5。
+    for ((primary, pattern) in listOf("#2E2E2E" to "tortoiseshell", "#313131" to "colorpoint")) {
       assertArrayEquals("$primary $pattern", bright, closed(primary, null, pattern))
     }
-    // #323232 的亮度恰為門檻 50，不提亮。
+    for ((primary, line) in listOf("#2B2B2B" to Rgb255(88, 88, 88), "#523A2C" to Rgb255(141, 100, 76))) {
+      for (pattern in listOf("solid", "bicolor_tuxedo")) {
+        assertArrayEquals("$primary $pattern", DisplayColors.recolorFaceLine(source, line).data, closed(primary, null, pattern))
+      }
+    }
+    // #323232 的亮度恰為門檻 50，不提亮；#5A5A5A 恰為閉眼線門檻 90，不換色。
     for ((primary, secondary, pattern) in listOf(
-      Triple("#323232", null, "solid"),
-      Triple("#333333", null, "solid"),
-      Triple("#3A3D40", null, "solid"),
+      Triple("#323232", null, "tortoiseshell"),
+      Triple("#333333", null, "colorpoint"),
+      Triple("#5A5A5A", null, "solid"),
       Triple("#C08040", "#204060", "tortoiseshell"),
       Triple("#2E2E2E", "#C08040", "calico"),
     )) {
@@ -257,7 +263,7 @@ class SideCompositorTest {
   fun brighteningAffectsOnlyClosedEyeSlot() {
     val composer = sideComposer(appearance.copy(primaryHex = "#2B2B2B", coatLength = "long"))
     for (slot in C.SIDE_SLOT_NAMES) {
-      val expected = if (slot == "slot_side_eye_closed") listOf(150, 90, 45, 255) else listOf(100, 60, 30, 255)
+      val expected = if (slot == "slot_side_eye_closed") listOf(88, 88, 88, 255) else listOf(100, 60, 30, 255)
       assertEquals(slot, expected, rgba(composer.composeSlot(slot), 0, 0))
     }
   }

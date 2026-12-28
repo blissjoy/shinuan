@@ -2,7 +2,7 @@
  * Rive 舞台控制器：成功路徑與錯誤路徑（.riv 讀取失敗、Rive 載入失敗、槽位注入失敗）皆須釋放資源；
  * 全程不寫入任何 ViewModel 屬性（Q3 規則②）。以假 Runtime 驗證（不需瀏覽器）。
  */
-import { SLOT_NAMES } from '@shinuan/cat-compositor';
+import { FACE_LINE_SLOT_NAMES, SLOT_NAMES } from '@shinuan/cat-compositor';
 import {
   TRANSPARENT_1X1_PNG,
   type RiveCreateParams,
@@ -41,6 +41,9 @@ class SpyProp {
   }
 }
 
+/** 最小合法組合：基本 17 槽加 9 張臉部線稿。 */
+const BASE_SLOTS = [...SLOT_NAMES, ...FACE_LINE_SLOT_NAMES];
+
 interface FakeOptions {
   readonly loadError?: boolean;
   readonly coreAnimIndex?: number;
@@ -50,7 +53,7 @@ interface FakeOptions {
   readonly noViewModel?: boolean;
   readonly artboard?: string;
   readonly stateMachines?: readonly string[];
-  /** `.riv` 只請求這些槽位（預設全部 17 槽）。 */
+  /** `.riv` 只請求這些槽位（預設最小合法組合 26 槽）。 */
   readonly requestSlots?: readonly string[];
 }
 
@@ -89,7 +92,7 @@ function fake(opt: FakeOptions = {}) {
           params.onLoadError(new Error('fake load error'));
           return;
         }
-        for (const name of opt.requestSlots ?? SLOT_NAMES) params.assetLoader({ name, isImage: true, setRenderImage: () => undefined }, new Uint8Array());
+        for (const name of opt.requestSlots ?? BASE_SLOTS) params.assetLoader({ name, isImage: true, setRenderImage: () => undefined }, new Uint8Array());
         params.onLoad();
       }, 0);
       return inst;
@@ -98,17 +101,17 @@ function fake(opt: FakeOptions = {}) {
   return { runtime, inputs, log, unrefs, get decoded() { return decoded; }, get cleanups() { return cleanups; } };
 }
 
-const allSlots = SLOT_NAMES.map((slot) => ({ slot, pngBytes: TRANSPARENT_1X1_PNG, origin: `test/${slot}` }));
+const allSlots = BASE_SLOTS.map((slot) => ({ slot, pngBytes: TRANSPARENT_1X1_PNG, origin: `test/${slot}` }));
 const rivOk = async (): Promise<Uint8Array> => new Uint8Array([1, 2, 3]);
 const newStats = (): StageStats => ({ created: 0, disposed: 0, failed: 0 });
 
 describe('mountCatStage', () => {
-  it('成功：17 槽 loaded、契約通過、預設 idle；全程未寫入任何 Input；dispose 冪等並釋放資源', async () => {
+  it('成功：26 槽 loaded、契約通過、預設 idle；全程未寫入任何 Input；dispose 冪等並釋放資源', async () => {
     const f = fake();
     const stats = newStats();
     const stage = await mountCatStage({ canvas: {}, loadRivBytes: rivOk, slots: allSlots, runtime: f.runtime, stats });
     expect(stage.slotsAllLoaded).toBe(true);
-    expect(stage.loadedSlotCount).toBe(17);
+    expect(stage.loadedSlotCount).toBe(26);
     expect(stage.contractOk).toBe(true);
     expect(stage.idleCheck()).toEqual({ coreAnimIndex: 0, isIdle: true });
     expect(stage.readInputs()['blinkTrigger']).toBeNull();
@@ -190,8 +193,20 @@ describe('mountCatStage', () => {
     expect((err as StageError).phase).toBe('rive-load');
     expect(stats).toEqual({ created: 0, disposed: 0, failed: 1 });
     expect(f.cleanups).toBe(1);
-    expect(f.decoded).toBe(17);
-    expect(f.unrefs.length).toBe(17);
+    expect(f.decoded).toBe(26);
+    expect(f.unrefs.length).toBe(26);
+  });
+
+  it.each([...FACE_LINE_SLOT_NAMES])('缺臉部線稿 %s：StageError(rive-load)，解碼前就拒絕，不建立 Rive 實例', async (missing) => {
+    const f = fake();
+    const stats = newStats();
+    const slots = allSlots.filter((s) => s.slot !== missing);
+    const err = await mountCatStage({ canvas: {}, loadRivBytes: rivOk, slots, runtime: f.runtime, stats }).catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(StageError);
+    expect((err as StageError).phase).toBe('rive-load');
+    expect((err as StageError).message).toContain(missing);
+    expect(stats).toEqual({ created: 0, disposed: 0, failed: 1 });
+    expect(f.decoded).toBe(0);
   });
 
   it('槽位注入未全數 loaded（缺圖）：StageError(slot-injection) 並 dispose', async () => {
@@ -200,7 +215,7 @@ describe('mountCatStage', () => {
     const err = await mountCatStage({ canvas: {}, loadRivBytes: rivOk, slots: allSlots.slice(1), runtime: f.runtime, stats }).catch((e: unknown) => e);
     expect(err).toBeInstanceOf(StageError);
     expect((err as StageError).phase).toBe('slot-injection');
-    expect((err as StageError).message).toContain('16/17');
+    expect((err as StageError).message).toContain('25/26');
     expect((err as StageError).message).toContain('slot_head=missing');
     expect(stats).toEqual({ created: 1, disposed: 1, failed: 1 });
     expect(f.cleanups).toBe(1);

@@ -4,7 +4,7 @@ import com.shinuan.pngcodec.compositor.CompositorConstants as C
 
 /**
  * 單一外觀的側面槽合成（#292 A-2；移植自 TS `composeSideSlots`，契約 §3.1.2）。
- * 影像幾何已在素材內完成，此處只上色與疊合，不做任何位移（短腿下移由 Rive 處理，M-292-11）。
+ * 影像幾何已在素材內完成，此處只上色與疊合；唯一的位移是短腿蓬鬆長尾上移（#395），短腿下移仍由 Rive 處理（M-292-11）。
  * 側面圖無花色遮罩的零件呈主色，不發警告。
  *
  * 逐槽位合成；已載入母片只保留到同一零件變體用完（左右朝向相鄰，可共用），上色計畫用完即放。
@@ -34,19 +34,31 @@ internal class SideCompositor(
   private fun need(name: String): RgbaImage =
     layer(name) ?: throw CompositorException(CompositorErrorCodes.ASSET_MISSING, "cat-compositor：側面零件清單沒有 $name")
 
-  /** [steps] 依序套用；沒有該遮罩時略過。[frays] 時色塊的直線邊緣改成毛邊（#391）。 */
-  private fun tint(key: String, baseLayer: String, base: ColorLut, steps: List<Step>, frays: Boolean = false): RgbaImage {
+  /** [steps] 依序套用；沒有該遮罩時略過。[frays] 不為 0 時色塊先對齊位置（#395），直線邊緣再改成毛邊（#391）。 */
+  private fun tint(key: String, baseLayer: String, base: ColorLut, steps: List<Step>, frays: Double = 0.0): RgbaImage {
     if (key != loadedKey) {
       loaded.clear()
       loadedKey = key
     }
     val masks = LinkedHashMap<String, RgbaImage>()
     for (step in steps) layer("${key}__${step.mask}")?.let { masks[step.mask] = it }
-    val plan = buildTintPlan(need("${key}__$baseLayer"), need("${key}__linework"), masks)
+    val plan = buildTintPlan(SideTouchup.trimEarRoot(key, need("${key}__$baseLayer")), need("${key}__linework"), masks)
     val out = plan.template.copyOf()
+    val until = if (key.startsWith("side_head")) MaskEdges.HEAD_FRAY_UNTIL else 9999
+    val distance by lazy(LazyThreadSafetyMode.NONE) { MaskEdges.silhouetteDistance(plan) }
     runSteps(
       plan, out, base,
-      steps.mapNotNull { step -> plan.masks[step.mask]?.let { TintStep(step.lut, if (frays) MaskEdges.furEdgeMask(plan, it) else it, step.strength) } },
+      steps.mapNotNull { step ->
+        plan.masks[step.mask]?.let {
+          val shown = if (frays > 0 && step.mask != "mask_nose") {
+            val placed = MaskEdges.placeSidePatch(key, step.mask, plan, it)
+            MaskEdges.cheekGapMask(key, step.mask, plan, MaskEdges.furEdgeMask(plan, placed, frays, until, distance))
+          } else {
+            it
+          }
+          TintStep(step.lut, shown, step.strength)
+        }
+      },
     )
     return RgbaImage(plan.width, plan.height, out)
   }
@@ -85,8 +97,12 @@ internal class SideCompositor(
     listOf(Step("mask_iris_far", shadedLut(parseHex(farHex, "iris")), 1.0)),
   )
 
-  /** 側面閉眼線稿：深色毛提亮 RGB（透明度不變），其餘原樣複製（M-292-21）。 */
+  /**
+   * 側面閉眼線稿：深色毛改用閉眼線的顯示色（M-395-3、M-395-6）。
+   * 未啟用時（重點色、三花、玳瑁與較淺的主色）沿用 M-292-21：深色毛提亮 RGB，其餘原樣複製。透明度都不變。
+   */
   private fun closedEye(line: RgbaImage): RgbaImage {
+    if (p.eyeLine != null) return DisplayColors.recolorFaceLine(line, p.eyeLine)
     val data = line.data.copyOf()
     val fur = if (p.calico != null) {
       parseHex(C.PATTERN_WHITE_HEX, "PATTERN_WHITE_HEX")
@@ -106,7 +122,8 @@ internal class SideCompositor(
 
   /** 轉身與蹲伏是含腳的整身圖；長毛直接疊上該姿勢的胸毛。 */
   private fun pose(variant: String): RgbaImage {
-    val body = fur("side_torso", variant)
+    val whole = fur("side_torso", variant)
+    val body = if (variant == "pose_turn_34") SideTouchup.fillNape(whole) else whole
     return if (long) alphaOver(body, fur("side_chest_ruff", variant)) else body
   }
 
@@ -118,8 +135,8 @@ internal class SideCompositor(
       "slot_side_head_left" -> fur("side_head", v.head, true)
       "slot_side_ear_near_right" -> fur("side_ear_near", v.ears)
       "slot_side_ear_near_left" -> fur("side_ear_near", v.ears, true)
-      "slot_side_ear_far_right" -> fur("side_ear_far", v.ears)
-      "slot_side_ear_far_left" -> fur("side_ear_far", v.ears, true)
+      "slot_side_ear_far_right" -> SideTouchup.extendFarEar(v.ears, fur("side_ear_far", v.ears))
+      "slot_side_ear_far_left" -> SideTouchup.extendFarEar(v.ears, fur("side_ear_far", v.ears, true))
       "slot_side_eye_open_right" -> eye(p.irisLeftHex, p.irisRightHex)
       "slot_side_eye_open_left" -> eye(p.irisRightHex, p.irisLeftHex)
       "slot_side_eye_closed" -> closedEye(pool.loadLayer("side_eye_closed__${v.head}__linework", token))
@@ -128,7 +145,7 @@ internal class SideCompositor(
       "slot_side_arm_far" -> fur("side_arm_far", limb)
       "slot_side_leg_near" -> fur("side_leg_near", limb)
       "slot_side_leg_far" -> fur("side_leg_far", limb)
-      "slot_side_tail" -> fur("side_tail", v.tail)
+      "slot_side_tail" -> SideTouchup.liftShortPlume(v.body, v.tail, fur("side_tail", v.tail))
       "slot_side_pose_turn_15" -> pose("pose_turn_15")
       "slot_side_pose_turn_34" -> pose("pose_turn_34")
       "slot_side_pose_turn_profile" -> pose("pose_turn_profile")

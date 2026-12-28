@@ -1,6 +1,8 @@
 package com.shinuan.pngcodec.compositor
 
+import com.margelo.nitro.shinuan.pngcodec.FaceLineFiles
 import java.io.File
+import java.security.MessageDigest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assert.assertThrows
@@ -115,6 +117,113 @@ class PosePointTest {
     }
   }
 
+  // #391：案例與 cat-compositor-pose-slots.test.ts 一致；末兩欄為嘴線、閉眼線的預期顯示色，null 為不啟用。
+  private val lineCases = listOf(
+    listOf("black", "solid", "#2B2B2B", "#2E2E2E", "#585858", "#585858"),
+    listOf("chocolate", "solid", "#523A2C", "#3A2A20", "#8D644C", "#8D644C"),
+    listOf("tabby_dark", "tabby_mackerel", "#523A2C", "#2B2B2B", "#8D644C", "#8D644C"),
+    listOf("tortie_dark", "tortoiseshell", "#2B2B2B", "#DF7D38", null, null),
+    listOf("blue_gray", "solid", "#7C8690", "#5F6870", null, null),
+    listOf("orange", "solid", "#DF7D38", "#A8572A", null, null),
+    listOf("colorpoint", "colorpoint", "#2B2B2B", "#5C3D2E", null, null),
+    listOf("tuxedo", "bicolor_tuxedo", "#2B2B2B", "#FFFFFF", null, "#585858"),
+    listOf("calico", "calico", "#2B2B2B", "#DF7D38", null, null),
+  )
+
+  @Test fun faceLineColors() {
+    val edges = listOf(
+      listOf("luma89", "solid", "#595959", null, "#868686", "#868686"),
+      listOf("luma90", "solid", "#5A5A5A", null, null, null),
+    )
+    for ((id, coat, primary, _, mouth, eyes) in lineCases + edges) {
+      val fur = parseHex(primary!!, id!!)
+      assertEquals("$id mouth", mouth?.let { parseHex(it, id) }, DisplayColors.mouthLine(coat!!, fur))
+      assertEquals("$id eyes", eyes?.let { parseHex(it, id) }, DisplayColors.eyeLine(coat, fur))
+    }
+  }
+
+  @Test fun recolorKeepsAlphaAndLightPixels() {
+    fun image(vararg v: Int) = RgbaImage(v.size / 4, 1, ByteArray(v.size) { v[it].toByte() })
+    val line = image(20, 10, 5, 255, 79, 79, 79, 40, 80, 80, 80, 255, 232, 120, 130, 200, 0, 0, 0, 0)
+    val before = line.data.copyOf()
+    val out = DisplayColors.recolorFaceLine(line, Rgb255(141, 100, 76))
+    assertEquals(
+      listOf(141, 100, 76, 255, 141, 100, 76, 40, 80, 80, 80, 255, 232, 120, 130, 200, 141, 100, 76, 0),
+      out.data.map { it.toInt() and 255 },
+    )
+    // 舌頭與口腔的正紅色亮度也低，不換色；紅綠差 63 以內仍算線條。
+    val tongue = image(209, 12, 0, 123, 64, 0, 0, 255, 63, 0, 0, 255)
+    assertEquals(
+      listOf(209, 12, 0, 123, 64, 0, 0, 255, 1, 2, 3, 255),
+      DisplayColors.recolorFaceLine(tongue, Rgb255(1, 2, 3)).data.map { it.toInt() and 255 },
+    )
+    assertTrue("素材不可被改動", before.contentEquals(line.data))
+    assertTrue("不啟用時原樣回傳", DisplayColors.recolorFaceLine(line, null) === line)
+  }
+
+  @Test fun faceLinesMatchTypeScript() {
+    writeReferences("writes face line references", "SHINUAN_LINE_REFERENCE")
+    // 要用正式的母片來源：GoldenPixelTest 的版本不含嘴與鬍鬚，卡片會少畫這兩層。
+    val masters = listOf("shared_variants", "exotic_flat_face").flatMap {
+      File("../../../assets/cats/$it").absoluteFile.normalize().listFiles().orEmpty().toList()
+    }.associateBy { it.name }
+    val sideFiles = File("../../../assets/cats/side_rig").absoluteFile.normalize()
+      .listFiles { f -> f.extension == "png" }.orEmpty().associateBy { it.nameWithoutExtension }
+    val side = SideAssetPool(sideFiles.keys, 512) { GoldenPixelTest.decodePng(sideFiles.getValue(it)) }
+    NativeCompositorEngine(DecodingMasterSource(masters.keys) { GoldenPixelTest.decodePng(masters.getValue("$it.png")) }).use { engine ->
+      for ((id, coat, primary, secondary) in lineCases) {
+        val cat = CatAppearance("flat_face", "small_round", "big_round", "chubby", "short_bobtail", coat!!, "amber",
+          primary!!, secondary)
+        assertSame("line_card_$id", engine.composeCard(id!!, cat).image)
+        var compared = 0
+        engine.composeStageSlots(id, cat, includeSideSlots = true, sideAssets = side) { slot, img ->
+          if (slot != "slot_side_eye_closed") return@composeStageSlots
+          assertSame("line_closed_$id", img)
+          compared++
+        }
+        assertEquals(id, 1, compared)
+      }
+    }
+  }
+
+  // #395：舞台與懸浮窗的 9 張線稿經實際寫檔流程產出，像素須與 TypeScript 完全相同。
+  @Test fun stageLinesMatchTypeScript() {
+    writeReferences("writes stage line hashes", "SHINUAN_STAGE_LINE_REFERENCE")
+    fun hash(data: ByteArray) = MessageDigest.getInstance("SHA-256").digest(data).joinToString("") { "%02x".format(it) }
+    val slots = CompositorConstants.FACE_LINE_SLOT_NAMES
+    val assets = slots.associateWith { slot ->
+      listOf("exotic_flat_face", "shared_variants").map { File("../../../assets/cats/$it/$slot.png").absoluteFile.normalize() }.first { it.isFile }
+    }
+    val encoded = HashSet<RgbaImage>()
+    val actual = ArrayList<String>()
+    for ((id, coat, primary, secondary) in lineCases) {
+      val cat = CatAppearance("flat_face", "small_round", "big_round", "chubby", "short_bobtail", coat!!, "amber",
+        primary!!, secondary)
+      encoded.clear()
+      val files = FaceLineFiles(
+        assets.mapValues { it.value.path },
+        { source, _ -> File(source).inputStream() },
+        { png, slot ->
+          assertTrue(slot, assets.getValue(slot).readBytes().contentEquals(png.readBytes()))
+          GoldenPixelTest.decodePng(assets.getValue(slot))
+        },
+        { image, out -> encoded.add(image); out.write(image.data) },
+      )
+      var recolored = 0
+      files.writeAll(references.root, id!!, cat) { slot, file ->
+        val bytes = file.readBytes()
+        val original = bytes.contentEquals(assets.getValue(slot).readBytes())
+        if (!original) recolored++
+        actual.add("$id $slot ${hash(if (original) GoldenPixelTest.decodePng(file).data else bytes)}")
+      }
+      val expected = when (id) { "black", "chocolate", "tabby_dark" -> 9; "tuxedo" -> 3; else -> 0 }
+      assertEquals("$id 換色張數", expected, recolored)
+      assertEquals("$id 編碼次數", expected, encoded.size)
+    }
+    assertEquals(File(references.root, "stage_lines.txt").readText(), actual.joinToString("\n"))
+    println("stage lines compared=${actual.size}")
+  }
+
   // #391：案例與 cat-compositor-pose-slots.test.ts 一致。
   @Test fun maskEdgesMatchTypeScript() {
     writeReferences("writes mask edge references", "SHINUAN_EDGE_REFERENCE")
@@ -153,8 +262,23 @@ class PosePointTest {
           assertSame("edge_${coat}_$slot", img)
           compared++
         }
+        // #395 NB-4：標準圓頭與短腿近側腳的色塊位置。
+        val short = posed.copy(head = "standard_round", body = "short_legs")
+        engine.composeStageSlots("short_$coat", short, includeSideSlots = true, sideAssets = side) { slot, img ->
+          if (slot !in listOf("slot_side_head_right", "slot_side_head_left", "slot_side_leg_near", "slot_side_arm_near")) return@composeStageSlots
+          assertSame("edge_short_${coat}_$slot", img)
+          compared++
+        }
+        // #395 NB-3：大簇毛耳與折耳的耳根。
+        for (ears in listOf("tufted_large", "folded_tip")) {
+          engine.composeStageSlots("${ears}_$coat", posed.copy(ears = ears), includeSideSlots = true, sideAssets = side) { slot, img ->
+            if (!slot.startsWith("slot_side_ear_")) return@composeStageSlots
+            assertSame("edge_${ears}_${coat}_$slot", img)
+            compared++
+          }
+        }
       }
-      assertEquals(11, compared)
+      assertEquals(35, compared)
     }
   }
 

@@ -51,20 +51,20 @@
     <ImageAsset file="../../cats/side_rig/side_torso__pose_side_crouch__fur_base.png" exportTypeValue="referenced" assetId="43" name="slot_side_pose_side_crouch" id="0:1055"/>
     <ImageAsset file="../../cats/side_rig/side_chest_ruff__side__fur_base.png" exportTypeValue="referenced" assetId="44" name="slot_side_chest_ruff" id="0:1056"/>
 
-    <!-- 10 個靜態線稿件：預設 embedded 直接打包（eyelid_expr 5、mouth_expr 4、whiskers 1） -->
+    <!-- 10 個臉部線稿件：eyelid_expr 的 neutral／angry_brow／sad_droopy 與 whiskers 共 4 張 embedded；其餘 6 張為 referenced（#395 D-395-04；assetId 45..48、51、52，由執行期注入）。宣告順序維持不變 -->
     <ImageAsset file="../../cats/exotic_flat_face/eyelid_expr__neutral__linework.png" name="eyelid_expr__neutral__linework" id="0:1017"/>
-    <ImageAsset file="../../cats/exotic_flat_face/eyelid_expr__happy_squint__linework.png" name="eyelid_expr__happy_squint__linework" id="0:1018"/>
-    <ImageAsset file="../../cats/exotic_flat_face/eyelid_expr__sleep_closed__linework.png" name="eyelid_expr__sleep_closed__linework" id="0:1019"/>
+    <ImageAsset file="../../cats/exotic_flat_face/eyelid_expr__happy_squint__linework.png" exportTypeValue="referenced" assetId="51" name="eyelid_expr__happy_squint__linework" id="0:1018"/>
+    <ImageAsset file="../../cats/exotic_flat_face/eyelid_expr__sleep_closed__linework.png" exportTypeValue="referenced" assetId="52" name="eyelid_expr__sleep_closed__linework" id="0:1019"/>
     <ImageAsset file="../../cats/exotic_flat_face/eyelid_expr__angry_brow__linework.png" name="eyelid_expr__angry_brow__linework" id="0:1020"/>
     <ImageAsset file="../../cats/exotic_flat_face/eyelid_expr__sad_droopy__linework.png" name="eyelid_expr__sad_droopy__linework" id="0:1021"/>
-    <ImageAsset file="../../cats/exotic_flat_face/mouth_expr__smile__linework.png" name="mouth_expr__smile__linework" id="0:1022"/>
-    <ImageAsset file="../../cats/exotic_flat_face/mouth_expr__blep_tongue__linework.png" name="mouth_expr__blep_tongue__linework" id="0:1023"/>
-    <ImageAsset file="../../cats/exotic_flat_face/mouth_expr__eat_open__linework.png" name="mouth_expr__eat_open__linework" id="0:1024"/>
-    <ImageAsset file="../../cats/exotic_flat_face/mouth_expr__grumpy_frown__linework.png" name="mouth_expr__grumpy_frown__linework" id="0:1025"/>
+    <ImageAsset file="../../cats/exotic_flat_face/mouth_expr__smile__linework.png" exportTypeValue="referenced" assetId="45" name="mouth_expr__smile__linework" id="0:1022"/>
+    <ImageAsset file="../../cats/exotic_flat_face/mouth_expr__blep_tongue__linework.png" exportTypeValue="referenced" assetId="46" name="mouth_expr__blep_tongue__linework" id="0:1023"/>
+    <ImageAsset file="../../cats/exotic_flat_face/mouth_expr__eat_open__linework.png" exportTypeValue="referenced" assetId="47" name="mouth_expr__eat_open__linework" id="0:1024"/>
+    <ImageAsset file="../../cats/exotic_flat_face/mouth_expr__grumpy_frown__linework.png" exportTypeValue="referenced" assetId="48" name="mouth_expr__grumpy_frown__linework" id="0:1025"/>
     <ImageAsset file="../../cats/exotic_flat_face/whiskers__standard__linework.png" name="whiskers__standard__linework" id="0:1026"/>
 
-    <!-- SHINUAN-ART-262：3 款 Phase C 表情（母片於 shared_variants；eyelid_expr 1、mouth_expr 2；embedded） -->
-    <ImageAsset file="../../cats/shared_variants/eyelid_expr__sleepy_half__linework.png" name="eyelid_expr__sleepy_half__linework" id="0:1030"/>
-    <ImageAsset file="../../cats/shared_variants/mouth_expr__hiss_angry__linework.png" name="mouth_expr__hiss_angry__linework" id="0:1031"/>
-    <ImageAsset file="../../cats/shared_variants/mouth_expr__yawn__linework.png" name="mouth_expr__yawn__linework" id="0:1032"/>
+    <!-- SHINUAN-ART-262：3 款 Phase C 表情（母片於 shared_variants；eyelid_expr 1、mouth_expr 2）；#395 起為 referenced（assetId 49、50、53） -->
+    <ImageAsset file="../../cats/shared_variants/eyelid_expr__sleepy_half__linework.png" exportTypeValue="referenced" assetId="53" name="eyelid_expr__sleepy_half__linework" id="0:1030"/>
+    <ImageAsset file="../../cats/shared_variants/mouth_expr__hiss_angry__linework.png" exportTypeValue="referenced" assetId="49" name="mouth_expr__hiss_angry__linework" id="0:1031"/>
+    <ImageAsset file="../../cats/shared_variants/mouth_expr__yawn__linework.png" exportTypeValue="referenced" assetId="50" name="mouth_expr__yawn__linework" id="0:1032"/>
 </Rive>

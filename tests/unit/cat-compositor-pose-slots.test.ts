@@ -2,22 +2,26 @@
 // 使用真實母片（exotic_flat_face + shared_variants + poses）；僅單元層斷言，不替代獨立 QA。
 
 import { createHash } from 'node:crypto';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { PetAppearance } from '../../packages/contracts/src/index';
 import type { CatAssetPool } from '../../packages/cat-compositor/src/asset-pool';
 import { buildTintPlan, createCatCompositor } from '../../packages/cat-compositor/src/compositor';
-import { furEdgeMask } from '../../packages/cat-compositor/src/mask-edges';
+import { faceLineSlotColor, recolorFaceLine } from '../../packages/cat-compositor/src/display-colors';
+import { cheekGapMask, furEdgeMask, placeSidePatch } from '../../packages/cat-compositor/src/mask-edges';
 import {
   ALL_STAGE_SLOT_NAMES,
+  FACE_LINE_SLOT_NAMES,
   POSE_SLOT_NAMES,
   SLOT_NAMES,
   slotUniqueName,
 } from '../../packages/cat-compositor/src/constants';
-import { loadCatAssetPoolFromDirectories, loadCatAssetPoolFromDirectory, loadCatSideAssetPoolFromDirectory } from '../../packages/cat-compositor/src/node';
+import { decodePng, loadCatAssetPoolFromDirectories, loadCatAssetPoolFromDirectory, loadCatSideAssetPoolFromDirectory } from '../../packages/cat-compositor/src/node';
+import { resampleToResolution } from '../../packages/cat-compositor/src/raster';
 import { composeStaticWidgetSnapshot } from '../../packages/cat-compositor/src/widget-snapshot';
+import { composeCardSnapshot, composeKitten } from '../../apps/android-vertical-slice/src/compose/kitten-compositor';
 import { buildCardSnapshotLayout } from '../../apps/web-vertical-slice/src/view-model/snapshot-layout';
 
 const ROOT = resolve(fileURLToPath(new URL('../..', import.meta.url)));
@@ -43,6 +47,19 @@ function appearance(coatPattern = 'solid'): PetAppearance {
     colorParams: { primaryHex: '#E89246', secondaryHex: '#A8572A', lightnessDelta: 0, saturationDelta: 0 },
   } as unknown as PetAppearance;
 }
+
+/** 臉部線條案例，須與 PosePointTest.kt 的 lineCases 一致。 */
+const LINE_CASES = [
+  ['black', 'solid', '#2B2B2B', '#2E2E2E'],
+  ['chocolate', 'solid', '#523A2C', '#3A2A20'],
+  ['tabby_dark', 'tabby_mackerel', '#523A2C', '#2B2B2B'],
+  ['tortie_dark', 'tortoiseshell', '#2B2B2B', '#DF7D38'],
+  ['blue_gray', 'solid', '#7C8690', '#5F6870'],
+  ['orange', 'solid', '#DF7D38', '#A8572A'],
+  ['colorpoint', 'colorpoint', '#2B2B2B', '#5C3D2E'],
+  ['tuxedo', 'bicolor_tuxedo', '#2B2B2B', '#FFFFFF'],
+  ['calico', 'calico', '#2B2B2B', '#DF7D38'],
+] as const;
 
 describe('槽位常數（24 槽）', () => {
   it('SLOT_NAMES 仍為 17 槽；POSE 7 槽；ALL 為 24 槽且順序為 17+7', () => {
@@ -343,6 +360,19 @@ describe('short_bobtail length (#391)', () => {
       for (const slot of ['slot_side_torso', 'slot_side_tail', 'slot_side_pose_turn_34'] as const) {
         writeFileSync(join(output, `edge_${coat}_${slot}.rgba`), side[slot]!.data);
       }
+      // #395 NB-4：標準圓頭與短腿近側腳的色塊位置。
+      const short = sided.composeCatParts(
+        { ...appearance(coat), head: 'standard_round', body: 'short_legs' } as PetAppearance, { includeSideSlots: true }).slots;
+      for (const slot of ['slot_side_head_right', 'slot_side_head_left', 'slot_side_leg_near', 'slot_side_arm_near'] as const) {
+        writeFileSync(join(output, `edge_short_${coat}_${slot}.rgba`), short[slot]!.data);
+      }
+      // #395 NB-3：大簇毛耳與折耳的耳根。
+      for (const ears of ['tufted_large', 'folded_tip'] as const) {
+        const eared = sided.composeCatParts({ ...appearance(coat), ears } as PetAppearance, { includeSideSlots: true }).slots;
+        for (const slot of ['slot_side_ear_near_right', 'slot_side_ear_near_left', 'slot_side_ear_far_right', 'slot_side_ear_far_left'] as const) {
+          writeFileSync(join(output, `edge_${ears}_${coat}_${slot}.rgba`), eared[slot]!.data);
+        }
+      }
       const loaf = compositor.composeCatParts(appearance(coat), { includePoseSlots: true }).slots.slot_pose_loaf;
       writeFileSync(join(output, `edge_${coat}_slot_pose_loaf.rgba`), loaf!.data);
     }
@@ -370,6 +400,138 @@ describe('short_bobtail length (#391)', () => {
     const loaf = (coat: string) => c.composeCatParts(appearance(coat), { includePoseSlots: true }).slots.slot_pose_loaf!.data;
     const plain = loaf('solid'), calico = loaf('calico');
     for (let i = 3; i < plain.length; i += 4) if (plain[i] !== calico[i]) throw new Error('alpha changed');
+  }, 120_000);
+
+  it('側面色塊：短腿近側腳不在身體下緣留色帶（#395 NB-4）', () => {
+    const size = 512;
+    const side = loadCatSideAssetPoolFromDirectory(join(ROOT, 'assets/cats/side_rig'), { resolution: size });
+    const place = (key: string, name: string) => {
+      const plan = buildTintPlan(side.loadLayer(`${key}__fur_base`), side.loadLayer(`${key}__linework`),
+        new Map([['m', side.loadLayer(`${key}__${name}`)]]));
+      const mask = plan.masks.get('m')!;
+      const placed = placeSidePatch(key, name, plan.width, plan.height, plan.offsets, mask);
+      /** 1024 座標區塊內的遮罩總量。 */
+      const sum = (m: Uint8Array, x0: number, y0: number, x1: number, y1: number): number => {
+        let total = 0;
+        for (let j = 0; j < m.length; j++) {
+          const p = plan.offsets[j]! / 4, x = (p % size) * 2, y = Math.floor(p / size) * 2;
+          if (x >= x0 && x < x1 && y >= y0 && y < y1) total += m[j]!;
+        }
+        return total;
+      };
+      return { mask, placed, sum };
+    };
+    for (const [key, drop] of [['side_leg_near__short_legs', 660], ['side_arm_near__short_legs', 590]] as const) {
+      const orange = place(key, 'mask_calico_patch_a');
+      expect(orange.sum(orange.mask, 0, 0, 1024, drop), key).toBeGreaterThan(0);
+      expect(orange.sum(orange.placed, 0, 0, 1024, drop), key).toBe(0);
+      expect(orange.sum(orange.placed, 0, drop + 40, 1024, 1024), key).toBe(orange.sum(orange.mask, 0, drop + 40, 1024, 1024));
+    }
+    for (const name of ['mask_calico_patch_b', 'mask_tortoiseshell']) {
+      const dark = place('side_leg_near__short_legs', name);
+      expect(dark.sum(dark.mask, 500, 600, 1024, 680), name).toBeGreaterThan(0);
+      expect(dark.sum(dark.placed, 500, 600, 1024, 680), name).toBe(0);
+    }
+    // 小腿自己的深色塊不動。
+    const calf = place('side_leg_near__short_legs', 'mask_calico_patch_b');
+    expect(calf.sum(calf.placed, 0, 730, 1024, 1024)).toBe(calf.sum(calf.mask, 0, 730, 1024, 1024));
+    // 其他頭型與標準體型沿用原遮罩。
+    for (const key of ['side_head__standard_round', 'side_head__flat_face', 'side_leg_near__normal']) {
+      const other = place(key, 'mask_calico_patch_a');
+      expect(other.placed, key).toBe(other.mask);
+    }
+  }, 120_000);
+
+  it('標準圓頭朝右兩塊橘之間留一道平順的白毛，不碰到眼睛（#395 NB-4）', () => {
+    const side = loadCatSideAssetPoolFromDirectory(join(ROOT, 'assets/cats/side_rig'), { resolution: 512 });
+    const { slots } = createCatCompositor(pool, { sidePool: side }).composeCatParts(
+      { ...appearance('calico'), head: 'standard_round' } as PetAppearance, { includeSideSlots: true });
+    const head = slots.slot_side_head_right!.data;
+    /** 橘毛藍色偏低，白毛三色接近。座標為 1024。 */
+    const orange = (x: number, y: number): boolean => {
+      const i = ((y >> 1) * 512 + (x >> 1)) * 4;
+      return head[i]! - head[i + 2]! > 80;
+    };
+    const centers: number[] = [];
+    for (let x = 366; x < 420; x += 2) {
+      const gap: number[] = [];
+      for (let y = 440; y < 560; y += 2) if (!orange(x, y)) gap.push(y);
+      expect(gap.length, `x=${x}`).toBeGreaterThan(8);
+      expect(gap.at(-1)! - gap[0]!, `x=${x} 間隔不中斷`).toBeLessThan(gap.length * 2 + 4);
+      centers.push((gap[0]! + gap.at(-1)!) / 2);
+    }
+    expect(Math.max(...centers) - Math.min(...centers)).toBeLessThan(24);
+    // 眼角前就收尖。
+    for (let y = 440; y < 490; y += 2) expect(orange(464, y), `y=${y}`).toBe(true);
+
+    const mask = new Uint8Array([200, 200]), offsets = new Uint32Array([4 * (247 * 512 + 180), 4 * (247 * 512 + 240)]);
+    expect([...cheekGapMask('side_head__standard_round', 'mask_calico_patch_a', 512, offsets, mask)]).toEqual([0, 200]);
+    expect(cheekGapMask('side_head__standard_round', 'mask_calico_patch_a_left', 512, offsets, mask)).toBe(mask);
+    expect(cheekGapMask('side_head__flat_face', 'mask_calico_patch_a', 512, offsets, mask)).toBe(mask);
+  }, 120_000);
+
+  it('大簇毛耳與折耳：近側耳根收掉灰暈，遠側耳背順勢下降沒有直線切邊（#395 NB-3）', () => {
+    const side = loadCatSideAssetPoolFromDirectory(join(ROOT, 'assets/cats/side_rig'), { resolution: 512 });
+    const compositor = createCatCompositor(pool, { sidePool: side });
+    const compose = (ears: string) => compositor.composeCatParts({ ...appearance(), ears } as PetAppearance, { includeSideSlots: true }).slots;
+    const raw = (part: string) => {
+      const line = side.loadLayer(`${part}__linework`);
+      return { line: line.data, whole: buildTintPlan(side.loadLayer(`${part}__fur_base`), line, new Map()).template };
+    };
+    for (const ears of ['tufted_large', 'folded_tip']) {
+      const slots = compose(ears);
+      const near = slots.slot_side_ear_near_right!.data, { line, whole } = raw(`side_ear_near__${ears}`);
+      let before = 0, after = 0;
+      for (let i = 3; i < near.length; i += 4) {
+        const y = Math.floor(i / 4 / 512) * 2;
+        if (near[i]! < line[i]!) throw new Error('linework faded');
+        // 耳根斜線以上不動。
+        if (y < 200 && near[i] !== whole[i]) throw new Error(`changed above the root at y=${y}`);
+        // 只看毛底：扣掉線稿後的半透明像素就是灰暈。
+        if (y >= 330 && line[i]! < 16) {
+          if (whole[i]! > 16 && whole[i]! < 240) before++;
+          if (near[i]! > 16 && near[i]! < 240) after++;
+        }
+      }
+      expect(before, ears).toBeGreaterThan(0);
+      expect(after / before, ears).toBeLessThan(0.7);
+
+      const far = slots.slot_side_ear_far_right!.data;
+      /** 該欄第一個不透明像素（512 座標）。 */
+      const top = (x: number): number => {
+        for (let y = 0; y < 512; y++) if (far[(y * 512 + x) * 4 + 3]! >= 128) return y;
+        return -1;
+      };
+      for (let x = 236; x < 285; x++) {
+        expect(top(x), `${ears} x=${x}`).toBeGreaterThan(0);
+        expect(Math.abs(top(x) - top(x + 1)), `${ears} x=${x}`).toBeLessThanOrEqual(8);
+      }
+      expect(top(236) - top(280), ears).toBeGreaterThan(15);
+    }
+    const plain = compose('pointed_medium');
+    for (const [slot, part] of [['slot_side_ear_near_right', 'side_ear_near'], ['slot_side_ear_far_right', 'side_ear_far']] as const) {
+      const { whole } = raw(`${part}__pointed_medium`), data = plain[slot]!.data;
+      for (let i = 3; i < data.length; i += 4) if (data[i] !== whole[i]) throw new Error(`${slot} changed`);
+    }
+  }, 120_000);
+
+  it('轉身中間那一格的頸部切邊往後腦補滿，其餘像素不變（#395 NB-5）', () => {
+    const side = loadCatSideAssetPoolFromDirectory(join(ROOT, 'assets/cats/side_rig'), { resolution: 512 });
+    const { slots } = createCatCompositor(pool, { sidePool: side }).composeCatParts(appearance(), { includeSideSlots: true });
+    const raw = (pose: string) => buildTintPlan(side.loadLayer(`side_torso__${pose}__fur_base`), side.loadLayer(`side_torso__${pose}__linework`), new Map()).template;
+    const source = raw('pose_turn_34'), filled = slots.slot_side_pose_turn_34!.data;
+    let before = 0, after = 0;
+    for (let i = 3; i < filled.length; i += 4) {
+      const p = (i - 3) / 4, x = (p % 512) * 2, y = Math.floor(p / 512) * 2;
+      if (x >= 398 && x < 440 && y >= 404 && y < 480) {
+        if (source[i]! >= 128) before++;
+        if (filled[i]! >= 128) after++;
+        if (filled[i]! < source[i]!) throw new Error('alpha reduced');
+      } else if (filled[i] !== source[i]) throw new Error(`changed outside the nape at ${x},${y}`);
+    }
+    expect(after - before).toBeGreaterThan(150);
+    const profile = raw('pose_turn_profile');
+    for (let i = 3; i < profile.length; i += 4) if (slots.slot_side_pose_turn_profile!.data[i] !== profile[i]) throw new Error('profile changed');
   }, 120_000);
 
   it('fades the tuxedo chin mask only along the standard_round silhouette', () => {
@@ -403,5 +565,48 @@ describe('short_bobtail length (#391)', () => {
       const { slots } = compositor.composeCatParts(app, { noseColor: { id: 'n', hex, secondaryHex: null } });
       writeFileSync(join(output, `nose_${id}.rgba`), slots.slot_nose.data);
     }
+  }, 120_000);
+
+  // #391：卡片嘴線與側面閉眼換色，案例見 LINE_CASES。
+  it('writes face line references for the Kotlin comparison', () => {
+    const output = process.env['SHINUAN_LINE_REFERENCE'];
+    if (!output) return;
+    const small = (image: Parameters<typeof resampleToResolution>[0]) => resampleToResolution(image, 256);
+    const full = loadCatAssetPoolFromDirectories([EXOTIC_DIR, SHARED_DIR], { resolution: 1024 });
+    // 原生卡片以 256 母片合成；網頁版排版只支援 1024 母片，要用 App 版。
+    const layers = new Map([...full.layers].map(([name, image]) => [name, small(image)] as const));
+    const overlay = (name: string) => small(decodePng(readFileSync(join(EXOTIC_DIR, `${name}__linework.png`))));
+    const overlays = { mouth: overlay('mouth_expr__smile'), whiskers: overlay('whiskers__standard') };
+    const compositor = createCatCompositor({ resolution: 256 as unknown as CatAssetPool['resolution'], layers });
+    const sided = createCatCompositor(pool, { sidePool: loadCatSideAssetPoolFromDirectory(join(ROOT, 'assets/cats/side_rig'), { resolution: 512 }) });
+    for (const [id, coatPattern, primaryHex, secondaryHex] of LINE_CASES) {
+      const cat = { ...appearance(coatPattern), colorParams: { primaryHex, secondaryHex, lightnessDelta: 0, saturationDelta: 0 } };
+      writeFileSync(join(output, `line_card_${id}.rgba`), composeCardSnapshot(composeKitten(compositor, cat, () => 0), 256, 'flat_face', overlays).data);
+      const { slots } = sided.composeCatParts(cat, { includeSideSlots: true });
+      writeFileSync(join(output, `line_closed_${id}.rgba`), slots.slot_side_eye_closed!.data);
+    }
+  }, 120_000);
+
+  // #395：舞台與懸浮窗的 9 張線稿。每張 4 MB，只交付像素雜湊；設有環境變數時寫檔供 Kotlin 比對。
+  it('writes stage line hashes for the Kotlin comparison', () => {
+    const hash = (data: Uint8Array) => createHash('sha256').update(data).digest('hex');
+    const originals = FACE_LINE_SLOT_NAMES.map((slot) => {
+      const dir = [EXOTIC_DIR, SHARED_DIR].find((d) => existsSync(join(d, `${slot}.png`)))!;
+      return [slot, decodePng(readFileSync(join(dir, `${slot}.png`)))] as const;
+    });
+    const lines: string[] = [];
+    for (const [id, coatPattern, primaryHex, secondaryHex] of LINE_CASES) {
+      const colors = { primaryHex, secondaryHex, lightnessDelta: 0, saturationDelta: 0 };
+      const changed: string[] = [];
+      for (const [slot, original] of originals) {
+        const digest = hash(recolorFaceLine(original, faceLineSlotColor(slot, coatPattern, colors)).data);
+        if (digest !== hash(original.data)) changed.push(slot);
+        lines.push(`${id} ${slot} ${digest}`);
+      }
+      const dark = ['black', 'chocolate', 'tabby_dark'].includes(id);
+      expect(changed, id).toEqual(dark ? [...FACE_LINE_SLOT_NAMES] : id === 'tuxedo' ? FACE_LINE_SLOT_NAMES.slice(6) : []);
+    }
+    const output = process.env['SHINUAN_STAGE_LINE_REFERENCE'];
+    if (output) writeFileSync(join(output, 'stage_lines.txt'), lines.join('\n'));
   }, 120_000);
 });

@@ -28,7 +28,7 @@ import {
   type HomeState,
   type NeedsAndCoins,
 } from '@shinuan/pet-session';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { releaseComposeCaches } from './compositing/compose-service';
 import { DiagnosticsPanel } from './components/DiagnosticsPanel';
 import { CorruptRecordNotice, TestModeBanner, ResetConfirmDialog, TestToolsSection } from './components/r1-ui';
@@ -151,7 +151,8 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
         onNotice: setNotice,
         onFutureLocked: setFutureLocked,
         log: logGameSession,
-        affordances: () => (window.matchMedia('(prefers-reduced-motion: reduce)').matches ? NO_AFFORDANCES : (homeRef.current?.affordances() ?? NO_AFFORDANCES)),
+        affordances: () => homeRef.current?.affordances() ?? NO_AFFORDANCES,
+        reducedMotion: () => window.matchMedia('(prefers-reduced-motion: reduce)').matches,
         externalSave: createBrowserExternalSave(),
       }),
     [source, kv, sampleClock],
@@ -409,6 +410,12 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
   };
 
   const screen = screenOf(route, flow);
+  // 換到另一頁（含開關選爸媽的貓屋）時從頂端開始；育兒房的看貓、命名疊在同一頁上，不重設捲動。
+  const page = screen === 'VIEW_KITTEN' || screen === 'NAMING' ? 'LITTER_RESULT' : screen;
+  useLayoutEffect(() => {
+    // 不可直接回傳：新版 Chromium 的 scrollTo 會回傳 Promise，React 會誤當清理函式
+    window.scrollTo(0, 0);
+  }, [page, picking]);
   // 換頁、忙碌中或存檔損壞時收掉「清除資料重來」確認，之後也不會自己跳回來。
   useEffect(() => {
     setConfirm((c) => (c === 'reset' ? null : c));

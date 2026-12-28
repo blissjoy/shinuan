@@ -96,4 +96,22 @@ describe('靜態圖疊加（合成小圖）', () => {
     const codec = { decodeEach: async () => ({ count: 0, nativeDecodeMs: 0 }) } as never;
     await expect(loadFaceOverlays({ files: {}, fetchBytes: async () => new Uint8Array(), codec })).rejects.toBeInstanceOf(CompositingError);
   });
+
+  it('深色貓的卡片只有嘴線換色，鬍鬚與其他毛色不變', () => {
+    const slots = Object.fromEntries(SLOT_NAMES.map((s) => [s, clear(64)])) as Record<SlotName, RgbaImage>;
+    const kitten: ComposedKitten = { cacheKey: 'k', slots, warnings: [], composeMs: 0 };
+    const overlays = { mouth: solid(64, [20, 20, 20, 255]), whiskers: clear(64) };
+    const dark = { ...kitten, mouthLine: { r: 88, g: 88, b: 88 } };
+    const colorsOf = (img: RgbaImage): Set<number> => {
+      const seen = new Set<number>();
+      for (let i = 0; i < img.data.length; i += 4) if (img.data[i + 3] === 255) seen.add(img.data[i]!);
+      return seen;
+    };
+    expect(colorsOf(composeCardSnapshot(kitten, 64, 'flat_face', overlays))).toEqual(new Set([20]));
+    expect(colorsOf(composeCardSnapshot({ ...kitten, mouthLine: null }, 64, 'flat_face', overlays))).toEqual(new Set([20]));
+    expect(colorsOf(composeCardSnapshot(dark, 64, 'flat_face', overlays))).toEqual(new Set([88]));
+    const swapped = { mouth: clear(64), whiskers: solid(64, [20, 20, 20, 255]) };
+    expect(colorsOf(composeCardSnapshot(dark, 64, 'flat_face', swapped))).toEqual(new Set([20]));
+    expect(overlays.mouth.data[0]).toBe(20);
+  });
 });

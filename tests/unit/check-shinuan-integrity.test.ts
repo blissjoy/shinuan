@@ -3,13 +3,16 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
+import { FACE_LINE_SLOT_NAMES } from '../../packages/cat-compositor/src/index';
 import {
+  FACE_LINE_FILES,
   PRD_RELATIVE_PATH,
   SIDE_ASSET_REGISTRIES,
   checkGameCoreRuntimeDependencies,
   checkPrdBytes,
   checkRivContractCopies,
   checkRivManifest,
+  checkFaceLineFiles,
   checkSideAssetFiles,
   gitignoreHasProtectedRule,
   isInsideProtectedDir,
@@ -248,13 +251,14 @@ describe('integrity: runIntegrityCheck on a temporary fixture repo', () => {
   });
 });
 
-describe('integrity (d): .riv manifest 槽數固定 44（#292）', () => {
+describe('integrity (d): .riv manifest 槽數固定 53（#292、#395）', () => {
   const dirs: string[] = [];
   afterEach(() => {
     for (const d of dirs.splice(0)) rmSync(d, { recursive: true, force: true });
   });
   /** 除槽數外全部合規的 manifest 與實體檔，讓失敗原因只可能來自槽數。 */
-  const build = (slotCount: number): string => {
+  const slotName = (i: number): string => FACE_LINE_FILES[i - 44]?.name ?? `slot${i}`;
+  const build = (slotCount: number, nameAt: (i: number) => string = slotName): string => {
     const root = mkdtempSync(join(tmpdir(), 'riv-manifest-'));
     dirs.push(root);
     const dir = join(root, 'assets', 'rive');
@@ -272,21 +276,28 @@ describe('integrity (d): .riv manifest 槽數固定 44（#292）', () => {
         version,
         sha256,
         size: bytes.length,
-        slots: Array.from({ length: slotCount }, (_, i) => ({ name: `slot${i}`, assetId: i + 1, uniqueName: `slot${i}-${i + 1}` })),
+        slots: Array.from({ length: slotCount }, (_, i) => ({ name: nameAt(i), assetId: i + 1, uniqueName: `${nameAt(i)}-${i + 1}` })),
         vmProperties: Array.from({ length: 14 }, () => ({})),
       }),
     );
     return root;
   };
 
-  it('44 槽 → ok', () => {
-    expect(checkRivManifest(build(44))).toMatchObject({ ok: true, details: [] });
+  it('53 槽 → ok', () => {
+    expect(checkRivManifest(build(53))).toMatchObject({ ok: true, details: [] });
   });
-  it.each([43, 45])('%i 槽 → 只因槽數 FAIL', (n) => {
+  it.each([44, 52, 54])('%i 槽 → 只因槽數 FAIL', (n) => {
     const r = checkRivManifest(build(n));
     expect(r.ok).toBe(false);
     expect(r.details).toHaveLength(1);
-    expect(r.details[0]).toContain('exactly 44 entries');
+    expect(r.details[0]).toContain('exactly 53 entries');
+  });
+  it('嘴線或閉眼線錯名、錯序 → FAIL 並指出位置', () => {
+    const wrong = checkRivManifest(build(53, (i) => (i === 52 ? 'eyelid_expr__sleepy__linework' : slotName(i))));
+    expect(wrong.details).toEqual(['slots[52] must be eyelid_expr__sleepy_half__linework.']);
+    const swapped = checkRivManifest(build(53, (i) => slotName(i === 44 ? 45 : i === 45 ? 44 : i)));
+    expect(swapped.ok).toBe(false);
+    expect(swapped.details).toHaveLength(2);
   });
 });
 
@@ -353,6 +364,38 @@ describe('integrity (e): .riv 契約副本一致性（D-262-05）', () => {
     const r = checkRivContractCopies(build({ skip }));
     expect(r.ok).toBe(false);
     expect(r.details.join('\n')).toContain('not found');
+  });
+});
+
+describe('integrity (b8)：9 張嘴線與閉眼線圖檔都存在（#395）', () => {
+  const REPO = join(import.meta.dirname, '..', '..');
+  const dirs: string[] = [];
+  afterEach(() => {
+    for (const d of dirs.splice(0)) rmSync(d, { recursive: true, force: true });
+  });
+  const build = (skip?: string): string => {
+    const root = mkdtempSync(join(tmpdir(), 'face-lines-'));
+    dirs.push(root);
+    for (const { file } of FACE_LINE_FILES) {
+      if (file === skip) continue;
+      mkdirSync(dirname(join(root, file)), { recursive: true });
+      writeFileSync(join(root, file), 'png');
+    }
+    return root;
+  };
+  it('名稱與順序和 cat-compositor 相同', () => {
+    expect(FACE_LINE_FILES.map((f) => f.name)).toEqual([...FACE_LINE_SLOT_NAMES]);
+  });
+  it('齊全 → ok', () => {
+    expect(checkFaceLineFiles(build())).toMatchObject({ ok: true, details: [] });
+  });
+  it.each(FACE_LINE_FILES.map((f) => f.file))('缺 %s → 失敗並只列出該檔', (file) => {
+    expect(checkFaceLineFiles(build(file))).toMatchObject({ ok: false, details: [`missing ${file}.`] });
+  });
+  it('正式 Repo 齊全，且執行腳本時會跑這項檢查', () => {
+    expect(checkFaceLineFiles(REPO)).toMatchObject({ ok: true, details: [] });
+    const script = readFileSync(join(REPO, 'scripts', 'check-shinuan-integrity.mjs'), 'utf8');
+    expect(script).toMatch(/const results = \[.*checkFaceLineFiles\(repoRoot\)/);
   });
 });
 

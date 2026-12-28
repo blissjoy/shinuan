@@ -17,6 +17,7 @@ import com.shinuan.pngcodec.compositor.SideAssets
 import java.io.File
 import java.io.FileNotFoundException
 import java.io.FileOutputStream
+import java.io.OutputStream
 import java.net.HttpURLConnection
 import java.net.URL
 import java.nio.ByteBuffer
@@ -78,9 +79,10 @@ internal object ComposeBridge {
   }
 
   /** RGBA（不預乘）→ PNG；寫入 `.part` 後 rename，回傳 `file://` 絕對路徑。 */
-  fun writePngAtomic(img: RgbaImage, dir: File, fileName: String): String {
-    val part = File(dir, ".$fileName.part")
-    val dest = File(dir, fileName)
+  fun writePngAtomic(img: RgbaImage, dir: File, fileName: String): String =
+    writeAtomic(dir, fileName) { out -> encodePng(img, out) }
+
+  private fun encodePng(img: RgbaImage, out: OutputStream) {
     val bmp = try {
       Bitmap.createBitmap(img.width, img.height, Bitmap.Config.ARGB_8888)
     } catch (e: OutOfMemoryError) {
@@ -89,22 +91,29 @@ internal object ComposeBridge {
     try {
       bmp.setPremultiplied(false)
       bmp.copyPixelsFromBuffer(ByteBuffer.wrap(img.data))
-      try {
-        FileOutputStream(part).use { out ->
-          if (!bmp.compress(Bitmap.CompressFormat.PNG, 100, out)) {
-            throw CompositorException(CompositorErrorCodes.INTERNAL, "png compress false")
-          }
-          out.flush()
-        }
-      } catch (e: java.io.IOException) {
-        part.delete()
-        throw CompositorException(CompositorErrorCodes.INTERNAL, "file write: ${e.message ?: "io"}")
-      } catch (e: CompositorException) {
-        part.delete()
-        throw e
+      if (!bmp.compress(Bitmap.CompressFormat.PNG, 100, out)) {
+        throw CompositorException(CompositorErrorCodes.INTERNAL, "png compress false")
       }
     } finally {
       bmp.recycle()
+    }
+  }
+
+  /** 以 [write] 寫入 `.part` 後 rename，回傳 `file://` 絕對路徑；失敗不留暫存檔。 */
+  fun writeAtomic(dir: File, fileName: String, write: (OutputStream) -> Unit): String {
+    val part = File(dir, ".$fileName.part")
+    val dest = File(dir, fileName)
+    try {
+      FileOutputStream(part).use { out ->
+        write(out)
+        out.flush()
+      }
+    } catch (e: java.io.IOException) {
+      part.delete()
+      throw CompositorException(CompositorErrorCodes.INTERNAL, "file write: ${e.message ?: "io"}")
+    } catch (e: CompositorException) {
+      part.delete()
+      throw e
     }
     if (dest.exists() && !dest.delete()) {
       part.delete()
@@ -121,14 +130,25 @@ internal object ComposeBridge {
     if (layerFiles.size != sources.size) {
       throw CompositorException(CompositorErrorCodes.INVALID_INPUT, "layerFiles/sources 長度不一致")
     }
+    val decoder = AndroidMasterDecoder(ctx, sourceByLayer(layerFiles, sources))
+    val source = DecodingMasterSource(layerFiles.toList()) { layer -> decoder.decode(layer) }
+    return NativeCompositorEngine(source)
+  }
+
+  /** 舞台用的 9 張嘴線與閉眼線；來源與母片同一份清單，是否齊全於舞台合成時檢查。 */
+  fun faceLines(ctx: Context, layerFiles: Array<String>, sources: Array<String>): FaceLineFiles {
+    val byLayer = sourceByLayer(layerFiles, sources)
+    val decoder = AndroidMasterDecoder(ctx, byLayer)
+    return FaceLineFiles(byLayer, decoder::open, decoder::decodeStream, ::encodePng)
+  }
+
+  private fun sourceByLayer(layerFiles: Array<String>, sources: Array<String>): Map<String, String> {
     val byLayer = HashMap<String, String>()
     for (i in layerFiles.indices) {
       val f = layerFiles[i]
       if (f.lowercase().endsWith(".png")) byLayer[f.substring(0, f.length - 4)] = sources[i]
     }
-    val decoder = AndroidMasterDecoder(ctx, byLayer)
-    val source = DecodingMasterSource(layerFiles.toList()) { layer -> decoder.decode(layer) }
-    return NativeCompositorEngine(source)
+    return byLayer
   }
 
   /**
@@ -181,14 +201,20 @@ internal object ComposeBridge {
   private const val MAX_ERR_LEN = 160
 }
 
-/** 收集一次舞台合成寫出的檔案，把正面與側面分開；張數或名稱不符時拋錯。 */
+/**
+ * 收集一次舞台合成寫出的檔案：正面後接 9 張嘴線與閉眼線（必備）為 `slotUris`，側面另成一組；
+ * 張數或名稱不符時拋錯。
+ */
 internal class StageOutput(private val frontCount: Int, private val includeSide: Boolean) {
   private val slotUris = ArrayList<String>()
   private val sideSlots = ArrayList<ComposeSideSlot>()
+  private val faceLines = ArrayList<Pair<String, String>>()
 
   fun add(slot: String, uri: String) {
     if (slot in CompositorConstants.SIDE_SLOT_ASSET_IDS) {
       sideSlots.add(ComposeSideSlot(slot, uri))
+    } else if (slot in CompositorConstants.FACE_LINE_SLOT_NAMES) {
+      faceLines.add(slot to uri)
     } else {
       slotUris.add(uri)
     }
@@ -202,7 +228,10 @@ internal class StageOutput(private val frontCount: Int, private val includeSide:
     if (sideSlots.map { it.slot } != expectedSide) {
       throw CompositorException(CompositorErrorCodes.INTERNAL, "side slot count ${sideSlots.size}")
     }
-    return ComposeStageResult(cacheKey, slotUris.toTypedArray(), sideSlots.toTypedArray(), warnings)
+    if (faceLines.map { it.first } != CompositorConstants.FACE_LINE_SLOT_NAMES) {
+      throw CompositorException(CompositorErrorCodes.INTERNAL, "face line slot count ${faceLines.size}")
+    }
+    return ComposeStageResult(cacheKey, (slotUris + faceLines.map { it.second }).toTypedArray(), sideSlots.toTypedArray(), warnings)
   }
 }
 
@@ -211,18 +240,21 @@ internal class AndroidMasterDecoder(private val ctx: Context, private val byLaye
   fun decode(layer: String): RgbaImage {
     val src = byLayer[layer]
       ?: throw CompositorException(CompositorErrorCodes.ASSET_MISSING, "母片不存在：$layer")
+    return try {
+      open(src, layer).use { decodeStream(it, layer) }
+    } catch (e: java.io.IOException) {
+      throw CompositorException(CompositorErrorCodes.ASSET_DECODE, "讀取母片失敗：$layer (${e.message ?: "io"})", e)
+    }
+  }
+
+  fun decodeStream(input: java.io.InputStream, layer: String): RgbaImage {
     val opts = BitmapFactory.Options().apply {
       inPremultiplied = false
       inScaled = false
       inPreferredConfig = Bitmap.Config.ARGB_8888
     }
-    val bmp = try {
-      open(src, layer).use { BitmapFactory.decodeStream(it, null, opts) }
-    } catch (e: CompositorException) {
-      throw e
-    } catch (e: java.io.IOException) {
-      throw CompositorException(CompositorErrorCodes.ASSET_DECODE, "讀取母片失敗：$layer (${e.message ?: "io"})", e)
-    } ?: throw CompositorException(CompositorErrorCodes.ASSET_DECODE, "解碼母片失敗：$layer")
+    val bmp = BitmapFactory.decodeStream(input, null, opts)
+      ?: throw CompositorException(CompositorErrorCodes.ASSET_DECODE, "解碼母片失敗：$layer")
     try {
       if (bmp.config != Bitmap.Config.ARGB_8888) {
         throw CompositorException(CompositorErrorCodes.ASSET_DECODE, "母片非 ARGB_8888：$layer")
@@ -235,7 +267,7 @@ internal class AndroidMasterDecoder(private val ctx: Context, private val byLaye
     }
   }
 
-  private fun open(src: String, layer: String): java.io.InputStream = when {
+  fun open(src: String, layer: String): java.io.InputStream = when {
     src.startsWith("http://") || src.startsWith("https://") -> {
       val c = URL(src).openConnection() as HttpURLConnection
       c.connectTimeout = 10_000

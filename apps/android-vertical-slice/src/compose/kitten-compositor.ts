@@ -12,13 +12,18 @@ import {
   composeStaticWidgetSnapshot,
   createCatAssetPool,
   createCatCompositorAsync,
+  faceLineColor,
   isCompositorLayerName,
+  recolorFaceLine,
+  resolveVisualOptions,
   type CatAssetPool,
   type CatCompositor,
   type CompositorWarning,
+  type Rgb255,
   type RgbaImage,
   type SideSlotName,
   type SlotName,
+  type FaceLineSlotName,
   type StageSlotName,
 } from '@shinuan/cat-compositor';
 import {
@@ -133,6 +138,8 @@ export interface ComposedKitten {
   readonly composeMs: number;
   /** 體型（取自 `appearance.body`，供卡片版面調整前後腳；缺值視為預設 `normal`）。 */
   readonly bodyVariant?: BodyVariant;
+  /** 嘴線的顯示色（深色貓才有值，M-395-3）；供卡片疊加嘴型線稿時換色。 */
+  readonly mouthLine?: Rgb255 | null;
 }
 
 export type Appearance = Parameters<CatCompositor['composeCatParts']>[0];
@@ -153,7 +160,14 @@ export function composeKitten(compositor: CatCompositor, appearance: Appearance,
   const t0 = now();
   try {
     const parts = compositor.composeCatParts(appearance);
-    return { cacheKey: parts.cacheKey, slots: parts.slots, warnings: parts.warnings, composeMs: now() - t0, bodyVariant: resolveBodyVariant(appearance) };
+    return {
+      cacheKey: parts.cacheKey,
+      slots: parts.slots,
+      warnings: parts.warnings,
+      composeMs: now() - t0,
+      bodyVariant: resolveBodyVariant(appearance),
+      mouthLine: faceLineColor('mouth', resolveVisualOptions(appearance).coatPattern, appearance.colorParams),
+    };
   } catch (e) {
     throw new CompositingError('compose', `合成失敗：${msg(e)}`, e);
   }
@@ -203,7 +217,7 @@ export async function loadFaceOverlays(io: AssetPoolIo): Promise<FaceOverlays> {
 
 /**
  * 一胎卡片靜態圖（`composeStaticWidgetSnapshot`）。
- * `headVariant` 預設 `flat_face`（維持舊座標）；提供 `overlays` 時於最上層 alpha-over 疊加嘴與鬍鬚。
+ * `headVariant` 預設 `flat_face`（維持舊座標）；提供 `overlays` 時於最上層 alpha-over 疊加嘴與鬍鬚；深色貓的嘴線換成 `kitten.mouthLine`。
  */
 export function composeCardSnapshot(
   kitten: ComposedKitten,
@@ -219,7 +233,8 @@ export function composeCardSnapshot(
     const ext: Record<string, RgbaImage> = { ...kitten.slots };
     const extra = buildFaceOverlayLayers(outputSize, overlays.mouth.width, headVariant, kitten.bodyVariant).map((o) => {
       const key = `__overlay_${o.overlay}`;
-      ext[key] = overlays[o.overlay];
+      const line = overlays[o.overlay];
+      ext[key] = o.overlay === 'mouth' ? recolorFaceLine(line, kitten.mouthLine ?? null) : line;
       return { slot: key as SlotName, scale: o.scale, dx: o.dx, dy: o.dy };
     });
     return composeStaticWidgetSnapshot(ext as Record<SlotName, RgbaImage>, { ...layout, layers: [...layout.layers, ...extra] });
@@ -229,13 +244,13 @@ export function composeCardSnapshot(
 }
 
 export interface EncodedSlot {
-  /** 17 基本槽或 7 姿勢槽（assetId 18..24；僅舞台 24 槽時出現）。 */
-  readonly slot: StageSlotName;
+  /** 基本槽、姿勢槽（assetId 18..24），或 9 張嘴線與閉眼線（assetId 45..53）；後兩者僅舞台出現。 */
+  readonly slot: StageSlotName | FaceLineSlotName;
   /** 原生寫入的 `file://` URI（Rive 以此載入，不再傳位元組）。 */
   readonly fileUri: string;
   readonly fileName: string;
   readonly origin: string;
-  /** 同一胎 17 個檔案的引用計數；刪檔時機見 {@link SlotFileSet}。 */
+  /** 同一次合成全部檔案的引用計數；刪檔時機見 {@link SlotFileSet}。 */
   readonly fileSet: SlotFileSet;
 }
 
