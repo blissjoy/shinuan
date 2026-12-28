@@ -755,7 +755,7 @@ class DesktopBehaviorEngineBridgeTest {
 
   /** App 回覆站 1.5 秒再走 4 秒：站立期間不移動，時間到才走。 */
   @Test fun standsThenWalksAfterPutDown() {
-    val r = Rig().grounded()
+    val r = Rig().also { it.e.setPlatforms(dockOnly) }.grounded() // 放在有空間走的地面
     var landedAt = 0L
     r.app.responder = { s ->
       if (s.afterDrags == listOf<Any?>(true)) landedAt = r.app.wall
