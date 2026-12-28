@@ -13,6 +13,7 @@ export * from './home-motion';
 export * from './home-pose';
 export * from './home-room';
 export * from './home-status';
+export * from './home-toolbar';
 export * from './home-view';
 export * from './pet-care-host';
 export * from './session-host';
