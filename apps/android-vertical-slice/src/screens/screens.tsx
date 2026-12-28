@@ -191,13 +191,13 @@ export function StageBox(props: {
   /** 貓在桌面：只畫房間，不畫貓。 */
   away?: boolean;
   /** #333：拖曳貓；未提供時不能拖。 */
-  drag?: HomeDragTarget;
+  drag?: HomeDragTarget | undefined;
   /** 貓碗、食性與連續照顧；尚無資料為 null。 */
   care?: HomeCareView | null;
-  onPlay?: () => void;
-  onBowl?: (bowl: BowlKind) => void;
+  onPlay?: (() => void) | undefined;
+  onBowl?: ((bowl: BowlKind) => void) | undefined;
   /** 牆角家門；未提供時不畫。沒有 onPress 時不能切換。 */
-  door?: { locked: boolean; onPress?: (() => void) | undefined };
+  door?: { locked: boolean; onPress?: (() => void) | undefined } | undefined;
 }): React.JSX.Element {
   const [contentWidth, setContentWidth] = React.useState(0);
   const stage = homeStageSize(contentWidth);
