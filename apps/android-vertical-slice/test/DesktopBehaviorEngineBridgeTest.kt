@@ -34,6 +34,7 @@ internal data class Answer(
   val frozen: Boolean = false,
   val critical: Boolean = false,
   val returnHome: String? = null,
+  val icons: List<String> = emptyList(),
 )
 
 internal class Sent(json: String) {
@@ -109,7 +110,7 @@ internal class FakeBridge {
     val home = a.returnHome?.let { ""","returnHome":"$it"""" } ?: ""
     return """{"schemaVersion":1,"sessionId":"${client.sessionId}","seq":$seq,""" +
       """"clockState":"${if (a.frozen) "rollback_frozen" else "ok"}","decision":{"animationId":"${a.animationId}",""" +
-      """"tailState":"neutral","iconIds":[],"soundId":null,"durationMs":800,"locomotion":"none"},""" +
+      """"tailState":"neutral","iconIds":[${a.icons.joinToString(",") { "\"$it\"" }}],"soundId":null,"durationMs":800,"locomotion":"none"},""" +
       """"isHealthCritical":${a.critical},"startedAt":${a.startedAt},"endsAt":${a.endsAt},"changed":true,""" +
       """"motionIntent":"${a.intent}","rive":${a.pose.json()}$follow$home}"""
   }
@@ -188,6 +189,33 @@ class DesktopBehaviorEngineBridgeTest {
     assertFalse(r.e.shouldGoHome(pressed = false))
     r.app.run(r.e, 4f)
     assertTrue(r.e.shouldGoHome(pressed = false))
+  }
+
+  // ---- 狀態圖示（#405） ----
+
+  @Test fun cueIconFollowsLatestReply() {
+    val r = Rig().grounded().show(FakeBridge.SIT)
+    assertEquals(null, r.e.cueIcon)
+    r.show(FakeBridge.SIT.copy(icons = listOf("water", "fish")))
+    assertEquals("water", r.e.cueIcon)
+    r.e.onDragStart()
+    assertEquals("拖曳中仍顯示", "water", r.e.cueIcon)
+    r.e.onDragEnd()
+    r.show(FakeBridge.SLEEP)
+    assertEquals("sleep_zzz", r.e.cueIcon)
+    r.show(FakeBridge.IDLE)
+    assertEquals(null, r.e.cueIcon)
+  }
+
+  @Test fun cueIconClearsOnScreenOffAndSimpleMode() {
+    val r = Rig().grounded().show(FakeBridge.SIT.copy(icons = listOf("heart")))
+    r.e.clearCue()
+    assertEquals(null, r.e.cueIcon)
+    r.app.run(r.e, 1.2f)
+    assertEquals("下一筆回覆恢復", "heart", r.e.cueIcon)
+    r.app.online = false
+    r.app.until(r.e) { r.app.client.simpleMode }
+    assertEquals(null, r.e.cueIcon)
   }
 
   // ---- 套用回覆（派工包 11.2） ----

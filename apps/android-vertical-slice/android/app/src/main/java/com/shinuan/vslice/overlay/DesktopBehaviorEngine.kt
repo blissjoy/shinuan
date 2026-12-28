@@ -170,6 +170,23 @@ class DesktopBehaviorEngine internal constructor(
   private var simpleWalking = false
   private var simpleLeftMs = 0
 
+  // ---- 狀態圖示（#405） ----
+
+  private var cueReply: BridgeReplyOutcome.Applied? = null
+
+  /** 貓上方要顯示的圖示代號；沒有為 null（含簡易模式）。動作暫緩套用時（拖曳、落下、按住）圖示仍照最新回覆。 */
+  val cueIcon: String?
+    get() {
+      val r = cueReply ?: return null
+      val followAt = r.riveFollowUpAtUptimeMs
+      val follow = r.reply.riveFollowUp?.takeIf { followAt != null && uptimeMs() >= followAt }
+      return cueIconName(r.reply.decision.iconIds, (follow?.rive ?: r.reply.rive).isSleeping)
+    }
+
+  fun clearCue() {
+    cueReply = null
+  }
+
   // ---- L3 播放 ----
 
   private val playback = OverlayPlayback(output, { lifeRng.next() }, { shownRive?.tailStateIndex?.toFloat() ?: 0f })
@@ -379,6 +396,7 @@ class DesktopBehaviorEngine internal constructor(
     val touchCaused = touchSeqs.any { it <= seq }
     touchSeqs.removeAll { it <= seq }
     if (simple) return
+    cueReply = outcome
     val reply = HeldReply(outcome, touchCaused)
     if (motion == null || physicsOwnsPose || waitsForRelease(reply) || (stopping && !reply.stopsAtOnce)) {
       held = reply
@@ -645,6 +663,7 @@ class DesktopBehaviorEngine internal constructor(
     if (client.simpleMode == simple) return
     simple = client.simpleMode
     if (!simple) return // 恢復：下一筆回覆會完整套用
+    clearCue()
     applied = null
     held = null
     followUpRive = null

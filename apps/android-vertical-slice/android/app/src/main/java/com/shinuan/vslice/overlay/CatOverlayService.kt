@@ -115,6 +115,7 @@ class CatOverlayService : Service() {
   private var layoutParams: WindowManager.LayoutParams? = null
   private var touchController: OverlayTouchController? = null
   private var homeHouse: HomeHouseOverlay? = null
+  private var cueIcon: OverlayCueIcon? = null
   private var receiver: BroadcastReceiver? = null
   private var started = false
   private var kittenName = "貓咪"
@@ -211,6 +212,7 @@ class CatOverlayService : Service() {
     engineActive = false
     pauseTick()
     rootView?.visibility = View.GONE
+    cueIcon?.hide()
     stopSelf()
   }
 
@@ -307,6 +309,17 @@ class CatOverlayService : Service() {
       e.catBounds()?.let { catArea(it, sizePx, margin) }, SystemClock.uptimeMillis(), e.state == BehaviorState.DRAGGING,
       (e.centerX - sizePx / 2f).toInt(), catWindowTop(e.footY, e.liftPx, sizePx),
     )
+    applyCueIcon(e)
+  }
+
+  /** 狀態圖示跟著貓；螢幕關閉期間不顯示。 */
+  private fun applyCueIcon(e: DesktopBehaviorEngine) {
+    val icon = cueIcon ?: return
+    val window = catWindow ?: return
+    val name = e.cueIcon
+    if (name == null || screenPaused) return icon.hide()
+    val b = screenBounds()
+    icon.show(name, cueIconArea(window.x, window.y, sizePx, e.catBounds()?.top ?: 0, CatArea(b.left, b.top, b.right, b.bottom)))
   }
 
   override fun onConfigurationChanged(newConfig: Configuration) {
@@ -538,6 +551,7 @@ class CatOverlayService : Service() {
     catWindow = CatWindow(sizePx, params.x, params.y)
     homeHouse = HomeHouseOverlay(this, wm, ::isReducedMotion).also { it.attach() } // 須在貓的視窗之前加入，貓才會疊在上面
     addCatView(wm, params)
+    cueIcon = OverlayCueIcon(this, wm) // 視窗在有圖示時才加入，因此疊在貓上面
   }
 
   /** 移除載入失敗的貓視窗，在同一位置重建（[OverlayRiveView.load] 每個 view 只能呼叫一次）。 */
@@ -545,6 +559,7 @@ class CatOverlayService : Service() {
     val wm = windowManager ?: return
     val params = layoutParams ?: return
     touchController?.cancelGesture() // 按住或拖曳中的手勢隨舊視窗結束，一併收起小房子
+    cueIcon?.hide() // 下一幀重新加入，維持疊在新的貓視窗上面
     rootView?.let { old ->
       old.release()
       runCatching { wm.removeViewImmediate(old) }
@@ -612,6 +627,8 @@ class CatOverlayService : Service() {
             touchController?.cancelGesture() // 須在暫停前，拖曳中斷的回報才送得出去
             screenPaused = true
             homeHouse?.hide()
+            cueIcon?.hide()
+            engine?.clearCue() // 解鎖後等新回覆，不沿用舊圖示
             pauseTick() // 鎖屏暫停物理 tick 與渲染
             rootView?.pauseRendering()
           }
@@ -723,6 +740,8 @@ class CatOverlayService : Service() {
     calibration = null
     homeHouse?.detach()
     homeHouse = null
+    cueIcon?.hide()
+    cueIcon = null
     scope.cancel()
     rootView?.release()
     rootView?.let { v ->
@@ -747,7 +766,7 @@ class CatOverlayService : Service() {
 
 /** 視窗大小與位置同時改變時，系統預設會播放移動動畫，貓會跟著滑動，因此關閉。 */
 @SuppressLint("DiscouragedPrivateApi", "SoonBlockedPrivateApi")
-private fun disableMoveAnimation(params: WindowManager.LayoutParams) {
+internal fun disableMoveAnimation(params: WindowManager.LayoutParams) {
   if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
     params.setCanPlayMoveAnimation(false)
     return
