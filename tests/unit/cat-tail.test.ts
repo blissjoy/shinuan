@@ -49,6 +49,16 @@ describe.each(POSES)('%s', (_name, core, moved, points) => {
   });
 });
 
+it('垂尾低垂、尾尖微揚（#265）：露出的尾巴點得到，舊版折到腳下的位置不再算貓', () => {
+  const droop = pose(FLUFFY, CORE.idle, 5);
+  for (const [x, y] of [[930, 648], [870, 632], [845, 664]] as const) {
+    expect(region(x, y, droop), `${x},${y}`).toBe('tail');
+    for (const tail of OTHERS) expect(region(x, y, pose(tail, CORE.idle, 5)), tail).toBeNull();
+  }
+  for (const [x, y] of [[940, 840], [910, 936], [905, 1000]] as const) expect(region(x, y, droop), `${x},${y}`).toBeNull();
+  expect(region(930, 648 + SHORT.otherDy, pose(FLUFFY, CORE.idle, 5, SHORT))).toBe('tail');
+});
+
 it('捲到最外側的尾巴不在任何部位橢圓內，仍算尾而不是頭', () => {
   const curled = pose(FLUFFY, CORE.cat_loaf, 6);
   expect(touchRegion(980, 776, 1024, 1024, curled)).toBeNull();

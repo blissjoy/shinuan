@@ -3,6 +3,7 @@ import { existsSync, readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createImage, contentBBox, processBlackMask, removeIsolatedLowAlpha } from './algorithms.mjs';
 import { readImageFile, encodePng, sha256 } from './image-io.mjs';
+import { extendTabbyLegStripes, TABBY_LEG_STRIPES } from './extend-tabby-leg-stripes.mjs';
 
 const size = 1024;
 const root = 'assets/cats';
@@ -73,7 +74,7 @@ for (const [batch, parts, variants, patterns] of catalog) {
       const file = prefix + layer + '.png';
       const source = 'batch-' + batch + '/' + file;
       const raw = readImageFile(join(batches, source));
-      const mask = processBlackMask(downsample(raw.image));
+      let mask = processBlackMask(downsample(raw.image));
       const gap = variantId === 'small_round' ? 12 : 0;
       const weights = pattern === 'calico_patch_b' ? exclusion(patchA, gap) : null;
       for (let i = 3; i < mask.data.length; i += 4) {
@@ -82,13 +83,17 @@ for (const [batch, parts, variants, patterns] of catalog) {
         if (!mask.data[i]) mask.data.fill(0, i - 3, i);
       }
       removeIsolatedLowAlpha(mask, 48, 24);
+      // #265：虎斑後腿往上補兩條紋。
+      const stripes = pattern === 'tabby_mackerel' && partId.startsWith('leg_') ? TABBY_LEG_STRIPES[variantId] : null;
+      if (stripes) mask = extendTabbyLegStripes(mask, base.image, stripes);
       if (!contentBBox(mask, 128)) throw new Error('Empty mask: ' + file);
       if (pattern === 'calico_patch_a') patchA = mask;
       const bytes = encodePng(mask);
       outputs.set(file, bytes);
       files.push({ file, partId, variantId, layer, source, sourceFormat: raw.format, sourceSha256: raw.sha256,
         referenceFurBase: refs[0], referenceSha256: base.sha256, width: size, height: size, bitDepth: 8,
-        colorType: 6, bytes: bytes.length, sha256: sha256(bytes), contentBBox: contentBBox(mask) });
+        colorType: 6, bytes: bytes.length, sha256: sha256(bytes), contentBBox: contentBBox(mask),
+        ...(stripes ? { extendStripes: stripes } : {}) });
     }
   }
 }

@@ -18692,7 +18692,7 @@
       }
     },
     "pattern_masks:leg_L__short_legs__mask_tabby_mackerel": {
-      "outputSha256": "83a222d891810e452523c22d1e4125e4dc996afc39793860f736ecdf3ec6accc",
+      "outputSha256": "3bca1a8e7d36b7ec1c399d7ab2c69b14c7e6740fdd3411376d68db562f79683a",
       "fields": {
         "source.origin": "ai-generated",
         "source.rawPath": {
@@ -18757,6 +18757,29 @@
               ],
               "note": "以封存區原圖於工作樹外執行 --verify，68 件 PNG 與 manifest 逐位元組相符"
             }
+          },
+          {
+            "stage": "build",
+            "tool": {
+              "name": "extend-tabby-leg-stripes",
+              "version": "1"
+            },
+            "parameters": {
+              "values": {
+                "cutRow": 604,
+                "offsets": "110,215"
+              }
+            },
+            "linkage": {
+              "method": "reproducible-rerun",
+              "basis": [
+                {
+                  "type": "repo-file",
+                  "path": "scripts/art-pipeline/extend-tabby-leg-stripes.mjs"
+                }
+              ],
+              "note": "由 import-pattern-masks.mjs 在黑底遮罩後製後套用；以封存區原圖執行 --verify 逐位元組相符"
+            }
           }
         ],
         "license": {
@@ -18776,7 +18799,40 @@
             }
           ]
         },
-        "source.rawSha256": "e5cefffaa7425e950726b9013c6178cf43ec9516fc5180f487f3e978070f2236"
+        "source.rawSha256": "e5cefffaa7425e950726b9013c6178cf43ec9516fc5180f487f3e978070f2236",
+        "version": 2,
+        "history": [
+          {
+            "version": 1,
+            "sha256": "83a222d891810e452523c22d1e4125e4dc996afc39793860f736ecdf3ec6accc",
+            "retiredAt": "2026-12-28",
+            "reason": "虎斑後腿往上補兩條紋（#265），保留前版 SHA-256 供追溯。",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-08-265",
+                "decision": "D2"
+              }
+            ]
+          }
+        ],
+        "approvals.po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-28",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-08-265",
+                "decision": "D2"
+              }
+            ],
+            "boundSha256": "3bca1a8e7d36b7ec1c399d7ab2c69b14c7e6740fdd3411376d68db562f79683a",
+            "assetVersion": 2,
+            "note": "PO 裁定 D-265-02（清冊決策欄記為 D2）：依核准預覽 preview-chase-stripes.png 補花紋"
+          }
+        ]
       }
     },
     "pattern_masks:leg_L__standard__mask_bicolor_tuxedo": {
@@ -18956,7 +19012,7 @@
       }
     },
     "pattern_masks:leg_L__standard__mask_tabby_mackerel": {
-      "outputSha256": "521006bc6d48b96b2edb95f8be9afc2db37bd5a6b01af27bcdbfcdfac496d9ea",
+      "outputSha256": "cc53e27e3ef702434334ecb7fa3fcaa69698455ae2aa375a9445ce782f0831fc",
       "fields": {
         "source.origin": "ai-generated",
         "source.rawPath": {
@@ -19021,6 +19077,29 @@
               ],
               "note": "以封存區原圖於工作樹外執行 --verify，68 件 PNG 與 manifest 逐位元組相符"
             }
+          },
+          {
+            "stage": "build",
+            "tool": {
+              "name": "extend-tabby-leg-stripes",
+              "version": "1"
+            },
+            "parameters": {
+              "values": {
+                "cutRow": 610,
+                "offsets": "125,245"
+              }
+            },
+            "linkage": {
+              "method": "reproducible-rerun",
+              "basis": [
+                {
+                  "type": "repo-file",
+                  "path": "scripts/art-pipeline/extend-tabby-leg-stripes.mjs"
+                }
+              ],
+              "note": "由 import-pattern-masks.mjs 在黑底遮罩後製後套用；以封存區原圖執行 --verify 逐位元組相符"
+            }
           }
         ],
         "license": {
@@ -19040,7 +19119,40 @@
             }
           ]
         },
-        "source.rawSha256": "16ac1ececbb208a2a87160065571970d0f96744e11d6c9aa5f0699d60fc8b135"
+        "source.rawSha256": "16ac1ececbb208a2a87160065571970d0f96744e11d6c9aa5f0699d60fc8b135",
+        "version": 2,
+        "history": [
+          {
+            "version": 1,
+            "sha256": "521006bc6d48b96b2edb95f8be9afc2db37bd5a6b01af27bcdbfcdfac496d9ea",
+            "retiredAt": "2026-12-28",
+            "reason": "虎斑後腿往上補兩條紋（#265），保留前版 SHA-256 供追溯。",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-08-265",
+                "decision": "D2"
+              }
+            ]
+          }
+        ],
+        "approvals.po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-28",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-08-265",
+                "decision": "D2"
+              }
+            ],
+            "boundSha256": "cc53e27e3ef702434334ecb7fa3fcaa69698455ae2aa375a9445ce782f0831fc",
+            "assetVersion": 2,
+            "note": "PO 裁定 D-265-02（清冊決策欄記為 D2）：依核准預覽 preview-chase-stripes.png 補花紋"
+          }
+        ]
       }
     },
     "pattern_masks:leg_R__short_legs__mask_bicolor_tuxedo": {
@@ -19220,7 +19332,7 @@
       }
     },
     "pattern_masks:leg_R__short_legs__mask_tabby_mackerel": {
-      "outputSha256": "6d7677820ebb09cf881a382e2fe4cb24a4033a8fc47a4b15739a4e381374bbeb",
+      "outputSha256": "60fb76ff69f2cf36e9e315c851621c84909caf145389a8c2399471fdee465543",
       "fields": {
         "source.origin": "ai-generated",
         "source.rawPath": {
@@ -19285,6 +19397,29 @@
               ],
               "note": "以封存區原圖於工作樹外執行 --verify，68 件 PNG 與 manifest 逐位元組相符"
             }
+          },
+          {
+            "stage": "build",
+            "tool": {
+              "name": "extend-tabby-leg-stripes",
+              "version": "1"
+            },
+            "parameters": {
+              "values": {
+                "cutRow": 604,
+                "offsets": "110,215"
+              }
+            },
+            "linkage": {
+              "method": "reproducible-rerun",
+              "basis": [
+                {
+                  "type": "repo-file",
+                  "path": "scripts/art-pipeline/extend-tabby-leg-stripes.mjs"
+                }
+              ],
+              "note": "由 import-pattern-masks.mjs 在黑底遮罩後製後套用；以封存區原圖執行 --verify 逐位元組相符"
+            }
           }
         ],
         "license": {
@@ -19304,7 +19439,40 @@
             }
           ]
         },
-        "source.rawSha256": "4d042dbd0a59fac93fed366ab804a31be616fe311f81dcd637129549513c0168"
+        "source.rawSha256": "4d042dbd0a59fac93fed366ab804a31be616fe311f81dcd637129549513c0168",
+        "version": 2,
+        "history": [
+          {
+            "version": 1,
+            "sha256": "6d7677820ebb09cf881a382e2fe4cb24a4033a8fc47a4b15739a4e381374bbeb",
+            "retiredAt": "2026-12-28",
+            "reason": "虎斑後腿往上補兩條紋（#265），保留前版 SHA-256 供追溯。",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-08-265",
+                "decision": "D2"
+              }
+            ]
+          }
+        ],
+        "approvals.po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-28",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-08-265",
+                "decision": "D2"
+              }
+            ],
+            "boundSha256": "60fb76ff69f2cf36e9e315c851621c84909caf145389a8c2399471fdee465543",
+            "assetVersion": 2,
+            "note": "PO 裁定 D-265-02（清冊決策欄記為 D2）：依核准預覽 preview-chase-stripes.png 補花紋"
+          }
+        ]
       }
     },
     "pattern_masks:leg_R__standard__mask_bicolor_tuxedo": {
@@ -19484,7 +19652,7 @@
       }
     },
     "pattern_masks:leg_R__standard__mask_tabby_mackerel": {
-      "outputSha256": "a990adcf2516978c63e21b90d83e34ed848b7183b85d39b159bf861ef02dfe0e",
+      "outputSha256": "b4c828e9eb34b70dd0815fd191a56a773e4d2006ef418c887784ce1b7b7cdb8c",
       "fields": {
         "source.origin": "ai-generated",
         "source.rawPath": {
@@ -19549,6 +19717,29 @@
               ],
               "note": "以封存區原圖於工作樹外執行 --verify，68 件 PNG 與 manifest 逐位元組相符"
             }
+          },
+          {
+            "stage": "build",
+            "tool": {
+              "name": "extend-tabby-leg-stripes",
+              "version": "1"
+            },
+            "parameters": {
+              "values": {
+                "cutRow": 610,
+                "offsets": "125,245"
+              }
+            },
+            "linkage": {
+              "method": "reproducible-rerun",
+              "basis": [
+                {
+                  "type": "repo-file",
+                  "path": "scripts/art-pipeline/extend-tabby-leg-stripes.mjs"
+                }
+              ],
+              "note": "由 import-pattern-masks.mjs 在黑底遮罩後製後套用；以封存區原圖執行 --verify 逐位元組相符"
+            }
           }
         ],
         "license": {
@@ -19568,7 +19759,40 @@
             }
           ]
         },
-        "source.rawSha256": "d72b78493e66d54dc90897d68dfffd9e673a20a537303d14716b609182c114d2"
+        "source.rawSha256": "d72b78493e66d54dc90897d68dfffd9e673a20a537303d14716b609182c114d2",
+        "version": 2,
+        "history": [
+          {
+            "version": 1,
+            "sha256": "a990adcf2516978c63e21b90d83e34ed848b7183b85d39b159bf861ef02dfe0e",
+            "retiredAt": "2026-12-28",
+            "reason": "虎斑後腿往上補兩條紋（#265），保留前版 SHA-256 供追溯。",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-08-265",
+                "decision": "D2"
+              }
+            ]
+          }
+        ],
+        "approvals.po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-28",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-08-265",
+                "decision": "D2"
+              }
+            ],
+            "boundSha256": "b4c828e9eb34b70dd0815fd191a56a773e4d2006ef418c887784ce1b7b7cdb8c",
+            "assetVersion": 2,
+            "note": "PO 裁定 D-265-02（清冊決策欄記為 D2）：依核准預覽 preview-chase-stripes.png 補花紋"
+          }
+        ]
       }
     },
     "pattern_masks:tail__fluffy_plume__mask_calico_patch_a": {
@@ -24908,8 +25132,8 @@
         }
       }
     },
-    "rive:shinuan_cat_core_eb98aae3c7f4": {
-      "outputSha256": "eb98aae3c7f45fa3762f4d7c91c6e0915469b715d77a9800ae518d29a1707d7f",
+    "rive:shinuan_cat_core_906e65d23694": {
+      "outputSha256": "906e65d23694c4c83447d7f12cd2428991f48e7b7779f2c60e7d3f51c48db4d1",
       "fields": {
         "source.prompt": {
           "state": "na",
@@ -24935,11 +25159,28 @@
               "statedBy": "PO"
             }
           ]
-        }
+        },
+        "approvals.po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-28",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-08-265",
+                "decision": "D3"
+              }
+            ],
+            "boundSha256": "906e65d23694c4c83447d7f12cd2428991f48e7b7779f2c60e7d3f51c48db4d1",
+            "assetVersion": 1,
+            "note": "PO 裁定 D-265-03（清冊決策欄記為 D3）：垂尾修正依 preview-tail-final.png 採用；其餘動畫沿用前版"
+          }
+        ]
       }
     },
     "rive:shinuan_cat_core": {
-      "outputSha256": "eb98aae3c7f45fa3762f4d7c91c6e0915469b715d77a9800ae518d29a1707d7f",
+      "outputSha256": "906e65d23694c4c83447d7f12cd2428991f48e7b7779f2c60e7d3f51c48db4d1",
       "fields": {
         "source.prompt": {
           "state": "na",
@@ -24965,7 +25206,24 @@
               "statedBy": "PO"
             }
           ]
-        }
+        },
+        "approvals.po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-28",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-08-265",
+                "decision": "D3"
+              }
+            ],
+            "boundSha256": "906e65d23694c4c83447d7f12cd2428991f48e7b7779f2c60e7d3f51c48db4d1",
+            "assetVersion": 2,
+            "note": "PO 裁定 D-265-03（清冊決策欄記為 D3）：垂尾修正依 preview-tail-final.png 採用；其餘動畫沿用前版"
+          }
+        ]
       }
     }
   }

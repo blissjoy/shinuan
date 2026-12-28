@@ -5207,13 +5207,13 @@
         <LinearAnimation loopValue="loop" fps="60" duration="180" name="tail_tucked_drooped" id="0:611">
             <KeyedObject objectId="0:68">
                 <KeyedProperty property="rotation">
-                    <KeyFrameDouble value="0.2" frame="0" interpolationType="cubic">
+                    <KeyFrameDouble value="0.6" frame="0" interpolationType="cubic">
                         <CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/>
                     </KeyFrameDouble>
-                    <KeyFrameDouble value="0.17" frame="90" interpolationType="cubic">
+                    <KeyFrameDouble value="0.57" frame="90" interpolationType="cubic">
                         <CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/>
                     </KeyFrameDouble>
-                    <KeyFrameDouble value="0.2" frame="180" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.6" frame="180" interpolationType="linear"/>
                 </KeyedProperty>
                 <KeyedProperty property="scaleX">
                     <KeyFrameDouble value="1" frame="0" interpolationType="hold"/>
@@ -5224,12 +5224,12 @@
             </KeyedObject>
             <KeyedObject objectId="0:69">
                 <KeyedProperty property="rotation">
-                    <KeyFrameDouble value="0.45" frame="0" interpolationType="hold"/>
+                    <KeyFrameDouble value="-0.7" frame="0" interpolationType="hold"/>
                 </KeyedProperty>
             </KeyedObject>
             <KeyedObject objectId="0:70">
                 <KeyedProperty property="rotation">
-                    <KeyFrameDouble value="0.35" frame="0" interpolationType="hold"/>
+                    <KeyFrameDouble value="-1.05" frame="0" interpolationType="hold"/>
                 </KeyedProperty>
             </KeyedObject>
         </LinearAnimation>

@@ -825,6 +825,14 @@
     ],
     "files": [
       {
+        "id": "po-decisions.shinuan-art-08-265.{date}.r2",
+        "role": "po-decisions",
+        "task": "SHINUAN-ART-08-265",
+        "source": "tasks\\SHINUAN-ART-08-265\\po-decisions.md",
+        "dest": "tasks/SHINUAN-ART-08-265/po-decisions.{date}.r2.md",
+        "notes": "快照檔名帶日期；原檔日後增修時另存新快照，不覆寫舊副本"
+      },
+      {
         "id": "po-decisions.shinuan-art-01.{date}",
         "role": "po-decisions",
         "task": "SHINUAN-ART-01",

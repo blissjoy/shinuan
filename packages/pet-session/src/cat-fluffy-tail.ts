@@ -32,10 +32,9 @@ const UPRIGHT_WHIP: TailRange = {
   ],
 };
 const UPRIGHT_DROOPED: TailRange = {
-  firstRow: 48,
+  firstRow: 39,
   rows: [
-    [926, 946], [914, 950], [892, 954], [870, 958], [843, 962], [850, 965], [855, 968], [852, 971], [850, 974], [852, 973], [855, 963],
-    [861, 957], [871, 948], [881, 924], [897, 914],
+    [835, 890], [814, 939], [798, 938],
   ],
 };
 const UPRIGHT_CURLED: TailRange = {
