@@ -1,6 +1,6 @@
 import { writeFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
-import { adoptToHome, birthAndWaitCards, litterPickCat, openParents, petByKeyboard, pickPairAndConfirm, readVm, selectSeed, startAtHour, waitStageSettled } from './helpers';
+import { adoptToHome, birthAndWaitCards, litterPickCat, openParents, petByKeyboard, pickPairAndConfirm, readVm, selectSeed, startAtHour, waitStageSettled, passAdoptedCard } from './helpers';
 
 /** 時間與時區（`playwright.config.ts`）固定時，Game Core 的隨機種子與決策也固定：此刻的姿勢一定是站立。 */
 const STANDING_AT = new Date('2027-03-01T12:00:00+08:00');
@@ -340,6 +340,7 @@ test('側走：朝左與朝右各走完整一段，轉身時不移動，結束�
   await page.getByTestId('btn-adopt').click();
   await page.getByTestId('name-input').fill('玳瑁寶');
   await page.getByTestId('btn-confirm-name').click();
+  await passAdoptedCard(page);
   await expect(page.getByTestId('screen-home')).toBeVisible();
   expect(await waitStageSettled(page)).toBe('ready');
   await page.emulateMedia({ reducedMotion: 'no-preference' });

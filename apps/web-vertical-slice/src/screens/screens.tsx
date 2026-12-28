@@ -230,6 +230,7 @@ interface HomeScreenProps {
   readonly catPosition: CatPosition;
   readonly drag: HomeDragTarget;
   readonly onStageReady: () => void;
+  readonly onStageSettled: (settled: boolean) => void;
   readonly onSideReady: (ready: boolean) => void;
   readonly onPet: (region?: TouchRegion) => void;
   /** 目前選到的玩具；不寫入存檔。 */
@@ -359,7 +360,7 @@ export function HomeScreen(props: HomeScreenProps): React.JSX.Element {
         </CatLayer>
         <CatLayer position={props.catPosition}>
           <div className="home-cat" style={at(catRoomRect())} data-testid="home-cat">
-            <RiveStage kitten={kitten} messageHost={stageBox} stageRef={props.stageRef} onReady={props.onStageReady} onSideReady={props.onSideReady} onStageTap={locked ? undefined : props.onPet} />
+            <RiveStage kitten={kitten} messageHost={stageBox} stageRef={props.stageRef} onReady={props.onStageReady} onSettled={props.onStageSettled} onSideReady={props.onSideReady} onStageTap={locked ? undefined : props.onPet} />
             {/* 給鍵盤與螢幕報讀摸貓；滑鼠與觸控仍直接點到貓。 */}
             <button type="button" className="home-cat-button" aria-label={HOME_A11Y_LABELS.cat} disabled={locked} onClick={() => props.onPet()} data-testid="btn-home-cat" />
           </div>

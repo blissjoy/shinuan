@@ -24,6 +24,20 @@ export const BOWL_MENU_ICONS: Readonly<Record<BowlKind, { readonly fill: HomeIco
   food: Object.freeze({ fill: 'food', empty: 'pour_food' }),
 });
 
+/** 領養完成畫面（#404）：命名儲存成功後顯示，等小貓準備好再進貓家；關閉時機見 `adopted-card.ts`。 */
+export const ADOPTED_CARD = Object.freeze({
+  image: 'assets/scene/props/prop_adopted_sticker.png',
+  /** 圖片原始尺寸，供畫面保持比例。 */
+  width: 370,
+  height: 320,
+  /** 最短顯示時間。 */
+  ms: 2500,
+  /** 小貓一直沒準備好時最久顯示多久。 */
+  maxMs: 15_000,
+  /** 報讀名稱：圖上的字與點擊後的動作。 */
+  label: '愛你，喵定了！進入貓家',
+});
+
 /** 工具列以外的無障礙名稱。 */
 export const HOME_A11Y_LABELS = Object.freeze({ cat: '摸貓', settings: '設定', closeMenu: '關閉' });
 /** 工具列與選單每個圖示的最小觸控邊長（dp／CSS px）。 */

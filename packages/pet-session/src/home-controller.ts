@@ -108,7 +108,7 @@ export interface HomeControllerDeps {
 export interface HomeController {
   getState(): HomeState;
   pet(region?: TouchRegion): Promise<void>;
-  /** 用指定的玩具玩，未指定為毛線球；玩具只影響畫面，效果相同。 */
+  /** 用指定的玩具玩，未指定為毛線球；玩具只影響畫面，效果相同。跳躍途中則落地後才玩。 */
   play(toy?: HomeToyId): Promise<void>;
   eat(): Promise<void>;
   sleep(): Promise<void>;
@@ -222,6 +222,8 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
   const shownPose = (): HomePose | null => jumpPose ?? stoppingPose ?? basePose;
   /** 跳躍途中按了睡覺，落地後執行。 */
   let sleepOnLanding = false;
+  /** 跳躍途中選的玩具，落地後用它玩。 */
+  let toyOnLanding: HomeToyId | null = null;
   /** 摸頭、戳或玩耍結算中的次數。 */
   let settlingCount = 0;
   /** 舞台目前停在姿勢上，播動作前須先離開。 */
@@ -261,12 +263,19 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
     },
     onJumpPhase: (phase) => {
       jumpPose = phase === null ? null : poseOfJump(phase);
-      if (jumpPose === null && sleepOnLanding) {
+      if (jumpPose !== null) {
+        showPose();
+        return;
+      }
+      const toy = toyOnLanding;
+      toyOnLanding = null;
+      if (sleepOnLanding) {
         sleepOnLanding = false;
         void sleep();
         return;
       }
       showPose();
+      if (toy !== null) void play(toy);
     },
     mayJump: () => mayJump(),
     onLanded: () => {
@@ -475,6 +484,19 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
     });
   };
 
+  const play = async (toy: HomeToyId = DEFAULT_HOME_TOY): Promise<void> => {
+    if (disposed || blockedBySleep()) return;
+    if (jumpPose !== null) {
+      if (motion?.isHeld() !== true) toyOnLanding = toy; // 被玩家拎著時忽略
+      return;
+    }
+    if (settling || isPlaying()) return; // 結算、播放或哈氣中：忽略，不重複結算，也不換玩具
+    state = { ...state, toy }; // 結算途中就可能照決策開始播放，先記住玩具
+    const r = await settleOnce('play');
+    if (r === null || disposed || (r.ok && r.shown === true)) return;
+    await playTimed(ANIM_PLAY, PLAY_MS);
+  };
+
   return {
     getState: () => state,
     async pet(region) {
@@ -493,14 +515,7 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
       if (r.ok && r.shown === true) return;
       await playTimed(ANIM_PET, PET_MS, region);
     },
-    async play(toy = DEFAULT_HOME_TOY) {
-      if (disposed || blockedBySleep() || jumpPose !== null) return;
-      if (settling || isPlaying()) return; // 結算、播放或哈氣中：忽略，不重複結算，也不換玩具
-      state = { ...state, toy }; // 結算途中就可能照決策開始播放，先記住玩具
-      const r = await settleOnce('play');
-      if (r === null || disposed || (r.ok && r.shown === true)) return;
-      await playTimed(ANIM_PLAY, PLAY_MS);
-    },
+    play,
     eat: () => fill('food'),
     sleep,
     async wake() {
@@ -578,7 +593,10 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
     setVisible(value) {
       away = !value;
       visible = value;
-      if (!value) stageReady = false;
+      if (!value) {
+        stageReady = false;
+        toyOnLanding = null;
+      }
       motion?.setActive(value);
     },
     affordances() {

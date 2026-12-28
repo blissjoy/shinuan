@@ -578,6 +578,7 @@
             "prop_"
           ],
           "excludeKeys": [
+            "prop_adopted_sticker",
             "prop_feather_wand",
             "prop_home_house",
             "prop_kibble_pour",
