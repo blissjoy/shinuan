@@ -492,10 +492,23 @@
           "state": "unknown",
           "reason": "查無逐資產 QA／審查報告可回填（S4 已掃描 Dropbox 任務資料夾，該任務無獨立 QA 紀錄）"
         },
-        "po": {
-          "state": "unknown",
-          "reason": "Q13 B 未涵蓋：盤點沒有任務層級或逐資產的 PO 核准紀錄可回填"
-        }
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-28",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-08-265",
+                "decision": "D3"
+              }
+            ],
+            "boundSha256": "906e65d23694c4c83447d7f12cd2428991f48e7b7779f2c60e7d3f51c48db4d1",
+            "assetVersion": 2,
+            "note": "PO 裁定 D-265-03（清冊決策欄記為 D3）：垂尾修正依 preview-tail-final.png 採用；其餘動畫沿用前版"
+          }
+        ]
       },
       "history": [
         {
@@ -609,10 +622,23 @@
           "state": "unknown",
           "reason": "查無逐資產 QA／審查報告可回填（S4 已掃描 Dropbox 任務資料夾，該任務無獨立 QA 紀錄）"
         },
-        "po": {
-          "state": "unknown",
-          "reason": "Q13 B 未涵蓋：盤點沒有任務層級或逐資產的 PO 核准紀錄可回填"
-        }
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-28",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-08-265",
+                "decision": "D3"
+              }
+            ],
+            "boundSha256": "906e65d23694c4c83447d7f12cd2428991f48e7b7779f2c60e7d3f51c48db4d1",
+            "assetVersion": 1,
+            "note": "PO 裁定 D-265-03（清冊決策欄記為 D3）：垂尾修正依 preview-tail-final.png 採用；其餘動畫沿用前版"
+          }
+        ]
       },
       "history": {
         "state": "na",

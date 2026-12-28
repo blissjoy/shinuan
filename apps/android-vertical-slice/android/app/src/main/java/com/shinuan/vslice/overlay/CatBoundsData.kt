@@ -6,7 +6,7 @@ package com.shinuan.vslice.overlay
 internal const val CAT_BOUNDS_RIV_SHA256 = "906e65d23694c4c83447d7f12cd2428991f48e7b7779f2c60e7d3f51c48db4d1"
 
 /** 量測所用 `assets/cats` 素材與合成器程式的合併雜湊（`cat-window-sources.mjs`）；不符時同一測試會失敗。 */
-internal const val CAT_BOUNDS_SOURCES_SHA256 = "a2beb4a0bf48936f2384e63b48b8bd5f6b0a616924b8c64b1040dc0c5f279cf1"
+internal const val CAT_BOUNDS_SOURCES_SHA256 = "64198f9fe6aa5f63142b76661ec2bcbfc661d61b0eb1ddb4e99acac746940963"
 
 /**
  * 部位 → 各姿勢的「左 上 右 下」（1024 畫布單位，右、下不含在內）。部位為 `body/<體型>/<骨架>`、`head/<頭型>/<骨架>`、`tail/<尾型>/<骨架>`，骨架 0 一般、1 短腿。
