@@ -46,23 +46,8 @@
           }
         },
         "generator": {
-          "service": "other",
-          "serviceDetail": "Gemini 網頁版（Catalog 第九章 #127 記載由 PO 操作）",
-          "model": {
-            "state": "unknown",
-            "reason": "未留存模型紀錄"
-          },
-          "parameters": {
-            "state": "unknown",
-            "reason": "未留存生成參數"
-          },
-          "basis": [
-            {
-              "type": "po-decision",
-              "task": "SHINUAN-ART-REGISTRY-398",
-              "decision": "D2"
-            }
-          ]
+          "state": "unknown",
+          "reason": "查無記載：已查提示詞目錄第九章 P-07、Issue #230／#231、Issue #127 主文與留言、docs/art-references 的 README、裁定 D2，都沒有寫明這張圖的生成工具"
         },
         "references": {
           "state": "unknown",
@@ -153,20 +138,25 @@
         },
         "generator": {
           "service": "other",
-          "serviceDetail": "Gemini 網頁版（Catalog 第九章 #127 記載由 PO 操作）",
+          "serviceDetail": "Gemini 網頁版（PO），依 Issue #127 主文「製作工具」",
           "model": {
             "state": "unknown",
-            "reason": "未留存模型紀錄"
+            "reason": "紀錄未載明模型版本"
           },
           "parameters": {
             "state": "unknown",
-            "reason": "未留存生成參數"
+            "reason": "紀錄未載明生成參數"
           },
           "basis": [
             {
-              "type": "po-decision",
-              "task": "SHINUAN-ART-REGISTRY-398",
-              "decision": "D2"
+              "type": "content-hash",
+              "sha256": "540063765cd5596384c745f942fa7d2aa48f218a62aa632c159b26082d5e2c08",
+              "label": "GitHub Issue #127 主文（LF 正規化雜湊；「製作工具：Gemini 網頁版生圖（由 PO 操作）」）"
+            },
+            {
+              "type": "issue-comment",
+              "issue": 127,
+              "commentId": 7405477384
             }
           ]
         },
@@ -259,20 +249,25 @@
         },
         "generator": {
           "service": "other",
-          "serviceDetail": "Gemini 網頁版（Catalog 第九章 #127 記載由 PO 操作）",
+          "serviceDetail": "Gemini 網頁版（PO），依 Issue #127 主文「製作工具」",
           "model": {
             "state": "unknown",
-            "reason": "未留存模型紀錄"
+            "reason": "紀錄未載明模型版本"
           },
           "parameters": {
             "state": "unknown",
-            "reason": "未留存生成參數"
+            "reason": "紀錄未載明生成參數"
           },
           "basis": [
             {
-              "type": "po-decision",
-              "task": "SHINUAN-ART-REGISTRY-398",
-              "decision": "D2"
+              "type": "content-hash",
+              "sha256": "540063765cd5596384c745f942fa7d2aa48f218a62aa632c159b26082d5e2c08",
+              "label": "GitHub Issue #127 主文（LF 正規化雜湊；「製作工具：Gemini 網頁版生圖（由 PO 操作）」）"
+            },
+            {
+              "type": "issue-comment",
+              "issue": 127,
+              "commentId": 7405477384
             }
           ]
         },
@@ -365,20 +360,25 @@
         },
         "generator": {
           "service": "other",
-          "serviceDetail": "Gemini 網頁版（Catalog 第九章 #127 記載由 PO 操作）",
+          "serviceDetail": "Gemini 網頁版（PO），依 Issue #127 主文「製作工具」",
           "model": {
             "state": "unknown",
-            "reason": "未留存模型紀錄"
+            "reason": "紀錄未載明模型版本"
           },
           "parameters": {
             "state": "unknown",
-            "reason": "未留存生成參數"
+            "reason": "紀錄未載明生成參數"
           },
           "basis": [
             {
-              "type": "po-decision",
-              "task": "SHINUAN-ART-REGISTRY-398",
-              "decision": "D2"
+              "type": "content-hash",
+              "sha256": "540063765cd5596384c745f942fa7d2aa48f218a62aa632c159b26082d5e2c08",
+              "label": "GitHub Issue #127 主文（LF 正規化雜湊；「製作工具：Gemini 網頁版生圖（由 PO 操作）」）"
+            },
+            {
+              "type": "issue-comment",
+              "issue": 127,
+              "commentId": 7405477384
             }
           ]
         },
@@ -467,7 +467,7 @@
         },
         "generator": {
           "state": "na",
-          "reason": "非 AI 生圖：程式渲染截圖（D2 對帳）"
+          "reason": "非 AI 生圖：程式合成預覽圖，由 art:preview 產出（SHINUAN-B1-01 階段 1 交付摘要；雜湊與該任務 previews 內同名檔相同）"
         },
         "references": {
           "state": "unknown",
@@ -554,7 +554,7 @@
         },
         "generator": {
           "state": "na",
-          "reason": "非 AI 生圖：程式渲染截圖（D2 對帳）"
+          "reason": "非 AI 生圖：程式渲染截圖，由 rive:screenshot 產出（SHINUAN-B2-01b R1 交付摘要；雜湊與該任務 previews 內同名檔相同）"
         },
         "references": {
           "state": "unknown",

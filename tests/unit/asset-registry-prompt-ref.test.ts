@@ -26,6 +26,9 @@ const OUTPUT_ALIAS: Record<string, string> = {
 function outputName(assetId: string): string {
   const name = assetId.slice(assetId.indexOf(':') + 1);
   if (OUTPUT_ALIAS[name]) return OUTPUT_ALIAS[name];
+  // 第二章（#260 重繪）三個姿勢的檔名把部位寫在姿勢後面。
+  const pose = /^body_torso__pose_(sleep_curl|jump_leap|belly_roll)__(.+)$/.exec(name);
+  if (pose) return `pose_${pose[1]}_body__${pose[2]}`;
   const icon = /^ico_(\d\d[ab]?)_/.exec(name);
   if (icon) return `(ICO-${icon[1]})`;
   return name.replace(/^(arm|leg|ear)_[LR]__/, '$1_pair__');
@@ -123,6 +126,9 @@ describe('清冊 prompt 引用（#398 R3）', () => {
     expect(promptRefProblem('exotic_flat_face:head__flat_face__fur_base', 'sec-331｜1-2-A｜')).toMatch(/列為產出/);
     // 有列出但沒有 prompt。
     expect(promptRefProblem('scene:ico_06_cat_paw', 'sec-230｜P-05｜')).toMatch(/沒有 prompt/);
+    // 同一章的別個姿勢或別個圖層。
+    expect(promptRefProblem('poses:body_torso__pose_sleep_curl__fur_base', 'sec-260｜8R-1-B｜')).toMatch(/列為產出/);
+    expect(promptRefProblem('poses:body_torso__pose_sleep_curl__mask_starry_rare', 'sec-260｜9R-2-5｜')).toMatch(/列為產出/);
     // 整章引用。
     expect(promptRefProblem('exotic_flat_face:ANCHOR_01_master_grayscale_cat', 'sec-165')).toMatch(/整章/);
     expect(() => resolveBlock('sec-87｜不存在的項次')).toThrow(/唯一小節/);

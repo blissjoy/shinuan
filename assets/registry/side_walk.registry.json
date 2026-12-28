@@ -4761,20 +4761,20 @@
         },
         "generator": {
           "service": "other",
-          "serviceDetail": "Antigravity image-generator（D2 對帳）",
+          "serviceDetail": "Gemini Antigravity（PO），依批次清單 source 欄",
           "model": {
             "state": "unknown",
-            "reason": "未留存模型紀錄"
+            "reason": "紀錄未載明模型版本"
           },
           "parameters": {
             "state": "unknown",
-            "reason": "未留存生成參數"
+            "reason": "紀錄未載明生成參數"
           },
           "basis": [
             {
-              "type": "po-decision",
-              "task": "SHINUAN-ART-REGISTRY-398",
-              "decision": "D2"
+              "type": "content-hash",
+              "sha256": "b46a85713acf261c8a86d99e5bac3ae54448e1ab22438e3f887e8162a8c9249e",
+              "label": "Dropbox 批次 batch-292-stage3-variants 的 asset-inventory.json（LF 正規化雜湊；source 欄）"
             }
           ]
         },
@@ -4892,20 +4892,20 @@
         },
         "generator": {
           "service": "other",
-          "serviceDetail": "Antigravity image-generator（D2 對帳）",
+          "serviceDetail": "Gemini Antigravity（PO），依批次清單 source 欄",
           "model": {
             "state": "unknown",
-            "reason": "未留存模型紀錄"
+            "reason": "紀錄未載明模型版本"
           },
           "parameters": {
             "state": "unknown",
-            "reason": "未留存生成參數"
+            "reason": "紀錄未載明生成參數"
           },
           "basis": [
             {
-              "type": "po-decision",
-              "task": "SHINUAN-ART-REGISTRY-398",
-              "decision": "D2"
+              "type": "content-hash",
+              "sha256": "b46a85713acf261c8a86d99e5bac3ae54448e1ab22438e3f887e8162a8c9249e",
+              "label": "Dropbox 批次 batch-292-stage3-variants 的 asset-inventory.json（LF 正規化雜湊；source 欄）"
             }
           ]
         },

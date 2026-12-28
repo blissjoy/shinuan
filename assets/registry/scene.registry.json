@@ -532,23 +532,8 @@
           }
         },
         "generator": {
-          "service": "other",
-          "serviceDetail": "Antigravity image-generator（D2 對帳）",
-          "model": {
-            "state": "unknown",
-            "reason": "未留存模型紀錄"
-          },
-          "parameters": {
-            "state": "unknown",
-            "reason": "未留存生成參數"
-          },
-          "basis": [
-            {
-              "type": "po-decision",
-              "task": "SHINUAN-ART-REGISTRY-398",
-              "decision": "D2"
-            }
-          ]
+          "state": "unknown",
+          "reason": "查無生成紀錄：已查 Issue #347 主文與留言、批次 batch-room-props-01 的 asset-inventory.json（沒有來源欄）、裁定 D2、原圖內嵌資料（沒有 C2PA）；SHINUAN-ART-ROOM-02 派工包只寫預計使用的工具，不是生成紀錄"
         },
         "references": {
           "state": "unknown",
@@ -652,23 +637,8 @@
           }
         },
         "generator": {
-          "service": "other",
-          "serviceDetail": "Antigravity image-generator（D2 對帳）",
-          "model": {
-            "state": "unknown",
-            "reason": "未留存模型紀錄"
-          },
-          "parameters": {
-            "state": "unknown",
-            "reason": "未留存生成參數"
-          },
-          "basis": [
-            {
-              "type": "po-decision",
-              "task": "SHINUAN-ART-REGISTRY-398",
-              "decision": "D2"
-            }
-          ]
+          "state": "unknown",
+          "reason": "查無生成紀錄：已查 Issue #347 主文與留言、批次 batch-room-props-01 的 asset-inventory.json（沒有來源欄）、裁定 D2、原圖內嵌資料（沒有 C2PA）；SHINUAN-ART-ROOM-02 派工包只寫預計使用的工具，不是生成紀錄"
         },
         "references": {
           "state": "unknown",
@@ -772,23 +742,8 @@
           }
         },
         "generator": {
-          "service": "other",
-          "serviceDetail": "Antigravity image-generator（D2 對帳）",
-          "model": {
-            "state": "unknown",
-            "reason": "未留存模型紀錄"
-          },
-          "parameters": {
-            "state": "unknown",
-            "reason": "未留存生成參數"
-          },
-          "basis": [
-            {
-              "type": "po-decision",
-              "task": "SHINUAN-ART-REGISTRY-398",
-              "decision": "D2"
-            }
-          ]
+          "state": "unknown",
+          "reason": "查無生成紀錄：已查 Issue #347 主文與留言、批次 batch-room-props-01 的 asset-inventory.json（沒有來源欄）、裁定 D2、原圖內嵌資料（沒有 C2PA）；SHINUAN-ART-ROOM-02 派工包只寫預計使用的工具，不是生成紀錄"
         },
         "references": {
           "state": "unknown",
@@ -1282,23 +1237,8 @@
           }
         },
         "generator": {
-          "service": "other",
-          "serviceDetail": "Antigravity image-generator（D2 對帳）",
-          "model": {
-            "state": "unknown",
-            "reason": "未留存模型紀錄"
-          },
-          "parameters": {
-            "state": "unknown",
-            "reason": "未留存生成參數"
-          },
-          "basis": [
-            {
-              "type": "po-decision",
-              "task": "SHINUAN-ART-REGISTRY-398",
-              "decision": "D2"
-            }
-          ]
+          "state": "unknown",
+          "reason": "查無生成紀錄：已查 Issue #347 主文與留言、批次 batch-room-props-01 的 asset-inventory.json（沒有來源欄）、裁定 D2、原圖內嵌資料（沒有 C2PA）；SHINUAN-ART-ROOM-02 派工包只寫預計使用的工具，不是生成紀錄"
         },
         "references": {
           "state": "unknown",
@@ -1402,23 +1342,8 @@
           }
         },
         "generator": {
-          "service": "other",
-          "serviceDetail": "Antigravity image-generator（D2 對帳）",
-          "model": {
-            "state": "unknown",
-            "reason": "未留存模型紀錄"
-          },
-          "parameters": {
-            "state": "unknown",
-            "reason": "未留存生成參數"
-          },
-          "basis": [
-            {
-              "type": "po-decision",
-              "task": "SHINUAN-ART-REGISTRY-398",
-              "decision": "D2"
-            }
-          ]
+          "state": "unknown",
+          "reason": "查無生成紀錄：已查 Issue #347 主文與留言、批次 batch-room-props-01 的 asset-inventory.json（沒有來源欄）、裁定 D2、原圖內嵌資料（沒有 C2PA）；SHINUAN-ART-ROOM-02 派工包只寫預計使用的工具，不是生成紀錄"
         },
         "references": {
           "state": "unknown",
@@ -1522,23 +1447,8 @@
           }
         },
         "generator": {
-          "service": "other",
-          "serviceDetail": "Antigravity image-generator（D2 對帳）",
-          "model": {
-            "state": "unknown",
-            "reason": "未留存模型紀錄"
-          },
-          "parameters": {
-            "state": "unknown",
-            "reason": "未留存生成參數"
-          },
-          "basis": [
-            {
-              "type": "po-decision",
-              "task": "SHINUAN-ART-REGISTRY-398",
-              "decision": "D2"
-            }
-          ]
+          "state": "unknown",
+          "reason": "查無生成紀錄：已查 Issue #347 主文與留言、批次 batch-room-props-01 的 asset-inventory.json（沒有來源欄）、裁定 D2、原圖內嵌資料（沒有 C2PA）；SHINUAN-ART-ROOM-02 派工包只寫預計使用的工具，不是生成紀錄"
         },
         "references": {
           "state": "unknown",
@@ -1642,23 +1552,8 @@
           }
         },
         "generator": {
-          "service": "other",
-          "serviceDetail": "Antigravity image-generator（D2 對帳）",
-          "model": {
-            "state": "unknown",
-            "reason": "未留存模型紀錄"
-          },
-          "parameters": {
-            "state": "unknown",
-            "reason": "未留存生成參數"
-          },
-          "basis": [
-            {
-              "type": "po-decision",
-              "task": "SHINUAN-ART-REGISTRY-398",
-              "decision": "D2"
-            }
-          ]
+          "state": "unknown",
+          "reason": "查無生成紀錄：已查 Issue #347 主文與留言、批次 batch-room-props-01 的 asset-inventory.json（沒有來源欄）、裁定 D2、原圖內嵌資料（沒有 C2PA）；SHINUAN-ART-ROOM-02 派工包只寫預計使用的工具，不是生成紀錄"
         },
         "references": {
           "state": "unknown",
@@ -8136,20 +8031,25 @@
         },
         "generator": {
           "service": "other",
-          "serviceDetail": "Gemini 網頁版，由 PO 生成（D2 對帳）",
+          "serviceDetail": "Gemini 網頁版（PO），依批次清單 source 欄與任務裁定",
           "model": {
             "state": "unknown",
-            "reason": "未留存模型紀錄"
+            "reason": "紀錄未載明模型版本"
           },
           "parameters": {
             "state": "unknown",
-            "reason": "未留存生成參數"
+            "reason": "紀錄未載明生成參數"
           },
           "basis": [
             {
+              "type": "content-hash",
+              "sha256": "4e3b29ac51e68cd77cc85a8f2bddb70a100bbcd9a1f88260d401695b7a69a410",
+              "label": "Dropbox 批次 batch-333-room-parts 的 asset-inventory.json（LF 正規化雜湊；source 欄）"
+            },
+            {
               "type": "po-decision",
-              "task": "SHINUAN-ART-REGISTRY-398",
-              "decision": "D2"
+              "task": "SHINUAN-ART-ROOM-01",
+              "decision": "D1"
             }
           ]
         },
@@ -9132,20 +9032,25 @@
         },
         "generator": {
           "service": "other",
-          "serviceDetail": "Gemini 網頁版，由 PO 生成（D2 對帳）",
+          "serviceDetail": "Gemini 網頁版（PO），依批次清單 source 欄與任務裁定",
           "model": {
             "state": "unknown",
-            "reason": "未留存模型紀錄"
+            "reason": "紀錄未載明模型版本"
           },
           "parameters": {
             "state": "unknown",
-            "reason": "未留存生成參數"
+            "reason": "紀錄未載明生成參數"
           },
           "basis": [
             {
+              "type": "content-hash",
+              "sha256": "4e3b29ac51e68cd77cc85a8f2bddb70a100bbcd9a1f88260d401695b7a69a410",
+              "label": "Dropbox 批次 batch-333-room-parts 的 asset-inventory.json（LF 正規化雜湊；source 欄）"
+            },
+            {
               "type": "po-decision",
-              "task": "SHINUAN-ART-REGISTRY-398",
-              "decision": "D2"
+              "task": "SHINUAN-ART-ROOM-01",
+              "decision": "D1"
             }
           ]
         },

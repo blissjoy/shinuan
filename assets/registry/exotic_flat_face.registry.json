@@ -6660,7 +6660,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "unknown",
-          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第十章（Issue #87）只在第 7 組把來源圖 leg_pair__standard__fur_base 列為上傳底圖，沒有以它為產出的 prompt"
+          "reason": "提示詞目錄第十章（Issue #87）第 7 組只把舊的 leg_pair__standard__fur_base 列為上傳底圖，沒有以它為產出的 prompt；現行原圖是 Issue #107 換上的新圖（SHINUAN-B1-01c 裁定 D6），該任務也沒有留下新圖的 prompt"
         },
         "generator": {
           "service": "gemini-web",
@@ -6855,12 +6855,8 @@
         "rawSha256": "6498c0143edae4894c110242359960111c698a56d4332d2d8b2cac0a3ce745c8",
         "rawStage": "generated-raw",
         "prompt": {
-          "fidelity": "name-matched-record",
-          "ref": {
-            "type": "repo-file",
-            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
-            "anchor": "sec-87｜7. leg_pair__standard__linework.jpg"
-          }
+          "state": "unknown",
+          "reason": "提示詞目錄第十章（Issue #87）第 7 組對應的是已換掉的舊原圖；現行原圖是 Issue #107 換上的新圖（SHINUAN-B1-01c 裁定 D6），已查 #107 主文與該任務的裁定、派工包、交付摘要，沒有留下新圖的 prompt"
         },
         "generator": {
           "service": "gemini-web",
@@ -7056,7 +7052,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "unknown",
-          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第十章（Issue #87）只在第 7 組把來源圖 leg_pair__standard__fur_base 列為上傳底圖，沒有以它為產出的 prompt"
+          "reason": "提示詞目錄第十章（Issue #87）第 7 組只把舊的 leg_pair__standard__fur_base 列為上傳底圖，沒有以它為產出的 prompt；現行原圖是 Issue #107 換上的新圖（SHINUAN-B1-01c 裁定 D6），該任務也沒有留下新圖的 prompt"
         },
         "generator": {
           "service": "gemini-web",
@@ -7251,12 +7247,8 @@
         "rawSha256": "6498c0143edae4894c110242359960111c698a56d4332d2d8b2cac0a3ce745c8",
         "rawStage": "generated-raw",
         "prompt": {
-          "fidelity": "name-matched-record",
-          "ref": {
-            "type": "repo-file",
-            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
-            "anchor": "sec-87｜7. leg_pair__standard__linework.jpg"
-          }
+          "state": "unknown",
+          "reason": "提示詞目錄第十章（Issue #87）第 7 組對應的是已換掉的舊原圖；現行原圖是 Issue #107 換上的新圖（SHINUAN-B1-01c 裁定 D6），已查 #107 主文與該任務的裁定、派工包、交付摘要，沒有留下新圖的 prompt"
         },
         "generator": {
           "service": "gemini-web",
