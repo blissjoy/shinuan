@@ -74,7 +74,7 @@ export function findPromptAnchor(text, name) {
  * @param {any} cfg.fs
  * @param {string[]} cfg.findings
  */
-export async function applyS4b({ byCollection, s4b, s4Files, runtimeItems, riveManifest, linkage, archive, dropboxRoot, approvedPrefix, repoRoot, fs, findings }) {
+export async function applyS4b({ byCollection, s4b, s4Files, runtimeItems, riveManifest, linkage, archive, dropboxRoot, approvedPrefix, repoRoot, fs, findings, manualBound = new Set() }) {
   // 策展表缺理由鍵時記 FINDING，不得以 undefined 寫入登記冊。
   const R = new Proxy(s4b.reasons, {
     get(t, k) {
@@ -296,7 +296,8 @@ export async function applyS4b({ byCollection, s4b, s4Files, runtimeItems, riveM
   const rawCutoutM = () => ({ stage: 'raw-to-cutout', tool: unknown(R.rawCutoutTool), parameters: unknown(R.rawCutoutTool), linkage: unknown(R.rawCutoutTool) });
   const importStep = (/** @type {any} */ e, /** @type {string} */ anchor) => {
     if (e.source.rawSha256 !== e.output.sha256) {
-      findings.push(`S4b ${e.assetId}：rawSha256 與 output.sha256 不同，import-copy 無法以位元組相同認定`);
+      // D3①：以覆寫資料綁定「cutout 後另有後處理」者不列 finding，linkage 仍標 unknown
+      if (!manualBound.has(e.assetId)) findings.push(`S4b ${e.assetId}：rawSha256 與 output.sha256 不同，import-copy 無法以位元組相同認定`);
       return { stage: 'import-copy', tool: unknown(R.importTool), parameters: unknown(R.importTool), linkage: unknown('原圖與輸出位元組不同，複製入庫的對應無法認定') };
     }
     return {

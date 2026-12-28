@@ -73,9 +73,23 @@ export async function applyS2b({ byCollection, s2b, repoRoot, fs, gitShow, findi
   const d13Rows = [];
   const d = s2b.d13;
   const poses = byCollection[d.collection] ?? [];
-  if (poses.length !== d.expectedCount) findings.push(`S2b D13：${d.collection} 預期 ${d.expectedCount} 筆，實際 ${poses.length} 筆`);
+  // D3②：原版姿勢綁 d.commit；之後新增者改綁各自入庫 commit（不追認 PO 核准）
+  const intakeOf = (/** @type {any} */ e) => (d.intake ?? []).find((/** @type {any} */ g) => new RegExp(g.match).test(e.output.file.split('/').pop()));
+  const originals = poses.filter((e) => !intakeOf(e));
+  if (originals.length !== d.expectedCount) findings.push(`S2b D13：${d.collection} 預期原版 ${d.expectedCount} 筆，實際 ${originals.length} 筆`);
   if (!gitShow) throw new Error('D13 需要 git 查詢能力（gitShow）');
-  for (const e of poses) {
+  for (const g of d.intake ?? []) {
+    const added = poses.filter((e) => intakeOf(e) === g);
+    if (added.length !== g.expectedCount) findings.push(`S2b D13：入庫 ${g.commit.slice(0, 8)} 預期 ${g.expectedCount} 筆，實際 ${added.length} 筆`);
+    for (const e of added) {
+      const blob = await gitShow(g.commit, e.output.file);
+      if (!blob || sha256Hex(blob) !== e.output.sha256) findings.push(`S2b D13：${e.output.file} 與入庫 commit ${g.commit} 內容不一致`);
+    }
+  }
+  // N-8：已換圖而沒有升版的原版須在 replaced 明列，且目前位元組等於換圖 commit 內容；未列名而不符者報錯
+  const replaced = new Set(d.replaced?.files ?? []);
+  const unusedReplaced = new Set(replaced);
+  for (const e of originals) {
     const blob = await gitShow(d.commit, e.output.file);
     if (!blob) {
       findings.push(`S2b D13：${e.output.file} 在 commit ${d.commit} 不存在`);
@@ -86,7 +100,18 @@ export async function applyS2b({ byCollection, s2b, repoRoot, fs, gitShow, findi
     d13Rows.push({ file: e.output.file, assetId: e.assetId, outputSha: e.output.sha256, commitSha, match });
     // D13 僅追認原版。即使換版後又還原相同位元組，也不能沿用舊核准。
     const original = e.version === 1 ? e.output : e.history[0];
-    if (original.sha256 !== commitSha) continue;
+    const listed = replaced.has(e.output.file);
+    unusedReplaced.delete(e.output.file);
+    if (original.sha256 !== commitSha) {
+      if (!listed) {
+        findings.push(`S2b D13：${e.output.file} 與 commit ${d.commit} 內容不一致，且未列於換圖清單`);
+        continue;
+      }
+      const next = await gitShow(d.replaced.commit, e.output.file);
+      if (!next || sha256Hex(next) !== e.output.sha256) findings.push(`S2b D13：${e.output.file} 與換圖 commit ${d.replaced.commit} 內容不一致`);
+      continue;
+    }
+    if (listed) findings.push(`S2b D13：${e.output.file} 列於換圖清單，但原版仍與 commit ${d.commit} 相同`);
     if (e.version === 1) e.status = 'approved';
     const po = Array.isArray(e.approvals.po) ? e.approvals.po : [];
     po.push({
@@ -104,6 +129,8 @@ export async function applyS2b({ byCollection, s2b, repoRoot, fs, gitShow, findi
     e.approvals.po = po;
   }
 
+  for (const file of unusedReplaced) findings.push(`S2b D13：換圖清單的 ${file} 不是原版姿勢`);
+
   // D8：待用
   const rs = s2b.reserved;
   let reservedCount = 0;
@@ -113,7 +140,7 @@ export async function applyS2b({ byCollection, s2b, repoRoot, fs, gitShow, findi
       const hit = rule.keyPrefixes === undefined && rule.keys === undefined
         ? true
         : (rule.keyPrefixes ?? []).some((/** @type {string} */ p) => key.startsWith(p)) || (rule.keys ?? []).includes(key);
-      if (!hit) continue;
+      if (!hit || (rule.excludeKeys ?? []).includes(key)) continue;
       if (e.status === 'reserved') {
         findings.push(`S2b D8：${e.assetId} 被多條規則命中`);
         continue;

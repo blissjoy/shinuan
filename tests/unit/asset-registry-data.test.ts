@@ -1,6 +1,7 @@
 // SHINUAN-ART-DEV3（#272）S1／S4b｜登錄資料測試（T8）：真實 assets/registry 檔案的 schema、正規序列化、筆數與禁止項；
 // S4b 補段：不得殘留 S1 初始匯入占位、dependsOn 目標存在且不指向自身。
 // 開發自測，不等於獨立 QA 驗收。
+import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
 import { resolve, join } from 'node:path';
@@ -90,8 +91,8 @@ describe('assets/registry 資料（T8 S1 部分）', () => {
     expect(all.filter((a) => a.status === 'approved').every((a) => a.assetId.startsWith('poses:'))).toBe(true);
     const verified = all.filter((a) => a.license.status === 'verified');
     expect(verified.map((a) => a.assetId.split(':')[0])).toEqual(['fonts', 'fonts']);
-    expect(all.filter((a) => a.license.status === 'provisional')).toHaveLength(204 + 28 + 31 + 31 + 7 + 32 + 7 + 2 + 325 + 3); // #370 小貓門與小房子 3 張比照同一暫定授權；#371 無耳圓頭 2 張與 #292 side_rig 325 張比照同一暫定授權；#347 房間生活道具 7 張比照同一暫定授權；#331 side_walk 變體 32 張比照同一暫定授權；#335 房間背景與家具 7 張比照同一暫定授權； 階段 2 新增 31 張 mask 比照同一暫定授權；#316 side_walk stage1 31 張（poses +8、side_walk +23）比照同一暫定授權；#262 PR-B 新姿勢 28 張比照 ART-01 D9 暫定授權（D-262-08）
-    expect(all.filter((a) => a.assetId.startsWith('pattern_masks:')).every((a) => a.license.status === 'unknown')).toBe(true);
+    expect(all.filter((a) => a.license.status === 'provisional')).toHaveLength(204 + 28 + 31 + 31 + 7 + 32 + 7 + 2 + 325 + 3 + patternMaskCount + 6 + 6); // #398 D2（PO 2026-12-27）：花色遮罩、Rive 6、參考圖 6 由 unknown 補記為 provisional；#370 小貓門與小房子 3 張比照同一暫定授權；#371 無耳圓頭 2 張與 #292 side_rig 325 張比照同一暫定授權；#347 房間生活道具 7 張比照同一暫定授權；#331 side_walk 變體 32 張比照同一暫定授權；#335 房間背景與家具 7 張比照同一暫定授權； 階段 2 新增 31 張 mask 比照同一暫定授權；#316 side_walk stage1 31 張（poses +8、side_walk +23）比照同一暫定授權；#262 PR-B 新姿勢 28 張比照 ART-01 D9 暫定授權（D-262-08）
+    expect(all.filter((a) => a.assetId.startsWith('pattern_masks:')).every((a) => a.license.status === 'provisional')).toBe(true);
     // approved 的雜湊綁定必須等於目前 output.sha256（D13）
     for (const a of all.filter((x) => x.status === 'approved')) {
       expect(a.approvals.po.some((r: any) => r.decision === 'approved' && r.boundSha256 === a.output.sha256)).toBe(true);
@@ -160,5 +161,26 @@ describe('assets/registry 資料（T8 S1 部分）', () => {
       if (actual !== a.output.sha256) bad.push(a.assetId);
     }
     expect(bad).toEqual([]);
+  }, HEAVY_TIMEOUT);
+});
+
+describe('assets/registry 覆蓋（#398：新素材沒有清冊紀錄就失敗）', () => {
+  it('repo 內每個美術／字型／音效檔都有登錄冊條目', () => {
+    // 含尚未加入 Git 的新檔；被 .gitignore 排除的建置產物不列入。
+    const files = execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], {
+      cwd: ROOT,
+      encoding: 'utf8',
+      maxBuffer: 32 * 1024 * 1024,
+    })
+      .split('\0')
+      .filter((f) => /\.(png|jpe?g|webp|gif|svg|riv|ttf|otf|wav|mp3|ogg)$/i.test(f));
+    const registered = new Set(docs.flatMap((d) => d.doc.assets ?? []).map((a) => a.output.file));
+    const excluded = [
+      /^tests\/fixtures\//, // 測試用假圖
+      /^apps\/[^/]+\/android\/app\/src\/main\/res\/mipmap-[^/]+\/[^/]+\.png$/, // index.json exclusions（ART-01 D12）
+      /^docs\/art-references\/[^/]+\.jpg$/, // D4 R2-Q1：JPG 參考照不收
+    ];
+    expect(files.length).toBeGreaterThan(0);
+    expect(files.filter((f) => !excluded.some((re) => re.test(f)) && !registered.has(f))).toEqual([]);
   }, HEAVY_TIMEOUT);
 });

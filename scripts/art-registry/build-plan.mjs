@@ -5,6 +5,7 @@ import { basename, join, posix } from 'node:path';
 import { createCanonicalizer } from './canonical-json.mjs';
 import { sha256Hex } from './fs-safe.mjs';
 import { createRawResolver } from './dropbox-index.mjs';
+import { applyOverrides, loadManualCollections } from './overrides.mjs';
 import { applyS2b } from './s2b.mjs';
 import { loadArchive, parseCsv } from './antigravity.mjs';
 import { applyS3b } from './s3b.mjs';
@@ -119,7 +120,9 @@ function makeEntry({ assetId, status, classification, runtimeRef, file, sha256, 
  * @param {string | null} [cfg.asOf] --as-of（YYYY-MM-DD）；S4 新增證據副本的 copiedAt／secretScan.date／快照檔名日期（預審 R1 B2）
  * @returns {Promise<{ s2b: any, s3b: any, files: { path: string, rel: string, bytes: Buffer }[], findings: string[], counts: Record<string, number>, rawStats: Record<string, { total: number, matched: number }>, rawNotes: string[], rawUnreferenced: string[] }>}
  */
-export async function buildPlan({ fs, repoRoot, schema, curated, dropboxRoot = null, gitShow = null, antigravity = null, asOf = null }) {
+export async function buildPlan({ fs, repoRoot, schema, curated, dropboxRoot = null, gitShow = null, antigravity = null, asOf = null, overrides = null }) {
+  const manual = overrides?.entries ?? {};
+  const manualNames = new Set(overrides?.manualCollections ?? []);
   const canon = createCanonicalizer(schema);
   const resolver = dropboxRoot
     ? await createRawResolver({ fs, dropboxRoot, approvedPrefix: curated.index.rawPathPolicy.approvedPrefix, sources: curated.dropboxSources })
@@ -196,7 +199,11 @@ export async function buildPlan({ fs, repoRoot, schema, curated, dropboxRoot = n
       else if (resolver) {
         if (s.collection === 'exotic_flat_face') raw = resolver.exotic(assetId, it.source);
         else if (s.collection === 'shared_variants' || s.collection === 'scene') raw = await resolver.byPath(s.collection, assetId, it.source);
-        else raw = resolver.cutoutByOutput(/** @type {'poses'|'limb_masks'} */ (s.collection), assetId, it.sha256);
+        else if (typeof manual[assetId]?.fields['source.rawPath'] === 'string') {
+          // D3①：cutout 之後另有後處理者，以覆寫資料綁定（套用時驗證原圖雜湊）
+          const f = manual[assetId].fields;
+          raw = { rawPath: f['source.rawPath'], rawSha256: f['source.rawSha256'], rawStage: f['source.rawStage'] };
+        } else raw = resolver.cutoutByOutput(/** @type {'poses'|'limb_masks'} */ (s.collection), assetId, it.sha256);
       }
       await add(
         s.collection,
@@ -339,6 +346,7 @@ export async function buildPlan({ fs, repoRoot, schema, curated, dropboxRoot = n
     if (!curated.s4) throw new ExitError(EXIT_INPUT, 'curated 含 s4b 區塊時必須同時有 s4 區塊（證據 id 來源）');
     if (curated.s4b.pendingReason !== R_PENDING) throw new ExitError(EXIT_INPUT, 'curated s4b.pendingReason 與 S1 占位理由不一致');
     s4bResult = await applyS4b({
+      manualBound: new Set(Object.entries(manual).filter(([id, o]) => /^(poses|limb_masks):/.test(id) && o.fields['source.rawPath']).map(([id]) => id)),
       byCollection,
       s4b: curated.s4b,
       s4Files: curated.s4.files,
@@ -406,6 +414,15 @@ export async function buildPlan({ fs, repoRoot, schema, curated, dropboxRoot = n
     if (s4Result && !Array.isArray(e.approvals.qa)) e.approvals.qa = unknown('本次整合尚無獨立 QA 紀錄');
   }
 
+  await applyOverrides({
+    byCollection,
+    entries: manual,
+    findings,
+    readRaw: dropboxRoot
+      ? (rawPath) => fs.readFile(join(dropboxRoot, ...rawPath.slice(curated.index.rawPathPolicy.approvedPrefix.length).split('\\')))
+      : null,
+  });
+
   // S4b 最終掃描（S4 applyQa 之後）與 L1～L7 追溯計算
   /** @type {any} */
   let trace = null;
@@ -417,6 +434,8 @@ export async function buildPlan({ fs, repoRoot, schema, curated, dropboxRoot = n
     for (const list of Object.values(byCollection)) for (const e of list) realShaMap.set(e.assetId, await realSha(e.output.file));
     trace = { rows: computeTrace({ byCollection, realSha: realShaMap, runtimeSha: runtimeShaMap, upstreamCount: s4bResult.upstreamCount }), fields: fieldStats(byCollection), s4b: s4bResult, pending };
   }
+
+  Object.assign(byCollection, await loadManualCollections({ collections: idx.collections.filter((c) => manualNames.has(c.collection)), readRepoJson: (rel) => readJson(fs, repoRoot, rel), realSha, checkCoverage, findings }));
 
   // 組成各份文件
   /** @type {{ rel: string, doc: any }[]} */

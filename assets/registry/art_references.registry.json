@@ -38,12 +38,16 @@
           "reason": "參考圖的來源與生成紀錄 UNKNOWN；位元組與任務暫存副本相同只是事後比對（WP-A-report 第 128 行）"
         },
         "prompt": {
-          "state": "unknown",
-          "reason": "參考圖的來源與生成紀錄 UNKNOWN；位元組與任務暫存副本相同只是事後比對（WP-A-report 第 128 行）"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "repo-file",
+            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
+            "anchor": "sec-230｜P-07｜01_adoption_select_parents_v2.png"
+          }
         },
         "generator": {
           "state": "unknown",
-          "reason": "參考圖的來源與生成紀錄 UNKNOWN；位元組與任務暫存副本相同只是事後比對（WP-A-report 第 128 行）"
+          "reason": "查無記載：已查提示詞目錄第九章 P-07、Issue #230／#231、Issue #127 主文與留言、docs/art-references 的 README、裁定 D2，都沒有寫明這張圖的生成工具"
         },
         "references": {
           "state": "unknown",
@@ -63,11 +67,21 @@
         "reason": "參考圖的來源與生成紀錄 UNKNOWN；位元組與任務暫存副本相同只是事後比對（WP-A-report 第 128 行）"
       },
       "license": {
-        "status": "unknown",
-        "evidence": {
-          "state": "unknown",
-          "reason": "參考圖來源不明，無法判定授權"
-        }
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 2026-12-27 裁定：內部參考圖，不隨包上架",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-27",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
       },
       "approvals": {
         "qa": {
@@ -115,12 +129,36 @@
           "reason": "參考圖的來源與生成紀錄 UNKNOWN；位元組與任務暫存副本相同只是事後比對（WP-A-report 第 128 行）"
         },
         "prompt": {
-          "state": "unknown",
-          "reason": "參考圖的來源與生成紀錄 UNKNOWN；位元組與任務暫存副本相同只是事後比對（WP-A-report 第 128 行）"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "repo-file",
+            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
+            "anchor": "sec-127-54"
+          }
         },
         "generator": {
-          "state": "unknown",
-          "reason": "參考圖的來源與生成紀錄 UNKNOWN；位元組與任務暫存副本相同只是事後比對（WP-A-report 第 128 行）"
+          "service": "other",
+          "serviceDetail": "Gemini 網頁版（PO），依 Issue #127 主文「製作工具」",
+          "model": {
+            "state": "unknown",
+            "reason": "紀錄未載明模型版本"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "紀錄未載明生成參數"
+          },
+          "basis": [
+            {
+              "type": "content-hash",
+              "sha256": "540063765cd5596384c745f942fa7d2aa48f218a62aa632c159b26082d5e2c08",
+              "label": "GitHub Issue #127 主文（LF 正規化雜湊；「製作工具：Gemini 網頁版生圖（由 PO 操作）」）"
+            },
+            {
+              "type": "issue-comment",
+              "issue": 127,
+              "commentId": 7405477384
+            }
+          ]
         },
         "references": {
           "state": "unknown",
@@ -140,11 +178,21 @@
         "reason": "參考圖的來源與生成紀錄 UNKNOWN；位元組與任務暫存副本相同只是事後比對（WP-A-report 第 128 行）"
       },
       "license": {
-        "status": "unknown",
-        "evidence": {
-          "state": "unknown",
-          "reason": "參考圖來源不明，無法判定授權"
-        }
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 2026-12-27 裁定：內部參考圖，不隨包上架",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-27",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
       },
       "approvals": {
         "qa": {
@@ -192,12 +240,36 @@
           "reason": "參考圖的來源與生成紀錄 UNKNOWN；位元組與任務暫存副本相同只是事後比對（WP-A-report 第 128 行）"
         },
         "prompt": {
-          "state": "unknown",
-          "reason": "參考圖的來源與生成紀錄 UNKNOWN；位元組與任務暫存副本相同只是事後比對（WP-A-report 第 128 行）"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "repo-file",
+            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
+            "anchor": "sec-127-53"
+          }
         },
         "generator": {
-          "state": "unknown",
-          "reason": "參考圖的來源與生成紀錄 UNKNOWN；位元組與任務暫存副本相同只是事後比對（WP-A-report 第 128 行）"
+          "service": "other",
+          "serviceDetail": "Gemini 網頁版（PO），依 Issue #127 主文「製作工具」",
+          "model": {
+            "state": "unknown",
+            "reason": "紀錄未載明模型版本"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "紀錄未載明生成參數"
+          },
+          "basis": [
+            {
+              "type": "content-hash",
+              "sha256": "540063765cd5596384c745f942fa7d2aa48f218a62aa632c159b26082d5e2c08",
+              "label": "GitHub Issue #127 主文（LF 正規化雜湊；「製作工具：Gemini 網頁版生圖（由 PO 操作）」）"
+            },
+            {
+              "type": "issue-comment",
+              "issue": 127,
+              "commentId": 7405477384
+            }
+          ]
         },
         "references": {
           "state": "unknown",
@@ -217,11 +289,21 @@
         "reason": "參考圖的來源與生成紀錄 UNKNOWN；位元組與任務暫存副本相同只是事後比對（WP-A-report 第 128 行）"
       },
       "license": {
-        "status": "unknown",
-        "evidence": {
-          "state": "unknown",
-          "reason": "參考圖來源不明，無法判定授權"
-        }
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 2026-12-27 裁定：內部參考圖，不隨包上架",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-27",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
       },
       "approvals": {
         "qa": {
@@ -269,12 +351,36 @@
           "reason": "參考圖的來源與生成紀錄 UNKNOWN；位元組與任務暫存副本相同只是事後比對（WP-A-report 第 128 行）"
         },
         "prompt": {
-          "state": "unknown",
-          "reason": "參考圖的來源與生成紀錄 UNKNOWN；位元組與任務暫存副本相同只是事後比對（WP-A-report 第 128 行）"
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "repo-file",
+            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
+            "anchor": "sec-127｜4A. 04a_cat_home_pencil_v1.png"
+          }
         },
         "generator": {
-          "state": "unknown",
-          "reason": "參考圖的來源與生成紀錄 UNKNOWN；位元組與任務暫存副本相同只是事後比對（WP-A-report 第 128 行）"
+          "service": "other",
+          "serviceDetail": "Gemini 網頁版（PO），依 Issue #127 主文「製作工具」",
+          "model": {
+            "state": "unknown",
+            "reason": "紀錄未載明模型版本"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "紀錄未載明生成參數"
+          },
+          "basis": [
+            {
+              "type": "content-hash",
+              "sha256": "540063765cd5596384c745f942fa7d2aa48f218a62aa632c159b26082d5e2c08",
+              "label": "GitHub Issue #127 主文（LF 正規化雜湊；「製作工具：Gemini 網頁版生圖（由 PO 操作）」）"
+            },
+            {
+              "type": "issue-comment",
+              "issue": 127,
+              "commentId": 7405477384
+            }
+          ]
         },
         "references": {
           "state": "unknown",
@@ -294,11 +400,21 @@
         "reason": "參考圖的來源與生成紀錄 UNKNOWN；位元組與任務暫存副本相同只是事後比對（WP-A-report 第 128 行）"
       },
       "license": {
-        "status": "unknown",
-        "evidence": {
-          "state": "unknown",
-          "reason": "參考圖來源不明，無法判定授權"
-        }
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 2026-12-27 裁定：內部參考圖，不隨包上架",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-27",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
       },
       "approvals": {
         "qa": {
@@ -346,12 +462,12 @@
           "reason": "參考圖的來源與生成紀錄 UNKNOWN；位元組與任務暫存副本相同只是事後比對（WP-A-report 第 128 行）"
         },
         "prompt": {
-          "state": "unknown",
-          "reason": "參考圖的來源與生成紀錄 UNKNOWN；位元組與任務暫存副本相同只是事後比對（WP-A-report 第 128 行）"
+          "state": "na",
+          "reason": "非 AI 生圖：程式渲染截圖（D2 對帳）"
         },
         "generator": {
-          "state": "unknown",
-          "reason": "參考圖的來源與生成紀錄 UNKNOWN；位元組與任務暫存副本相同只是事後比對（WP-A-report 第 128 行）"
+          "state": "na",
+          "reason": "非 AI 生圖：程式合成預覽圖，由 art:preview 產出（SHINUAN-B1-01 階段 1 交付摘要；雜湊與該任務 previews 內同名檔相同）"
         },
         "references": {
           "state": "unknown",
@@ -371,11 +487,21 @@
         "reason": "參考圖的來源與生成紀錄 UNKNOWN；位元組與任務暫存副本相同只是事後比對（WP-A-report 第 128 行）"
       },
       "license": {
-        "status": "unknown",
-        "evidence": {
-          "state": "unknown",
-          "reason": "參考圖來源不明，無法判定授權"
-        }
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 2026-12-27 裁定：內部參考圖，不隨包上架",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-27",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
       },
       "approvals": {
         "qa": {
@@ -423,12 +549,12 @@
           "reason": "參考圖的來源與生成紀錄 UNKNOWN；位元組與任務暫存副本相同只是事後比對（WP-A-report 第 128 行）"
         },
         "prompt": {
-          "state": "unknown",
-          "reason": "參考圖的來源與生成紀錄 UNKNOWN；位元組與任務暫存副本相同只是事後比對（WP-A-report 第 128 行）"
+          "state": "na",
+          "reason": "非 AI 生圖：程式渲染截圖（D2 對帳）"
         },
         "generator": {
-          "state": "unknown",
-          "reason": "參考圖的來源與生成紀錄 UNKNOWN；位元組與任務暫存副本相同只是事後比對（WP-A-report 第 128 行）"
+          "state": "na",
+          "reason": "非 AI 生圖：程式渲染截圖，由 rive:screenshot 產出（SHINUAN-B2-01b R1 交付摘要；雜湊與該任務 previews 內同名檔相同）"
         },
         "references": {
           "state": "unknown",
@@ -448,11 +574,21 @@
         "reason": "參考圖的來源與生成紀錄 UNKNOWN；位元組與任務暫存副本相同只是事後比對（WP-A-report 第 128 行）"
       },
       "license": {
-        "status": "unknown",
-        "evidence": {
-          "state": "unknown",
-          "reason": "參考圖來源不明，無法判定授權"
-        }
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 2026-12-27 裁定：內部參考圖，不隨包上架",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-27",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
       },
       "approvals": {
         "qa": {

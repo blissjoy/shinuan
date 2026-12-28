@@ -1,5 +1,6 @@
 {
   "provenance": "index 區塊沿用 DEV-1 樣例 tests/fixtures/asset-registry/valid/index.json（PR #277，Gate A 放行 D18）；R2 整合新增 ART-02 pattern_masks runtime 清冊與 coverageGlobs，其餘原集合及既有覆蓋範圍保留。",
+  "overridesFile": "manual-overrides.json",
   "index": {
     "kind": "index",
     "registrySchemaVersion": 1,
@@ -48,6 +49,18 @@
         "coverageGlobs": [
           "assets/cats/pattern_masks/*.png"
         ]
+      },
+      {
+        "collection": "side_walk",
+        "registryFile": "assets/registry/side_walk.registry.json",
+        "runtimeManifest": "assets/cats/side_walk/manifest.json",
+        "coverageGlobs": ["assets/cats/side_walk/*.png"]
+      },
+      {
+        "collection": "side_rig",
+        "registryFile": "assets/registry/side_rig.registry.json",
+        "runtimeManifest": "assets/cats/side_rig/manifest.json",
+        "coverageGlobs": ["assets/cats/side_rig/*.png"]
       },
       {
         "collection": "scene",
@@ -563,6 +576,9 @@
           "keyPrefixes": [
             "icon_",
             "prop_"
+          ],
+          "excludeKeys": [
+            "prop_home_house"
           ]
         },
         {
@@ -578,7 +594,36 @@
     "d13": {
       "provenance": "ART-01 D13（PO 2026-12-17 追認 PR #253 合併 commit 的 poses 21 張）；位元組 SHA-256 由 git show 實查，不抄寫。",
       "collection": "poses",
+      "intake": [
+        { "commit": "9fa6b9757e528da66a073cd3a15be8fe97738acc", "match": "^body_torso__pose_(loaf|play|side_sleep|stretch)__", "expectedCount": 28 },
+        { "commit": "99bc01506c207a8aca24c2b973f0425f10610b04", "match": "^body_torso__pose_(side_crouch|turn_34|turn_profile)__fur_base", "expectedCount": 3 },
+        { "commit": "0993bbb69e3785aa7cd3292aa26d35305a26acf8", "match": "^body_torso__pose_(side_crouch|turn_34|turn_profile)__linework", "expectedCount": 3 },
+        { "commit": "1a28ff0b7f9432a1790dba56ed13f5f41b5297c8", "match": "^body_torso__pose_turn_15__(fur_base|linework)", "expectedCount": 2 },
+        { "commit": "0911f39954fc72c301c50f3a05fb07ef73679303", "match": "^body_torso__pose_(side_crouch|turn_15|turn_34|turn_profile)__mask_", "expectedCount": 20 }
+      ],
       "commit": "dde21fbe787f6174794488c6e813a74bf1ec73ad",
+      "replaced": {
+        "provenance": "#260 重繪換圖且登錄版本仍為 1 的 15 張（M-398-3）；不沿用 D13 核准，目前位元組須等於下列 commit 內容。",
+        "issue": 260,
+        "commit": "547ab60d0470670785fb812ee0827908bab8c407",
+        "files": [
+          "assets/cats/poses/body_torso__pose_belly_roll__fur_base.png",
+          "assets/cats/poses/body_torso__pose_belly_roll__linework.png",
+          "assets/cats/poses/body_torso__pose_belly_roll__mask_bicolor_tuxedo.png",
+          "assets/cats/poses/body_torso__pose_belly_roll__mask_starry_rare.png",
+          "assets/cats/poses/body_torso__pose_belly_roll__mask_tabby_mackerel.png",
+          "assets/cats/poses/body_torso__pose_jump_leap__fur_base.png",
+          "assets/cats/poses/body_torso__pose_jump_leap__linework.png",
+          "assets/cats/poses/body_torso__pose_jump_leap__mask_bicolor_tuxedo.png",
+          "assets/cats/poses/body_torso__pose_jump_leap__mask_starry_rare.png",
+          "assets/cats/poses/body_torso__pose_jump_leap__mask_tabby_mackerel.png",
+          "assets/cats/poses/body_torso__pose_sleep_curl__fur_base.png",
+          "assets/cats/poses/body_torso__pose_sleep_curl__linework.png",
+          "assets/cats/poses/body_torso__pose_sleep_curl__mask_bicolor_tuxedo.png",
+          "assets/cats/poses/body_torso__pose_sleep_curl__mask_starry_rare.png",
+          "assets/cats/poses/body_torso__pose_sleep_curl__mask_tabby_mackerel.png"
+        ]
+      },
       "prNumber": 253,
       "recordDate": "2026-12-16",
       "task": "SHINUAN-ART-01",

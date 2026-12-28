@@ -1240,6 +1240,23 @@
       "notes": "快照檔名帶日期；原檔日後增修時另存新快照，不覆寫舊副本"
     },
     {
+      "id": "po-decisions.shinuan-art-dev3.20261227",
+      "file": "assets/registry/evidence/tasks/SHINUAN-ART-DEV3/po-decisions.20261227.md",
+      "sha256": "e8e7c89de57dcd182e9dda8dc627804f9ea05f314dd127aa095252edb29a45c6",
+      "role": "po-decisions",
+      "task": "SHINUAN-ART-DEV3",
+      "sourceKind": "dropbox",
+      "sourcePath": "tasks\\SHINUAN-ART-DEV3\\po-decisions.md",
+      "copyMode": "verbatim",
+      "copiedAt": "2026-12-27",
+      "secretScan": {
+        "result": "no-findings",
+        "method": "DEV-3 art-registry 樣式表 v1（10 種機密樣式＋5 種內嵌圖片樣式）",
+        "date": "2026-12-27"
+      },
+      "notes": "快照檔名帶日期；原檔日後增修時另存新快照，不覆寫舊副本"
+    },
+    {
       "id": "po-decisions.shinuan-art-intake-01.20261218",
       "file": "assets/registry/evidence/tasks/SHINUAN-ART-INTAKE-01/po-decisions.20261218.md",
       "sha256": "50ba9165e2a00e55444e706cf14e54c6acf7ebbaa05b51f6e88cb889d67cf0f3",
