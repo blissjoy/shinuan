@@ -61,8 +61,8 @@ export interface MotionStepInput {
   readonly sideWalk?: boolean;
 }
 
-/** 側走階段：起身、轉側面、落地、站穩、移動、轉回正面。 */
-export type SideStage = 'rise' | 'turn' | 'crouch' | 'settle' | 'stride' | 'return';
+/** 側走階段：轉側面、站穩、移動、轉回正面。 */
+export type SideStage = 'turn' | 'settle' | 'stride' | 'return';
 
 export interface SideFrame {
   readonly stage: SideStage;

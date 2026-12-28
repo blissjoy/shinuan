@@ -52,8 +52,8 @@ data class MotionStepInput(
   val sideWalk: Boolean = false,
 )
 
-/** 側走階段：起身、轉側面、落地、站穩、移動、轉回正面。 */
-enum class SideStage { RISE, TURN, CROUCH, SETTLE, STRIDE, RETURN }
+/** 側走階段：轉側面、站穩、移動、轉回正面。 */
+enum class SideStage { TURN, SETTLE, STRIDE, RETURN }
 
 /** elapsedMs 為本階段已過時間；speedCatsPerSec 為目前實際速度，恆 >= 0。 */
 data class SideFrame(val stage: SideStage, val elapsedMs: Int, val speedCatsPerSec: Double)

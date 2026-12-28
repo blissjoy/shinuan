@@ -11,7 +11,7 @@ const FLUFFY = 'fluffy_plume';
 const OTHERS = ['kinked_kirin', 'long_straight', 'short_bobtail'];
 const NORMAL = { otherDy: 0, torsoDy: 0 };
 const SHORT = { otherDy: 95, torsoDy: 35 };
-const STILL: CatOffset = { x: 0, y: 0, lift: 0, side: null, airborne: false };
+const STILL: CatOffset = { x: 0, y: 0, side: null, airborne: false };
 const pose = (tail: string | undefined, coreAnimIndex: number, tailStateIndex: number, offsets = NORMAL): TouchBodyPose => ({ offsets, coreAnimIndex, tail, tailStateIndex });
 const onCat = (x: number, y: number, p: TouchBodyPose) => isOnCat(x / 1024, y / 1024, p);
 const region = (x: number, y: number, p: TouchBodyPose, offset = STILL) => {

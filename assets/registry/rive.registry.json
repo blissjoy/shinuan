@@ -398,7 +398,7 @@
     },
     {
       "assetId": "rive:shinuan_cat_core",
-      "version": 2,
+      "version": 3,
       "status": "processed",
       "classification": "formal",
       "runtimeRef": {
@@ -408,7 +408,7 @@
       },
       "output": {
         "file": "assets/rive/shinuan_cat_core.riv",
-        "sha256": "906e65d23694c4c83447d7f12cd2428991f48e7b7779f2c60e7d3f51c48db4d1"
+        "sha256": "c299a2ae4c1190ffcce622b3af906936a5180dbf46965c0ee60f38f4b335fa4f"
       },
       "source": {
         "origin": {
@@ -523,22 +523,35 @@
               "decision": "D12"
             }
           ]
+        },
+        {
+          "version": 2,
+          "sha256": "906e65d23694c4c83447d7f12cd2428991f48e7b7779f2c60e7d3f51c48db4d1",
+          "retiredAt": "2026-12-28",
+          "reason": "重建時輸出 SHA-256 與前版不同，保留前版雜湊供追溯。",
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV3",
+              "decision": "D12"
+            }
+          ]
         }
       ]
     },
     {
-      "assetId": "rive:shinuan_cat_core_906e65d23694",
+      "assetId": "rive:shinuan_cat_core_c299a2ae4c11",
       "version": 1,
       "status": "processed",
       "classification": "formal",
       "runtimeRef": {
         "manifest": "assets/rive/shinuan_cat_core.manifest.json",
         "keyField": "versionedFile",
-        "key": "shinuan_cat_core.906e65d23694.riv"
+        "key": "shinuan_cat_core.c299a2ae4c11.riv"
       },
       "output": {
-        "file": "assets/rive/shinuan_cat_core.906e65d23694.riv",
-        "sha256": "906e65d23694c4c83447d7f12cd2428991f48e7b7779f2c60e7d3f51c48db4d1"
+        "file": "assets/rive/shinuan_cat_core.c299a2ae4c11.riv",
+        "sha256": "c299a2ae4c1190ffcce622b3af906936a5180dbf46965c0ee60f38f4b335fa4f"
       },
       "source": {
         "origin": {
@@ -622,23 +635,10 @@
           "state": "unknown",
           "reason": "查無逐資產 QA／審查報告可回填（S4 已掃描 Dropbox 任務資料夾，該任務無獨立 QA 紀錄）"
         },
-        "po": [
-          {
-            "decision": "approved",
-            "approver": "PO",
-            "date": "2026-12-28",
-            "basis": [
-              {
-                "type": "po-decision",
-                "task": "SHINUAN-ART-08-265",
-                "decision": "D3"
-              }
-            ],
-            "boundSha256": "906e65d23694c4c83447d7f12cd2428991f48e7b7779f2c60e7d3f51c48db4d1",
-            "assetVersion": 1,
-            "note": "PO 裁定 D-265-03（清冊決策欄記為 D3）：垂尾修正依 preview-tail-final.png 採用；其餘動畫沿用前版"
-          }
-        ]
+        "po": {
+          "state": "unknown",
+          "reason": "Q13 B 未涵蓋：盤點沒有任務層級或逐資產的 PO 核准紀錄可回填"
+        }
       },
       "history": {
         "state": "na",

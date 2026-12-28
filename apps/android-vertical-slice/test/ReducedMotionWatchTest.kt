@@ -11,7 +11,7 @@ class ReducedMotionWatchTest {
   private companion object {
     const val FAST = 0.01f
     val HISS = Answer("turn_back_angry", 9, Pose(local = 5, eyelid = 3, mouth = 2))
-    val SIDE_LOCALS = setOf(2f, 6f, 7f, 8f, 9f, 10f)
+    val SIDE_LOCALS = setOf(6f, 8f, 9f, 10f)
     val DOCK = PerchPlatform("dock", PerchKind.DOCK, 0f, 1f, 0.92f)
     val SHELF = PerchPlatform("shelf", PerchKind.WIDGET, 0.1f, 0.9f, 0.6f)
   }
@@ -145,7 +145,6 @@ class ReducedMotionWatchTest {
       assertEquals(label, listOf(0f, 0f, 0f, 1f), listOf(r.core, r.local, r.rec.last["turnDir"], r.rec.last["sideWalkSpeed"]))
       assertEquals(label, x, r.e.centerX, 0f)
       assertEquals(label, y, r.e.footY, 0f)
-      assertEquals(label, 0f, r.e.liftPx, 0f)
 
       val mark = r.rec.log.size
       r.until("$label 之後以正面走路") { r.e.state == BehaviorState.WALK && r.core == 1f }

@@ -204,12 +204,6 @@ class DesktopBehaviorEngine internal constructor(
 
   private val sidePlayback = SideWalkPlayback()
 
-  /** 貓圖顯示邊長（px）。 */
-  private val imageSizePx: Double get() = catW.toDouble() / CAT_WIDTH_FRACTION
-
-  /** 轉身小跳的外加高度（px，向上為正）；[footY] 不含此值，視窗位置須以 `footY - liftPx` 計算。 */
-  val liftPx: Float get() = (sidePlayback.lift * imageSizePx).toFloat()
-
   /** 減少動態（系統動畫縮放 0）：只眨眼、不張望；轉身與歪頭立即到位。 */
   fun setReducedMotion(reduced: Boolean) {
     if (reducedMotion == reduced) return
@@ -292,13 +286,7 @@ class DesktopBehaviorEngine internal constructor(
       draggingBeforeStart = true
       return
     }
-    val lift = liftPx
     step(0, MotionIntent.Hold, PointerInput.DragStart)
-    if (lift > 0f) {
-      // 小跳途中被抓起：由畫面上的位置接手，不跳動
-      footY -= lift
-      motion = motion?.copy(footYNorm = (footY / screenH).toDouble())
-    }
     sidePlayback.reset()
   }
 
@@ -750,14 +738,13 @@ class DesktopBehaviorEngine internal constructor(
     centerX = (f.centerXNorm * screenW).toFloat()
     footY = (f.footYNorm * screenH).toFloat()
     currentPlatformId = f.platformId
-    showSide(f, wasSide = m.side != null, dtMs)
+    showSide(f, wasSide = m.side != null)
     return r.output
   }
 
-  /** 側走播放與外加高度；離開側面後仍要更新，讓高度放下。 */
-  private fun showSide(f: MotionFrame, wasSide: Boolean, dtMs: Int) {
-    val room = footY / imageSizePx - FOOT_FRACTION // 貓圖上方可用的空間，以邊長為 1
-    val view = sidePlayback.update(f.side, f.facing, dtMs.toDouble(), catW / imageSizePx, room)
+  /** 側走播放。 */
+  private fun showSide(f: MotionFrame, wasSide: Boolean) {
+    val view = sidePlayback.update(f.side, f.facing, CAT_WIDTH_FRACTION.toDouble())
     playback.setSide(view)
     if (view != null) reactionUntilMs = null // 進入側走時視線與歪頭已歸零
     if (view == null && wasSide && f.phase == MotionPhase.WALKING) playback.onFacingChanged(f.facing)

@@ -5,12 +5,8 @@ import { describe, expect, it } from 'vitest';
 import { createMotionState, stepMotion, type MotionIntent, type MotionState, type SideStage } from '../../motion-physics/src/index';
 import {
   LOCAL_MOTION_INDEX_MAP,
-  SIDE_HOP_CURVES,
-  SIDE_LIFT_MAX,
-  SIDE_LIFT_RELEASE_MS,
   SIDE_WALK_STAGES,
   SideWalkPlayback,
-  sideHopLift,
   sideWalkSpeedOf,
   type SideWalkInput,
   type SideWalkStage,
@@ -18,79 +14,46 @@ import {
 } from '../src/index';
 
 type Num = number | 'NaN' | 'Infinity' | '-Infinity';
-interface Step extends Omit<SideWalkInput, 'maxLift'> {
-  maxLift: number | null;
+interface Step extends SideWalkInput {
   view: SideWalkView | null;
-  lift: number;
 }
 const load = (name: string) => JSON.parse(readFileSync(join(__dirname, `../../../tests/fixtures/behavior-layer/l3/${name}.json`), 'utf8'));
 const fx = load('side-walk') as {
   tolerance: number;
-  liftMax: number;
-  releaseMs: number;
   speeds: { speedCatsPerSec: Num; widthRatio: Num; value: number }[];
   cases: { name: string; steps: Step[] }[];
 };
-const hop = load('side-hop') as { maxHeight: number; curves: Record<'6' | '10', [number, number][]> };
 
 /** 型別檢查：L2 階段名稱與播放端不同時，這兩行無法編譯。 */
 const fromL2 = (s: SideStage): SideWalkStage => s;
 const toL2 = (s: SideWalkStage): SideStage => s;
 
 describe('與共用 fixture 相同', () => {
-  it('曲線、最高值與放下時間', () => {
-    expect({ 6: SIDE_HOP_CURVES[6], 10: SIDE_HOP_CURVES[10] }).toEqual(hop.curves);
-    expect(hop.maxHeight).toBe(112);
-    expect(SIDE_LIFT_MAX).toBe(fx.liftMax);
-    expect(SIDE_LIFT_MAX * 1024).toBe(218);
-    expect(SIDE_LIFT_RELEASE_MS).toBe(fx.releaseMs);
-  });
-
   it.each(fx.speeds)('播放速度：$speedCatsPerSec 貓寬／秒、寬度比 $widthRatio', (s) => {
     expect(Math.abs(sideWalkSpeedOf(Number(s.speedCatsPerSec), Number(s.widthRatio)) - s.value)).toBeLessThanOrEqual(fx.tolerance);
   });
 
   it.each(fx.cases)('$name', (c) => {
     const playback = new SideWalkPlayback();
-    c.steps.forEach(({ view, lift, maxLift, ...input }, i) => {
-      const out = playback.update(maxLift === null ? input : { ...input, maxLift });
+    c.steps.forEach(({ view, ...input }, i) => {
+      const out = playback.update(input);
       const where = `第 ${i} 步`;
-      const near = (got: number, want: number) => expect(Math.abs(got - want), where).toBeLessThanOrEqual(fx.tolerance);
-      near(out.lift, lift);
-      near(playback.lift, lift);
-      if (view === null || out.view === null) return expect(out.view, where).toBe(view);
-      expect([out.view.localMotionIndex, out.view.turnDir], where).toEqual([view.localMotionIndex, view.turnDir]);
-      near(out.view.sideWalkSpeed, view.sideWalkSpeed);
-      near(out.view.lift, view.lift);
+      if (view === null || out === null) return expect(out, where).toBe(view);
+      expect([out.localMotionIndex, out.turnDir], where).toEqual([view.localMotionIndex, view.turnDir]);
+      expect(Math.abs(out.sideWalkSpeed - view.sideWalkSpeed), where).toBeLessThanOrEqual(fx.tolerance);
     });
   });
 });
 
-describe('外加高度', () => {
-  it('最高 218；灰塵出現的時段為 0；時間不合法時為 0', () => {
-    for (const motion of [6, 10] as const) {
-      const all = Array.from({ length: 4501 }, (_, i) => [i / 10, sideHopLift(motion, i / 10)] as const);
-      expect(Math.abs(Math.max(...all.map(([, h]) => h)) * 1024 - 218)).toBeLessThan(1);
-      const [from, to] = motion === 6 ? [100, 450] : [50, 333];
-      for (const [t, h] of all) if (t < from || t > to) expect(h, `${motion} ${t}`).toBe(0);
-      for (const t of [Number.NaN, -1, 451, Number.POSITIVE_INFINITY]) expect(sideHopLift(motion, t)).toBe(0);
-    }
-    expect([sideHopLift(7, 200), sideHopLift(6, 300, Number.NaN)]).toEqual([0, 0]);
-  });
-
-  it('空間不足時每一刻都是同一比例，不削平', () => {
-    for (let t = 110; t < 410; t += 10) expect(sideHopLift(6, t, 0.05) / sideHopLift(6, t)).toBeCloseTo(0.05 / SIDE_LIFT_MAX, 10);
-  });
-
-  it('reset 立即歸零並忘記上一階段', () => {
+describe('重置', () => {
+  it('reset 忘記上一階段', () => {
     const p = new SideWalkPlayback();
-    const at = (stage: SideWalkStage, elapsedMs: number) => p.update({ side: { stage, elapsedMs, speedCatsPerSec: 0 }, facing: 1, dtMs: 10, widthRatio: 0.8 });
-    expect(at('turn', 300).lift).toBeGreaterThan(0.2);
+    const at = (stage: SideWalkStage) => p.update({ side: { stage, elapsedMs: 0, speedCatsPerSec: 0 }, facing: 1, widthRatio: 0.8 });
+    at('turn');
     p.reset();
-    expect(p.lift).toBe(0);
-    expect(at('return', 0).view?.localMotionIndex).toBe(10);
+    expect(at('return')?.localMotionIndex).toBe(10);
     p.reset();
-    expect(p.update({ side: null, facing: 1, dtMs: 10, widthRatio: 0.8 })).toEqual({ view: null, lift: 0 });
+    expect(p.update({ side: null, facing: 1, widthRatio: 0.8 })).toBeNull();
   });
 });
 
@@ -100,7 +63,7 @@ describe('接上 L2', () => {
     platforms: [{ id: 'dock', kind: 'DOCK' as const, x1Norm: 0, x2Norm: 1, yNorm: 0.9, enabled: true }],
   };
   const PACES: [string, readonly number[]][] = [['1 ms', [1]], ['16 ms', [16]], ['33 ms', [33]], ['混合', [1, 16, 33, 7, 50]]];
-  const SIDE = [6, 7, 8, 9, 10];
+  const SIDE = [6, 8, 9, 10];
 
   function rig(x: number, pace: readonly number[]) {
     let state: MotionState = { ...createMotionState(x, 0.9), phase: 'grounded', platformId: 'dock', airStartFootYNorm: null, airSource: null };
@@ -112,8 +75,8 @@ describe('接上 L2', () => {
       const r = stepMotion(state, { world, dtMs, intent: { kind } as MotionIntent, rng: { next: () => 0 }, sideWalk: true });
       state = r.state;
       const { side, facing, centerXNorm } = r.output.frame;
-      const out = playback.update({ side: side ?? null, facing, dtMs, widthRatio: 0.8 });
-      return { ...out, dtMs, facing, moved: centerXNorm - before, stage: side?.stage, elapsedMs: side?.elapsedMs, edge: r.output.events.filter((e) => e.type === 'WalkReachedEdge').length };
+      const view = playback.update({ side: side ?? null, facing, widthRatio: 0.8 });
+      return { view, dtMs, facing, moved: centerXNorm - before, stage: side?.stage, elapsedMs: side?.elapsedMs, edge: r.output.events.filter((e) => e.type === 'WalkReachedEdge').length };
     };
     return { step };
   }
@@ -128,7 +91,7 @@ describe('接上 L2', () => {
     expect([...seen].sort()).toEqual(SIDE_WALK_STAGES.map(toL2).sort());
   });
 
-  it.each(PACES)('間隔 %s：起步 1,500 ms、折返 1,250 ms，只有走動時有位移', (_, pace) => {
+  it.each(PACES)('間隔 %s：起步 600 ms、折返 900 ms，只有走動時有位移', (_, pace) => {
     const r = rig(0.88, pace);
     let time = 0;
     const order: number[] = [];
@@ -146,63 +109,54 @@ describe('接上 L2', () => {
       edges += f.edge;
       if (f.edge) edgeAt = time;
       if (edgeAt >= 0 && index === 9) {
-        expect(time - f.elapsedMs! - edgeAt).toBeCloseTo(1250, 6);
+        expect(time - f.elapsedMs! - edgeAt).toBeCloseTo(900, 6);
         expect(f.view!.turnDir).toBe(-1);
         break;
       }
     }
-    expect(walkAt).toBeCloseTo(1500, 6);
-    expect(order).toEqual([2, 6, 7, 8, 9, 10, 6, 7, 9]);
+    expect(walkAt).toBeCloseTo(600, 6);
+    expect(order).toEqual([6, 8, 9, 10, 6, 9]);
     expect(edges).toBe(1);
   });
 
-  /** 各階段開始時間：進場，以及折返（以 return 起算）。 */
-  const STAGES = [['rise', 0], ['turn', 350], ['crouch', 800], ['settle', 1150], ['stride', 1500]] as const;
-  const every = PACES.flatMap(([name, pace]) => STAGES.map(([stage, at]) => [name, stage, at, pace] as const));
+  /** 各階段開始時間與長度：進場，以及折返（以 return 起算）。 */
+  const STAGES = [['turn', 0, 450], ['settle', 450, 150], ['stride', 600, 450]] as const;
+  const every = PACES.flatMap(([name, pace]) => STAGES.map(([stage, at, ms]) => [name, stage, at, ms, pace] as const));
 
-  it.each(every)('間隔 %s，%s 中立即中斷：不再前進，不留在側面，高度單調下降並在 150 ms 內歸零', (_, stage, at, pace) => {
-    for (const into of [40, 160, 300]) {
+  it.each(every)('間隔 %s，%s 中立即中斷：不再前進，不留在側面', (_, stage, at, ms, pace) => {
+    for (const into of [ms * 0.1, ms * 0.4, ms * 0.6]) {
       const r = rig(0.3, pace);
-      let time = 0;
       let last = r.step('walk');
-      for (time = last.dtMs; time < at + into; time += last.dtMs) last = r.step('walk');
-      if (into === 160) expect(last.stage).toBe(stage);
-      let lift = last.lift;
+      for (let time = last.dtMs; time < at + into; time += last.dtMs) last = r.step('walk');
+      if (into === ms * 0.4) expect(last.stage).toBe(stage);
       for (let t = 0; t < 200; ) {
         const f = r.step('hold');
         t += f.dtMs;
         expect([f.view, f.moved]).toEqual([null, 0]);
-        expect(f.lift).toBeLessThanOrEqual(lift);
-        if (t >= 150) expect(f.lift).toBe(0);
-        lift = f.lift;
       }
     }
   });
 
-  it.each(every)('間隔 %s，%s 中換動作：只有轉身完成後才播 10', (_, stage, at, pace) => {
+  it.each(every)('間隔 %s，%s 中換動作：只有轉身完成後才播 10', (_, stage, at, ms, pace) => {
     const r = rig(0.3, pace);
     let last = r.step('walk');
-    for (let time = last.dtMs; time < at + 160; time += last.dtMs) last = r.step('walk');
+    for (let time = last.dtMs; time < at + ms * 0.4; time += last.dtMs) last = r.step('walk');
     expect(last.stage).toBe(stage);
     const seen = new Set<number>();
     let end = last;
-    let peak = 0;
     for (let i = 0; i < 3000 && end.view; i++) {
       end = r.step('stop');
       if (end.view) seen.add(end.view.localMotionIndex);
       if (end.view?.localMotionIndex === 0) expect(end.view.turnDir).toBe(0);
-      if (end.stage === 'return') peak = Math.max(peak, end.lift);
     }
-    expect([end.view, end.lift]).toEqual([null, 0]);
-    const cancelled = stage === 'rise' || stage === 'turn';
-    expect(seen.has(10)).toBe(!cancelled);
+    expect(end.view).toBeNull();
+    expect(seen.has(10)).toBe(stage !== 'turn');
     if (stage === 'turn') expect([...seen]).toEqual([0]);
-    if (!cancelled) expect(peak * 1024).toBeGreaterThan(150);
     for (const i of seen) expect([0, ...SIDE]).toContain(i);
   });
 
   it('對照表的索引與契約 §3.2 相同', () => {
     const L = LOCAL_MOTION_INDEX_MAP;
-    expect([L.jump_prep, L.turn_to_side, L.side_crouch, L.side_stand, L.side_walk, L.turn_to_front]).toEqual([2, ...SIDE]);
+    expect([L.turn_to_side, L.side_stand, L.side_walk, L.turn_to_front]).toEqual(SIDE);
   });
 });

@@ -307,7 +307,7 @@ class CatOverlayService : Service() {
     val margin = (CAT_MARGIN_DP * resources.displayMetrics.density).toInt()
     touchController?.follow(
       e.catBounds()?.let { catArea(it, sizePx, margin) }, SystemClock.uptimeMillis(), e.state == BehaviorState.DRAGGING,
-      (e.centerX - sizePx / 2f).toInt(), catWindowTop(e.footY, e.liftPx, sizePx),
+      (e.centerX - sizePx / 2f).toInt(), catWindowTop(e.footY, sizePx),
     )
     applyCueIcon(e)
   }
@@ -393,7 +393,7 @@ class CatOverlayService : Service() {
     mainHandler.postDelayed(watchdog, WATCHDOG_INTERVAL_MS)
   }
 
-  /** 視窗位置一併更新，正面圖不會留在小跳的高度。 */
+  /** 視窗大小與位置一併更新，配合換回的正面圖。 */
   private fun applyReducedMotion(reduced: Boolean) {
     val e = engine ?: return
     if (!engineActive) return
@@ -787,9 +787,9 @@ internal fun screenBoundsOf(context: Context, wm: WindowManager): Rect =
     Rect(0, 0, dm.widthPixels, dm.heightPixels)
   }
 
-/** 貓視窗上緣 y（px）；[liftPx] 為轉身小跳的外加高度，向上為正。 */
-internal fun catWindowTop(footY: Float, liftPx: Float, sizePx: Int): Int =
-  (footY - sizePx * FOOT_FRACTION - liftPx).toInt()
+/** 貓視窗上緣 y（px）。 */
+internal fun catWindowTop(footY: Float, sizePx: Int): Int =
+  (footY - sizePx * FOOT_FRACTION).toInt()
 
 /**
  * 載入槽位圖片（#292）；含側面圖而失敗時，只用正面圖重試一次。取消時不重試；沒有側面圖或重試仍失敗則丟出例外。

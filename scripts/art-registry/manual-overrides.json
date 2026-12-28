@@ -25132,8 +25132,8 @@
         }
       }
     },
-    "rive:shinuan_cat_core_906e65d23694": {
-      "outputSha256": "906e65d23694c4c83447d7f12cd2428991f48e7b7779f2c60e7d3f51c48db4d1",
+    "rive:shinuan_cat_core_c299a2ae4c11": {
+      "outputSha256": "c299a2ae4c1190ffcce622b3af906936a5180dbf46965c0ee60f38f4b335fa4f",
       "fields": {
         "source.prompt": {
           "state": "na",
@@ -25159,28 +25159,11 @@
               "statedBy": "PO"
             }
           ]
-        },
-        "approvals.po": [
-          {
-            "decision": "approved",
-            "approver": "PO",
-            "date": "2026-12-28",
-            "basis": [
-              {
-                "type": "po-decision",
-                "task": "SHINUAN-ART-08-265",
-                "decision": "D3"
-              }
-            ],
-            "boundSha256": "906e65d23694c4c83447d7f12cd2428991f48e7b7779f2c60e7d3f51c48db4d1",
-            "assetVersion": 1,
-            "note": "PO 裁定 D-265-03（清冊決策欄記為 D3）：垂尾修正依 preview-tail-final.png 採用；其餘動畫沿用前版"
-          }
-        ]
+        }
       }
     },
     "rive:shinuan_cat_core": {
-      "outputSha256": "906e65d23694c4c83447d7f12cd2428991f48e7b7779f2c60e7d3f51c48db4d1",
+      "outputSha256": "c299a2ae4c1190ffcce622b3af906936a5180dbf46965c0ee60f38f4b335fa4f",
       "fields": {
         "source.prompt": {
           "state": "na",

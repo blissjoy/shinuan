@@ -70,17 +70,11 @@ export const SAME_HEIGHT_EPSILON_PX = 1;
  */
 export const SCREEN_FLOOR_Y_NORM = 1;
 
-/** 側走起身（毫秒，#292）。 */
-export const SIDE_RISE_MS = 350;
-
 /** 側走轉側面（毫秒，#292）。 */
 export const SIDE_TURN_MS = 450;
 
-/** 側走落地（毫秒，#292）。 */
-export const SIDE_CROUCH_MS = 350;
-
-/** 側走站穩（毫秒，#292）。 */
-export const SIDE_SETTLE_MS = 350;
+/** 側走站穩（毫秒，#405）；只在起步時有，折返不經過。 */
+export const SIDE_SETTLE_MS = 150;
 
 /** 側走轉回正面（毫秒，#292）。 */
 export const SIDE_RETURN_MS = 450;

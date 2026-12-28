@@ -165,7 +165,7 @@ class OverlayGestureTest {
     for (start in listOf(320 to 440, 100 to 700)) {
       shown.clear()
       send(ACTION_DOWN)
-      window = start // 按下後視窗仍在移動（小跳、落下）
+      window = start // 按下後視窗仍在移動（走動、落下）
       send(ACTION_MOVE, 12.6f, -9.4f)
       assertEquals("開始拖曳時不跳動", listOf(start), shown)
       window = 0 to 0 // 拖曳中只跟著手指
@@ -185,9 +185,8 @@ class OverlayGestureTest {
     assertEquals(300 to 440, stream.dragX to stream.dragY)
   }
 
-  @Test fun hopRaisesWindow() {
-    assertEquals(908, catWindowTop(1000f, 0f, 100))
-    assertEquals(888, catWindowTop(1000f, 20f, 100))
+  @Test fun windowTopKeepsFeetOnGround() {
+    assertEquals(908, catWindowTop(1000f, 100))
   }
 }
 

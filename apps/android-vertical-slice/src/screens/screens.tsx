@@ -135,15 +135,13 @@ function YarnBall(props: { prop: HomeProp; rolling: boolean; sleeping: boolean; 
 function CatLayer(props: { position: CatPosition; stageWidth: number; maxOffset?: number; grounded?: boolean; cueEars?: string; touchable?: boolean; children: React.ReactNode }): React.JSX.Element {
   const { position, stageWidth, maxOffset, grounded, cueEars } = props;
   const { height } = homeStageSize(stageWidth);
-  const catSide = toStageRect(catRoomRect(), stageWidth).width;
   const { translateX, translateY, earRaise, opacity } = React.useRef({ translateX: new Animated.Value(0), translateY: new Animated.Value(0), earRaise: new Animated.Value(0), opacity: new Animated.Value(1) }).current;
-  React.useLayoutEffect(() => position.subscribe(({ x, y, airborne, lift }) => {
+  React.useLayoutEffect(() => position.subscribe(({ x, y, airborne }) => {
     translateX.setValue(Math.min(x, maxOffset ?? x) * stageWidth);
     earRaise.setValue(cueEars === undefined ? 0 : -cueEarLift(cueEars, x) * height);
-    // 側走外加高度（#292）：貓圖與提示圖上移，影子留在地面
-    translateY.setValue(y * height - (grounded === true ? 0 : lift * catSide));
+    translateY.setValue(y * height);
     if (grounded === true) opacity.setValue(airborne ? 0 : 1);
-  }), [position, stageWidth, height, catSide, maxOffset, grounded, cueEars, translateX, translateY, earRaise, opacity]);
+  }), [position, stageWidth, height, maxOffset, grounded, cueEars, translateX, translateY, earRaise, opacity]);
   return <Animated.View pointerEvents={props.touchable === true ? 'box-none' : 'none'} style={[StyleSheet.absoluteFill, { opacity, transform: [{ translateX }, { translateY }, { translateY: earRaise }] }]}>{props.children}</Animated.View>;
 }
 

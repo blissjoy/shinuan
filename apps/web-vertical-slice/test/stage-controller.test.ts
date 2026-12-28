@@ -578,7 +578,7 @@ describe('#292 側走寫入', () => {
   const pose = (coreAnimIndex: number, localMotionIndex = 0, tailStateIndex = 0) => ({
     coreAnimIndex, localMotionIndex, isSleeping: false, tailStateIndex, eyelidExprIndex: 0, mouthExprIndex: 0,
   });
-  const view = (localMotionIndex: 0 | 2 | 6 | 7 | 8 | 9 | 10, turnDir: -1 | 0 | 1, sideWalkSpeed = 1) => ({ localMotionIndex, turnDir, sideWalkSpeed, lift: 0 });
+  const view = (localMotionIndex: 0 | 6 | 8 | 9 | 10, turnDir: -1 | 0 | 1, sideWalkSpeed = 1) => ({ localMotionIndex, turnDir, sideWalkSpeed });
   const MOTION = ['turnDir', 'coreAnimIndex', 'localMotionIndex'];
   const setup = async () => {
     const f = fake();
@@ -718,7 +718,7 @@ describe('#292 側走寫入', () => {
 
   it('速度不合法時改寫安全值，同值不重寫；釋放後不寫入', async () => {
     const { f, stage, num } = await setup();
-    stage.setSideWalk(view(7, 1, Number.NaN));
+    stage.setSideWalk(view(8, 1, Number.NaN));
     expect(num('sideWalkSpeed')).toBe(1);
     stage.setSideWalk(view(8, 1, 1.25));
     f.log.length = 0;

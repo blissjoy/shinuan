@@ -109,9 +109,8 @@ describe('側走接線（#292）', () => {
     expect(page).toContain('const sideReadyRef = useRef(false);');
   });
 
-  it('貓圖與提示圖扣除 lift × 貓圖邊長（換算為舞台高百分比），影子不套用', () => {
-    expect(screens).toContain('const LIFT_PERCENT = (catRoomRect().height / (HOME_ROOM_VIEW.bottom - HOME_ROOM_VIEW.top)) * 100;');
-    expect(screens).toContain('${y * 100 - (grounded === true ? 0 : lift * LIFT_PERCENT)}%');
+  it('貓圖與提示圖沿用貓的高度位置', () => {
+    expect(screens).toContain('${y * 100}%');
     expect(screens).toContain('<CatLayer position={props.catPosition} grounded>');
     // 提示圖另依耳型上移（#333），與手機共用 cueEarLift
     expect(screens).toContain('cueEarLift(cueEars, x) * 100');

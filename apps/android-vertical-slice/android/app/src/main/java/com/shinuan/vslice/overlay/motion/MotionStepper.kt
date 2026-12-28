@@ -20,9 +20,7 @@ object MotionStepper {
 
   /** 側走各階段時間（毫秒，#292）；STRIDE 沒有固定時間。 */
   private fun sideStageMs(stage: SideStage): Int = when (stage) {
-    SideStage.RISE -> MotionConstants.SIDE_RISE_MS
     SideStage.TURN -> MotionConstants.SIDE_TURN_MS
-    SideStage.CROUCH -> MotionConstants.SIDE_CROUCH_MS
     SideStage.SETTLE -> MotionConstants.SIDE_SETTLE_MS
     SideStage.RETURN -> MotionConstants.SIDE_RETURN_MS
     SideStage.STRIDE -> Int.MAX_VALUE
@@ -188,7 +186,7 @@ object MotionStepper {
       val ahead = if (s.moveDir == 1) right else left
       val behind = if (s.moveDir == 1) left else right
       if (ahead <= MotionConstants.SIDE_NO_ROOM_NORM && behind > MotionConstants.SIDE_NO_ROOM_NORM) s.moveDir = -s.moveDir
-      enterSideStage(s, SideStage.RISE, SidePath.ENTER)
+      enterSideStage(s, SideStage.TURN, SidePath.ENTER)
     }
     s.facing = s.moveDir
     s.velocityXNormPerSec = 0.0
@@ -237,7 +235,7 @@ object MotionStepper {
       return false
     }
     if (intent !is MotionIntent.Stop || s.velocityXNormPerSec != 0.0) return false // 移動中由 tickMove 減速
-    if (side.stage == SideStage.RISE || (side.stage == SideStage.TURN && side.elapsedMs == 0)) return false // 還是正面，直接站立
+    if (side.stage == SideStage.TURN && side.elapsedMs == 0) return false // 還是正面，直接站立
     val elapsedMs = if (side.stage == SideStage.TURN) MotionConstants.SIDE_RETURN_MS - side.elapsedMs else 0
     enterSideStage(s, SideStage.RETURN, SidePath.STOP, elapsedMs)
     return true
@@ -310,9 +308,7 @@ object MotionStepper {
       }
       left -= need
       when (side.stage) {
-        SideStage.RISE -> enterSideStage(s, SideStage.TURN, side.path)
-        SideStage.TURN -> enterSideStage(s, SideStage.CROUCH, side.path)
-        SideStage.CROUCH -> enterSideStage(s, if (side.path == SidePath.REVERSE) SideStage.STRIDE else SideStage.SETTLE, side.path)
+        SideStage.TURN -> enterSideStage(s, if (side.path == SidePath.REVERSE) SideStage.STRIDE else SideStage.SETTLE, side.path)
         SideStage.SETTLE -> enterSideStage(s, SideStage.STRIDE, side.path)
         SideStage.RETURN -> {
           if (side.path == SidePath.STOP || intent !is MotionIntent.Walk) {

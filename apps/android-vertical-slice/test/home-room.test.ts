@@ -148,9 +148,8 @@ describe('側走接線（#292）', () => {
     expect(app).toContain('const sideReadyRef = useRef(false);');
   });
 
-  it('貓圖與提示圖扣除 lift × 貓圖邊長，影子不套用', () => {
-    expect(uiSource).toContain('translateY.setValue(y * height - (grounded === true ? 0 : lift * catSide));');
-    expect(uiSource).toContain('const catSide = toStageRect(catRoomRect(), stageWidth).width;');
+  it('貓圖與提示圖沿用貓的高度位置', () => {
+    expect(uiSource).toContain('translateY.setValue(y * height);');
     expect(uiSource).toContain('<CatLayer position={props.catPosition} stageWidth={stage.width} grounded>');
     // 提示圖另依耳型上移（#333），與網頁共用 cueEarLift
     expect(uiSource).toContain('-cueEarLift(cueEars, x) * height');
