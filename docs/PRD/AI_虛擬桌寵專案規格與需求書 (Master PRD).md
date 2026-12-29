@@ -1,7 +1,12 @@
-# 拾暖伴伴 (shinuan) AI 虛擬桌寵專案規格與需求書 (Master PRD v2.1.39)
+# 拾暖伴伴 (shinuan) AI 虛擬桌寵專案規格與需求書 (Master PRD v2.1.40)
 
-**【版本資訊】** Master PRD v2.1.39（2026-12-28 規格增修，承接 v2.1.38；桌面放養與貓家的陪伴行為，依 Issue #405）
-**【本次修訂重點（v2.1.38 → v2.1.39，PO 2026-12-28 依 Issue #405、D-RL-01～D-RL-09 裁定）】**
+**【版本資訊】** Master PRD v2.1.40（2026-12-29 規格增修，承接 v2.1.39；領養命名畫面的提示調整，任務 SHINUAN-UI-POLISH-01）
+**【本次修訂重點（v2.1.39 → v2.1.40，PO 2026-12-29 依 D-UP-05、D-UP-12 裁定）】**
+
+1. **命名前的提示（§8.C、§8.D）：** 不再提示「其餘兄弟姊妹將被其他玩家領養」，改為顯示這隻小貓的個性。放棄整胎重抽前的提示不變。
+2. **【核心規則聲明】** 本次只改這一則提示；**未更動**任何數值、機率、領養名額、每日胎數、存檔格式，以及全部既有 `TC-*` 驗收值。
+
+**【前次修訂摘要（v2.1.38 → v2.1.39，PO 2026-12-28 依 Issue #405、D-RL-01～D-RL-09 裁定）】**
 
 1. **放下後先走動（§8.B.1-C）：** 拖曳放下著地後先站、再走，`20,000 ms` 內不躺；夜間走一小段再回去睡。
 2. **轉身改為原地（§8.B.1-B）：** 不再蓄力、小跳與蹲伏落地；起步轉身 `600 ms`、折返 `900 ms`。
@@ -9,7 +14,7 @@
 4. **出門（§8.B.4、§8.D）：** 出門機率為原合計機率的 2 倍；回家吃喝後、門沒鎖時約 `60` 秒再出門；領養完成提示可打開家門。
 5. **【核心規則聲明】** 除第 4 點之出門機率（含 `TC-DOOR-01` 預期值）與 `TC-DOOR-04` 吃完後的行為外，**未更動**需求衰退、貓碗、積分、基因與小怪癖機率、健康保護、作息、`schema_version = 2`，以及 `TC-01`～`TC-10`、`TC-MH-01`～`TC-MH-12`、`TC-BOWL-01`～`TC-BOWL-07`、`TC-CARE-01`～`TC-CARE-03` 預期驗收值。
 
-**【前次修訂摘要（v2.1.37 → v2.1.38，PO 2026-12-26 依 Issue #292、D-292-59 裁定）】**
+**【歷史修訂摘要（v2.1.37 → v2.1.38，PO 2026-12-26 依 Issue #292、D-292-59 裁定）】**
 
 1. **側面走路與轉身（§8.B.1-B、§8.B.3）：** 移動演出由 3 項增為 6 項，新增 `turn_to_side`、`side_walk`、`turn_to_front` 與規則 (4)～(9)；不是 `AnimationId`，21 支不變。
 2. **起步方向（§8.B.1-B 規則 (6)，M-292-16）：** 小幅改變起步方向：抽到的方向已無可走距離、而另一側可走時，直接朝另一側；亂數抽取次數與順序不變。
@@ -556,7 +561,7 @@
    - 領養預覽物件（`AdoptionKittenPreview`）僅提供 `hasHiddenQuirks: boolean`（`quirks.length > 0`），嚴禁向預覽 UI 曝露 `quirks` 陣列內容與數量。
 5. **R1 每日免費繁育上限與帳號總免費擁有上限：**
    - **R1 防短時間盲抽：** 每個本地日曆日最多免費繁育 **`3` 胎**（記錄於 `DailyLimits.littersGeneratedToday` 與 `lastLitterGeneratedAt`，受既有本地日期與防時鐘回撥保護；垂直切片並依 [ADR-007](../decisions/ADR-007-adoption-live-source-and-r1-persistence.md) 實作跨重啟本機持久化〔保存當日胎數與未領養胎 `activePendingLitter`，App 重啟不重算；Android 採 `AsyncStorage`、Web 採 `localStorage`〕與 Android 單調時鐘防調快保護〔同一次開機 `drift > 3,600,000` ms 即 1 小時回傳 `CLOCK_FORWARD_JUMP`；開發測試模式與已知限制 L-1～L-4 詳見 `ADR-007`〕）。當玩家放棄本胎換下一胎前，須明確提示 **「此胎貓咪將由其他玩家領養」** 以喚醒珍視感；用完第 3 胎時鎖定換下一胎，但保留當日最後一胎（3～5 隻）供玩家直接領養，不卡死新手。
-   - **帳號總免費擁有上限（`AdoptionSlotPolicy`）：** 改以玩家帳號**總擁有貓咪數**控管（`totalAllowedPets = maxFreeOwnedPets + purchasedExtraPetSlots`；MVP 預設 `maxFreeOwnedPets = 1`、`purchasedExtraPetSlots = 0`，架構支援設為 `n` 並於未來階段提供付費解鎖額外領養名額）；確認領養且本胎仍有未選中小貓時，提示 **「若此次放棄多領養，其餘兄弟姊妹將被其他玩家領養」**。
+   - **帳號總免費擁有上限（`AdoptionSlotPolicy`）：** 改以玩家帳號**總擁有貓咪數**控管（`totalAllowedPets = maxFreeOwnedPets + purchasedExtraPetSlots`；MVP 預設 `maxFreeOwnedPets = 1`、`purchasedExtraPetSlots = 0`，架構支援設為 `n` 並於未來階段提供付費解鎖額外領養名額）；確認領養時不提示其餘兄弟姊妹的去向（v2.1.40）。
 
 ---
 
@@ -907,7 +912,7 @@ MVP 階段不設自動營養換算公式，所有上架商品（含一般商品�
 ## 8.D UI/UX 介面與操作動線 (UI/UX Flow)
 
 1. **開局領養流程（MVP 預設帳號總免費擁有 1 隻，架構預留多養槽位）：**
-   - 父母挑選目標採「爸爸／媽媽候選貓房」（先選品種進入該品種貓房，父母清單中的貓各自在房內互動，點選貓咪或底部頭像挑選，一間房放不下時分成多間房左右切換）➔ 「確認配對」卡片頁 ➔ 誕生一胎 **3～5 隻**同胎小貓進入「產房」（爸媽與同胎小貓在房內互動，點小貓後顯示資訊卡與「領養這隻」；第一版垂直切片先採卡片版，候選貓房與產房於第一版驗收後接續實作，見 [ADR-006](../decisions/ADR-006-phase-b-vertical-slice-delivery-strategy.md) U-2／U-4／U-6；仍依 R1 每日免費上限 3 胎，垂直切片並具跨重啟本機持久化與 Android 單調時鐘防調快保護，詳見 [ADR-007](../decisions/ADR-007-adoption-live-source-and-r1-persistence.md)；放棄本胎重抽前提示「此胎貓咪將由其他玩家領養」，用完 3 胎保留最後一胎可領養）➔ 檢視同胎各貓外觀、性別、遺傳小知識、隱藏小怪癖提示（僅示有／無，不示數量與名稱）與罕見公三花彩蛋祝賀 ➔ 挑選有眼緣之小貓領養命名（1～12 字元；確認前提示其餘未領養兄弟姊妹將被其他玩家領養，確定領養後鎖定外觀、`seed` 與 `fatherPetId`/`motherPetId`）➔ 平台權限引導（Android 引導懸浮窗授權；iOS 桌面 Widget 教學待未來 iOS 階段一併實作，依 `ADR-006` S2 排最後）。僅 Android：領養完成第一次進主房間時，顯示一次提示「打開家門後，牠偶爾會自己跑到你的手機桌面找你。」，按鈕為「打開家門」「先不要」。「打開家門」等同切換為沒上鎖（未授權懸浮窗時先引導授權，拒絕則維持上鎖）。家門預設仍為上鎖；提示顯示時 App 被關閉不補顯示，已領養的舊貓不顯示（v2.1.39）。
+   - 父母挑選目標採「爸爸／媽媽候選貓房」（先選品種進入該品種貓房，父母清單中的貓各自在房內互動，點選貓咪或底部頭像挑選，一間房放不下時分成多間房左右切換）➔ 「確認配對」卡片頁 ➔ 誕生一胎 **3～5 隻**同胎小貓進入「產房」（爸媽與同胎小貓在房內互動，點小貓後顯示資訊卡與「領養這隻」；第一版垂直切片先採卡片版，候選貓房與產房於第一版驗收後接續實作，見 [ADR-006](../decisions/ADR-006-phase-b-vertical-slice-delivery-strategy.md) U-2／U-4／U-6；仍依 R1 每日免費上限 3 胎，垂直切片並具跨重啟本機持久化與 Android 單調時鐘防調快保護，詳見 [ADR-007](../decisions/ADR-007-adoption-live-source-and-r1-persistence.md)；放棄本胎重抽前提示「此胎貓咪將由其他玩家領養」，用完 3 胎保留最後一胎可領養）➔ 檢視同胎各貓外觀、性別、遺傳小知識、隱藏小怪癖提示（僅示有／無，不示數量與名稱）與罕見公三花彩蛋祝賀 ➔ 挑選有眼緣之小貓領養命名（1～12 字元；命名時顯示這隻小貓的個性，不提示其餘兄弟姊妹的去向（v2.1.40），確定領養後鎖定外觀、`seed` 與 `fatherPetId`/`motherPetId`）➔ 平台權限引導（Android 引導懸浮窗授權；iOS 桌面 Widget 教學待未來 iOS 階段一併實作，依 `ADR-006` S2 排最後）。僅 Android：領養完成第一次進主房間時，顯示一次提示「打開家門後，牠偶爾會自己跑到你的手機桌面找你。」，按鈕為「打開家門」「先不要」。「打開家門」等同切換為沒上鎖（未授權懸浮窗時先引導授權，拒絕則維持上鎖）。家門預設仍為上鎖；提示顯示時 App 被關閉不補顯示，已領養的舊貓不顯示（v2.1.39）。
 2. **主房間與控制選項 (`HomeScreen`)：**
    - 頂部顯示四大狀態條與積分；底部為「背包餵食」、「商店」、「圖鑑」與「設定」。
    - **貓碗（v2.1.35 新增）：** 房間內顯示食物碗與水碗，並排放在盆栽旁、靠牆處。剩餘份數等於容量為「滿」、`0` 為「空」，其餘為「一半」。新鮮度 `>= 70`、`30 <= freshness < 70`、`< 30` 分別以正常、稍暗、暗濁呈現；點碗才顯示「還很新鮮」「不太新鮮了」「該換新的了」，以及「倒掉」按鈕（空碗時不顯示）。
@@ -925,7 +930,7 @@ MVP 階段不設自動營養換算公式，所有上架商品（含一般商品�
 1. **時間戳單一權威來源：** `PetState.lastSimulatedAt` 為遊戲模擬時間的唯一權威來源；資料庫外層之 `created_at` 與 `updated_at` 僅供維運追蹤，寫入時由 Adapter 注入之 `Clock` 同步填入，不得與 `PetState.lastSimulatedAt` 產生雙頭馬車。
 2. **Phase A (Windows 本機)：** 採用防損 JSON 寫檔流程（先寫入 `save.tmp` ➔ 驗證 JSON 結構 ➔ 備份舊檔為 `save.bak` ➔ 原子替換為 `save.json`）。
 3. **Phase C (手機端 SQLite)：**
-   - `game_saves` 表包含：`id`、`schema_version`（目前為 `2`；此 Schema 版本於 Master PRD v2.1.4 引入，v2.1.5 ～ v2.1.39 維持向後相容，v2.1.30、v2.1.35、v2.1.36 與 v2.1.37 新增欄位皆為可選或具預設值）、`game_core_version`、`pet_state_json`（完整序列化保存整個 `PetState`，明確包含 `microchipId`、`genetics`、`appearance`、`basePersonality`、`quirks`、`discoveredQuirks`、`memories`、`needs`、`health`、`recoveryState`、`recoveryBoostAccumulatedHours`、`lowMoodDuration`、`isCarePaused`、`coins`、`inventory`、`lastSimulatedAt`、`foodBowl`、`waterBowl`、`selfFeedingStats`、`homeDoor`）、`daily_limits_json`、`created_at`、`updated_at`。
+   - `game_saves` 表包含：`id`、`schema_version`（目前為 `2`；此 Schema 版本於 Master PRD v2.1.4 引入，v2.1.5 ～ v2.1.40 維持向後相容，v2.1.30、v2.1.35、v2.1.36 與 v2.1.37 新增欄位皆為可選或具預設值）、`game_core_version`、`pet_state_json`（完整序列化保存整個 `PetState`，明確包含 `microchipId`、`genetics`、`appearance`、`basePersonality`、`quirks`、`discoveredQuirks`、`memories`、`needs`、`health`、`recoveryState`、`recoveryBoostAccumulatedHours`、`lowMoodDuration`、`isCarePaused`、`coins`、`inventory`、`lastSimulatedAt`、`foodBowl`、`waterBowl`、`selfFeedingStats`、`homeDoor`）、`daily_limits_json`、`created_at`、`updated_at`。
    - `game_events` 表僅作為行為追蹤與除錯日誌（非主存檔來源），定期清理超過 30 天之舊紀錄。
 4. **存檔升級遷移規則 (Migration)：** 每次 App 升級偵測到 `schema_version` 落後時，先自動備份原始存檔再執行漸進式遷移腳本（`v1 -> v2`），當載入 `schema_version = 1` 的舊存檔時，自動補齊 `microchipId: null`、`genetics.fatherPetId: null`、`genetics.motherPetId: null`、`recoveryBoostAccumulatedHours: 0`、`lowMoodDuration: { below40Hours: 0, below20Hours: 0 }` 與 `isCarePaused: false` 等預設值，**嚴禁因版本更新而重置或重新生成既有貓咪的外觀與個性**；若遷移失敗則安全回退至備份檔。
 

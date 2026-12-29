@@ -410,7 +410,7 @@ export function CatRoomScreen(props: {
                   <Text style={st.small}>{info.roleLabel}</Text>
                 </View>
                 <Text testID="catroom-info-name" style={st.infoName}>
-                  {info.name}　{info.breedLabel}
+                  {info.name}
                 </Text>
                 <View testID="catroom-tags" style={st.tagRow}>
                   {info.summaryTagLabels.map((label) => (
@@ -439,13 +439,13 @@ export function CatRoomScreen(props: {
                 onPress={() => {
                   if (pick.focusedId !== null && props.isOffered(pick.focusedId)) props.onConfirm(pick.focusedId);
                 }}
-                style={[st.primaryBtn, { marginRight: 8 }, !props.isOffered(pick.focusedId) ? { opacity: 0.4 } : null]}
+                style={[st.primaryBtn, { flexDirection: 'row', marginRight: 8 }, !props.isOffered(pick.focusedId) ? { opacity: 0.4 } : null]}
               >
                 <Image source={ICO_HEART} style={{ width: 16, height: 16, marginRight: 4 }} resizeMode="contain" />
                 <Text style={st.confirmText}>選這隻</Text>
               </Pressable>
               <Pressable testID="btn-focus-cancel" accessibilityRole="button" onPress={() => setPick((p) => cancelFocus(p))} style={st.secondaryBtn}>
-                <Text style={st.confirmText}>取消選擇</Text>
+                <Text style={st.confirmText}>取消</Text>
               </Pressable>
             </View>
           </View>

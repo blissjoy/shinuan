@@ -42,6 +42,7 @@ describe('工具列', () => {
 
   it('存檔版本較新：照護圖示全部停用', () => {
     expect(homeToolbarItems({ toy: 'yarn', futureLocked: true }).every((i) => i.disabled)).toBe(true);
+    expect(homeToolbarItems({ toy: 'yarn', futureLocked: false, noBowls: true }).map((i) => i.disabled), '沒有貓碗資料').toEqual([true, true, false]);
   });
 
   it('選單對準圖示但不超出容器', () => {

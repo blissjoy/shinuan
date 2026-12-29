@@ -5,7 +5,7 @@
 import { ADOPTED_CARD, createAdoptedCardTimer, type AdoptedCardTimer } from '@shinuan/pet-session';
 import { useEffect, useRef } from 'react';
 import adoptedUrl from '../../../../assets/scene/props/prop_adopted_sticker.png?url';
-import { SIBLING_NOTICE_TEXT, TEST_MODE_BANNER_TEXT } from '../view-model/r1';
+import { TEST_MODE_BANNER_TEXT } from '../view-model/r1';
 import { pairClass } from '../view-model/ui-tokens';
 import { Button } from './ui';
 
@@ -99,15 +99,6 @@ export function AdoptedCard({ catSettled, onDone }: { readonly catSettled: boole
     <button type="button" className="adopted-card" aria-label={ADOPTED_CARD.label} autoFocus onClick={tap} onKeyDown={(e) => e.key === 'Escape' && tap()} data-testid="adopted-card">
       <img src={adoptedUrl} width={ADOPTED_CARD.width} height={ADOPTED_CARD.height} alt="" />
     </button>
-  );
-}
-
-/** 兄弟姊妹提示（S1-04:229 原文；只是告知，不改狀態）。 */
-export function SiblingNotice(): React.JSX.Element {
-  return (
-    <p className={`caption ${pairClass('page.textSecondary')}`} data-testid="sibling-notice">
-      {SIBLING_NOTICE_TEXT}
-    </p>
   );
 }
 

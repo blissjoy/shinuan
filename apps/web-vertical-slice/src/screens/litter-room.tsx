@@ -20,16 +20,15 @@ import {
 import {
   EMPTY_PICK_STATE,
   FOCUS_CANCEL_LABEL,
+  adoptPick,
   cancelFocus,
-  confirmFocus,
   focusCat,
+  kittenPlayTiming,
   raisedAnchorOf,
-  staggerDelaySeconds,
-  togglePick,
   type PickState,
 } from '../view-model/adoption-ux';
 import { PET_NAME_MAX_LENGTH_HINT, getPetNameErrorMessage, pickNextRandomPetName } from '../view-model/naming';
-import { SIBLING_NOTICE_TEXT } from '../view-model/r1';
+import { personalityWords } from '../view-model/kitten-card';
 import { pairClass } from '../view-model/ui-tokens';
 import { LITTER_ROOM_ASSETS } from './litter-room-assets';
 
@@ -120,7 +119,7 @@ export interface LitterRoomScreenProps {
   readonly preferredKittenId: string | null;
   /** 左上 ←：由 App 依「是否已選定」決定開哪種確認框。 */
   readonly onBack: () => void;
-  /** 「帶牠回家 →」：以已選定（✓）的貓進入命名。 */
+  /** D-UP-06：雙擊或「選這隻」選定後直接進入命名。 */
   readonly onAdopt: (kittenId: string) => void;
   /** 回報目前已選定（✓）的貓，供 App 的 ← 確認框分流。 */
   readonly onPickedChange?: (kittenId: string | null) => void;
@@ -184,6 +183,9 @@ export function LitterRoomScreen({ litter, parentViews, kittens, status, preferr
             <span className="litter-parent-img" style={{ transform: a.flipX ? 'scaleX(-1)' : 'none' }}>
               <ParentImage view={a.role === 'father' ? fatherView : motherView} testId={`litter-parent-img-${a.role}`} />
             </span>
+            <span className="litter-parent-role" data-testid={`litter-parent-role-${a.role}`}>
+              {a.role === 'father' ? '爸爸' : '媽媽'}
+            </span>
           </div>
         ))}
 
@@ -235,7 +237,8 @@ export function LitterRoomScreen({ litter, parentViews, kittens, status, preferr
                 width: '100%',
                 transform: `${s.anchor.flipX ? 'scaleX(-1) ' : ''}${focused ? `scale(${LITTER_ROOM_SELECTED_SCALE})` : ''}`.trim() || 'none',
                 transformOrigin: 'bottom center',
-                animationDelay: `${staggerDelaySeconds(slotIndex)}s`,
+                ['--kitten-delay' as string]: `${kittenPlayTiming(slotIndex).delayMs - kittenPlayTiming(slotIndex).cycleMs}ms`,
+                ['--kitten-cycle' as string]: `${kittenPlayTiming(slotIndex).cycleMs}ms`,
               }}
               onClick={() => {
                 select(s.kittenId);
@@ -243,7 +246,8 @@ export function LitterRoomScreen({ litter, parentViews, kittens, status, preferr
               }}
               onDoubleClick={() => {
                 select(s.kittenId);
-                setPick((p) => togglePick(p, s.kittenId));
+                setPick(adoptPick(s.kittenId));
+                onAdopt(s.kittenId);
               }}
               data-testid={`litter-cat-${s.view.kitten.kittenIndex}`}
               data-kitten-id={s.kittenId}
@@ -294,7 +298,10 @@ export function LitterRoomScreen({ litter, parentViews, kittens, status, preferr
                   </div>
                 ) : null}
                 <div className="focus-buttons">
-                  <button type="button" className={`btn btn-primary ${pairClass('button.primary')}`} onClick={() => setPick((p) => confirmFocus(p))} data-testid="btn-focus-pick">
+                  <button type="button" className={`btn btn-primary ${pairClass('button.primary')}`} onClick={() => {
+                    setPick(adoptPick(s.kittenId));
+                    onAdopt(s.kittenId);
+                  }} data-testid="btn-focus-pick">
                     ♡ 選這隻
                   </button>
                   <button type="button" className={`btn btn-secondary ${pairClass('button.secondary')}`} onClick={() => setPick((p) => cancelFocus(p))} data-testid="btn-focus-cancel">
@@ -306,12 +313,6 @@ export function LitterRoomScreen({ litter, parentViews, kittens, status, preferr
           </div>
           );
         })}
-
-        {pick.pickedId !== null ? (
-          <button type="button" className={`btn btn-primary litter-go-home ${pairClass('button.primary')}`} onClick={() => onAdopt(pick.pickedId as string)} data-testid="btn-adopt">
-            帶牠回家 →
-          </button>
-        ) : null}
 
         <div className="catroom-drawer">
           <div className="catroom-avatars" data-testid="litter-avatars">
@@ -354,14 +355,13 @@ export interface NamingModalProps {
   readonly kitten: KittenView;
   readonly name: string;
   readonly error: string | null;
-  readonly showSibling: boolean;
   readonly onName: (v: string) => void;
   readonly onBack: () => void;
   readonly onConfirm: () => void;
 }
 
 /** MOD-ADOPT-04：疊在育兒房上的繪本風命名彈窗；0 字元／超過上限於前端阻擋送出。 */
-export function NamingModal({ kitten, name, error, showSibling, onName, onBack, onConfirm }: NamingModalProps): React.JSX.Element {
+export function NamingModal({ kitten, name, error, onName, onBack, onConfirm }: NamingModalProps): React.JSX.Element {
   const [diceIndex, setDiceIndex] = useState(0);
   const lengthError = getPetNameErrorMessage(name);
   const [tried, setTried] = useState(false);
@@ -406,11 +406,9 @@ export function NamingModal({ kitten, name, error, showSibling, onName, onBack, 
             <span data-testid="naming-gender">{isFemale ? '女寶' : '男寶'}</span>
           </span>
         </div>
-        {showSibling ? (
-          <p className={`caption ${pairClass('sheet.textSecondary')}`} data-testid="sibling-notice">
-            {SIBLING_NOTICE_TEXT}
-          </p>
-        ) : null}
+        <p className={`caption ${pairClass('sheet.text')}`} data-testid="naming-personality">
+          個性：{personalityWords(kitten.kitten.basePersonality).join('・')}
+        </p>
         <label className={`field ${pairClass('sheet.text')}`}>
           <span className="caption">名字（{PET_NAME_MAX_LENGTH_HINT}）</span>
           <span className="litter-name-row">
@@ -433,7 +431,7 @@ export function NamingModal({ kitten, name, error, showSibling, onName, onBack, 
               data-testid="btn-random-name"
             >
               <img className="hub-btn-icon" src={LITTER_ROOM_ASSETS.randomDice} alt="" aria-hidden="true" />
-              隨機取名 🎲
+              隨機
             </button>
           </span>
         </label>
@@ -444,7 +442,7 @@ export function NamingModal({ kitten, name, error, showSibling, onName, onBack, 
         ) : null}
         <div className="nav-row litter-modal-actions">
           <button type="button" className={`btn btn-secondary ${pairClass('button.secondary')}`} onClick={onBack} data-testid="btn-naming-back">
-            先再看看
+            再想想
           </button>
           <button
             ref={confirmRef}
@@ -457,7 +455,7 @@ export function NamingModal({ kitten, name, error, showSibling, onName, onBack, 
             }}
             data-testid="btn-confirm-name"
           >
-            確定帶牠回家 ♥
+            帶牠回家 ♥
           </button>
         </div>
       </div>

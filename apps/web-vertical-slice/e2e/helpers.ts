@@ -208,18 +208,17 @@ export async function litterOpenCard(page: Page, idx: number): Promise<void> {
   await expect(page.getByTestId('litter-info')).toBeVisible();
 }
 
-/** 育兒房：關閉中央檢視卡（「取消選擇」）。 */
+/** 育兒房：關閉中央檢視卡（「取消」）。 */
 export async function litterCloseCard(page: Page): Promise<void> {
   await page.getByTestId('btn-focus-cancel').click();
   await expect(page.getByTestId('litter-info')).toHaveCount(0);
 }
 
-/** 育兒房：單擊開檢視卡後按「♡ 選這隻」選定（✓）；選定後才出現「帶牠回家 →」（btn-adopt）。 */
+/** 育兒房：單擊開檢視卡後按「♡ 選這隻」，直接進命名視窗（D-UP-06）。 */
 export async function litterPickCat(page: Page, idx: number): Promise<void> {
   await litterOpenCard(page, idx);
   await page.getByTestId('btn-focus-pick').click();
-  await expect(page.getByTestId(`litter-pick-check-${idx}`)).toBeVisible();
-  await expect(page.getByTestId('btn-adopt')).toBeVisible();
+  await expect(page.getByTestId('naming-modal')).toBeVisible();
 }
 
 /** 育兒房：點選第 idx 隻貓（本地選取，不觸發 flow）。 */
@@ -304,7 +303,6 @@ export async function adoptToHome(page: Page, name = 'Mochi'): Promise<void> {
   await birthAndWaitCards(page);
   await page.getByTestId('litter-cat-0').click();
   await page.getByTestId('btn-focus-pick').click();
-  await page.getByTestId('btn-adopt').click();
   await page.getByTestId('name-input').fill(name);
   await page.getByTestId('btn-confirm-name').click();
   await passAdoptedCard(page);

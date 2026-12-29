@@ -17,6 +17,8 @@ test.describe('正式建置', () => {
     await expect(page.getByTestId('screen-adopt-hub')).toBeVisible();
     await expect(page.getByTestId('test-tools')).toHaveCount(0);
     await expect(page.getByTestId('test-mode-banner')).toHaveCount(0);
+    // D-UP-10：領養途中沒有重置，只在貓家的齒輪選單。
+    await expect(page.getByTestId('btn-reset')).toHaveCount(0);
     // #408：診斷面板與資料來源標籤也不渲染
     await expect(page.getByTestId('diag-panel')).toHaveCount(0);
     await expect(page.getByTestId('data-source-badge')).toHaveCount(0);

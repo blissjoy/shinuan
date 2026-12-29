@@ -211,7 +211,7 @@ describe('D11 離開育兒房確認框文案', () => {
     expect(leaveNextLabel(st(0, true))).toBe('尋找下一段緣分');
     expect(leaveNextLabel(null)).toBe('尋找下一段緣分');
   });
-  it('取消鈕文字', () => expect(FOCUS_CANCEL_LABEL).toBe('取消選擇'));
+  it('取消鈕文字', () => expect(FOCUS_CANCEL_LABEL).toBe('取消'));
 });
 
 describe('拉高站位', () => {

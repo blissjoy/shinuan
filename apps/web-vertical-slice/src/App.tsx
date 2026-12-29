@@ -17,6 +17,7 @@ import {
 } from '@shinuan/adoption-flow';
 import {
   DEFAULT_HOME_TOY,
+  HOME_RESET_LABEL,
   FUTURE_SAVE_NOTICE,
   createHomeController,
   NO_AFFORDANCES,
@@ -62,7 +63,6 @@ import { swapParentsActions } from './view-model/hub';
 import {
   FIXTURE_SEED_OPTIONS,
   createFlowDriver,
-  showSiblingNotice,
   statusOf,
   type LiveSeedProvider,
 } from './view-model/r1';
@@ -435,9 +435,9 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
     SETTINGS: () => setRoute(returnRoute),
     SELECT_PARENTS: null,
     CONFIRM_PAIRING: picking !== null ? () => setPicking(null) : null,
-    LITTER_RESULT: leaveRoom,
-    VIEW_KITTEN: () => void run([{ type: 'BACK' }, { type: 'BACK' }]),
-    NAMING: () => act({ type: 'BACK' }),
+    LITTER_RESULT: null,
+    VIEW_KITTEN: null,
+    NAMING: null,
     ADOPTED: null,
   };
 
@@ -448,11 +448,21 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
   const leaveDialog = confirm === 'leave-chosen' || confirm === 'leave-abandon' ? buildLeaveDialog(confirm === 'leave-chosen', litterStatus) : null;
   const leavePickedKitten = roomKittens.find((k) => k.kitten.kittenId === pickedRef.current) ?? null;
 
+  // 進不了貓家的異常畫面沒有齒輪，重置放在訊息下方，玩家才不會卡住。
+  const stuck = (message: string, testId: string): React.JSX.Element => (
+    <>
+      <ErrorBanner message={message} testId={testId} />
+      <Button kind="secondary" onClick={() => setConfirm('reset')} testId="btn-reset">
+        {HOME_RESET_LABEL}
+      </Button>
+    </>
+  );
+
   let body: React.JSX.Element;
   switch (screen) {
     case 'ENTRY':
       // 已移除「開始領養」頁；保留列舉分支僅為型別完整，實際不會進入（route 起點為 FLOW）。
-      body = <ErrorBanner message="入口頁已移除" testId="entry-removed" />;
+      body = stuck('入口頁已移除', 'entry-removed');
       break;
     case 'SHOP':
       body = <PlaceholderScreen name="商店" testId="screen-shop" />;
@@ -462,7 +472,7 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
       break;
     case 'SELECT_PARENTS':
       // 中控台沒有獨立的選父母頁；此處僅在沒有可預載配對時（例如資料來源無父母）出現。
-      body = <ErrorBanner message="資料來源目前沒有可選的父母" testId="no-parents" />;
+      body = stuck('資料來源目前沒有可選的父母', 'no-parents');
       break;
     case 'CONFIRM_PAIRING':
       body = flow.pairingPreview ? (
@@ -488,7 +498,7 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
           onBirth={() => void run([seed === '' ? { type: 'CONFIRM_PAIRING' } : { type: 'CONFIRM_PAIRING', litterSeed: seed }], () => setIntro(true))}
         />
       ) : (
-        <ErrorBanner message="缺少配對預覽資料" testId="missing-preview" />
+        stuck('缺少配對預覽資料', 'missing-preview')
       );
       break;
     case 'LITTER_RESULT':
@@ -496,9 +506,9 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
     case 'NAMING':
       // 三個步驟渲染同一個暖暖育兒房（元件型別與位置相同，選取狀態得以保留）；NAMING 時疊命名彈窗。
       if (!flow.litter) {
-        body = <ErrorBanner message="缺少一胎資料" testId="missing-litter" />;
+        body = stuck('缺少一胎資料', 'missing-litter');
       } else if (screen === 'NAMING' && !viewed) {
-        body = <ErrorBanner message="找不到這隻小貓" testId="missing-kitten" />;
+        body = stuck('找不到這隻小貓', 'missing-kitten');
       } else {
         body = (
           <LitterRoomScreen
@@ -519,7 +529,6 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
                   kitten={viewed}
                   name={name}
                   error={error}
-                  showSibling={showSiblingNotice(flow)}
                   onName={setName}
                   onBack={() => act({ type: 'BACK' })}
                   onConfirm={() => void run([{ type: 'CONFIRM_NAME', name }], () => setAdoptedCard(true))}
@@ -555,23 +564,25 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
             if (playingToy(home) === null) setToy(next); // 玩耍中不換玩具，圖示也不換
             void homeRef.current?.play(next);
           }}
-          onEat={() => void homeRef.current?.eat()}
-          onWater={() => void homeRef.current?.water()}
+          onReset={() => setConfirm('reset')}
           onShop={() => openPlaceholder('SHOP')} onSettings={() => openPlaceholder('SETTINGS')}
         />
       ) : (
-        <ErrorBanner message="缺少領養資料" testId="missing-adopted" />
+        stuck('缺少領養資料', 'missing-adopted')
       );
       break;
   }
 
-  const title = screen === 'CONFIRM_PAIRING' ? '拾起你我緣分' : SCREEN_TITLES[screen];
-  const pageActions = { dataSource: testToolsAllowed ? flow.dataSource : null, onReset: testToolsAllowed ? () => setConfirm('reset') : undefined, disabled: locked };
+  const title = SCREEN_TITLES[screen];
+  /** 領養流程只有配對頁顯示標題（D-UP-01）。 */
+  const showTitle = route !== 'FLOW' || (screen === 'CONFIRM_PAIRING' && picking === null);
+  /** 資料來源標籤只在測試工具旗標開啟時顯示（#408）。 */
+  const dataSource = testToolsAllowed ? flow.dataSource : null;
   // 首頁不顯示標題列，狀態列在最上方（#380）；頁面名稱仍給螢幕報讀。
   const noTitleBar = screen === 'ADOPTED';
   return (
     <div className="app-column" data-testid="app" data-screen={screen} data-busy={locked ? '1' : '0'}>
-      {noTitleBar ? <h1 className="visually-hidden" data-testid="screen-title">{title}</h1> : <TopBar title={title} onBack={backAllowed[screen] ?? null} {...pageActions} />}
+      {noTitleBar ? <h1 className="visually-hidden" data-testid="screen-title">{title}</h1> : <TopBar title={title} showTitle={showTitle} onBack={backAllowed[screen] ?? null} dataSource={dataSource} disabled={locked} />}
       {testToolsAllowed && testMode ? <TestModeBanner /> : null}
       {corrupt !== null ? <CorruptRecordNotice reason={corrupt} disabled={busy} onClear={() => void clearCorrupt()} /> : null}
       {error && screen !== 'NAMING' ? <ErrorBanner message={error} testId="flow-error" /> : null}
@@ -642,7 +653,7 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
           ) : null}
         </DiagnosticsPanel>
       ) : null}
-      {noTitleBar && <PageActions {...pageActions} />}
+      {noTitleBar && <PageActions dataSource={dataSource} />}
       {adoptedCard && <AdoptedCard catSettled={catSettled} onDone={() => setAdoptedCard(false)} />}
       {confirm === 'reset' && !locked ? (
         <ResetConfirmDialog

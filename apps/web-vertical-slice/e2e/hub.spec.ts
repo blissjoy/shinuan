@@ -18,7 +18,7 @@ test('進入中控台：預載預設推薦配對；5 格預覽＝3 實心＋2 �
   await expect(page.getByTestId('prob-likeMother')).toContainText('像媽媽色');
   await expect(page.getByTestId('prob-surprise')).toContainText('驚喜新色');
   await expect(page.getByTestId('free-badge')).toContainText('今日 3/3 胎');
-  await expect(page.getByTestId('btn-birth')).toContainText('迎接一胎小貓');
+  await expect(page.getByTestId('btn-birth')).toContainText('迎接小寶貝');
   watch.assertClean();
 });
 
@@ -26,11 +26,11 @@ test('D1 精修：爸媽身分標籤、單一標題與胎數膠囊、機率條�
   await openParents(page);
   await expect(page.getByTestId('hub-father-role')).toHaveText('♂ 爸爸');
   await expect(page.getByTestId('hub-mother-role')).toHaveText('♀ 媽媽');
-  // 「點此更換 ▾」提示已移除；父母卡改以照片框右下的 ↻ 圖示示意可更換
+  // 「點此更換 ▾」提示已移除；↻ 圖示亦已移除，點整張父母卡即可更換（D-UP-03）
   await expect(page.getByTestId('hub-father-hint')).toHaveCount(0);
-  await expect(page.getByTestId('hub-father-swap')).toBeVisible();
-  await expect(page.getByTestId('hub-mother-swap')).toBeVisible();
-  await expect(page.getByTestId('hub-prob-title')).toHaveText('這對爸媽的寶寶預測');
+  await expect(page.getByTestId('hub-father-swap')).toHaveCount(0);
+  await expect(page.getByTestId('hub-mother-swap')).toHaveCount(0);
+  await expect(page.getByTestId('hub-prob-title')).toHaveText('寶寶預測');
   // 單一標題、單一胎數膠囊，且無第二行「今日剩餘」
   await expect(page.getByText('拾起你我緣分')).toHaveCount(1);
   await expect(page.getByTestId('free-badge')).toHaveCount(1);

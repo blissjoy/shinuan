@@ -32,6 +32,7 @@ test('餓了放飼料：貓低頭吃、碗裡少一份；重新整理後碗還�
   await adoptToHome(page);
   await reloadWith(page, { hunger: 45, hydration: 90 });
   await page.getByTestId('btn-home-food').click();
+  await page.getByTestId('btn-bowl-fill').click();
   await expect.poll(async () => (await readVm(page))['coreAnimIndex'], { intervals: [50] }).toBe(4);
   await page.screenshot({ path: info.outputPath('eating.png') });
   await page.getByTestId('btn-food_bowl').click();

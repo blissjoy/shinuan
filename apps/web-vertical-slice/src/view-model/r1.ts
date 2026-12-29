@@ -25,8 +25,6 @@ import {
 
 /** 放棄確認框原文（SPEC-ADOPT-01 §2.2.3；D1-Q3，不得改寫）。 */
 export const ABANDON_CONFIRM_TEXT = '此胎貓咪將由其他玩家領養，確定要尋找下一段緣份嗎？';
-/** 兄弟姊妹提示原文（S1-04:229；不得改寫）。 */
-export const SIBLING_NOTICE_TEXT = '若此次放棄多領養，其餘兄弟姊妹將被其他玩家領養';
 
 /** 測試模式橫幅文字（Q21 B）。 */
 export const TEST_MODE_BANNER_TEXT = '測試模式：不限胎數';
@@ -109,11 +107,6 @@ export function pendingLitterOf(flow: FlowState): PendingLitterInfo | null {
   const pending = flow.session?.record.activePendingLitter ?? null;
   if (pending === null) return null;
   return { litterSeed: pending.litterSeed, fatherParentId: pending.fatherParentId, motherParentId: pending.motherParentId };
-}
-
-/** 兄弟姊妹提示只在命名步驟、且該胎不只一隻時顯示（列入待 PO 裁定）。 */
-export function showSiblingNotice(flow: FlowState): boolean {
-  return flow.step === 'NAMING' && flow.litter !== null && flow.litter.kittens.length > 1;
 }
 
 /** 目前時鐘樣本下的剩餘胎數狀態（未啟用 R1 或無法換算為 `null`）。 */

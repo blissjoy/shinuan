@@ -59,9 +59,6 @@ function HubParentCard({ role, parentId, view, onOpen }: ParentSlotProps): React
     <button type="button" className={`hub-parent-card ${pairClass('card.text')}`} onClick={onOpen} data-testid={`hub-${role}-card`} data-parent-id={parentId}>
       <span className={`hub-photo-frame ${isFather ? 'hub-photo-frame-father' : 'hub-photo-frame-mother'}`} data-testid={`hub-${role}-frame`}>
         {view !== undefined ? <AppearanceImage appearance={view.displayAppearance} testId={`hub-${role}-image`} alt={parentName(parentId)} /> : null}
-        <span className="hub-swap-icon" data-testid={`hub-${role}-swap`} aria-hidden="true">
-          ↻
-        </span>
       </span>
       <span className={`hub-role-pill ${isFather ? 'hub-role-father' : 'hub-role-mother'}`} data-testid={`hub-${role}-role`}>
         {isFather ? '♂ 爸爸' : '♀ 媽媽'}
@@ -135,7 +132,7 @@ export function HubScreen({ preview, pairs, parentViews, picking, onOpenPicker, 
           <HubParentCard role="mother" parentId={preview.motherParentId} view={viewOf(preview.motherParentId)} onOpen={() => onOpenPicker('mother')} />
         </div>
         <h2 className={`hub-prob-title ${pairClass('page.text')}`} data-testid="hub-prob-title">
-          這對爸媽的寶寶預測
+          寶寶預測
         </h2>
         <div className="prob-bar" data-testid="prob-bar" role="img" aria-label={bar.map((s) => `${s.label} ${s.pct}%`).join('，')}>
           {bar.map((s) => (
@@ -169,7 +166,7 @@ export function HubScreen({ preview, pairs, parentViews, picking, onOpenPicker, 
         <div className="sticky-actions">
           <Button kind="primary" onClick={onBirth} testId="btn-birth">
             <img className="hub-btn-icon" src={HUB_ASSETS.sparkleStars} alt="" aria-hidden="true" />
-            迎接一胎小貓
+            迎接小寶貝
           </Button>
         </div>
       </div>

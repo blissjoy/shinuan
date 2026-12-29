@@ -38,7 +38,6 @@ for (const c of CASES) {
     await expect(page.locator(`[data-testid^="litter-avatar-"][data-kitten-id] [data-image-state="${state}"]`)).toHaveCount(total);
     // 育兒房無舞台：領養後在 Home 才建立 Rive 舞台，故障於該處顯示
     await litterPickCat(page, 0);
-    await page.getByTestId('btn-adopt').click();
     await page.getByTestId('name-input').fill('故障測試');
     await page.getByTestId('btn-confirm-name').click();
     await passAdoptedCard(page);
@@ -59,6 +58,7 @@ for (const c of CASES) {
     await page.getByTestId('diag-toggle').click();
     await expect(page.locator('[data-diag="Rive 舞台"]')).toContainText(`error：${c.stagePhase}`);
     // 重置後回到起點、無殘留
+    await page.getByTestId('btn-home-settings').click();
     await page.getByTestId('btn-reset').click();
     await page.getByTestId('reset-confirm-confirm').click();
     await expect(page.getByTestId('screen-adopt-hub')).toBeVisible();
@@ -83,6 +83,7 @@ test('清除資料失敗：確認後仍顯示提示，留在首頁', async ({ pa
       throw new Error('診斷用：無法刪除');
     };
   });
+  await page.getByTestId('btn-home-settings').click();
   await page.getByTestId('btn-reset').click();
   await page.getByTestId('reset-confirm-confirm').click();
   await expect(page.getByTestId('flow-error')).toContainText('存檔未能完全清除');

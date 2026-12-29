@@ -45,7 +45,7 @@ test('爸爸貓屋：預設聚焦原選爸爸之品種；6 大品種；單品種
   // 進房預設聚焦原選爸爸（頭像與房內貓皆為選中態）
   await expect(page.getByTestId(`catroom-avatar-${fatherId}`)).toHaveAttribute('data-selected', 'true');
   await expect(page.getByTestId(`catroom-cat-${fatherId}`)).toHaveAttribute('data-selected', 'true');
-  // 單擊房內貓：開中央檢視卡（資訊卡為該貓；「♡ 選這隻」與「取消選擇」）
+  // 單擊房內貓：開中央檢視卡（資訊卡為該貓；「♡ 選這隻」與「取消」）
   await page.getByTestId(`catroom-cat-${fatherId}`).click();
   await expect(page.getByTestId('catroom-info')).toHaveAttribute('data-parent-id', fatherId);
   await expect(page.getByTestId('catroom-info-role')).toContainText('♂ 爸爸候選');

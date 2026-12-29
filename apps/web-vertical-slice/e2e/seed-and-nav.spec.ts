@@ -56,12 +56,11 @@ test('Shop／Settings 佔位頁與返回；Home 進出佔位頁後舞台重建�
   await pickPairAndConfirm(page);
   await birthAndWaitCards(page);
   await litterPickCat(page, 0);
-  await page.getByTestId('btn-adopt').click();
   await expect(page.getByTestId('naming-modal')).toBeVisible();
   await page.getByTestId('btn-naming-back').click();
   await expect(page.getByTestId('naming-modal')).toHaveCount(0);
   await expect(page.getByTestId('screen-litter-room')).toBeVisible();
-  await page.getByTestId('btn-adopt').click();
+  await litterPickCat(page, 0);
   await page.getByTestId('name-input').fill('奶茶');
   await page.getByTestId('btn-confirm-name').click();
   await passAdoptedCard(page);

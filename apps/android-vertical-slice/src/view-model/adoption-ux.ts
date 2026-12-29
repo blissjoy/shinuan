@@ -215,6 +215,30 @@ export function togglePick(s: PickState, id: string): PickState {
   return { focusedId: null, pickedId: s.pickedId === id ? null : id };
 }
 
+/** D-UP-06 育兒房選定小貓（雙擊或「選這隻」）：一律選定該隻（不取消），接著直接進命名。 */
+export function adoptPick(id: string): PickState {
+  return { focusedId: null, pickedId: id };
+}
+
+/** D-UP-04 小貓的跳、歪頭、左右張望節奏（毫秒）；各隻週期與起始時間不同。 */
+export function kittenPlayTiming(index: number): { readonly delayMs: number; readonly cycleMs: number } {
+  return { delayMs: index * 700, cycleMs: 3600 + (index % 3) * 500 };
+}
+
+/** 一個週期內的姿勢（只有位置與旋轉）：at 為週期比例，lift／shift 為小貓邊長比例。 */
+export const KITTEN_PLAY_FRAMES = Object.freeze([
+  { at: 0, lift: 0, shift: 0, rotateDeg: 0 },
+  { at: 0.08, lift: 0.12, shift: 0, rotateDeg: 0 },
+  { at: 0.16, lift: 0, shift: 0, rotateDeg: 0 },
+  { at: 0.32, lift: 0, shift: 0, rotateDeg: 10 },
+  { at: 0.46, lift: 0, shift: 0, rotateDeg: 10 },
+  { at: 0.56, lift: 0, shift: 0, rotateDeg: 0 },
+  { at: 0.66, lift: 0, shift: -0.06, rotateDeg: -4 },
+  { at: 0.8, lift: 0, shift: 0.06, rotateDeg: 4 },
+  { at: 0.9, lift: 0, shift: 0, rotateDeg: 0 },
+  { at: 1, lift: 0, shift: 0, rotateDeg: 0 },
+]);
+
 /** 回上一頁（←）時採哪種對話：有選定→「選牠當伴伴／尋找下一段緣分」；沒有→放棄確認。 */
 export function backDialogKind(s: PickState): 'chosen' | 'abandon' {
   return s.pickedId === null ? 'abandon' : 'chosen';
@@ -232,11 +256,11 @@ export function isDoubleTap(prev: { readonly id: string; readonly atMs: number }
 
 /** 育兒房小貓拉高後的站位（y 為腳底百分比；與 Web 相同）。 */
 export const RAISED_KITTEN_ANCHORS: readonly { readonly xPct: number; readonly yPct: number; readonly scale: number }[] = Object.freeze([
-  { xPct: 30, yPct: 58, scale: 0.62 },
-  { xPct: 70, yPct: 58, scale: 0.62 },
-  { xPct: 50, yPct: 66, scale: 0.68 },
-  { xPct: 16, yPct: 48, scale: 0.55 },
-  { xPct: 84, yPct: 48, scale: 0.55 },
+  { xPct: 30, yPct: 58, scale: 0.5 },
+  { xPct: 70, yPct: 58, scale: 0.5 },
+  { xPct: 50, yPct: 66, scale: 0.54 },
+  { xPct: 16, yPct: 48, scale: 0.45 },
+  { xPct: 84, yPct: 48, scale: 0.45 },
 ]);
 
 export function raisedAnchorOf(index: number): { readonly xPct: number; readonly yPct: number; readonly scale: number } {

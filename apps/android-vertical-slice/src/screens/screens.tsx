@@ -5,6 +5,7 @@ import type { KittenView } from '@shinuan/adoption-flow';
 import { CatStage, type CatStageController, type StageRect, type StageSnapshot } from '../rive-stage/CatStage';
 import { bodyShapeIndexOf, touchRegion, type TouchRegion } from '@shinuan/cat-rive-bridge';
 import {
+  HOME_RESET_LABEL,
   BALL_ROLL,
   BALL_TAP_RECT,
   BOWL_KIND,
@@ -360,8 +361,6 @@ export function HomeScreen(props: {
   toy: HomeToyId;
   /** 選了玩具就用它玩。 */
   onPlay: (toy: HomeToyId) => void;
-  onEat: () => void;
-  onWater: () => void;
   /** #370：切換家門；參數為要設成的上鎖狀態。 */
   onDoor?: (locked: boolean) => void;
   /** #405：領養後開門提醒；家門上鎖且貓在家時才顯示。 */
@@ -378,6 +377,8 @@ export function HomeScreen(props: {
   futureLocked?: boolean;
   /** 選單打開或改變大小：捲到看得見整個選單。 */
   onMenuLayout?: ((menu: MenuView) => void) | undefined;
+  /** 齒輪選單的「重置」；由 App 先跳確認。 */
+  onReset: () => void;
   /** 重置確認視窗開啟時為 true：收起選單。 */
   menusClosed?: boolean;
   /** #248：放養到桌面；未提供（非 Android／模組缺）時不顯示入口。 */
@@ -414,7 +415,8 @@ export function HomeScreen(props: {
     });
     return () => back.remove();
   }, [menuOpen]);
-  const status = { name: props.name, needs: props.needs ?? null, streak: props.care?.streak ?? null, open: statusOpen, onToggle: () => { closeMenus(); setStatusOpen(v => !v); } };
+  const status = { name: props.name, needs: props.needs ?? null, streak: props.care?.streak ?? null, open: statusOpen, onToggle: () => { closeMenus(); setStatusOpen(v => !v); },
+    settings: <SettingsButton expanded={menu === 'settings'} onPress={() => { closeMenus(); setStatusOpen(false); setMenu(menu === 'settings' ? null : 'settings'); }} /> };
   // 拖起貓就收合，貓才不會被面板蓋住。
   const drag = onDragStart(props.drag, () => setStatusOpen(false));
   // 家門只在能放養的手機版出現。
@@ -428,7 +430,7 @@ export function HomeScreen(props: {
   const stage = homeStageSize(contentWidth);
   const stageLeft = (contentWidth - stage.width) / 2;
   const phase = overlay?.state.phase;
-  const items = homeToolbarItems({ toy: props.toy, futureLocked: props.futureLocked === true, roam: overlay === undefined ? undefined : { away, disabled: phase === 'starting' || phase === 'stopping' } });
+  const items = homeToolbarItems({ toy: props.toy, futureLocked: props.futureLocked === true, noBowls: props.care === null, roam: overlay === undefined ? undefined : { away, disabled: phase === 'starting' || phase === 'stopping' } });
   /** 選單指向工具列的圖示或房間裡的碗。 */
   const toolbarAnchor = (id: HomeToolbarItemId) => ({ x: stageLeft + toolbarItemCenter(items.findIndex(item => item.id === id), items.length, stage.width), top: toolbarTop });
   const bowlAnchor = (bowl: BowlKind) => {
@@ -436,13 +438,15 @@ export function HomeScreen(props: {
     const { left, top, width } = toStageRect(BOWL_TAP_RECTS[bowl === 'food' ? 'food_bowl' : 'water_bowl'], stage.width);
     return { x: stageLeft + left + width / 2, top };
   };
-  const care = (run: () => void) => () => {
-    setBowlFromToolbar(true);
-    run();
-  };
-  const open = (next: 'toy' | 'settings') => () => {
+  /** 工具列的水與食物：和點房間裡的碗一樣打開選單。 */
+  const openToolbarBowl = (bowl: BowlKind) => () => {
     setStatusOpen(false);
-    setMenu(next);
+    setBowlFromToolbar(true);
+    props.onBowl(bowl);
+  };
+  const openToy = (): void => {
+    setStatusOpen(false);
+    setMenu('toy');
   };
   return (
     <HomeStatusFrame {...status}>
@@ -452,12 +456,11 @@ export function HomeScreen(props: {
           <StageBox view={props.kitten} stageRef={props.stageRef} catPosition={props.catPosition} snapshot={props.snapshot} covered={props.covered} onState={props.onState} onStageRect={props.onStageRect} onSideReady={props.onSideReady} onPress={homeStageTapDisabled(props.futureLocked === true) ? undefined : props.onPet} home={home} away={away}
             drag={homeStageTapDisabled(props.futureLocked === true) ? undefined : drag}
             care={props.care} onBowl={locked ? undefined : bowl => { setBowlFromToolbar(false); props.onBowl(bowl); }} onPlay={locked || away ? undefined : () => props.onPlay('yarn')} door={door} />
-          {overlay ? <SettingsButton style={{ top: 4, right: stageLeft + 4 }} expanded={menu === 'settings'} onPress={open('settings')} /> : null}
           <Text style={s.feedback} testID="home-feedback" accessibilityLiveRegion="polite">
             {(away ? home.feedback : homeFeedbackText(home, props.care)) ?? ' '}
           </Text>
-          <HomeToolbar items={items} width={stage.width} toyMenuOpen={menu === 'toy'} onLayout={e => setToolbarTop(e.nativeEvent.layout.y)}
-            onPress={{ water: care(props.onWater), food: care(props.onEat), toy: open('toy'), door: () => (away ? overlay?.onStop() : overlay?.onStart()) }} />
+          <HomeToolbar items={items} width={stage.width} openMenu={menu === 'toy' ? 'toy' : bowlFromToolbar ? openBowl?.bowl ?? null : null} onLayout={e => setToolbarTop(e.nativeEvent.layout.y)}
+            onPress={{ water: openToolbarBowl('water'), food: openToolbarBowl('food'), toy: openToy, door: () => (away ? overlay?.onStop() : overlay?.onStart()) }} />
           {away && overlay?.state.notificationDenied ? <Text style={ui.secondary} testID="overlay-notification-denied">通知未授權，請回 App 點「叫牠回家」</Text> : null}
           {props.notice ? <ErrorBox message={props.notice} testID="home-notice" /> : null}
           {overlay?.state.permissionRequired ? (
@@ -479,10 +482,11 @@ export function HomeScreen(props: {
         ) : null}
         {menuOpen ? <MenuBackdrop onClose={closeMenus} /> : null}
         {menu === 'toy' ? <ToyMenu onReveal={props.onMenuLayout} toy={props.toy} anchor={toolbarAnchor('toy')} containerWidth={contentWidth} onSelect={toy => { setMenu(null); props.onPlay(toy); }} /> : null}
-        {menu === 'settings' && overlay ? (
-          <SettingsPanel style={{ top: 56, right: stageLeft + 8, width: Math.min(320, stage.width - 16), maxHeight: Math.max(0, stage.height - 64) }}>
+        {menu === 'settings' ? (
+          <SettingsPanel style={{ top: 0, right: 0, width: Math.min(320, contentWidth), maxHeight: stage.height }}>
             {/* 預覽的格線與權限提示都在面板後面，按了先收合。 */}
-            <GridControls overlay={{ ...overlay, onPreviewGrid: () => { setMenu(null); overlay.onPreviewGrid(); } }} />
+            {overlay ? <GridControls overlay={{ ...overlay, onPreviewGrid: () => { setMenu(null); overlay.onPreviewGrid(); } }} /> : null}
+            <Button label={HOME_RESET_LABEL} testID="btn-reset" variant="secondary" onPress={() => { setMenu(null); props.onReset(); }} />
           </SettingsPanel>
         ) : null}
         {props.care !== null && openBowl !== undefined ? <BowlPopup onReveal={props.onMenuLayout} care={props.care} open={openBowl} anchor={bowlAnchor(openBowl.bowl)} containerWidth={contentWidth} onButton={props.onBowlButton} /> : null}

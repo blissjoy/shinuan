@@ -19,7 +19,7 @@ const RULES: ReadonlyArray<readonly [string, string, string, RegExp]> = [
   ['手機：減少動態改變時重新詢問', ANDROID, 'App.tsx', /useEffect\(\(\) => petCare\.refreshPose\(\), \[petCare, reduceMotion\]\)/],
   ['網頁：減少動態改變時重新詢問', WEB, 'App.tsx', /query\.addEventListener\('change', petCare\.refreshPose\)/],
   ['手機：點碗時點到貓算摸貓，否則開碗', ANDROID, SCREENS, /return catRegionAt\([\s\S]*const part = [^;]*catIn\(rect, x, y\);\s*if \(part\) props\.onPress\?\.\(part\);\s*else other\?\.\(\);[\s\S]*catFirst\(BOWL_TAP_RECTS\[id\], x, y, \(\) => props\.onBowl\?\.\(BOWL_KIND\[id\]\)\)/],
-  ['網頁：點碗時點到貓算摸貓，否則開碗', WEB, SCREENS, /catRegionAt\([^;]*;\s*if \(region === null\) props\.onBowl\(bowl\);\s*else props\.onPet\(region\);/],
+  ['網頁：點碗時點到貓算摸貓，否則開碗', WEB, SCREENS, /catRegionAt\([^;]*;\s*if \(region !== null\) return props\.onPet\(region\);\s*setBowlFromToolbar\(false\);\s*props\.onBowl\(bowl\);/],
   ['手機：空中不畫陰影', ANDROID, SCREENS, /<CatLayer [^>]*\bgrounded>\s*\{HOME_SHADOW_LAYERS/],
   ['手機：離地時隱藏陰影層', ANDROID, SCREENS, /if \(grounded === true\) opacity\.setValue\(airborne \? 0 : 1\);[\s\S]*?style=\{\[StyleSheet\.absoluteFill, \{ opacity, transform:/],
   ['網頁：離地時隱藏陰影層', WEB, SCREENS, /if \(grounded === true\) box\.current\.style\.opacity = airborne \? '0' : '1';/],

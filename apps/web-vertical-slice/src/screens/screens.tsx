@@ -11,6 +11,7 @@ import {
   BOWL_KIND,
   BOWL_TAP_RECTS,
   HOME_A11Y_LABELS,
+  HOME_RESET_LABEL,
   HOME_BACKGROUND_RECT,
   HOME_BALLS,
   HOME_BOWLS,
@@ -90,7 +91,7 @@ import icon_sleep_zzz from '../../../../assets/scene/status-icons/icon_sleep_zzz
 import icon_sweat from '../../../../assets/scene/status-icons/icon_sweat.png?url';
 import icon_water from '../../../../assets/scene/status-icons/icon_water.png?url';
 import { Button, ErrorBanner } from '../components/ui';
-import { HomeIconButton, HomeMenu } from './home-menu';
+import { HomeIconButton, HomeMenu, HomeSettingsButton } from './home-menu';
 import { HomeStatusBar } from './home-status-bar';
 import { attachCatDrag, type CatDragOptions } from '../platform/cat-drag';
 import { RiveStage, type HomeStageHandle } from '../rive-stage/RiveStage';
@@ -233,13 +234,13 @@ interface HomeScreenProps {
   /** 目前選到的玩具；不寫入存檔。 */
   readonly toy: HomeToyId;
   readonly onPlay: (toy: HomeToyId) => void;
-  readonly onEat: () => void;
-  readonly onWater: () => void;
+  /** 齒輪選單的「重置」；由 App 先跳確認。 */
+  readonly onReset: () => void;
   readonly onShop: () => void;
   readonly onSettings: () => void;
 }
 
-/** 點房間裡的碗跳出的選單；要倒掉仍新鮮的背包食物時改為文字確認。 */
+/** 點房間裡的碗，或工具列的水、食物跳出的選單；要倒掉仍新鮮的背包食物時改為文字確認。 */
 function BowlPopup({ care, open, anchor, onButton }: { care: HomeCareView; open: NonNullable<HomeState['bowlPanel']>; anchor: RefObject<HTMLElement | null>; onButton: (button: BowlButtonId) => void }): React.JSX.Element {
   const title = (dot: string | null, text: string): React.JSX.Element => (
     <p className="home-bowl-title">
@@ -286,12 +287,24 @@ export function HomeScreen(props: HomeScreenProps): React.JSX.Element {
   const locked = homeStageTapDisabled(props.futureLocked);
   const wandPlaying = playingToy(home) === 'wand';
   const [toyMenuOpen, setToyMenuOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  /** 從工具列打開的貓碗選單，放在工具列按鈕上方。 */
+  const [bowlFromToolbar, setBowlFromToolbar] = useState(false);
+  const settingsButton = useRef<HTMLButtonElement>(null);
   const toyButton = useRef<HTMLButtonElement>(null);
+  const waterButton = useRef<HTMLButtonElement>(null);
+  const foodButton = useRef<HTMLButtonElement>(null);
   const waterBowl = useRef<HTMLButtonElement>(null);
   const foodBowl = useRef<HTMLButtonElement>(null);
   const bowlRefs = { water: waterBowl, food: foodBowl };
+  const toolbarRefs = { water: waterButton, food: foodButton, toy: toyButton, door: undefined };
+  const toolbarBowl = (bowl: BowlKind) => (): void => {
+    setBowlFromToolbar(true);
+    props.onBowl(bowl);
+  };
+  const toolbarExpanded = (id: HomeToolbarItemId): boolean => (id === 'toy' ? toyMenuOpen : bowlFromToolbar && openBowl?.bowl === id);
   const toolbarActions: Readonly<Record<HomeToolbarItemId, (() => void) | undefined>> = {
-    water: props.onWater, food: props.onEat, toy: () => setToyMenuOpen(true), door: undefined,
+    water: toolbarBowl('water'), food: toolbarBowl('food'), toy: () => setToyMenuOpen(true), door: undefined,
   };
   const touchPose = {
     offsets: BODY_LAYOUT_OFFSETS[resolveBodyVariant(kitten.kitten.genetics.appearance)],
@@ -314,12 +327,14 @@ export function HomeScreen(props: HomeScreenProps): React.JSX.Element {
     const stage = event.currentTarget.parentElement?.getBoundingClientRect();
     const region = event.detail === 0 || stage === undefined ? null : catRegionAt(
       toRoomPoint((event.clientX - stage.left) / stage.width, (event.clientY - stage.top) / stage.height), props.catPosition.get(), touchPose);
-    if (region === null) props.onBowl(bowl);
-    else props.onPet(region);
+    if (region !== null) return props.onPet(region);
+    setBowlFromToolbar(false);
+    props.onBowl(bowl);
   };
   return (
     <section className="screen home home-room" data-testid="screen-home">
-      {needs !== null && <HomeStatusBar name={name} needs={needs} streak={care?.streak ?? null} open={statusOpen} onToggle={() => setStatusOpen((v) => !v)} />}
+      <HomeStatusBar name={name} needs={needs} streak={care?.streak ?? null} open={statusOpen} onToggle={() => setStatusOpen((v) => !v)}
+        settings={<HomeSettingsButton ref={settingsButton} expanded={settingsOpen} onClick={() => { setStatusOpen(false); setSettingsOpen(true); }} />} />
       <div ref={stageBox} className="home-stage" style={ROOM_STYLE} data-testid="home-stage">
         {/* 日夜兩張都先載入、只切換顯示，換圖時才不會閃一下空白。 */}
         {[homeBgDayUrl, homeBgNightUrl].map((url) => {
@@ -365,7 +380,7 @@ export function HomeScreen(props: HomeScreenProps): React.JSX.Element {
         </CatLayer>
         {HOME_BALLS.map((p) => <YarnBall key={p.id} prop={p} rolling={isBallRolling(home)} sleeping={sleeping} />)}
         {care !== null && !locked && (Object.keys(BOWL_TAP_RECTS) as HomeBowlId[]).map((id) => (
-          <button key={id} ref={bowlRefs[BOWL_KIND[id]]} type="button" className="home-prop-tap" style={at(BOWL_TAP_RECTS[id])} aria-label={id === 'food_bowl' ? '飼料碗' : '水碗'} aria-haspopup="dialog" aria-expanded={openBowl?.bowl === BOWL_KIND[id]} onClick={(event) => tapBowl(BOWL_KIND[id], event)} data-testid={`btn-${id}`} />
+          <button key={id} ref={bowlRefs[BOWL_KIND[id]]} type="button" className="home-prop-tap" style={at(BOWL_TAP_RECTS[id])} aria-label={id === 'food_bowl' ? '飼料碗' : '水碗'} aria-haspopup="dialog" aria-expanded={!bowlFromToolbar && openBowl?.bowl === BOWL_KIND[id]} onClick={(event) => tapBowl(BOWL_KIND[id], event)} data-testid={`btn-${id}`} />
         ))}
         {!locked && <button type="button" className="home-prop-tap" style={at(BALL_TAP_RECT)} aria-label="毛線球" onClick={() => props.onPlay('yarn')} data-testid="btn-toy_ball_yarn" />}
         {cueId !== null && (
@@ -376,9 +391,9 @@ export function HomeScreen(props: HomeScreenProps): React.JSX.Element {
       </div>
       <div className="home-content">
         <div className="home-toolbar" role="group" aria-label="照護互動" data-testid="home-toolbar">
-          {homeToolbarItems({ toy: props.toy, futureLocked: props.futureLocked }).map((item) => (
-            <HomeIconButton key={item.id} ref={item.id === 'toy' ? toyButton : undefined} label={item.label} icon={HOME_ICON_URLS[item.icon]} disabled={item.disabled}
-              expanded={item.id === 'toy' ? toyMenuOpen : undefined} onClick={toolbarActions[item.id]} testId={`btn-home-${item.id}`} />
+          {homeToolbarItems({ toy: props.toy, futureLocked: props.futureLocked, noBowls: care === null }).map((item) => (
+            <HomeIconButton key={item.id} ref={toolbarRefs[item.id]} label={item.label} icon={HOME_ICON_URLS[item.icon]} disabled={item.disabled}
+              expanded={toolbarExpanded(item.id)} onClick={toolbarActions[item.id]} testId={`btn-home-${item.id}`} />
           ))}
         </div>
         <p className={`home-hint ${pairClass('page.text')}`} role="status" data-testid="home-feedback">{homeFeedbackText(home, care)}</p>
@@ -393,7 +408,16 @@ export function HomeScreen(props: HomeScreenProps): React.JSX.Element {
         </nav>
       </div>
       {care !== null && openBowl !== undefined && (
-        <BowlPopup key={`${openBowl.bowl}-${openBowl.confirm}`} care={care} open={openBowl} anchor={bowlRefs[openBowl.bowl]} onButton={props.onBowlButton} />
+        <BowlPopup key={`${openBowl.bowl}-${openBowl.confirm}`} care={care} open={openBowl} anchor={(bowlFromToolbar ? toolbarRefs : bowlRefs)[openBowl.bowl]} onButton={props.onBowlButton} />
+      )}
+      {settingsOpen && (
+        <HomeMenu label={HOME_A11Y_LABELS.settings} anchor={settingsButton} onClose={() => setSettingsOpen(false)} testId="home-settings-panel">
+          <div className="home-settings-items">
+            <Button kind="secondary" onClick={() => { setSettingsOpen(false); props.onReset(); }} testId="btn-reset">
+              {HOME_RESET_LABEL}
+            </Button>
+          </div>
+        </HomeMenu>
       )}
       {toyMenuOpen && !locked && (
         <HomeMenu label="玩具" anchor={toyButton} onClose={() => setToyMenuOpen(false)} testId="toy-menu">

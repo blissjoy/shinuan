@@ -19,21 +19,22 @@ import {
   type LitterRoomState,
 } from '../view-model/litter-room';
 import { PET_NAME_MAX_LENGTH_HINT, getPetNameErrorMessage, pickNextRandomPetName } from '../view-model/naming';
-import { SIBLING_NOTICE_TEXT } from '../view-model/r1';
+import { personalityWords } from '../view-model/kitten-card';
 import {
   DOUBLE_TAP_WINDOW_MS,
   EMPTY_PICK_STATE,
   backDialogKind,
   cancelFocus,
-  confirmFocus,
+  adoptPick,
+  kittenPlayTiming,
+  KITTEN_PLAY_FRAMES,
   focusCat,
   isDoubleTap,
   leaveDialogCopy,
   raisedAnchorOf,
-  togglePick,
   type PickState,
 } from '../view-model/adoption-ux';
-import { BounceOnPick, Breathing, HeartBurst } from './motion';
+import { BounceOnPick, HeartBurst } from './motion';
 import { useReduceMotion } from '../platform/reduce-motion';
 import { useCardUri } from './hooks';
 import { COLORS } from './ui';
@@ -175,6 +176,38 @@ function useLoop(durationMs: number): Animated.Value {
   return v;
 }
 
+/** D-UP-04：輕跳、歪頭、左右張望（只動位置與旋轉）；外層 Pressable 不動，點選範圍不變。減少動態時靜止，卸載時停止。 */
+function KittenPlay({ index, size, children }: { index: number; size: number; children: React.ReactNode }): React.JSX.Element {
+  const v = useRef(new Animated.Value(0)).current;
+  const reduce = useReduceMotion();
+  useEffect(() => {
+    v.setValue(0);
+    if (reduce) return undefined;
+    const { delayMs, cycleMs } = kittenPlayTiming(index);
+    const loop = Animated.loop(Animated.timing(v, { toValue: 1, duration: cycleMs, easing: Easing.linear, useNativeDriver: true }));
+    const t = setTimeout(() => loop.start(), delayMs);
+    return () => {
+      clearTimeout(t);
+      loop.stop();
+    };
+  }, [v, index, reduce]);
+  const inputRange = KITTEN_PLAY_FRAMES.map((f) => f.at);
+  return (
+    <Animated.View
+      testID="litter-kitten-play"
+      style={{
+        transform: [
+          { translateX: v.interpolate({ inputRange, outputRange: KITTEN_PLAY_FRAMES.map((f) => f.shift * size) }) },
+          { translateY: v.interpolate({ inputRange, outputRange: KITTEN_PLAY_FRAMES.map((f) => -f.lift * size) }) },
+          { rotate: v.interpolate({ inputRange, outputRange: KITTEN_PLAY_FRAMES.map((f) => `${f.rotateDeg}deg`) }) },
+        ],
+      }}
+    >
+      {children}
+    </Animated.View>
+  );
+}
+
 function SelectionRing({ size, testID }: { size: number; testID: string }): React.JSX.Element {
   const v = useLoop(900);
   return (
@@ -307,7 +340,7 @@ export interface LitterRoomScreenProps {
 
 type BackDialog = 'none' | 'abandon' | 'chosen';
 
-/** #254 Stage 3：極簡暖暖育兒房（與 Web 對齊）：單擊中央放大檢視（含品種／外觀／性格）、雙擊選取 ✓、無常駐白框、右下「帶牠回家 →」。 */
+/** #254 Stage 3：極簡暖暖育兒房（與 Web 對齊）：單擊中央放大檢視（含品種／外觀／性格）、雙擊或「選這隻」直接進命名（D-UP-06）、無常駐白框。 */
 export function LitterRoomScreen({ litter, parentViews, kittens, status, preferredKittenId, onAbandon, onAdopt, modal, intro }: LitterRoomScreenProps): React.JSX.Element {
   const [state, setState] = useState<LitterRoomState>(() => createLitterRoomState(kittens, preferredKittenId));
   const [pick, setPick] = useState<PickState>(() => (preferredKittenId !== null && kittens.some((k) => k.kitten.kittenId === preferredKittenId) ? { focusedId: null, pickedId: preferredKittenId } : EMPTY_PICK_STATE));
@@ -339,7 +372,14 @@ export function LitterRoomScreen({ litter, parentViews, kittens, status, preferr
   const focused = byId(pick.focusedId);
   const picked = byId(pick.pickedId);
 
-  /** 單擊＝（稍候）放大檢視；雙擊＝選取／取消選取。 */
+  /** D-UP-06：選定即進命名；保留選定狀態供返回後的 ← 確認框分流。 */
+  const adopt = (id: string): void => {
+    select(id);
+    setPick(adoptPick(id));
+    onAdopt(id);
+  };
+
+  /** 單擊＝（稍候）放大檢視；雙擊＝選定並進命名。 */
   const tap = (id: string): void => {
     const now = Date.now();
     if (tapTimer.current !== null) {
@@ -348,8 +388,7 @@ export function LitterRoomScreen({ litter, parentViews, kittens, status, preferr
     }
     if (isDoubleTap(lastTap.current, id, now)) {
       lastTap.current = null;
-      select(id);
-      setPick((p) => togglePick(p, id));
+      adopt(id);
       return;
     }
     lastTap.current = { id, atMs: now };
@@ -384,6 +423,11 @@ export function LitterRoomScreen({ litter, parentViews, kittens, status, preferr
                   <ParentImage view={a.role === 'father' ? fatherView : motherView} size={size} testID={`litter-parent-img-${a.role}`} />
                 </View>
                 {a.hasSleepZzz ? <SleepZzz size={size} /> : null}
+                <View style={st.parentRole}>
+                  <Text testID={`litter-parent-role-${a.role}`} style={st.tagText}>
+                    {a.role === 'father' ? '爸爸' : '媽媽'}
+                  </Text>
+                </View>
               </View>
             );
           })
@@ -417,11 +461,11 @@ export function LitterRoomScreen({ litter, parentViews, kittens, status, preferr
               >
                 {isPicked ? <SelectionRing size={size} testID={`litter-ring-${idx}`} /> : null}
                 <BounceOnPick active={isPicked}>
-                  <Breathing index={i}>
+                  <KittenPlay index={i} size={size}>
                     <View style={{ transform: [{ scaleX: s.anchor.flipX ? -1 : 1 }] }}>
                       <KittenImage view={s.view} size={size} testID={`litter-catimg-${idx}`} />
                     </View>
-                  </Breathing>
+                  </KittenPlay>
                 </BounceOnPick>
                 {isPicked ? <Image testID={`litter-check-${idx}`} source={ICO_CHECK} style={{ position: 'absolute', top: size * 0.02, right: size * 0.08, width: size * 0.26, height: size * 0.26 }} resizeMode="contain" /> : null}
                 <HeartBurst active={isPicked} size={size} testID={`litter-burst-${idx}`} />
@@ -449,18 +493,6 @@ export function LitterRoomScreen({ litter, parentViews, kittens, status, preferr
           <Image source={ICO_CROWN} style={st.crown} resizeMode="contain" />
           <Text style={st.eggText}>{celebration.text}</Text>
         </View>
-      ) : null}
-
-      {/* 右下：有選定時浮出「帶牠回家 →」 */}
-      {picked !== null ? (
-        <Pressable
-          testID="btn-take-home"
-          accessibilityRole="button"
-          onPress={() => onAdopt(picked.kitten.kittenId)}
-          style={[st.takeHome, { bottom: 84 }]}
-        >
-          <Text style={st.btnText}>帶牠回家 →</Text>
-        </Pressable>
       ) : null}
 
       {/* 底部：極簡頭像列（D11：無常駐白色面板與收合鈕；品種／外觀／性格改在單擊檢視卡） */}
@@ -536,11 +568,11 @@ export function LitterRoomScreen({ litter, parentViews, kittens, status, preferr
               </View>
             ) : null}
             <View style={{ flexDirection: 'row', marginTop: 10 }}>
-              <Pressable testID="btn-focus-pick" accessibilityRole="button" onPress={() => setPick((p) => confirmFocus(p))} style={[st.primaryBtn, { marginRight: 8 }]}>
+              <Pressable testID="btn-focus-pick" accessibilityRole="button" onPress={() => adopt(focused.kitten.kittenId)} style={[st.primaryBtn, { marginRight: 8 }]}>
                 <Text style={st.btnText}>♡ 選這隻</Text>
               </Pressable>
               <Pressable testID="btn-focus-cancel" accessibilityRole="button" onPress={() => setPick((p) => cancelFocus(p))} style={st.secondaryBtn}>
-                <Text style={st.btnText}>取消選擇</Text>
+                <Text style={st.btnText}>取消</Text>
               </Pressable>
             </View>
           </View>
@@ -601,14 +633,13 @@ export interface NamingModalProps {
   readonly kitten: KittenView;
   readonly name: string;
   readonly error: string | null;
-  readonly showSibling: boolean;
   readonly onName: (v: string) => void;
   readonly onBack: () => void;
   readonly onConfirm: () => void;
 }
 
 /** MOD-ADOPT-04：疊在育兒房上的繪本風命名彈窗；0 字元／超過上限於前端阻擋送出。 */
-export function NamingModal({ viewRef, kitten, name, error, showSibling, onName, onBack, onConfirm }: NamingModalProps): React.JSX.Element {
+export function NamingModal({ viewRef, kitten, name, error, onName, onBack, onConfirm }: NamingModalProps): React.JSX.Element {
   const [diceIndex, setDiceIndex] = useState(0);
   const [tried, setTried] = useState(false);
   const lengthError = getPetNameErrorMessage(name);
@@ -627,11 +658,9 @@ export function NamingModal({ viewRef, kitten, name, error, showSibling, onName,
             {isFemale ? '女寶' : '男寶'}
           </Text>
         </View>
-        {showSibling ? (
-          <Text style={st.caption} testID="sibling-notice">
-            {SIBLING_NOTICE_TEXT}
-          </Text>
-        ) : null}
+        <Text style={st.caption} testID="naming-personality">
+          個性：{personalityWords(kitten.kitten.basePersonality).join('・')}
+        </Text>
         <Text style={st.caption}>名字（{PET_NAME_MAX_LENGTH_HINT}）</Text>
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
           <TextInput testID="input-name" value={name} onChangeText={onName} placeholder="幫牠取個名字" style={st.input} />
@@ -643,10 +672,10 @@ export function NamingModal({ viewRef, kitten, name, error, showSibling, onName,
               setDiceIndex((i) => i + 7);
               setTried(false);
             }}
-            style={[st.secondaryBtn, { marginLeft: 6 }]}
+            style={[st.secondaryBtn, { flex: 0, marginLeft: 6, marginRight: 0 }]}
           >
             <Image source={ICO_DICE} style={st.gender} resizeMode="contain" />
-            <Text style={st.btnText}>隨機取名 🎲</Text>
+            <Text style={st.btnText}>隨機</Text>
           </Pressable>
         </View>
         {shown !== null ? (
@@ -656,7 +685,7 @@ export function NamingModal({ viewRef, kitten, name, error, showSibling, onName,
         ) : null}
         <View style={{ flexDirection: 'row', marginTop: 10 }}>
           <Pressable testID="btn-naming-back" accessibilityRole="button" onPress={onBack} style={[st.secondaryBtn, { flex: 1, marginRight: 6 }]}>
-            <Text style={st.btnText}>先再看看</Text>
+            <Text style={st.btnText} numberOfLines={1}>再想想</Text>
           </Pressable>
           <Pressable
             testID="btn-confirm-name"
@@ -668,7 +697,7 @@ export function NamingModal({ viewRef, kitten, name, error, showSibling, onName,
             }}
             style={[st.primaryBtn, { flex: 1 }]}
           >
-            <Text style={st.btnText}>確定帶牠回家 ♥</Text>
+            <Text style={st.btnText} numberOfLines={1}>帶牠回家 ♥</Text>
           </Pressable>
         </View>
       </View>
@@ -699,13 +728,13 @@ const st = StyleSheet.create({
   avatarCrown: { position: 'absolute', top: -4, right: -4, width: 20, height: 20 },
   avatarCheck: { position: 'absolute', bottom: -4, right: -4, width: 22, height: 22 },
   focusCard: { backgroundColor: DRAWER_BG, borderRadius: 24, padding: 14, alignItems: 'center', borderWidth: 3, borderColor: COLORS.pink },
-  takeHome: { position: 'absolute', right: 12, minHeight: 44, borderRadius: 22, paddingHorizontal: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: CONFIRM_BG, zIndex: 340 },
   infoHead: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap' },
   gender: { width: 20, height: 20, marginRight: 4 },
   infoName: { fontFamily: FONT, fontSize: 17, fontWeight: '700', color: COLORS.text },
   pill: { flexDirection: 'row', alignItems: 'center', borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2, marginLeft: 4 },
   tagRow: { flexDirection: 'row', flexWrap: 'wrap', paddingBottom: 4 },
   tag: { backgroundColor: COLORS.butter, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2, marginRight: 4, marginBottom: 2 },
+  parentRole: { position: 'absolute', bottom: 0, backgroundColor: DRAWER_BG, borderRadius: 999, borderWidth: 1, borderColor: COLORS.pink, paddingHorizontal: 8 },
   tagText: { fontFamily: FONT, fontSize: 12, color: COLORS.text },
   lockedHint: { fontFamily: FONT, fontSize: 12, color: COLORS.textSecondary, marginTop: 2 },
   actions: { flexDirection: 'row', marginTop: 6 },

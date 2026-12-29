@@ -124,7 +124,10 @@ describe('重置確認視窗', () => {
 
 describe('接到 App', () => {
   it('兩個重置入口只開視窗；確認才執行 doReset；換頁或鎖定時關閉', () => {
-    expect(app.match(/onReset=\{onReset\}/g)).toHaveLength(2);
+    // 貓家齒輪選單，以及進不了貓家的異常畫面（D-UP-10）；領養途中的頂列沒有重置。
+    expect(app.match(/onReset=\{onReset\}/g)).toHaveLength(1);
+    expect(app).toMatch(/testID="missing-data" \/>\s+\{busy \? null : <Button label=\{HOME_RESET_LABEL\} testID="btn-reset" variant="secondary" onPress=\{onReset\} \/>\}/);
+    expect(app).not.toMatch(/<(?:TopBar|PageFooter)[^\n]*onReset/);
     expect(app).toMatch(/const onReset = \(\): void => \{\s+setConfirm\(null\);\s+resetAsk\.ask\(\);\s+\};/);
     expect(app).toContain('visible={resetAsking && !locked}');
     expect(app).toContain('onCancel={resetAsk.cancel}');

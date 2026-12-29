@@ -101,12 +101,16 @@ test('room touch, food, water and sleep cues', async ({ page }, info) => {
   };
   await expectBowl('food_bowl', 'empty');
   await expectBowl('water_bowl', 'empty');
-  // 放碗後食物留在碗裡（剛領養不餓，不會立刻吃完）；再按一次提示還是滿的。
+  // 工具列打開和點碗一樣的選單，選補滿才放（D-UP-11）；食物留在碗裡（剛領養不餓，不會立刻吃完）；再補一次提示還是滿的。
   for (const [action, bowl, filled, full] of [['food', 'food_bowl', '飼料裝滿了 🐟', '飼料還是滿的，也很新鮮'], ['water', 'water_bowl', '水裝滿了 💧', '水還是滿的，也很新鮮']] as const) {
-    await id('btn-home-' + action).click();
+    const fill = async () => {
+      await id('btn-home-' + action).click();
+      await id('btn-bowl-fill').click();
+    };
+    await fill();
     await expect(id('home-feedback')).toHaveText(filled);
     await expectBowl(bowl, 'full');
-    await id('btn-home-' + action).click();
+    await fill();
     await expect(id('home-feedback')).toHaveText(full);
     await page.screenshot({ path: info.outputPath(action + '.png') });
   }
@@ -116,7 +120,7 @@ test('room touch, food, water and sleep cues', async ({ page }, info) => {
   const stageTop = await stagePageTop();
   await id('home-status').click();
   await expect(id('home-status')).toHaveAttribute('aria-expanded', 'true');
-  await expect(id('home-status-panel')).toContainText(/^.+飽食\d+水分\d+心情\d+健康\d+/);
+  await expect(id('home-status-panel')).toContainText(/^.+飽食\d+水分\d+心情\d+健康\d+積分\d+/);
   await expect(id('home-streak')).toContainText('餵食✓ 喝水✓ 陪伴✓');
   expect(await stagePageTop()).toBe(stageTop);
   // 面板範圍內都點在面板上，不會穿透到底下的貓、碗或毛線球。
@@ -337,7 +341,6 @@ test('側走：朝左與朝右各走完整一段，轉身時不移動，結束�
   await selectSeed(page, 'vs-core-001');
   await birthAndWaitCards(page);
   await litterPickCat(page, 1);
-  await page.getByTestId('btn-adopt').click();
   await page.getByTestId('name-input').fill('玳瑁寶');
   await page.getByTestId('btn-confirm-name').click();
   await passAdoptedCard(page);
