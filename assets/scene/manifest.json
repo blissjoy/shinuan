@@ -466,6 +466,70 @@
       }
     },
     {
+      "path": "assets/scene/furniture/furn_litter_box__both.png",
+      "category": "furniture",
+      "sha256": "de068ec5980e660fda0ea83f83c9c9b1bebd150ace3868c85feb3db22d11ea6a",
+      "bytes": 1029990,
+      "width": 1200,
+      "height": 900,
+      "bitDepth": 8,
+      "colorType": 6,
+      "hasTrns": false,
+      "hasAlpha": true,
+      "source": {
+        "path": "art-assets/batches/batch-410-litter-box/final/furn_litter_box__both.png",
+        "sha256": "de068ec5980e660fda0ea83f83c9c9b1bebd150ace3868c85feb3db22d11ea6a"
+      }
+    },
+    {
+      "path": "assets/scene/furniture/furn_litter_box__clean.png",
+      "category": "furniture",
+      "sha256": "911b79f61b5f1ef8fe93126c249e6135b2b880d6289cb14b07276b58c4cc183b",
+      "bytes": 1059892,
+      "width": 1200,
+      "height": 900,
+      "bitDepth": 8,
+      "colorType": 6,
+      "hasTrns": false,
+      "hasAlpha": true,
+      "source": {
+        "path": "art-assets/batches/batch-410-litter-box/final/furn_litter_box__clean.png",
+        "sha256": "911b79f61b5f1ef8fe93126c249e6135b2b880d6289cb14b07276b58c4cc183b"
+      }
+    },
+    {
+      "path": "assets/scene/furniture/furn_litter_box__pee.png",
+      "category": "furniture",
+      "sha256": "46ce168aa0d1a09a4d8d5bb85ca9bb101090a4e52cd3ed6ccd867ba18cd9df85",
+      "bytes": 1035858,
+      "width": 1200,
+      "height": 900,
+      "bitDepth": 8,
+      "colorType": 6,
+      "hasTrns": false,
+      "hasAlpha": true,
+      "source": {
+        "path": "art-assets/batches/batch-410-litter-box/final/furn_litter_box__pee.png",
+        "sha256": "46ce168aa0d1a09a4d8d5bb85ca9bb101090a4e52cd3ed6ccd867ba18cd9df85"
+      }
+    },
+    {
+      "path": "assets/scene/furniture/furn_litter_box__poop.png",
+      "category": "furniture",
+      "sha256": "6f40be962c64b63fd97c91d62db897e230c5e5dbb4acd7de624a0e75f5d027ed",
+      "bytes": 1035397,
+      "width": 1200,
+      "height": 900,
+      "bitDepth": 8,
+      "colorType": 6,
+      "hasTrns": false,
+      "hasAlpha": true,
+      "source": {
+        "path": "art-assets/batches/batch-410-litter-box/final/furn_litter_box__poop.png",
+        "sha256": "6f40be962c64b63fd97c91d62db897e230c5e5dbb4acd7de624a0e75f5d027ed"
+      }
+    },
+    {
       "path": "assets/scene/furniture/furn_plant_potted.png",
       "category": "furniture",
       "sha256": "a382a3d6a72194d02735cd2ea458f73604a2084b8723ffa554e3686aa82a785b",
