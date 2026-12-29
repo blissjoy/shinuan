@@ -16,6 +16,7 @@
 
 | 章節 | 來源 Issue / 規格 | 狀態 | 主題與產出範圍 | Prompt 數量 |
 | --- | --- | --- | --- | --- |
+| [二十、`#419`（`#410`）](#sec-419) | [#419](https://github.com/blissjoy/shinuan/issues/419) | 定稿收錄（2026-12-29 入庫） | 貓家「貓砂鏟」按鈕圖示（`batch-410-litter-scoop`） | 1 張（1 段 Prompt） |
 | [十九、`#411`（`#410`）](#sec-411) | [#411](https://github.com/blissjoy/shinuan/issues/411) | 定稿收錄（2026-12-29 入庫） | 貓家「貓砂盆（乾淨／便便／尿塊／便便＋尿塊）」4 態家具圖（`batch-410-litter-box`） | 4 張（4 段 Prompt） |
 | [十八、`#402`（`#395`）](#sec-402) | [#402](https://github.com/blissjoy/shinuan/issues/402) | 定稿收錄（2026-12-28 入庫） | 貓家「倒掉飼料／倒掉水」按鈕圖示（`batch-395-bowl-pour`） | 2 張（2 段 Prompt） |
 | [十七、`#371`（`#292`／`#370`）](#sec-371) | [#371](https://github.com/blissjoy/shinuan/issues/371) | `CLOSED` / 定稿（2026-12-25 入庫） | 無耳標準圓頭（2 張，`batch-292-stage3-variants`）＋小貓門開／關與桌面小房子（3 張，`batch-370-door-house`） | 5 張（5 段 Prompt） |
@@ -4896,9 +4897,6 @@ LIGHTING & BACKGROUND: Uniform soft diffused studio lighting (NO harsh side spot
 
 - **上傳 1：** `art-assets/batches/batch-333-room-parts/cutouts/room_bg__warm_day.png`
 - **存檔：** `art-assets/batches/batch-room-props-01/furn_toy_ball_yarn.png`
-- **入庫目標：** `assets/scene/furniture/furn_toy_ball_yarn.png`
-
-```text
 Isolated 2D children's storybook watercolor, soft gouache, and delicate warm dark-brown (#3A281E) colored-pencil modular room toy prop: COZY HAND-WOUND YARN BALL CAT TOY, matching the warm 2.5D hand-drawn storybook palette and tactile charm of Upload 1 (room_bg__warm_day.png).
 CRITICAL ROLLABLE-SPRITE GEOMETRY (strict 1:1 square, target 512x512):
 - PERFECT SYMMETRICAL CIRCLE centered precisely at the exact center (256, 256) of the square canvas, filling ~84% of the width/height with clean uniform ~8% margin all around (NO loose dangling yarn tail sticking outside the circular silhouette, so the sprite can rotate smoothly 360° when rolling across the floor!).
@@ -5367,4 +5365,41 @@ CANVAS & NEGATIVE CONSTRAINTS:
 - 4:3 horizontal landscape canvas (1200x900 proportion), identical scale and centered placement as furn_litter_box__clean.png with ~8% to 10% clean white margin on all four sides.
 - Isolated on a 100% pure flat solid white background (#FFFFFF) for clean background removal.
 - NO green stink clouds, NO stink wavy lines, NO flies, NO puddles of liquid, NO cast shadow on any floor, NO ground surface, NO cat, NO scoop, NO text, NO UI border.
+```
+
+---
+
+<a id="sec-419"></a>
+
+## 第二十章 #419｜貓家「貓砂鏟」按鈕圖示（1 張）（Part of #410）
+
+- **來源 Issue：** [#419](https://github.com/blissjoy/shinuan/issues/419)
+- **決策依據：** D1／D2（`SHINUAN-ART-LITTER-SCOOP`，PO 2026-12-29）
+- **製作紀錄：** `art-assets/batches/batch-410-litter-scoop/final/record.md`
+- **成品規格：** `512 × 512` RGBA 8-bit 透明背景 PNG（含 5 道濾砂孔洞與握柄掛孔透明去背）
+
+### LS-01｜貓砂鏟圖示（`prop_litter_scoop.png`，`512 × 512`）
+
+- **上傳 1：** `art-assets/batches/batch-395-bowl-pour/final/prop_kibble_pour.png`
+- **上傳 2：** `art-assets/batches/batch-410-litter-box/final/furn_litter_box__clean.png`
+- **存檔：** `art-assets/batches/batch-410-litter-scoop/final/prop_litter_scoop.png`
+- **入庫目標：** `assets/scene/props/prop_litter_scoop.png`
+
+```text
+Create a single cozy hand-drawn 2D UI action icon of one complete cat litter scoop, placed at a gentle diagonal tilt, strictly matching the exact art style, linework, shading, and cozy Japanese picture-book aesthetic of the primary reference image (prop_kibble_pour.png) and harmonizing with the cat litter box collection (furn_litter_box__clean.png).
+
+STRICT ART STYLE MATCH (match prop_kibble_pour.png 100%):
+- Exact same cozy Japanese picture-book illustration style: delicate hand-drawn warm dark brown (#3A281E) colored-pencil outlines, soft watercolor washes with gentle paper grain, warm 2.5D volumetric shading, and soft warm highlights.
+- Clean, bold, immediately readable silhouette even when scaled down to a small 36px to 48px mobile UI button icon.
+
+CAT LITTER SCOOP DESIGN (harmonizing with the litter box & bowls set):
+- One complete, cute, rounded-edge cat litter scoop shown in full from scoop tip to handle end, tilted gently diagonally at about a 35 to 45 degree angle (scoop head toward the lower-left and handle extending toward the upper-right).
+- Scoop head: wide, softly curved open-slotted sifting scoop with 4 to 5 clearly defined, evenly spaced clean sifting slots (showing pure white #FFFFFF through the slots so they can be cleanly cut out to transparent), colored in warm oatmeal-cream / light warm sand-beige matte watercolor glaze matching the cat litter box.
+- Handle: a matching cozy light natural warm wood handle with subtle fine hand-drawn wood grain and a small rounded hanging hole near the end, matching the wooden bases of the bowls and litter box.
+- Completely clean scoop — NO litter stuck on it, NO dust, NO poop.
+
+CANVAS & NEGATIVE CONSTRAINTS:
+- 1:1 square canvas (1024x1024), centered composition occupying ~78% to 82% of the canvas with clean ~10% white margin on all four sides (nothing cropped).
+- Isolated on a 100% pure flat solid white background (#FFFFFF) for clean background removal (including inside the sifting slots).
+- NO text, NO letters, NO numbers, NO cast shadow, NO drop shadow, NO UI border, NO frame, NO dust, NO dust clouds, NO litter granules, NO poop, NO cat, NO hands, NO sparkles, NO background objects.
 ```
