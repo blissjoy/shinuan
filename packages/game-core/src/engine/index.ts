@@ -17,6 +17,8 @@ export * from './time/index';
 export * from './economy/index';
 // Issue #350 貓碗與食性（PRD v2.1.35 §3.2、§8.C.4）
 export * from './bowl/index';
+// Issue #416 貓砂盆（PRD v2.1.41 §8.C.5）
+export * from './litter/index';
 export * from './care-streak';
 // Issue #370 家門、自己出門（PRD v2.1.37 §8.B.4）
 export * from './home-door';

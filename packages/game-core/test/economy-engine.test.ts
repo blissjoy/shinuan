@@ -71,6 +71,7 @@ describe('統一代碼常數', () => {
       // v2.1.35 貓碗新增（PRD §8.C.4 第 1 點）；以上 10 個代碼維持 PO 決策原樣
       'BOWL_ALREADY_FULL',
       'BOWL_ALREADY_EMPTY',
+      'LITTER_BOX_ALREADY_CLEAN',
     ]);
   });
 });

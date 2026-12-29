@@ -46,6 +46,7 @@ function fixtureState(tz: number): GameState {
     selfFeedingStats: { meals: 0, drinks: 0 },
     // v2.1.37 選填增量，同上
     homeDoor: { locked: true, lastCheckedSlot: null },
+    litterBox: { pee: 0, poop: 0, dirtySince: null, bladder: 0, bowel: 0, pending: [] },
   };
   return {
     schemaVersion: 2,
