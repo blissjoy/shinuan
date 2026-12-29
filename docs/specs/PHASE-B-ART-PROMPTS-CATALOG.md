@@ -4897,6 +4897,9 @@ LIGHTING & BACKGROUND: Uniform soft diffused studio lighting (NO harsh side spot
 
 - **上傳 1：** `art-assets/batches/batch-333-room-parts/cutouts/room_bg__warm_day.png`
 - **存檔：** `art-assets/batches/batch-room-props-01/furn_toy_ball_yarn.png`
+- **入庫目標：** `assets/scene/furniture/furn_toy_ball_yarn.png`
+
+```text
 Isolated 2D children's storybook watercolor, soft gouache, and delicate warm dark-brown (#3A281E) colored-pencil modular room toy prop: COZY HAND-WOUND YARN BALL CAT TOY, matching the warm 2.5D hand-drawn storybook palette and tactile charm of Upload 1 (room_bg__warm_day.png).
 CRITICAL ROLLABLE-SPRITE GEOMETRY (strict 1:1 square, target 512x512):
 - PERFECT SYMMETRICAL CIRCLE centered precisely at the exact center (256, 256) of the square canvas, filling ~84% of the width/height with clean uniform ~8% margin all around (NO loose dangling yarn tail sticking outside the circular silhouette, so the sprite can rotate smoothly 360° when rolling across the floor!).
