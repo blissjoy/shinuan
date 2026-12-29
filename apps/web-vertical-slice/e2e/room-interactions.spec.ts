@@ -283,7 +283,8 @@ test('貓跳上家具：腳踩在家具上、空中沒有陰影、在家具上�
     };
     step();
   });
-  await advanceUntil(page, async () => floorY - (await cat()).y > stage.height * 0.1);
+  // 坐墊離地約 5%；門檻要比它低，抓到的才會是從地板起跳的第一跳。
+  await advanceUntil(page, async () => floorY - (await cat()).y > stage.height * 0.04);
   await page.waitForTimeout(1500);
   const log = await page.evaluate(() => (window as unknown as { jumpLog: { local: number; shadow: string; y: number }[] }).jumpLog);
   const phases = log.map((x) => x.local).filter((v, i, all) => v >= 2 && v <= 4 && v !== all[i - 1]);
@@ -293,7 +294,7 @@ test('貓跳上家具：腳踩在家具上、空中沒有陰影、在家具上�
   // 落地高度必為其中一個家具（房間座標腳底 1200、842、650；地板 1255）。
   const at = await cat();
   const rise = ((floorY - at.y) / stage.height) * 1071;
-  expect([1255 - 1200, 1255 - 842, 1255 - 650].some((v) => Math.abs(v - rise) < 3)).toBe(true);
+  expect([1255 - 1200, 1255 - 842, 1255 - 650].some((v) => Math.abs(v - rise) < 3), `離地 ${rise}`).toBe(true);
   await page.screenshot({ path: info.outputPath('on-furniture.png') });
   await page.mouse.click(at.x + at.width / 2, at.y + at.height * 0.4);
   await expect.poll(async () => (await readVm(page))['coreAnimIndex']).toBe(5);

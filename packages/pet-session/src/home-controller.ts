@@ -212,7 +212,7 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
     if (visit !== null) return; // 由 walkTo 移動
     const wanted = state.pose?.motion;
     const moving = stoppingPose === null && (wanted === 'walk' || wanted === 'run');
-    motion?.setMode(moving ? wanted : 'hold', stoppingPose !== null && state.pose === stoppingPose);
+    motion?.setMode(moving ? wanted : 'hold', stoppingPose !== null && state.pose?.key === stoppingPose.key);
   };
 
   const emit = (patch: Partial<HomeState>): void => {

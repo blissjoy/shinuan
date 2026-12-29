@@ -60,7 +60,7 @@ test('不新鮮：碗變暗、說明改變；太舊時貓聞一聞不吃', async
     await page.screenshot({ path: info.outputPath(levels[i] + '.png') });
   }
   await expect(page.getByTestId('home-feedback')).toHaveText('聞一聞，不想吃 💦', { timeout: 40_000 });
-  await expect(page.locator('.home-cue')).toHaveAttribute('src', /icon_angry/);
+  await expect(page.locator('.home-cue')).toHaveAttribute('src', /icon_sweat/);
   await expect(bowl).toHaveAttribute('data-image', 'food_bowl__full');
 });
 

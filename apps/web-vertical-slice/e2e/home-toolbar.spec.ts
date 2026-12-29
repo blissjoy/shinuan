@@ -149,7 +149,7 @@ test('小螢幕、橫式與放大字體：工具列捲得到，選單不超出�
     await expectUsable(page, 'toy-menu');
     await shot('toy');
     await page.keyboard.press('Escape');
-    await id('btn-food_bowl').click();
+    await id('btn-food_bowl').press('Enter'); // 用鍵盤開啟：貓擋在碗前面時，滑鼠會點到貓。
     await expectUsable(page, 'bowl-panel');
     await shot('bowl');
     await page.keyboard.press('Escape');
