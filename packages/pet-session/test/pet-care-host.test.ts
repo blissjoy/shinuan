@@ -58,7 +58,7 @@ const settle = async (): Promise<void> => {
 };
 
 /** 一個分頁（或一支手機）；多個分頁共用同一份 `store`。 */
-function page(store: Map<string, string>, opt: { web?: boolean; affordances?: () => HomeAffordances; clock?: () => Promise<void>; beforeSet?: () => Promise<void> } = {}) {
+function page(store: Map<string, string>, opt: { reducedMotion?: () => boolean; web?: boolean; affordances?: () => HomeAffordances; clock?: () => Promise<void>; beforeSet?: () => Promise<void> } = {}) {
   const io = { now: T0, sets: 0, fail: false };
   const kv: AsyncKeyValueStorage = {
     getItem: async (k) => store.get(k) ?? null,
@@ -76,6 +76,7 @@ function page(store: Map<string, string>, opt: { web?: boolean; affordances?: ()
   const seen = { needs: null as NeedsAndCoins | null, care: null as HomeCareView | null, critical: [] as boolean[], notices: [] as string[], locked: false, poses: [] as HomePose[], logs: [] as string[] };
   const onReplaced = vi.fn();
   let storageChanged: () => void = () => undefined;
+  let tick: () => void = () => undefined;
   const sessions = createSessionHost();
   const host = createPetCareHost({
     config,
@@ -96,7 +97,7 @@ function page(store: Map<string, string>, opt: { web?: boolean; affordances?: ()
         return { remove: () => void app.listeners.delete(fn as (s: string) => void) };
       },
     },
-    setInterval: () => 0,
+    setInterval: (fn) => ((tick = fn), 0),
     clearInterval: () => undefined,
     setTimer: (fn) => {
       timers.set(++id, fn);
@@ -112,6 +113,7 @@ function page(store: Map<string, string>, opt: { web?: boolean; affordances?: ()
     onNotice: (t) => seen.notices.push(t),
     onFutureLocked: (v) => (seen.locked = v),
     log: (m) => seen.logs.push(m),
+    ...(opt.reducedMotion ? { reducedMotion: opt.reducedMotion } : {}),
     ...(opt.affordances ? { affordances: opt.affordances } : {}),
     ...(opt.web === true ? { externalSave: { subscribe: (fn: () => void) => ((storageChanged = fn), () => undefined), onReplaced } } : {}),
   });
@@ -135,7 +137,7 @@ function page(store: Map<string, string>, opt: { web?: boolean; affordances?: ()
     await settle();
   };
   const pet = () => sessions.getSession()?.getEngine().getState().pet;
-  return { host, sessions, io, seen, timers, kv, onReplaced, notify: async () => (storageChanged(), settle()), boot, setAppState, fireTimers, pet };
+  return { host, sessions, io, seen, timers, kv, onReplaced, notify: async () => (storageChanged(), settle()), tick: async () => (tick(), settle()), boot, setAppState, fireTimers, pet };
 }
 
 describe('建立與存檔', () => {
@@ -360,6 +362,228 @@ describe('危急旗標', () => {
     p.host.resyncCritical();
     await settle();
     expect(p.seen.critical.length).toBe(n + 1);
+  });
+});
+
+/** 貓砂盆走動（#416）：Game Core 的如廁結算另案，這裡在推進結果與 view model 上補上事件與「太久沒清」。 */
+describe('走去貓砂盆的時機', () => {
+  async function litterPage(opt: Parameters<typeof page>[1] = {}, cat = catA) {
+    const p = page(new Map([[ADOPTED_STORAGE_KEY, saved(cat)]]), opt);
+    await p.boot(cat);
+    const fake = { usedAt: null as number | null, overdue: false };
+    const rig = () => {
+      const sess = p.sessions.getSession()!;
+      const engine = sess.getEngine();
+      const rigged = { ...engine, getViewModel: () => ({ ...engine.getViewModel(), litterBox: { pee: 1, poop: 0, overdue: fake.overdue } }) };
+      Object.assign(sess, { getEngine: () => rigged });
+      for (const key of ['advanceInMemory', 'advanceToForeground'] as const) {
+        const real: typeof sess.advanceInMemory = sess[key].bind(sess);
+        Object.assign(sess, {
+          [key]: async (...args: Parameters<typeof real>) => {
+            const r = await real(...args);
+            const at = fake.usedAt;
+            if (!r.ok || at === null) return r;
+            fake.usedAt = null; // 事件只會出現在推進到它的那一次
+            return { ...r, result: { ...r.result, events: [...r.result.events, { type: 'LitterBoxUsed', timestamp: at, kind: 'pee' }] } };
+          },
+        });
+      }
+    };
+    rig();
+    const seen = { visits: 0, cancels: 0, accept: true, order: [] as string[] };
+    const play = () =>
+      p.host.playIdle(() => seen.order.push('pose'), {
+        visit: () => {
+          seen.order.push('visit');
+          if (seen.accept) seen.visits++;
+          return seen.accept;
+        },
+        cancel: () => seen.cancels++,
+      });
+    const stop = play();
+    await settle();
+    const after = async (ms: number) => {
+      p.io.now += ms;
+      await p.fireTimers();
+    };
+    return { ...p, fake, seen, stop, play, rig, after };
+  }
+
+  it('剛上完廁所：換好姿勢後走一次，之後不再走', async () => {
+    const p = await litterPage();
+    p.fake.usedAt = p.io.now + 500;
+    p.seen.order.length = 0;
+    await p.after(1000);
+    expect(p.seen.order).toEqual(['pose', 'visit']);
+    await p.after(1000);
+    expect(p.seen.visits).toBe(1);
+  });
+
+  it('前景定時推進先結算到的如廁：下一次詢問就走', async () => {
+    const p = await litterPage();
+    p.fake.usedAt = p.io.now + 500;
+    p.io.now += 1000;
+    await p.tick();
+    expect(p.seen.visits).toBe(0);
+    await p.after(0);
+    expect(p.seen.visits).toBe(1);
+  });
+
+  it.each([
+    [90_000, 1],
+    [90_001, 0],
+  ])('如廁後 %i ms 才處理到：走 %i 次', async (late, visits) => {
+    const p = await litterPage();
+    p.fake.usedAt = p.io.now + 1;
+    await p.after(late + 1);
+    expect(p.seen.visits).toBe(visits);
+  });
+
+  it('不晚於開啟時第一個樣本的如廁：不走', async () => {
+    const p = await litterPage();
+    p.fake.usedAt = p.io.now;
+    await p.after(1000);
+    expect(p.seen.visits).toBe(0);
+  });
+
+  it('當下走不了：不補走', async () => {
+    const p = await litterPage();
+    p.seen.accept = false;
+    p.fake.usedAt = p.io.now + 500;
+    await p.after(1000);
+    p.seen.accept = true;
+    await p.after(1000);
+    expect(p.seen.visits).toBe(0);
+  });
+
+  it('背景期間的如廁在回前景時結算：不走；回來之後新的如廁才走', async () => {
+    const p = await litterPage();
+    const cancels = p.seen.cancels;
+    await p.setAppState('background');
+    expect(p.seen.cancels).toBe(cancels + 1);
+    p.io.now += 30_000;
+    p.fake.usedAt = p.io.now - 5000;
+    await p.setAppState('active');
+    await p.after(1000);
+    expect(p.fake.usedAt).toBeNull();
+    expect(p.seen.visits).toBe(0);
+    p.fake.usedAt = p.io.now + 500;
+    await p.after(1000);
+    expect(p.seen.visits).toBe(1);
+  });
+
+  it('進背景前取的樣本回來才處理：不當作本次回前景的起點', async () => {
+    let gate: Promise<void> | null = null;
+    let open = () => undefined as void;
+    const p = await litterPage({ clock: async () => gate ?? undefined });
+    gate = new Promise((r) => (open = r));
+    p.io.now += 1000;
+    await p.fireTimers(); // 停在取樣途中
+    await p.setAppState('background');
+    p.io.now += 30_000;
+    await p.setAppState('active');
+    p.fake.usedAt = p.io.now - 5000;
+    gate = null;
+    open();
+    await settle();
+    await p.after(1000);
+    expect(p.seen.visits).toBe(0);
+  });
+
+  it('太久沒清：滿 2 分鐘走一次，之後每 2 分鐘一次；清掉就不走', async () => {
+    const p = await litterPage();
+    p.fake.overdue = true;
+    await p.after(1000); // 開始計時
+    await p.after(119_999);
+    expect(p.seen.visits).toBe(0);
+    await p.after(1);
+    expect(p.seen.visits).toBe(1);
+    await p.after(119_999);
+    expect(p.seen.visits).toBe(1);
+    await p.after(1);
+    expect(p.seen.visits).toBe(2);
+    p.fake.overdue = false;
+    await p.after(120_000);
+    p.fake.overdue = true;
+    await p.after(1000);
+    expect(p.seen.visits).toBe(2);
+  });
+
+  it('太久沒清但當下走不了：下次詢問再試', async () => {
+    const p = await litterPage();
+    p.fake.overdue = true;
+    await p.after(1000);
+    p.seen.accept = false;
+    await p.after(120_000);
+    p.seen.accept = true;
+    await p.after(1000);
+    expect(p.seen.visits).toBe(1);
+  });
+
+  it('太久沒清：剛上完廁所走過後重新計時；進背景也重新計時', async () => {
+    const p = await litterPage();
+    p.fake.overdue = true;
+    await p.after(1000);
+    p.fake.usedAt = p.io.now + 60_000;
+    await p.after(60_000);
+    expect(p.seen.visits).toBe(1);
+    await p.after(119_000);
+    expect(p.seen.visits).toBe(1);
+    await p.setAppState('background');
+    await p.setAppState('active');
+    await p.after(119_000);
+    expect(p.seen.visits).toBe(1);
+    await p.after(1000);
+    expect(p.seen.visits).toBe(2);
+  });
+
+  it('離開首頁：停止走動，計時器全部清掉；重新進入從頭計算', async () => {
+    const p = await litterPage();
+    p.fake.overdue = true;
+    await p.after(1000);
+    await p.after(60_000);
+    const cancels = p.seen.cancels;
+    p.stop();
+    expect(p.seen.cancels).toBe(cancels + 1);
+    expect(p.timers.size).toBe(0);
+    p.fake.usedAt = p.io.now + 500;
+    p.io.now += 1000;
+    await p.tick();
+    p.play();
+    await settle();
+    await p.after(60_000);
+    expect(p.seen.visits).toBe(0);
+  });
+
+  it('換貓：前一隻的起點與計時不沿用', async () => {
+    const p = await litterPage();
+    p.fake.overdue = true;
+    await p.after(1000);
+    p.host.openAdopted({ adopted: catB, bootSave: null, sample: { wallMs: p.io.now, timezoneOffsetMinutes: TZ } });
+    await settle();
+    p.rig();
+    expect(p.pet()?.id).toBe(kittenB.kitten.kittenId);
+    p.fake.usedAt = p.io.now + 60_000;
+    await p.after(120_000);
+    expect(p.seen.visits).toBe(0);
+    await p.after(119_999);
+    expect(p.seen.visits).toBe(0);
+    await p.after(1);
+    expect(p.seen.visits).toBe(1);
+  });
+
+  it('開啟減少動態：停止正在進行的走動；之後的如廁照樣走', async () => {
+    let reduced = false;
+    const p = await litterPage({ reducedMotion: () => reduced });
+    const cancels = p.seen.cancels;
+    reduced = true;
+    p.host.refreshPose();
+    await settle();
+    await p.after(1000);
+    expect(p.seen.cancels).toBe(cancels + 1);
+    p.fake.usedAt = p.io.now + 500;
+    await p.after(1000);
+    expect(p.seen.visits).toBe(1);
   });
 });
 

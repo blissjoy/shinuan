@@ -290,7 +290,10 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
     if (!atHome) return undefined;
     const ctrl = homeRef.current;
     ctrl?.setVisible(true);
-    const stopIdle = petCare.playIdle((pose) => homeRef.current?.setBasePose(pose));
+    const stopIdle = petCare.playIdle((pose) => homeRef.current?.setBasePose(pose), {
+      visit: () => homeRef.current?.visitLitterBox() ?? false,
+      cancel: () => homeRef.current?.cancelLitterVisit(),
+    });
     return () => {
       stopIdle();
       ctrl?.setVisible(false);

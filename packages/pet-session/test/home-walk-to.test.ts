@@ -35,7 +35,7 @@ function rig(side: boolean) {
 const FAR = 20_000;
 
 describe.each([['正面走', false], ['側走', true]] as const)('走到指定位置：%s', (_name, side) => {
-  it.each([340, HOME_WALK_RANGE.left, HOME_WALK_RANGE.right, 0])('走到 %i 停下、只回報一次，再走回原位', (target) => {
+  it.each([HOME_CAT.roomCenterX - 40, HOME_WALK_RANGE.left, HOME_WALK_RANGE.right, 0])('走到 %i 停下、只回報一次，再走回原位', (target) => {
     const r = rig(side);
     const want = Math.min(HOME_WALK_RANGE.right, Math.max(HOME_WALK_RANGE.left, target));
     expect(r.motion.walkTo(target)).toBe('walking');
@@ -118,16 +118,16 @@ describe('走到指定位置：不移動的情況', () => {
   it('看不到首頁、被抓著、等著跳或站在家具上', () => {
     const hidden = rig(false);
     hidden.motion.setActive(false);
-    expect(hidden.motion.walkTo(340)).toBe('blocked');
+    expect(hidden.motion.walkTo(HOME_WALK_RANGE.left)).toBe('blocked');
     const held = rig(false);
     held.motion.grab();
-    expect(held.motion.walkTo(340)).toBe('blocked');
+    expect(held.motion.walkTo(HOME_WALK_RANGE.left)).toBe('blocked');
     const jumping = rig(false);
     jumping.motion.jump();
-    expect(jumping.motion.walkTo(340)).toBe('blocked');
+    expect(jumping.motion.walkTo(HOME_WALK_RANGE.left)).toBe('blocked');
     jumping.run(5000);
     expect(jumping.onLanded).toHaveBeenCalledTimes(1);
     expect(jumping.seen.at(-1)!.y).not.toBe(0); // 站在家具上
-    expect(jumping.motion.walkTo(340)).toBe('blocked');
+    expect(jumping.motion.walkTo(HOME_WALK_RANGE.left)).toBe('blocked');
   });
 });

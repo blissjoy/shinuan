@@ -29,7 +29,7 @@ import { BEHAVIOR_CONSTANTS } from '@shinuan/game-core';
 import { mapTouchToStimulus } from '@shinuan/motion-physics/orchestration';
 import type { InteractionKind, SessionActionResult } from './game-session';
 import { bowlFeedback, careOutcome, rewardFeedback, type BowlAction, type BowlButtonId, type BowlKind, type CareOutcome } from './home-care';
-import { createHomeMotion, NO_AFFORDANCES, type HomeAffordances, type HomeMotionDeps, type JumpPhase } from './home-motion';
+import { createHomeMotion, HOME_WALK_RANGE, NO_AFFORDANCES, type HomeAffordances, type HomeMotionDeps, type JumpPhase } from './home-motion';
 import { resolveHomePose, type HomePose } from './home-pose';
 import { DEFAULT_HOME_TOY, type HomeToyId } from './home-toolbar';
 
@@ -40,8 +40,8 @@ export const PLAY_MS = BEHAVIOR_CONSTANTS.INTERACTION_DURATION_PLAY_MS;
 /** 放碗、倒碗結果提示的顯示時間。 */
 export const FEEDBACK_MS = 2000;
 export const HISS_MS = BEHAVIOR_CONSTANTS.NEGATIVE_REACTION_DURATION_MS;
-/** 貓砂盆中心（房間座標）與如廁演出坐著的時間（PRD v2.1.41 §8.D）。 */
-export const LITTER_BOX_X = 340;
+/** 走到貓砂盆旁時貓的位置（房間座標，貓能走到的最右端）與坐著的時間（PRD v2.1.41 §8.D）。 */
+export const LITTER_BOX_CAT_X = HOME_WALK_RANGE.right;
 export const LITTER_SIT_MS = 4000;
 /** 互動失敗提示（儲存失敗、時鐘回撥）的顯示時間。 */
 export const NOTICE_MS = 3000;
@@ -691,7 +691,7 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
       if (motion === null || visit !== null || !canDrag() || deps.applyPose === undefined || jumpPose !== null || basePose?.idle !== 'calm') return false;
       const homeX = motion.roomX();
       visit = { step: 'go', homeX }; // 起步時就會回報側走
-      const start = motion.walkTo(LITTER_BOX_X);
+      const start = motion.walkTo(LITTER_BOX_CAT_X);
       if (start === 'blocked') {
         visit = null;
         return false;

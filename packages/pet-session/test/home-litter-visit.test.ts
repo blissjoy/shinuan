@@ -2,7 +2,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
   HOME_CAT,
-  LITTER_BOX_X,
+  LITTER_BOX_CAT_X,
   LITTER_SIT_MS,
   createCatPosition,
   createHomeController,
@@ -101,7 +101,7 @@ describe('走到貓砂盆', () => {
     expect(r.ctrl.visitLitterBox()).toBe(true);
     expect(core(r)).toBe(1);
     await untilSit(r);
-    expect(Math.abs(r.x() - LITTER_BOX_X)).toBeLessThan(5);
+    expect(Math.abs(r.x() - LITTER_BOX_CAT_X)).toBeLessThan(5);
     await r.run(LITTER_SIT_MS - 100);
     expect(core(r)).toBe(2);
     await r.run(200);
@@ -141,7 +141,28 @@ describe('走到貓砂盆', () => {
     expect(r.ctrl.affordances().canJump).toBe(false);
     expect(r.ctrl.visitLitterBox()).toBe(false);
     await untilSit(r);
-    expect(Math.abs(r.x() - LITTER_BOX_X)).toBeLessThan(5);
+    expect(Math.abs(r.x() - LITTER_BOX_CAT_X)).toBeLessThan(5);
+  });
+});
+
+describe('已在盆邊', () => {
+  it('直接坐下，坐滿 4 秒後換回目前的姿勢，位置不變', async () => {
+    const r = rig();
+    await r.boot();
+    r.ctrl.visitLitterBox();
+    await untilSit(r);
+    r.ctrl.cancelLitterVisit();
+    await r.run(1000);
+    const at = r.x();
+    expect(Math.abs(at - LITTER_BOX_CAT_X)).toBeLessThan(5);
+    r.written.length = 0;
+    expect(r.ctrl.visitLitterBox()).toBe(true);
+    expect(core(r)).toBe(2);
+    await r.run(LITTER_SIT_MS + 200);
+    expect(r.ctrl.getState().pose?.key).toBe(LOAF.key);
+    expect(r.written).not.toContain('walk');
+    expect(r.x()).toBe(at);
+    expect(r.timers.size).toBe(0);
   });
 });
 

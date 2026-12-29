@@ -19,3 +19,4 @@ export * from './home-view';
 export * from './pet-care-host';
 export * from './session-host';
 export * from './home-care';
+export * from './litter-walks';
