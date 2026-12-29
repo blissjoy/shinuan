@@ -435,9 +435,9 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
     SETTINGS: () => setRoute(returnRoute),
     SELECT_PARENTS: null,
     CONFIRM_PAIRING: picking !== null ? () => setPicking(null) : null,
-    LITTER_RESULT: leaveRoom,
-    VIEW_KITTEN: () => void run([{ type: 'BACK' }, { type: 'BACK' }]),
-    NAMING: () => act({ type: 'BACK' }),
+    LITTER_RESULT: null,
+    VIEW_KITTEN: null,
+    NAMING: null,
     ADOPTED: null,
   };
 
