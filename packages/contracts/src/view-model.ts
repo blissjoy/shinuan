@@ -54,6 +54,17 @@ export interface PetViewModelBowls {
   readonly water: PetViewModelBowl;
 }
 
+/** 貓砂盆呈現狀態（PRD v2.1.41 §8.C.5）。 */
+export type LitterBoxLevel = 'clean' | 'pee' | 'poop' | 'both';
+
+export interface PetViewModelLitterBox {
+  readonly pee: number;
+  readonly poop: number;
+  readonly level: LitterBoxLevel;
+  /** 太久沒清。 */
+  readonly overdue: boolean;
+}
+
 /** 已揭露之食性；未揭露為 `null`（PRD v2.1.35 §3.2）。 */
 export interface RevealedFeedingTraits {
   readonly appetite: FeedingTraitLevel | null;
@@ -74,6 +85,8 @@ export interface PetViewModel {
   readonly revealedFeedingTraits?: RevealedFeedingTraits;
   /** 家門是否上鎖（v2.1.37 選填增量）。 */
   readonly homeDoorLocked?: boolean;
+  /** 貓砂盆（v2.1.41 選填增量）。 */
+  readonly litterBox?: PetViewModelLitterBox;
   /** Unix timestamp (ms)。 */
   readonly updatedAt: number;
 }

@@ -137,6 +137,37 @@ export interface HomeDoor {
 }
 
 // ---------------------------------------------------------------------------
+// 貓砂盆（PRD v2.1.41 §8.C.5）
+// ---------------------------------------------------------------------------
+
+/** 如廁種類。 */
+export const LITTER_KINDS = Object.freeze(['pee', 'poop'] as const);
+export type LitterKind = (typeof LITTER_KINDS)[number];
+
+/** 已吃喝、還沒到時間的一次如廁。 */
+export interface PendingLitter {
+  readonly kind: LitterKind;
+  /** 如廁 Unix 時間戳 (ms)。 */
+  readonly dueAt: number;
+}
+
+/** 貓砂盆與如廁進度。 */
+export interface LitterBoxState {
+  /** 盆裡的尿團數（0～99）。 */
+  readonly pee: number;
+  /** 盆裡的便便數（0～99）。 */
+  readonly poop: number;
+  /** 由乾淨變髒的時間；乾淨時為 `null`。 */
+  readonly dirtySince: number | null;
+  /** 喝進、還沒換成如廁的水分累計。 */
+  readonly bladder: number;
+  /** 吃進、還沒換成如廁的飽食累計。 */
+  readonly bowel: number;
+  /** 依 `dueAt` 由小到大，同時間先 `pee` 後 `poop`。 */
+  readonly pending: readonly PendingLitter[];
+}
+
+// ---------------------------------------------------------------------------
 // PetState（PRD §8.A.1 第 2 點）
 // ---------------------------------------------------------------------------
 
@@ -177,4 +208,6 @@ export interface PetState {
   readonly selfFeedingStats?: SelfFeedingStats;
   /** 家門（v2.1.37 選填增量，預設 `{ locked: true, lastCheckedSlot: null }`）。 */
   readonly homeDoor?: HomeDoor;
+  /** 貓砂盆（v2.1.41 選填增量；缺失視為乾淨、累計皆為 0）。 */
+  readonly litterBox?: LitterBoxState;
 }
