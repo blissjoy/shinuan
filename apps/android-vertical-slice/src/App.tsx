@@ -392,6 +392,8 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
   const driver = useMemo(() => createFlowDriver({ source, store, seedProvider, sampleClock: () => clockRef.current }), [source, store, seedProvider]);
   const locked = busy || corrupt !== null;
   const [resetAsking, setResetAsking] = useState(false);
+  /** 配對頁正在挑哪一邊的貓（null＝沒在挑）。 */
+  const [picking, setPicking] = useState<'father' | 'mother' | null>(null);
   /** 剛領養完成，正在顯示「愛你，喵定了！」。 */
   const [adoptedCard, setAdoptedCard] = useState(false);
   /** 避開系統列後的畫面大小。 */
@@ -987,6 +989,8 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
           pairs={pairs}
           parentViews={parentViews}
           status={statusOf(flow, clockRef.current)}
+          picking={picking}
+          onPick={setPicking}
           onSwap={(f, m) => {
             lastParentsRef.current = { fatherParentId: f, motherParentId: m };
             void saveLastParents(kv, lastParentsRef.current);
@@ -1126,8 +1130,8 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
   };
   // 首頁不顯示標題列，狀態列在最上方（#380）；避開系統列由原生 MainActivity 處理。
   const noTitleBar = screen === 'ADOPTED';
-  /** 領養流程只有配對頁顯示標題（D-UP-01）；其他頁的頁名只給螢幕報讀。 */
-  const visibleTitle = screen === 'CONFIRM_PAIRING' ? SCREEN_TITLES[screen] : null;
+  /** 領養流程只有配對頁顯示標題（D-UP-01）；其他頁（含挑爸媽的貓屋）的頁名只給螢幕報讀。 */
+  const visibleTitle = screen === 'CONFIRM_PAIRING' && picking === null ? SCREEN_TITLES[screen] : null;
   /** 資料來源標籤只在測試工具旗標開啟時顯示（#408）。 */
   const dataSourceLabel = allowed ? flow.dataSource : null;
   /** 命名時鍵盤彈出會縮小畫面：捲到整個命名視窗（含底部兩個按鈕）都看得到。 */

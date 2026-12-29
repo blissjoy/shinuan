@@ -112,7 +112,7 @@ describe('狀態列（#380）', () => {
     const ui = readFileSync(join(import.meta.dirname, '..', 'src', 'screens', 'ui.tsx'), 'utf8');
     expect(app).toContain("const noTitleBar = screen === 'ADOPTED';");
     expect(app).toContain('<StatusBar barStyle="dark-content" />');
-    expect(app).toContain("const visibleTitle = screen === 'CONFIRM_PAIRING' ? SCREEN_TITLES[screen] : null;");
+    expect(app).toContain("const visibleTitle = screen === 'CONFIRM_PAIRING' && picking === null ? SCREEN_TITLES[screen] : null;");
     expect(app).toContain('{visibleTitle === null ? <HiddenTitle title={SCREEN_TITLES[screen]} /> : null}');
     expect(app).toMatch(/\{noTitleBar \? null : \([\s\S]*?<TopBar title=\{visibleTitle\} /);
     expect(SCREEN_TITLES.CONFIRM_PAIRING).toBe('拾起你我緣分');

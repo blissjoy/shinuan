@@ -163,10 +163,15 @@ export function AdoptHubScreen(props: {
   onBirth: () => void;
   /** 換貓：呼叫端送 [BACK, SELECT_PARENTS(新配對)]。 */
   onSwap: (fatherId: string, motherId: string) => void;
+  /** 正在挑哪一邊的貓（貓屋取代配對頁）；由 App 保管，標題列才知道要不要顯示配對頁標題（D-UP-01）。 */
+  picking: 'father' | 'mother' | null;
+  onPick: (role: 'father' | 'mother' | null) => void;
   extra?: React.ReactNode;
 }): React.JSX.Element {
   const { preview, parentViews } = props;
-  const [picking, setPicking] = useState<'father' | 'mother' | null>(null);
+  const { picking, onPick: setPicking } = props;
+  // 離開配對頁就結束挑貓，下次回來從配對頁開始。
+  useEffect(() => () => setPicking(null), [setPicking]);
   const fatherId = preview.fatherParentId;
   const motherId = preview.motherParentId;
   const find = (id: string): ParentView | null => parentViews?.find((v) => v.parent.parentId === id) ?? null;
