@@ -4,7 +4,7 @@
 
 > **導覽與追溯：** [← 回到規格入口](README.md#phase-b) ｜ [參考圖集中目錄（`docs/art-references/`）](../art-references/README.md) ｜ [2D 美術管線規格書](PHASE-B-2D-ART-PIPELINE-SPEC.md) ｜ [手機 UI/UX 與桌面 App 跳台設計](PHASE-B-MOBILE-UIUX-OVERLAY-DESIGN.md) ｜ [領養繁育 UX 規格書](SPEC-ADOPT-01-adoption-breeding-ux.md)
 >
-> **文件性質：** Phase B / C 美術與 UI 產圖 Prompt **單一最終確定版**（涵蓋全部現行有效定稿批次，版本基準：**Master PRD v2.1.38**，最後整編日期：**2026-12-28**）
+> **文件性質：** Phase B / C 美術與 UI 產圖 Prompt **單一最終確定版**（涵蓋全部現行有效定稿批次，版本基準：**Master PRD v2.1.38**，最後整編日期：**2026-12-29**）
 >
 > **路徑約定：** 本文件已移除所有本機絕對路徑；`docs/...` 與 `assets/...` 為本 Repo 相對路徑，`art-assets/...` 與 `tasks/...` 為內部交接目錄相對路徑。
 
@@ -16,6 +16,7 @@
 
 | 章節 | 來源 Issue / 規格 | 狀態 | 主題與產出範圍 | Prompt 數量 |
 | --- | --- | --- | --- | --- |
+| [十九、`#411`（`#410`）](#sec-411) | [#411](https://github.com/blissjoy/shinuan/issues/411) | 定稿收錄（2026-12-29 入庫） | 貓家「貓砂盆（乾淨／便便／尿塊／便便＋尿塊）」4 態家具圖（`batch-410-litter-box`） | 4 張（4 段 Prompt） |
 | [十八、`#402`（`#395`）](#sec-402) | [#402](https://github.com/blissjoy/shinuan/issues/402) | 定稿收錄（2026-12-28 入庫） | 貓家「倒掉飼料／倒掉水」按鈕圖示（`batch-395-bowl-pour`） | 2 張（2 段 Prompt） |
 | [十七、`#371`（`#292`／`#370`）](#sec-371) | [#371](https://github.com/blissjoy/shinuan/issues/371) | `CLOSED` / 定稿（2026-12-25 入庫） | 無耳標準圓頭（2 張，`batch-292-stage3-variants`）＋小貓門開／關與桌面小房子（3 張，`batch-370-door-house`） | 5 張（5 段 Prompt） |
 | [十六、`#347`（`SHINUAN-ART-ROOM-02`）](#sec-347) | [#347](https://github.com/blissjoy/shinuan/issues/347) | `CLOSED` / 定稿（2026-12-24 入庫） | 房間生活道具零件：水碗 3 態＋飼料碗 3 態＋毛線球（微立體繪本風，`batch-347-room-props`） | 7 張（7 段 Prompt） |
@@ -5252,4 +5253,118 @@ CANVAS & NEGATIVE CONSTRAINTS:
 - 1:1 square canvas (1024x1024), centered composition occupying ~80% of the canvas with at least 10% clean white margin on all four sides (no cropped bowl base, stream, or droplets).
 - Isolated on a 100% pure flat solid white background (#FFFFFF) for clean background removal.
 - NO puddle on any floor, NO cast shadow, NO ground surface, NO hands, NO arrows, NO trash can, NO motion-speed lines, NO text, NO letters, NO numbers, NO sparkles, NO UI border.
+```
+
+---
+
+<a id="sec-411"></a>
+
+## 第十九章 #411｜貓家「貓砂盆（乾淨／便便／尿塊／便便＋尿塊）」4 態家具圖（4 張）（Part of #410）
+
+- **來源 Issue：** [#411](https://github.com/blissjoy/shinuan/issues/411)
+- **決策依據：** D-UP-14（`SHINUAN-UI-POLISH-01`）、D1／D2／D3（`SHINUAN-ART-LITTER-BOX`，PO 2026-12-29）
+- **製作紀錄：** `art-assets/batches/batch-410-litter-box/final/record.md`
+- **成品規格：** `1200 × 900` RGBA 8-bit 透明背景 PNG（4 態與 `LB-01` 像素鎖定對齊）
+
+### LB-01｜乾淨貓砂盆（`furn_litter_box__clean.png`，`1200 × 900`）
+
+- **上傳 1：** `art-assets/batches/batch-410-litter-box/ref/furn_food_bowl__full.png`
+- **上傳 2：** `art-assets/batches/batch-410-litter-box/ref/furn_water_bowl__full.png`
+- **存檔：** `art-assets/batches/batch-410-litter-box/final/furn_litter_box__clean.png`
+- **入庫目標：** `assets/scene/furniture/furn_litter_box__clean.png`
+
+```text
+Create a single cozy hand-drawn 2D room furniture sprite of a clean open-top cat litter box, strictly matching the exact art style, camera angle, lighting, and furniture collection aesthetic of the two uploaded reference images (furn_food_bowl__full.png and furn_water_bowl__full.png).
+
+STRICT STYLE & CAMERA ANGLE MATCH (match reference bowls 100%):
+- Exact same cozy Japanese picture-book illustration style: delicate hand-drawn warm dark brown (#3A281E) colored-pencil outlines, soft watercolor washes with gentle paper grain, warm 2.5D volumetric shading, and soft warm highlights.
+- Exact same camera perspective as the two reference bowls: centered, symmetrical slightly elevated front-top 2.5D view (about 25 to 30 degrees looking gently downward into the open interior), with the front wall facing straight toward the viewer. Do NOT use an angled isometric corner view or flat side view.
+
+LITTER BOX DESIGN (matching the same home furniture set):
+- A cozy minimalist rounded-rectangle open-top cat litter box with thick, softly rounded walls and a gentle dipped low-entry curve along the front rim so even short-legged cats can step in easily.
+- Exterior color: soft warm oatmeal-cream / light warm sand-beige matte watercolor glaze that harmonizes naturally with the terracotta food bowl and sage-teal water bowl; creamy ivory-white inner rim.
+- Front detail: a subtle, cute minimalist debossed cat paw print emblem centered on the front exterior wall (echoing the debossed fish on the food bowl and water drop on the water bowl).
+- Base detail: a matching light natural warm wood trim base with fine hand-drawn wood grain along the bottom edge, matching the wooden bases of the reference bowls.
+- Interior content: cleanly filled about 70% full with fresh, clean, smooth natural light beige / pale oatmeal fine clumping cat litter granules, rendered with gentle hand-drawn stippled watercolor grain and a softly level surface. Completely clean — ZERO waste, ZERO poop, ZERO clumps.
+
+CANVAS & NEGATIVE CONSTRAINTS:
+- 4:3 horizontal landscape canvas (1200x900 proportion), centered composition occupying ~80% to 84% of the canvas width with clean ~8% to 10% white margin on all four sides (no cropped edges).
+- Isolated on a 100% pure flat solid white background (#FFFFFF) for clean background removal.
+- NO cast shadow on any floor, NO ground surface, NO floor planks, NO cat, NO scoop, NO litter mat, NO sparkles, NO odor lines, NO text, NO letters, NO numbers, NO UI border.
+```
+
+### LB-02｜有便便的貓砂盆（`furn_litter_box__poop.png`，`1200 × 900`）
+
+- **上傳 1：** `art-assets/batches/batch-410-litter-box/final/furn_litter_box__clean.png`
+- **上傳 2：** `art-assets/batches/batch-410-litter-box/ref/furn_food_bowl__full.png`
+- **存檔：** `art-assets/batches/batch-410-litter-box/final/furn_litter_box__poop.png`
+- **入庫目標：** `assets/scene/furniture/furn_litter_box__poop.png`
+
+```text
+Create a state-variant furniture sprite of the EXACT SAME open-top cat litter box from the primary reference image (furn_litter_box__clean.png), pixel-locked in identical shape, size, position, camera angle, colors, paw emblem, and wooden base, now showing cute stylized cat poop resting on the cat litter.
+
+STRICT PIXEL-LOCKED CONSISTENCY WITH LB-01:
+- Keep the litter box outer silhouette, rounded walls, dipped front entry rim, warm oatmeal-cream exterior, creamy ivory inner rim, centered debossed cat paw emblem, light warm wood base, camera angle, and canvas placement 100% IDENTICAL to furn_litter_box__clean.png.
+- Match the exact same cozy Japanese picture-book hand-drawn warm dark brown (#3A281E) colored-pencil outlines and soft watercolor shading.
+
+POOP STATE DETAIL (cute, readable, non-gross picture-book style):
+- Inside the light beige cat litter surface, in the center-left area of the litter bed, add a small, cute, cozy picture-book stylized cluster of 2 to 3 neat rounded warm cocoa-brown cat poop pieces nestled partly in a shallow disturbed dip of brushed-up litter granules.
+- Keep the poop clearly distinguishable against the pale oatmeal litter even when viewed at small mobile game size, rendered in charming soft watercolor storybook style (warm medium-to-dark cocoa brown with gentle shading and warm dark brown pencil outline — cute and cozy, NOT realistic or gross).
+- Keep the rest of the litter bed clean and dry with only subtle natural paw-scratch ripples around the poop. ZERO urine clumps in this variant.
+
+CANVAS & NEGATIVE CONSTRAINTS:
+- 4:3 horizontal landscape canvas (1200x900 proportion), identical scale and centered placement as furn_litter_box__clean.png with ~8% to 10% clean white margin on all four sides.
+- Isolated on a 100% pure flat solid white background (#FFFFFF) for clean background removal.
+- NO green stink clouds, NO stink wavy lines, NO flies, NO cast shadow on any floor, NO ground surface, NO cat, NO scoop, NO text, NO UI border.
+```
+
+### LB-03｜有尿塊的貓砂盆（`furn_litter_box__pee.png`，`1200 × 900`）
+
+- **上傳 1：** `art-assets/batches/batch-410-litter-box/final/furn_litter_box__clean.png`
+- **上傳 2：** `art-assets/batches/batch-410-litter-box/ref/furn_water_bowl__full.png`
+- **存檔：** `art-assets/batches/batch-410-litter-box/final/furn_litter_box__pee.png`
+- **入庫目標：** `assets/scene/furniture/furn_litter_box__pee.png`
+
+```text
+Create a state-variant furniture sprite of the EXACT SAME open-top cat litter box from the primary reference image (furn_litter_box__clean.png), pixel-locked in identical shape, size, position, camera angle, colors, paw emblem, and wooden base, now showing clumped urine litter lumps on the cat litter.
+
+STRICT PIXEL-LOCKED CONSISTENCY WITH LB-01:
+- Keep the litter box outer silhouette, rounded walls, dipped front entry rim, warm oatmeal-cream exterior, creamy ivory inner rim, centered debossed cat paw emblem, light warm wood base, camera angle, and canvas placement 100% IDENTICAL to furn_litter_box__clean.png.
+- Match the exact same cozy Japanese picture-book hand-drawn warm dark brown (#3A281E) colored-pencil outlines and soft watercolor shading.
+
+URINE CLUMP STATE DETAIL (cozy, readable, non-gross picture-book style):
+- Inside the light beige cat litter surface, in the center-right area of the litter bed, add 1 to 2 distinct, softly rounded damp clumping-litter mounds (urine clumps): colored in noticeably darker warm golden-ochre / wet amber-sand watercolor tones with soft bumpy clumped-sand texture, nestled in a shallow scooped indentation with a subtle darker damp-sand ring right around the clump.
+- Ensure clear color and silhouette contrast between the darker warm amber-sand urine clump and the surrounding pale dry oatmeal litter so players immediately recognize a urine clump at mobile game scale, while staying warm, tidy, and storybook-cozy.
+- Keep the rest of the litter bed clean and dry. ZERO poop pieces in this variant.
+
+CANVAS & NEGATIVE CONSTRAINTS:
+- 4:3 horizontal landscape canvas (1200x900 proportion), identical scale and centered placement as furn_litter_box__clean.png with ~8% to 10% clean white margin on all four sides.
+- Isolated on a 100% pure flat solid white background (#FFFFFF) for clean background removal.
+- NO puddles of yellow liquid, NO stink lines, NO green clouds, NO flies, NO cast shadow on any floor, NO ground surface, NO cat, NO scoop, NO text, NO UI border.
+```
+
+### LB-04｜同時有便便＋尿塊的貓砂盆（`furn_litter_box__both.png`，`1200 × 900`）
+
+- **上傳 1：** `art-assets/batches/batch-410-litter-box/final/furn_litter_box__clean.png`
+- **上傳 2：** `art-assets/batches/batch-410-litter-box/final/furn_litter_box__poop.png`
+- **上傳 3：** `art-assets/batches/batch-410-litter-box/final/furn_litter_box__pee.png`
+- **存檔：** `art-assets/batches/batch-410-litter-box/final/furn_litter_box__both.png`
+- **入庫目標：** `assets/scene/furniture/furn_litter_box__both.png`
+
+```text
+Create a combined state-variant furniture sprite of the EXACT SAME open-top cat litter box from the reference images (furn_litter_box__clean.png, furn_litter_box__poop.png, furn_litter_box__pee.png), pixel-locked in identical shape, size, position, camera angle, colors, paw emblem, and wooden base, now showing BOTH the cute cat poop and the clumped urine litter together inside the litter box.
+
+STRICT PIXEL-LOCKED CONSISTENCY WITH LB-01 / LB-02 / LB-03:
+- Keep the litter box outer silhouette, rounded walls, dipped front entry rim, warm oatmeal-cream exterior, creamy ivory inner rim, centered debossed cat paw emblem, light warm wood base, camera angle, and canvas placement 100% IDENTICAL to furn_litter_box__clean.png.
+- Match the exact same cozy Japanese picture-book hand-drawn warm dark brown (#3A281E) colored-pencil outlines and soft watercolor shading.
+
+COMBINED POOP + URINE CLUMP DETAIL:
+- On the center-left side of the pale beige cat litter bed: place the exact same cute, cozy warm cocoa-brown stylized cat poop pieces nestled in a shallow litter dip as in furn_litter_box__poop.png.
+- On the center-right side of the pale beige cat litter bed: place the exact same darker warm golden-ochre / wet amber-sand damp clumped urine litter mound with a subtle damp-sand ring as in furn_litter_box__pee.png.
+- Keep clear visual separation between the poop on the left and the urine clump on the right, with light natural paw-scratch ripples in the surrounding pale litter so both elements read cleanly at mobile game scale while staying charming and non-gross.
+
+CANVAS & NEGATIVE CONSTRAINTS:
+- 4:3 horizontal landscape canvas (1200x900 proportion), identical scale and centered placement as furn_litter_box__clean.png with ~8% to 10% clean white margin on all four sides.
+- Isolated on a 100% pure flat solid white background (#FFFFFF) for clean background removal.
+- NO green stink clouds, NO stink wavy lines, NO flies, NO puddles of liquid, NO cast shadow on any floor, NO ground surface, NO cat, NO scoop, NO text, NO UI border.
 ```

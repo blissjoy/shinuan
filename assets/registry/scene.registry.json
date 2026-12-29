@@ -820,6 +820,474 @@
       }
     },
     {
+      "assetId": "scene:furn_litter_box__both",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/scene/manifest.json",
+        "keyField": "path",
+        "key": "assets/scene/furniture/furn_litter_box__both.png"
+      },
+      "output": {
+        "file": "assets/scene/furniture/furn_litter_box__both.png",
+        "sha256": "de068ec5980e660fda0ea83f83c9c9b1bebd150ace3868c85feb3db22d11ea6a"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-410-litter-box\\final\\furn_litter_box__both.png",
+        "rawSha256": "de068ec5980e660fda0ea83f83c9c9b1bebd150ace3868c85feb3db22d11ea6a",
+        "rawStage": "cutout",
+        "prompt": {
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "repo-file",
+            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
+            "anchor": "sec-411｜LB-04｜同時有便便＋尿塊的貓砂盆"
+          }
+        },
+        "generator": {
+          "service": "other",
+          "serviceDetail": "antigravity-image-generator（2026-12-29 生成）",
+          "model": "gemini-nano-banana-3",
+          "parameters": {
+            "state": "unknown",
+            "reason": "紀錄未載明生成參數"
+          },
+          "basis": [
+            {
+              "type": "content-hash",
+              "sha256": "196d31576792b582a349cc7d9390919f25c04ecbe53217d9afb068ba53657823",
+              "label": "Dropbox 批次 batch-410-litter-box 的 final/record.md（LF 正規化雜湊）"
+            }
+          ]
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "批次 record.md 記載參考圖：furn_litter_box__clean.png、furn_litter_box__poop.png、furn_litter_box__pee.png；無逐次上傳的系統紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "批次 record.md 記載以 Python Pillow Flood-fill 去白底並對齊 LB-01 外框輸出 1200×900；未留存可重跑的腳本與中間檔於 Repo；入庫位元組與批次 final 相同"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "沒有機器可證的依賴"
+      },
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "PO 2026-12-27 裁定：AI 生成圖以付費帳號產出，可商用",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-27",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-29",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-LITTER-BOX",
+                "decision": "D1"
+              }
+            ],
+            "boundSha256": "de068ec5980e660fda0ea83f83c9c9b1bebd150ace3868c85feb3db22d11ea6a",
+            "assetVersion": 1,
+            "note": "PO 目視整批總覽預覽圖（preview-batch-410-litter-box.png）驗收通過並授權入庫（D1／D2）"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "scene:furn_litter_box__clean",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/scene/manifest.json",
+        "keyField": "path",
+        "key": "assets/scene/furniture/furn_litter_box__clean.png"
+      },
+      "output": {
+        "file": "assets/scene/furniture/furn_litter_box__clean.png",
+        "sha256": "911b79f61b5f1ef8fe93126c249e6135b2b880d6289cb14b07276b58c4cc183b"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-410-litter-box\\final\\furn_litter_box__clean.png",
+        "rawSha256": "911b79f61b5f1ef8fe93126c249e6135b2b880d6289cb14b07276b58c4cc183b",
+        "rawStage": "cutout",
+        "prompt": {
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "repo-file",
+            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
+            "anchor": "sec-411｜LB-01｜乾淨貓砂盆"
+          }
+        },
+        "generator": {
+          "service": "other",
+          "serviceDetail": "antigravity-image-generator（2026-12-29 生成）",
+          "model": "gemini-nano-banana-3",
+          "parameters": {
+            "state": "unknown",
+            "reason": "紀錄未載明生成參數"
+          },
+          "basis": [
+            {
+              "type": "content-hash",
+              "sha256": "196d31576792b582a349cc7d9390919f25c04ecbe53217d9afb068ba53657823",
+              "label": "Dropbox 批次 batch-410-litter-box 的 final/record.md（LF 正規化雜湊）"
+            }
+          ]
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "批次 record.md 記載參考圖：furn_food_bowl__full.png、furn_water_bowl__full.png；無逐次上傳的系統紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "批次 record.md 記載以 Python Pillow Flood-fill 去白底並對齊 LB-01 外框輸出 1200×900；未留存可重跑的腳本與中間檔於 Repo；入庫位元組與批次 final 相同"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "沒有機器可證的依賴"
+      },
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "PO 2026-12-27 裁定：AI 生成圖以付費帳號產出，可商用",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-27",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-29",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-LITTER-BOX",
+                "decision": "D1"
+              }
+            ],
+            "boundSha256": "911b79f61b5f1ef8fe93126c249e6135b2b880d6289cb14b07276b58c4cc183b",
+            "assetVersion": 1,
+            "note": "PO 目視整批總覽預覽圖（preview-batch-410-litter-box.png）驗收通過並授權入庫（D1／D2）"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "scene:furn_litter_box__pee",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/scene/manifest.json",
+        "keyField": "path",
+        "key": "assets/scene/furniture/furn_litter_box__pee.png"
+      },
+      "output": {
+        "file": "assets/scene/furniture/furn_litter_box__pee.png",
+        "sha256": "46ce168aa0d1a09a4d8d5bb85ca9bb101090a4e52cd3ed6ccd867ba18cd9df85"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-410-litter-box\\final\\furn_litter_box__pee.png",
+        "rawSha256": "46ce168aa0d1a09a4d8d5bb85ca9bb101090a4e52cd3ed6ccd867ba18cd9df85",
+        "rawStage": "cutout",
+        "prompt": {
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "repo-file",
+            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
+            "anchor": "sec-411｜LB-03｜有尿塊的貓砂盆"
+          }
+        },
+        "generator": {
+          "service": "other",
+          "serviceDetail": "antigravity-image-generator（2026-12-29 生成）",
+          "model": "gemini-nano-banana-3",
+          "parameters": {
+            "state": "unknown",
+            "reason": "紀錄未載明生成參數"
+          },
+          "basis": [
+            {
+              "type": "content-hash",
+              "sha256": "196d31576792b582a349cc7d9390919f25c04ecbe53217d9afb068ba53657823",
+              "label": "Dropbox 批次 batch-410-litter-box 的 final/record.md（LF 正規化雜湊）"
+            }
+          ]
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "批次 record.md 記載參考圖：furn_litter_box__clean.png、furn_water_bowl__full.png；無逐次上傳的系統紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "批次 record.md 記載以 Python Pillow Flood-fill 去白底並對齊 LB-01 外框輸出 1200×900；未留存可重跑的腳本與中間檔於 Repo；入庫位元組與批次 final 相同"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "沒有機器可證的依賴"
+      },
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "PO 2026-12-27 裁定：AI 生成圖以付費帳號產出，可商用",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-27",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-29",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-LITTER-BOX",
+                "decision": "D1"
+              }
+            ],
+            "boundSha256": "46ce168aa0d1a09a4d8d5bb85ca9bb101090a4e52cd3ed6ccd867ba18cd9df85",
+            "assetVersion": 1,
+            "note": "PO 目視整批總覽預覽圖（preview-batch-410-litter-box.png）驗收通過並授權入庫（D1／D2）"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "scene:furn_litter_box__poop",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/scene/manifest.json",
+        "keyField": "path",
+        "key": "assets/scene/furniture/furn_litter_box__poop.png"
+      },
+      "output": {
+        "file": "assets/scene/furniture/furn_litter_box__poop.png",
+        "sha256": "6f40be962c64b63fd97c91d62db897e230c5e5dbb4acd7de624a0e75f5d027ed"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-410-litter-box\\final\\furn_litter_box__poop.png",
+        "rawSha256": "6f40be962c64b63fd97c91d62db897e230c5e5dbb4acd7de624a0e75f5d027ed",
+        "rawStage": "cutout",
+        "prompt": {
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "repo-file",
+            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
+            "anchor": "sec-411｜LB-02｜有便便的貓砂盆"
+          }
+        },
+        "generator": {
+          "service": "other",
+          "serviceDetail": "antigravity-image-generator（2026-12-29 生成）",
+          "model": "gemini-nano-banana-3",
+          "parameters": {
+            "state": "unknown",
+            "reason": "紀錄未載明生成參數"
+          },
+          "basis": [
+            {
+              "type": "content-hash",
+              "sha256": "196d31576792b582a349cc7d9390919f25c04ecbe53217d9afb068ba53657823",
+              "label": "Dropbox 批次 batch-410-litter-box 的 final/record.md（LF 正規化雜湊）"
+            }
+          ]
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "批次 record.md 記載參考圖：furn_litter_box__clean.png、furn_food_bowl__full.png；無逐次上傳的系統紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "批次 record.md 記載以 Python Pillow Flood-fill 去白底並對齊 LB-01 外框輸出 1200×900；未留存可重跑的腳本與中間檔於 Repo；入庫位元組與批次 final 相同"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "沒有機器可證的依賴"
+      },
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "PO 2026-12-27 裁定：AI 生成圖以付費帳號產出，可商用",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-27",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-29",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-LITTER-BOX",
+                "decision": "D1"
+              }
+            ],
+            "boundSha256": "6f40be962c64b63fd97c91d62db897e230c5e5dbb4acd7de624a0e75f5d027ed",
+            "assetVersion": 1,
+            "note": "PO 目視整批總覽預覽圖（preview-batch-410-litter-box.png）驗收通過並授權入庫（D1／D2）"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
       "assetId": "scene:furn_plant_potted",
       "version": 1,
       "status": "processed",

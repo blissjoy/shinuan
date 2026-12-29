@@ -67,6 +67,11 @@ const EXPECTED_FILES: Record<string, string[]> = {
     'furn_food_bowl__empty.png',
     'furn_food_bowl__full.png',
     'furn_food_bowl__half.png',
+    // SHINUAN-ART-LITTER-BOX（#411）：貓家貓砂盆 4 態（乾淨／便便／尿塊／便便＋尿塊）
+    'furn_litter_box__both.png',
+    'furn_litter_box__clean.png',
+    'furn_litter_box__pee.png',
+    'furn_litter_box__poop.png',
     'furn_plant_potted.png',
     'furn_rug_woven.png',
     'furn_shelf_wood.png',
@@ -123,13 +128,13 @@ describe('assets/scene 檔案清冊（AC-1）', () => {
     expect(entries.map((e) => e.name).sort()).toEqual([...expected].sort());
   });
 
-  it('manifest 的 path 集合等於實際檔案集合（共 52 張）', () => {
+  it('manifest 的 path 集合等於實際檔案集合（共 56 張）', () => {
     const actual: string[] = [];
     for (const [dir, names] of Object.entries(EXPECTED_FILES)) {
       for (const n of names) actual.push(`assets/scene/${dir}/${n}`);
     }
     expect(manifest.assets.map((a) => a.path).sort()).toEqual(actual.sort());
-    expect(manifest.assets).toHaveLength(52);
+    expect(manifest.assets).toHaveLength(56);
   });
 });
 
