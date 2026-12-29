@@ -60,7 +60,7 @@ export const HOME_FURNITURE: readonly HomeFurniture[] = Object.freeze([
   furniture('plant', 'furn_plant_potted.png', 480, 1120, edges(4, 284, 476, 1116), edges(-48, 853, 92, 1100)),
   furniture('rug', 'furn_rug_woven.png', 1280, 370, edges(181, 4, 1099, 366), edges(86, 1122, 682, 1357)),
   // 坐墊壓在地墊上，在貓砂盆前方（#416）。
-  furniture('cushion', 'furn_cushion_cream.png', 1200, 400, edges(4, 32, 1196, 367), edges(522, 1152, 852, 1245)),
+  furniture('cushion', 'furn_cushion_cream.png', 1200, 400, edges(4, 32, 1196, 367), edges(477, 1152, 807, 1245)),
 ]);
 
 /** 睡覺時疊在家具與道具上的同圖剪影。 */
