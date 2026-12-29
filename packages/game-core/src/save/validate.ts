@@ -5,7 +5,7 @@
  * - 欄位白名單：頂層、`pet`、`genetics`、`dailyLimits`、`accountMeta`、`activePendingLitter` 及其子結構僅接受
  *   `@shinuan/contracts` 定義之欄位；未知欄位一律拒絕（Fail-Closed）。
  * - 契約選填欄位（`discoveredQuirks`、`littersGeneratedToday`、`lastLitterGeneratedAt`、`activePendingLitter`、
- *   v2.1.35 之 `foodBowl`、`waterBowl`、`selfFeedingStats`、`careStreak`、`processedWidgetCommandIds` 及 genetics v2.1.30 增量）缺失視為合法；若存在則必須合法。
+ *   v2.1.35 之 `foodBowl`、`waterBowl`、`selfFeedingStats`、`careStreak`、`processedWidgetCommandIds`、v2.1.41 之 `litterBox` 及 genetics v2.1.30 增量）缺失視為合法；若存在則必須合法。
  * - `accountMeta` 依設計 §3.1 為必填，且活躍 `pet.id` 必須列於 `ownedPetIds`。
  * - Q5-A：不加 `recoveryState === 'CRITICAL' && recoveryBoostAccumulatedHours >= 2.0` 跨欄位拒絕，僅驗單欄位範圍 `[0, 2.0]`。
  * - Q2-A：`processedWidgetCommandIds` 缺失合法；若存在須為無重複非空字串陣列，原樣保留（不寫入、不改寫）。
@@ -23,6 +23,7 @@ import {
   GENETICS_EASTER_EGG_IDS,
   GROWTH_STAGES,
   IRIS_PIGMENT_LEVELS,
+  LITTER_KINDS,
   LITTER_SIZES,
   MVP_QUIRK_IDS,
   ORANGE_ALLELES,
@@ -31,6 +32,7 @@ import {
   type GameState,
 } from '@shinuan/contracts';
 import { BOWL_CAPACITY, CARE_STREAK_REWARD_DAYS } from '../engine/bowl/constants';
+import { LITTER_BOX_CONSTANTS } from '../engine/litter/constants';
 import { NEED_MAX, NEED_MIN, TIME_ENGINE_CONSTANTS } from '../engine/time/constants';
 import { isValidPetName, PET_NAME_MAX_LENGTH, PET_NAME_MIN_LENGTH } from '../engine/pet-name';
 import { GameStateValidationError } from './errors';
@@ -81,7 +83,11 @@ const PET_STATE_KEYS = Object.freeze([
   'waterBowl',
   'selfFeedingStats',
   'homeDoor',
+  'litterBox',
 ] as const);
+
+const LITTER_BOX_KEYS = Object.freeze(['pee', 'poop', 'dirtySince', 'bladder', 'bowel', 'pending'] as const);
+const PENDING_LITTER_KEYS = Object.freeze(['kind', 'dueAt'] as const);
 
 const GENETICS_KEYS = Object.freeze([
   'seed',
@@ -410,12 +416,38 @@ function validatePetState(value: unknown, path: string): Obj {
   if (pet['waterBowl'] !== undefined) validateBowl(pet['waterBowl'], BOWL_CAPACITY.water, `${path}.waterBowl`);
   if (pet['selfFeedingStats'] !== undefined) validateSelfFeedingStats(pet['selfFeedingStats'], `${path}.selfFeedingStats`);
   if (pet['homeDoor'] !== undefined) validateHomeDoor(pet['homeDoor'], `${path}.homeDoor`);
+  if (pet['litterBox'] !== undefined) validateLitterBox(pet['litterBox'], `${path}.litterBox`);
   return pet;
 }
 
 // ---------------------------------------------------------------------------
 // DailyLimits、AccountMeta、AdoptionLitter
 // ---------------------------------------------------------------------------
+
+/** 貓砂盆（PRD v2.1.41 §8.C.5）；與「一窩幼貓」的 `validateAdoptionLitter` 無關。 */
+function validateLitterBox(value: unknown, path: string): void {
+  const { MAX_COUNT, MAX_PENDING, PEE_THRESHOLD, POOP_THRESHOLD } = LITTER_BOX_CONSTANTS;
+  const box = requireObj(value, path);
+  requireKnownKeys(box, LITTER_BOX_KEYS, path);
+  const pee = requireNonNegativeInteger(box['pee'], `${path}.pee`);
+  const poop = requireNonNegativeInteger(box['poop'], `${path}.poop`);
+  if (pee > MAX_COUNT) fail(`${path}.pee`, `must be an integer within 0..${MAX_COUNT}`);
+  if (poop > MAX_COUNT) fail(`${path}.poop`, `must be an integer within 0..${MAX_COUNT}`);
+  if (box['dirtySince'] !== null) requireNonNegative(box['dirtySince'], `${path}.dirtySince`);
+  if ((pee + poop === 0) !== (box['dirtySince'] === null)) {
+    fail(`${path}.dirtySince`, 'must be null exactly when the litter box is clean');
+  }
+  if (requireNonNegative(box['bladder'], `${path}.bladder`) >= PEE_THRESHOLD) fail(`${path}.bladder`, `must be less than ${PEE_THRESHOLD}`);
+  if (requireNonNegative(box['bowel'], `${path}.bowel`) >= POOP_THRESHOLD) fail(`${path}.bowel`, `must be less than ${POOP_THRESHOLD}`);
+  const pending = requireArray(box['pending'], `${path}.pending`);
+  if (pending.length > MAX_PENDING) fail(`${path}.pending`, `must have at most ${MAX_PENDING} entries`);
+  pending.forEach((item, i) => {
+    const entry = requireObj(item, `${path}.pending[${i}]`);
+    requireKnownKeys(entry, PENDING_LITTER_KEYS, `${path}.pending[${i}]`);
+    requireEnum(entry['kind'], LITTER_KINDS, `${path}.pending[${i}].kind`);
+    requireNonNegative(entry['dueAt'], `${path}.pending[${i}].dueAt`);
+  });
+}
 
 function validateHomeDoor(value: unknown, path: string): void {
   const door = requireObj(value, path);

@@ -5,7 +5,7 @@
  * S2-02 補檢：`recoveryState`（四態枚舉）、`recoveryBoostAccumulatedHours`（`0..2.0`）、`lowMoodDuration`（兩欄 `>= 0`）。
  * v2.1.35 補檢：`foodBowl`、`waterBowl`、`selfFeedingStats`（缺失合法，存在就須合法）。
  */
-import { RECOVERY_STATES, type PetState, type RecoveryState } from '@shinuan/contracts';
+import { LITTER_KINDS, RECOVERY_STATES, type PetState, type RecoveryState } from '@shinuan/contracts';
 import { BOWL_CAPACITY } from '../bowl/constants';
 import { NEED_MAX, NEED_MIN, TIME_ENGINE_CONSTANTS } from './constants';
 import { TimeEngineError } from './errors';
@@ -49,6 +49,31 @@ function assertBowl(value: unknown, capacity: number, field: string): void {
   }
   if (typeof value['placedAt'] !== 'number' || !Number.isFinite(value['placedAt'])) {
     failPet(`${field}.placedAt must be a finite number`);
+  }
+}
+
+function assertLitterBox(value: unknown): void {
+  if (value === undefined) return;
+  if (!isPlainObject(value)) failPet('litterBox must be an object');
+  const isAmount = (n: unknown): boolean => typeof n === 'number' && Number.isFinite(n) && n >= 0;
+  for (const key of ['pee', 'poop', 'bladder', 'bowel'] as const) {
+    if (!isAmount(value[key])) failPet(`litterBox.${key} must be a finite non-negative number`);
+  }
+  const dirtySince = value['dirtySince'];
+  if (dirtySince !== null && !(typeof dirtySince === 'number' && Number.isFinite(dirtySince))) {
+    failPet('litterBox.dirtySince must be a finite timestamp or null');
+  }
+  const pending: unknown = value['pending'];
+  if (!Array.isArray(pending)) failPet('litterBox.pending must be an array');
+  for (const entry of pending as readonly unknown[]) {
+    if (
+      !isPlainObject(entry) ||
+      !(LITTER_KINDS as readonly unknown[]).includes(entry['kind']) ||
+      typeof entry['dueAt'] !== 'number' ||
+      !Number.isFinite(entry['dueAt'])
+    ) {
+      failPet('litterBox.pending must only contain { kind, dueAt } entries');
+    }
   }
 }
 
@@ -100,4 +125,5 @@ export function assertPetState(pet: unknown): asserts pet is PetState {
   assertBowl(pet['foodBowl'], BOWL_CAPACITY.food, 'foodBowl');
   assertBowl(pet['waterBowl'], BOWL_CAPACITY.water, 'waterBowl');
   assertSelfFeedingStats(pet['selfFeedingStats']);
+  assertLitterBox(pet['litterBox']);
 }

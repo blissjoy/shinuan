@@ -299,7 +299,7 @@ describe('寵物狀態列舉（PRD §3.1、§3.2、§8.A.1、§8.B.2）', () => 
   });
 });
 
-describe('GameCommand（PRD §8.B.1 完整 14 種）', () => {
+describe('GameCommand（PRD §8.B.1 完整 15 種）', () => {
   it('指令類型清單完整', () => {
     expect(GAME_COMMAND_TYPES).toEqual([
       'FeedPet',
@@ -316,8 +316,9 @@ describe('GameCommand（PRD §8.B.1 完整 14 種）', () => {
       'FillBowl',
       'EmptyBowl',
       'SetHomeDoor',
+      'CleanLitterBox',
     ]);
-    expect(GAME_COMMAND_TYPES).toHaveLength(14);
+    expect(GAME_COMMAND_TYPES).toHaveLength(15);
     expectUnique(GAME_COMMAND_TYPES);
   });
 
@@ -328,7 +329,7 @@ describe('GameCommand（PRD §8.B.1 完整 14 種）', () => {
 });
 
 describe('GameEvent', () => {
-  it('事件類型涵蓋派工包列出之 14 種與 v2.1.35 貓碗 3 種', () => {
+  it('事件類型涵蓋派工包列出之 14 種與 v2.1.35 貓碗 3 種、v2.1.41 貓砂盆 2 種', () => {
     expect(GAME_EVENT_TYPES).toEqual([
       'TimeSimulated',
       'ClockRollbackDetected',
@@ -347,6 +348,8 @@ describe('GameEvent', () => {
       'BowlFilled',
       'BowlEmptied',
       'PetSelfFed',
+      'LitterBoxUsed',
+      'LitterBoxCleaned',
     ]);
     expectUnique(GAME_EVENT_TYPES);
     expectTypeOf<GameEvent['type']>().toEqualTypeOf<GameEventType>();

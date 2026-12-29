@@ -9,7 +9,7 @@
  *      整次推進結束後若事件含至少 1 筆 `DayRolledOver`：`syncDailyLimitsForDate` ➔ 30 日人格重算 ➔
  *      至多呼叫一次 `evaluateDailyHighHealthReward`（D-B01，絕不逐筆發放）；
  *   2. 4 層固定優先序執行指令（`ToggleCarePause`／`SetHomeDoor` ➔ `TriggerLanding`／`PokePet` ➔
- *      `FeedPet`／`DrinkWater`／`PlayWithPet`／`PetCat`／`FillBowl`／`EmptyBowl` ➔ 經濟指令；同層保留原輸入穩定序；D-B02）；
+ *      `FeedPet`／`DrinkWater`／`PlayWithPet`／`PetCat`／`FillBowl`／`EmptyBowl`／`CleanLitterBox` ➔ 經濟指令；同層保留原輸入穩定序；D-B02）；
  *      負面冷卻旗標取自 `isInNegativeCooldown`，第 2 層執行完後以「丟棄型試算」預判同 Tick 冷卻（Q5-A）；
  *   3. 有效照護互動（含生效之 `FillBowl`）寫入 30 日記憶並重算人格，並判定連續照顧（`care-streak.ts`）；P1-4 `evaluateRecoveryState` 由 EconomyEngine／CarePause 於指令內即時執行；
  *   4. 全部數值結算完成後僅呼叫一次 `evaluateBehavior` 並原樣透傳至多 1 筆 `BehaviorDecidedEvent`（Q1-A）；
@@ -69,6 +69,7 @@ import { ECONOMY_COIN_REASONS, ECONOMY_CONSTANTS, ECONOMY_REJECTION_REASONS } fr
 import { evaluateDailyHighHealthReward, executeEconomyCommand, type EconomyCommand } from './economy/economy-engine';
 import { GeneticsEngine } from './genetics-engine';
 import { generateKittenFromParents } from './individual-genetics';
+import { createInitialLitterBox } from './litter/constants';
 import { createSeededRandom } from './prng';
 import {
   applyMemoryInteraction,
@@ -123,13 +124,14 @@ export const GAME_ENGINE_COMMAND_LAYER: Readonly<Record<GameCommandType, 1 | 2 |
   PetCat: 3,
   FillBowl: 3,
   EmptyBowl: 3,
+  CleanLitterBox: 3,
   ClaimDailyCheckIn: 4,
   OpenShop: 4,
   InspectProduct: 4,
   BuyItem: 4,
 });
 
-/** 同層內細部序：第 1 層 `ToggleCarePause > SetHomeDoor`；第 2 層 `TriggerLanding > PokePet`；第 3 層 `FeedPet > DrinkWater > PlayWithPet > PetCat > FillBowl > EmptyBowl`；第 4 層依原輸入序。 */
+/** 同層內細部序：第 1 層 `ToggleCarePause > SetHomeDoor`；第 2 層 `TriggerLanding > PokePet`；第 3 層 `FeedPet > DrinkWater > PlayWithPet > PetCat > FillBowl > EmptyBowl > CleanLitterBox`；第 4 層依原輸入序。 */
 const IN_LAYER_RANK: Readonly<Partial<Record<GameCommandType, number>>> = Object.freeze({
   ToggleCarePause: 0,
   SetHomeDoor: 1,
@@ -141,6 +143,7 @@ const IN_LAYER_RANK: Readonly<Partial<Record<GameCommandType, number>>> = Object
   PetCat: 3,
   FillBowl: 4,
   EmptyBowl: 5,
+  CleanLitterBox: 6,
 });
 
 /** 新領養寵物之 `gameCoreVersion` 存檔標記（僅識別寫入來源）。 */
@@ -500,6 +503,7 @@ function buildNewPet(
     waterBowl: null,
     selfFeedingStats: Object.freeze(createInitialSelfFeedingStats()),
     homeDoor: homeDoorOf({}),
+    litterBox: createInitialLitterBox(),
     lastSimulatedAt: timestamp,
   });
 }

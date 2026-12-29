@@ -8,6 +8,7 @@
  *   後再附 `CarePauseToggledEvent`。
  * - 貓碗（PRD v2.1.35 §8.C.4 第 6 點）：解除時先將兩碗 `placedAt` 順延暫停時長，評估狀態機後才判定自動吃喝，
  *   不補做放入當下的吃喝；吃喝事件接在 `CarePauseToggledEvent` 之後。
+ * - 貓砂盆（PRD v2.1.41 §8.C.5）：解除時 `pending[].dueAt` 與 `dirtySince` 同步順延暫停時長。
  */
 import type {
   BowlState,
@@ -17,6 +18,7 @@ import type {
   GameEvent,
   PetState,
 } from '@shinuan/contracts';
+import { postponeLitterBox } from '../litter/litter-rules';
 import { settleBowlsAt } from './bowl-settlement';
 import { TimeEngineError } from './errors';
 import { assertFiniteTimestamp, assertSupportedTimestamp, assertTimezoneOffsetMinutes } from './local-time';
@@ -79,6 +81,7 @@ export function toggleCarePause(
     ...pet,
     ...(pet.foodBowl ? { foodBowl: postponeBowl(pet.foodBowl, pausedMs) } : {}),
     ...(pet.waterBowl ? { waterBowl: postponeBowl(pet.waterBowl, pausedMs) } : {}),
+    ...(pet.litterBox ? { litterBox: postponeLitterBox(pet.litterBox, pausedMs) } : {}),
     isCarePaused: false,
     lastSimulatedAt: timestamp,
   });

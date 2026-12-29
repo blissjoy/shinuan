@@ -15,6 +15,7 @@ import type {
   PetState,
   SelfFeedingStats,
 } from '@shinuan/contracts';
+import { recordIntake } from '../litter/litter-rules';
 import { TIME_ENGINE_CONSTANTS } from '../time/constants';
 import { BOWL_CAPACITY, createInitialSelfFeedingStats } from './constants';
 import { deriveFeedingTraits } from './feeding-traits';
@@ -189,9 +190,11 @@ export function settleBowl(
 
   const remaining = bowl.servings - servings.length;
   const nextBowl: BowlState | null = remaining > 0 ? { ...bowl, servings: remaining } : null;
+  // 每份各自以套用上下限後的實際增加量計入如廁累計（PRD v2.1.41 §8.C.5）。
+  const digested = servings.reduce((acc, s) => recordIntake(acc, s.needsBefore, s.needsAfter, bowlNow), pet);
   return {
     pet: {
-      ...pet,
+      ...digested,
       needs,
       ...(bowlKind === 'food' ? { foodBowl: nextBowl } : { waterBowl: nextBowl }),
       selfFeedingStats: countSelfFeeding(pet.selfFeedingStats, bowlKind, bowlNow),
