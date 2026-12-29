@@ -7664,6 +7664,123 @@
       }
     },
     {
+      "assetId": "scene:prop_litter_scoop",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/scene/manifest.json",
+        "keyField": "path",
+        "key": "assets/scene/props/prop_litter_scoop.png"
+      },
+      "output": {
+        "file": "assets/scene/props/prop_litter_scoop.png",
+        "sha256": "1d1719fbfaec0ff5f7a93cb8adb8c76c64ec2d8cf1b2c0c16ada8a68c9df6e69"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-410-litter-scoop\\final\\prop_litter_scoop.png",
+        "rawSha256": "1d1719fbfaec0ff5f7a93cb8adb8c76c64ec2d8cf1b2c0c16ada8a68c9df6e69",
+        "rawStage": "cutout",
+        "prompt": {
+          "fidelity": "name-matched-record",
+          "ref": {
+            "type": "repo-file",
+            "path": "docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md",
+            "anchor": "sec-419｜LS-01｜貓砂鏟圖示"
+          }
+        },
+        "generator": {
+          "service": "other",
+          "serviceDetail": "antigravity-image-generator（2026-12-29 生成）",
+          "model": "gemini-nano-banana-3",
+          "parameters": {
+            "state": "unknown",
+            "reason": "紀錄未載明生成參數"
+          },
+          "basis": [
+            {
+              "type": "content-hash",
+              "sha256": "fc7c43c0d55fac7e7e2d2f4fe2b80391969eafe1c9391e61b590ccb9366bf36f",
+              "label": "Dropbox 批次 batch-410-litter-scoop 的 final/record.md（LF 正規化雜湊）"
+            }
+          ]
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "批次 record.md 記載參考圖：prop_kibble_pour.png、furn_litter_box__clean.png；無逐次上傳的系統紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未取得逐資產人工修圖紀錄"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "批次 record.md 記載以 Python Pillow 連通區塊去白底（含濾砂孔洞與掛孔）並縮至 512×512；未留存可重跑的腳本與中間檔於 Repo；入庫位元組與批次 final 相同"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "沒有機器可證的依賴"
+      },
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "PO 事後聲明：AI 生成素材的使用權，依 ART-01 D9 記錄為暫定授權，條款版本、帳號方案、生成日期與 Prompt 紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-17",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "PO 2026-12-27 裁定：AI 生成圖以付費帳號產出，可商用",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-27",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-29",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-ART-LITTER-SCOOP",
+                "decision": "D2"
+              }
+            ],
+            "boundSha256": "1d1719fbfaec0ff5f7a93cb8adb8c76c64ec2d8cf1b2c0c16ada8a68c9df6e69",
+            "assetVersion": 1,
+            "note": "PO 預先授權產圖後去背入庫（D2），正式合併前將由 PO 目視預覽圖確認（R3-A）"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
       "assetId": "scene:prop_water_bowl",
       "version": 1,
       "status": "reserved",
