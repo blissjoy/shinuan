@@ -19,7 +19,7 @@ import {
   createSessionHost,
   createSessionLifecycle,
   homeCueIcon,
-  isBallRolling,
+  isToyInUse,
   isHomeSleeping,
   type AsyncKeyValueStorage,
   type GameSession,
@@ -344,18 +344,22 @@ describe('摸醒自己睡著的貓（E-2）', () => {
     expect(h.views).toEqual(['waking', 'pet*', 'belly', 'sleep']);
   });
 
-  it('玩耍叫醒：醒來後玩，毛線球一起滾；戳不叫醒', async () => {
+  it('戳與點玩具都不叫醒：不結算、玩具不動，只提示先叫醒（D-LT-09，PRD §8.D 睡覺時不玩）', async () => {
     const h = await home(NIGHT);
     await h.advance(60_000);
     h.views.length = 0;
     await h.tap('back');
     expect(h.shown()).toBe('sleep');
-    void h.controller.play();
-    await flush();
-    expect(h.shown()).toBe('waking');
-    await h.advance(2400);
-    expect(h.shown()).toBe('play*');
-    expect(isBallRolling(h.controller.getState())).toBe(true);
+    const { coins, memories } = h.pet();
+    for (const toy of ['yarn', 'wand'] as const) {
+      await h.controller.play(toy);
+      await h.advance(2400);
+      expect(h.shown()).toBe('sleep');
+      expect(isToyInUse(h.controller.getState())).toBe(false);
+    }
+    await h.controller.play();
+    expect(h.controller.getState().feedback).toBe('睡覺中，先叫醒牠');
+    expect([h.pet().coins, h.pet().memories.totalPlays]).toEqual([coins, memories.totalPlays]);
   });
 
   it('玩家按「睡覺」時不變：摸頭只提示先叫醒，不結算', async () => {

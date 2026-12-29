@@ -511,8 +511,10 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
     });
   };
 
-  const blockedBySleep = (): boolean => {
-    if (!state.isSleeping) return false;
+  /** 睡著：玩家按的睡覺，或作息到了自己睡（同 `isHomeSleeping`）。 */
+  const isAsleep = (): boolean => state.isSleeping || state.pose?.isSleeping === true;
+  const blockedBySleep = (asleep = state.isSleeping): boolean => {
+    if (!asleep) return false;
     showFeedback(SLEEPING_BLOCK_FEEDBACK, SLEEP_BLOCK_MS);
     return true;
   };
@@ -641,7 +643,7 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
   /** 正在問貓要不要玩。 */
   let asking = false;
   const play = async (toy: HomeToyId = DEFAULT_HOME_TOY): Promise<void> => {
-    if (disposed || blockedBySleep()) return;
+    if (disposed || blockedBySleep(isAsleep())) return;
     // 上一次還沒結束、結算、播放或哈氣中：忽略，不重複結算，也不換玩具
     if (state.toyCall !== undefined || waitForLanding(toy)) return;
     if (asking || settling || isPlaying()) return;
@@ -655,7 +657,7 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
       } finally {
         asking = false;
       }
-      if (disposed || state.isSleeping || waitForLanding(toy) || settling || isPlaying()) return;
+      if (disposed || isAsleep() || waitForLanding(toy) || settling || isPlaying()) return;
       if (!joins) {
         showToyAlone(toy);
         return;

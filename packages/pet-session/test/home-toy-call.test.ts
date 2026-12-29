@@ -4,10 +4,12 @@ import {
   BALL_PLAY_CAT_X,
   HOME_CAT,
   PLAY_MS,
+  SLEEPING_BLOCK_FEEDBACK,
   createCatPosition,
   createHomeController,
   homeCueIcon,
   isBallRolling,
+  isHomeSleeping,
   isToyInUse,
   movingToy,
   playingToy,
@@ -202,6 +204,7 @@ describe('貓要玩', () => {
     ['離開首頁', (c) => c.setVisible(false)],
     ['切到背景或開啟減少動態', (c) => c.cancelLitterVisit()],
     ['貓自己去吃', (c) => c.setBasePose(pose('eat'))],
+    ['貓自己睡著', (c) => c.setBasePose(pose('sleep', 'SLEEP_MODE'))],
     ['銷毀', (c) => c.dispose()],
   ])('走過去途中%s：不玩也不補玩', async (name, act) => {
     const r = await rig({ joins: yes });
@@ -231,6 +234,32 @@ describe('貓不想玩', () => {
   });
 });
 
+describe('睡覺時不玩', () => {
+  it.each([
+    ['貓自己睡著', 'yarn'],
+    ['貓自己睡著', 'wand'],
+    ['玩家按了睡覺', 'yarn'],
+    ['玩家按了睡覺', 'wand'],
+  ] as const)('%s（%s）：不問、不結算、玩具不動、不吵醒，只提示', async (how, toy) => {
+    const joins = vi.fn(yes);
+    const natural = how === '貓自己睡著';
+    const r = await rig({ joins, ...(natural && { base: pose('sleep', 'SLEEP_MODE') }) });
+    if (!natural) await r.ctrl.sleep();
+    const before = r.state();
+    await r.ctrl.play(toy);
+    expect([joins.mock.calls.length, r.interact.mock.calls.length, isToyInUse(r.state()), isHomeSleeping(r.state())]).toEqual([0, 0, false, true]);
+    expect(r.state()).toEqual({ ...before, feedback: SLEEPING_BLOCK_FEEDBACK });
+  });
+
+  it('自己睡著後摸醒了就能玩', async () => {
+    const r = await rig({ joins: yes, base: pose('sleep', 'SLEEP_MODE') });
+    r.ctrl.setBasePose(pose('cat_loaf'));
+    await r.flush();
+    await r.ctrl.play('wand');
+    expect(r.interact).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe('詢問', () => {
   it('還沒問完再按只問一次；期間按了睡覺就不玩', async () => {
     let answer!: (v: boolean) => void;
@@ -243,6 +272,18 @@ describe('詢問', () => {
     answer(true);
     await first;
     expect(r.interact).not.toHaveBeenCalled();
+  });
+
+  it('問的時候貓自己睡著就不玩', async () => {
+    for (const joined of [true, false]) {
+      let answer!: (v: boolean) => void;
+      const r = await rig({ joins: () => new Promise<boolean>((resolve) => (answer = resolve)) });
+      const asked = r.ctrl.play('wand');
+      r.ctrl.setBasePose(pose('sleep', 'SLEEP_MODE'));
+      answer(joined);
+      await asked;
+      expect([r.interact.mock.calls.length, isToyInUse(r.state()), isHomeSleeping(r.state())]).toEqual([0, false, true]);
+    }
   });
 
   it('問不到就當作要玩', async () => {
