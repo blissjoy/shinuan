@@ -185,7 +185,7 @@ export function LitterBoxPopup(props: { onReveal?: ((menu: MenuView) => void) | 
         <Text style={s.title} maxFontSizeMultiplier={MAX_FONT_SCALE} testID="litter-box-text">{text}</Text>
       </View>
       {cleanLabel === null ? null : (
-        <View style={s.panelButtons}>
+        <View style={s.menuItems}>
           <Button label={cleanLabel} testID="btn-litter-box-clean" onPress={() => props.onButton('clean')} />
         </View>
       )}
