@@ -553,6 +553,8 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
           care={care}
           onBowl={(bowl) => homeRef.current?.tapBowl(bowl)}
           onBowlButton={(button) => void homeRef.current?.pressBowl(button)}
+          onLitterBox={() => homeRef.current?.tapLitterBox()}
+          onLitterBoxButton={(button) => void homeRef.current?.pressLitterBox(button)}
           notice={futureLocked ? FUTURE_SAVE_NOTICE : notice}
           futureLocked={futureLocked}
           stageRef={stageRef}
