@@ -128,6 +128,7 @@ describe('貓要玩', () => {
       ['yarn', { away: false }],
       ['yarn', { reduced: true }],
       ['yarn', { base: pose('sit', 'MODERATE_NEEDS') }],
+      ['yarn', { base: pose('belly_roll', 'PLAYER_INTERACTION') }],
     ] as const) {
       const r = await rig({ joins: yes, ...options });
       const at = r.x();
@@ -138,13 +139,13 @@ describe('貓要玩', () => {
     }
   });
 
-  it('正在做別的閒置動作也會過來', async () => {
-    const r = await rig({ joins: yes, base: pose('belly_roll') });
+  it.each(['belly_roll', 'run_chase'] as const)('待機動作 %s 也算閒著（PRD §8.B.1），會過來', async (animationId) => {
+    const r = await rig({ joins: yes, base: pose(animationId) });
     await r.ctrl.play('yarn');
     await r.untilPlaying();
     expect(Math.abs(r.x() - BALL_PLAY_CAT_X)).toBeLessThan(5);
     await r.run(PLAY_MS + 200);
-    expect(r.state().pose?.key).toBe(pose('belly_roll').key);
+    expect(r.state().pose?.key).toBe(pose(animationId).key);
   });
 
   it('在坐墊上：先跳到地板的球旁，落地才結算一次；跳的途中再按不重來', async () => {

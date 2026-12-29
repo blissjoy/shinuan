@@ -382,7 +382,7 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
   const endVisit = (): void => {
     if (dropVisit()) enterBasePose();
   };
-  /** 貓閒著時走去 `x`；去玩球時會打斷閒置動作，也會從坐墊等處跳下來。`blocked`＝現在不能走，什麼都沒變。 */
+  /** 貓閒著時走去 `x`；去貓砂盆只在 `calm` 時，去玩球時會打斷任何待機動作，也會從坐墊等處跳下來。`blocked`＝現在不能走，什麼都沒變。 */
   const startVisit = (step: 'go' | 'ball', x: number): 'walking' | 'there' | 'blocked' => {
     if (motion === null || !canDrag() || deps.applyPose === undefined || jumpPose !== null || basePose?.idle === undefined) return 'blocked';
     if (step === 'go' && basePose.idle !== 'calm') return 'blocked';

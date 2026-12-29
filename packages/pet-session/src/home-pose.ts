@@ -22,8 +22,11 @@ export interface HomePose {
   readonly iconId: BridgeDecision['iconIds'][number] | null;
   /** 正在回應玩家：剛被叫醒，或照決策播放的互動。 */
   readonly reaction?: 'waking' | 'interaction' | undefined;
-  /** 閒置決策：`calm` 是站、坐、走、趴著，可以改去做別的；`busy` 是跳躍、追逐、打滾等其他動作。睡覺、吃喝、需求與反應為 undefined。 */
-  readonly idle?: 'calm' | 'busy' | undefined;
+  /**
+   * 貓閒著（PRD §8.B.1 的待機巡邏 `IDLE_AND_PATROL`）：`calm` 是站、坐、走、趴著；`lively` 是跳躍、追逐、打滾等其他待機動作。
+   * 不是閒著為 undefined：睡覺、吃喝、需求、回應玩家（含雙擊翻肚）。
+   */
+  readonly idle?: 'calm' | 'lively' | undefined;
 }
 
 export interface HomePoseResult {
@@ -66,7 +69,7 @@ export function resolveHomePose(
   else if (!byController && motionIntent === 'jump_to' && caps.canJump) motion = 'jump';
   const { animationId } = snapshot.decision;
   const idling = category === 'IDLE_AND_PATROL' && !AT_BOWL.has(animationId) && !snapshot.display.isSleeping;
-  const idle = !idling ? undefined : CALM.has(animationId) && motionIntent !== 'jump_to' ? 'calm' : 'busy';
+  const idle = !idling ? undefined : CALM.has(animationId) && motionIntent !== 'jump_to' ? 'calm' : 'lively';
   const ends = [snapshot.endsAt, riveFollowUp?.atMs ?? null, snapshot.iconChangesAt ?? null].filter((t): t is number => t !== null && t > now);
   return {
     pose: {
