@@ -131,6 +131,22 @@ describe('排入如廁', () => {
   });
 });
 
+describe('排程上限 64 筆', () => {
+  const run = (length: number) => {
+    const pending = Array.from({ length }, () => pee(T0 + HOUR));
+    const before = { hunger: 0, hydration: 0, mood: 80 };
+    const base: PetState = { ...makeHealthPet({ lastSimulatedAt: T0 }), litterBox: box({ pending }) };
+    return recordIntake(base, before, { ...before, hunger: 80, hydration: 65 }, T0).litterBox!;
+  };
+  it('滿了照扣累計但不再排入；未滿時先補小便', () => {
+    expect(run(64)).toMatchObject({ bladder: 5, bowel: 5 });
+    expect(run(64).pending).toHaveLength(64);
+    expect(run(63).pending).toHaveLength(64);
+    expect(run(63).pending.at(-1)).toEqual(pee(T0 + 2 * HOUR));
+    expect(run(61).pending.at(-1)).toEqual(poop(T0 + 8 * HOUR));
+  });
+});
+
 describe('到時間上廁所', () => {
   const due = T0 + 2 * HOUR;
   const petOf = (litterBox: LitterBoxState) => ({ ...makeHealthPet({ lastSimulatedAt: T0 }), litterBox });

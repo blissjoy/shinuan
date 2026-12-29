@@ -18,7 +18,7 @@ import { TIME_ENGINE_CONSTANTS } from '../time/constants';
 import { createInitialLitterBox, LITTER_BOX_CONSTANTS } from './constants';
 
 const { TIME_EPSILON_MS, VALUE_EPSILON } = TIME_ENGINE_CONSTANTS;
-const { PEE_THRESHOLD, POOP_THRESHOLD, PEE_DELAY_MS, POOP_DELAY_MS, MAX_COUNT, OVERDUE_MS } = LITTER_BOX_CONSTANTS;
+const { PEE_THRESHOLD, POOP_THRESHOLD, PEE_DELAY_MS, POOP_DELAY_MS, MAX_COUNT, MAX_PENDING, OVERDUE_MS } = LITTER_BOX_CONSTANTS;
 
 export function litterBoxOf(pet: Pick<PetState, 'litterBox'>): LitterBoxState {
   return pet.litterBox ?? createInitialLitterBox();
@@ -42,7 +42,8 @@ function digest(accumulated: number, threshold: number): { readonly times: numbe
 }
 
 /**
- * 記錄一次吃喝：以套用上下限後的實際增加量累計，達門檻時排入如廁。
+ * 記錄一次吃喝：以套用上下限後的實際增加量累計，達門檻時排入如廁；
+ * 排程已滿時照扣累計但不再排入。
  * 飽食與水分都沒有增加時原樣回傳。
  */
 export function recordIntake(pet: PetState, before: PetNeeds, after: PetNeeds, eatenAt: number): PetState {
@@ -61,8 +62,10 @@ export function recordIntake(pet: PetState, before: PetNeeds, after: PetNeeds, e
       : Object.freeze(
           [
             ...box.pending,
-            ...schedule('pee', pee.times, eatenAt + PEE_DELAY_MS),
-            ...schedule('poop', poop.times, eatenAt + POOP_DELAY_MS),
+            ...[...schedule('pee', pee.times, eatenAt + PEE_DELAY_MS), ...schedule('poop', poop.times, eatenAt + POOP_DELAY_MS)].slice(
+              0,
+              Math.max(0, MAX_PENDING - box.pending.length),
+            ),
           ].sort(comparePending),
         );
   return Object.freeze({

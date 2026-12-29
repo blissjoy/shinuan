@@ -86,7 +86,7 @@ describe('首頁舞台尺寸', () => {
 
 describe('首頁家具', () => {
   it('順序與檔案固定', () => {
-    expect(HOME_FURNITURE.map((f) => f.id)).toEqual(['curtain', 'shelf', 'plant', 'cushion', 'rug']);
+    expect(HOME_FURNITURE.map((f) => f.id)).toEqual(['curtain', 'shelf', 'plant', 'rug', 'cushion']);
   });
 
   it.each(HOME_FURNITURE)('$id：反推後不透明範圍落在目標矩形且等比例', (f) => {
@@ -154,8 +154,9 @@ describe('貓砂盆（#416）', () => {
     expect(Math.abs((opaque.bottom - opaque.top) * k - (target.bottom - target.top))).toBeLessThanOrEqual(1);
     const tap = LITTER_BOX_TAP_RECT;
     const food = BOWL_TAP_RECTS.food_bowl;
-    expect(tap.left).toBeGreaterThanOrEqual(food.left + food.width);
-    expect(tap.left + tap.width).toBeLessThanOrEqual(HOME_DOOR_RECT.left);
+    expect(tap.left - (food.left + food.width), '離食物碗遠').toBeGreaterThan(300);
+    expect(tap.left).toBeGreaterThanOrEqual(HOME_DOOR_RECT.left + HOME_DOOR_RECT.width);
+    expect(tap.left + tap.width).toBeLessThanOrEqual(HOME_ROOM_SIZE.width);
     expect(tap.top).toBeLessThanOrEqual(target.top);
     expect(tap.top + tap.height).toBeGreaterThanOrEqual(target.bottom);
     const cue = LITTER_BOX_CUE_RECT;
@@ -223,7 +224,7 @@ describe('首頁道具', () => {
     expect(HOME_PROPS.map((p) => p.target)).toEqual([
       { left: 76, top: 1060, right: 153, bottom: 1121 },
       { left: 162, top: 1060, right: 239, bottom: 1121 },
-      { left: 562, top: 1238, right: 622, bottom: 1298 },
+      { left: 146, top: 1238, right: 206, bottom: 1298 },
     ]);
   });
 

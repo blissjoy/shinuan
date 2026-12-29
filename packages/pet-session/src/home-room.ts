@@ -58,8 +58,9 @@ export const HOME_FURNITURE: readonly HomeFurniture[] = Object.freeze([
   furniture('curtain', 'furn_curtain_linen.png', 660, 1170, edges(4, 4, 656, 795), edges(2, 362, 414, 862)),
   furniture('shelf', 'furn_shelf_wood.png', 1480, 240, edges(4, 2, 1476, 238), edges(425, 640, 735, 690)),
   furniture('plant', 'furn_plant_potted.png', 480, 1120, edges(4, 284, 476, 1116), edges(-48, 853, 92, 1100)),
-  furniture('cushion', 'furn_cushion_cream.png', 1200, 400, edges(4, 32, 1196, 367), edges(522, 1046, 852, 1139)),
   furniture('rug', 'furn_rug_woven.png', 1280, 370, edges(181, 4, 1099, 366), edges(86, 1122, 682, 1357)),
+  // 坐墊壓在地墊上，在貓砂盆前方（#416）。
+  furniture('cushion', 'furn_cushion_cream.png', 1200, 400, edges(4, 32, 1196, 367), edges(522, 1152, 852, 1245)),
 ]);
 
 /** 睡覺時疊在家具與道具上的同圖剪影。 */
@@ -152,7 +153,7 @@ export const HOME_PROPS: readonly HomeProp[] = Object.freeze([
     images: Object.freeze(['toy_ball_yarn'] as const),
     image: Object.freeze({ width: 512, height: 512 }),
     opaque: edges(42, 41, 469, 471),
-    target: edges(562, 1238, 622, 1298),
+    target: edges(146, 1238, 206, 1298),
   }),
 ]);
 
@@ -171,14 +172,14 @@ export const BOWL_TAP_RECTS: Readonly<Record<HomeBowlId, RoomRect>> = Object.fre
   food_bowl: Object.freeze({ left: 157.5, top: 1036, width: 109.5, height: 108 }),
 });
 /** 毛線球的點擊範圍：比球大，手指才點得到。 */
-export const BALL_TAP_RECT: RoomRect = Object.freeze({ left: 536, top: 1212, width: 112, height: 112 });
-/** 牆角的家門的點擊範圍（#370、D-370-05）：比門高一點，手指才點得到。 */
-export const HOME_DOOR_RECT: RoomRect = Object.freeze({ left: 434, top: 914, width: 104, height: 136 });
+export const BALL_TAP_RECT: RoomRect = Object.freeze({ left: 120, top: 1212, width: 112, height: 112 });
+/** 家門的點擊範圍，在右邊窗簾下方（#370、D-370-05）：比門高一點，手指才點得到。 */
+export const HOME_DOOR_RECT: RoomRect = Object.freeze({ left: 296, top: 914, width: 104, height: 136 });
 /** 家門關、開兩張圖共用的擺放：不透明範圍取兩張的聯集，門框才會重合；門底貼齊踢腳板。 */
 export const HOME_DOOR_SPRITE: RoomSprite = Object.freeze({
   image: Object.freeze({ width: 840, height: 1100 }),
   opaque: edges(144, 243, 695, 861),
-  target: edges(434, 933, 538, 1050),
+  target: edges(296, 933, 400, 1050),
 });
 export const HOME_DOOR_PATHS = Object.freeze({
   closed: 'assets/scene/furniture/furn_cat_door__closed.png',
@@ -191,7 +192,7 @@ export type LitterBoxLevel = 'clean' | 'pee' | 'poop' | 'both';
 export const LITTER_BOX_SPRITE: RoomSprite = Object.freeze({
   image: Object.freeze({ width: 1200, height: 900 }),
   opaque: edges(96, 110, 1104, 796),
-  target: edges(255, 994, 425, 1110),
+  target: edges(588, 985, 758, 1101),
 });
 export const LITTER_BOX_PATHS: Readonly<Record<LitterBoxLevel, string>> = Object.freeze({
   clean: 'assets/scene/furniture/furn_litter_box__clean.png',
@@ -200,15 +201,15 @@ export const LITTER_BOX_PATHS: Readonly<Record<LitterBoxLevel, string>> = Object
   both: 'assets/scene/furniture/furn_litter_box__both.png',
 });
 export const LITTER_BOX_LEVELS = Object.freeze(Object.keys(LITTER_BOX_PATHS) as LitterBoxLevel[]);
-/** 貓砂盆的點擊範圍：夾在食物碗與家門的點擊範圍之間，三者不重疊。 */
-export const LITTER_BOX_TAP_RECT: RoomRect = Object.freeze({ left: 267, top: 980, width: 167, height: 144 });
+/** 貓砂盆的點擊範圍：在家門右邊，不重疊。 */
+export const LITTER_BOX_TAP_RECT: RoomRect = Object.freeze({ left: 577, top: 971, width: 191, height: 144 });
 
 /** 毛線球滾動的關鍵點：`at` 為全程比例，`dx` 為離原位的水平距離（房間座標）；最後回到原位。 */
 export const BALL_ROLL: readonly { readonly at: number; readonly dx: number }[] = Object.freeze([
   { at: 0, dx: 0 },
-  { at: 0.25, dx: -72 },
-  { at: 0.6, dx: 96 },
-  { at: 0.85, dx: -14 },
+  { at: 0.25, dx: 72 },
+  { at: 0.6, dx: -96 },
+  { at: 0.85, dx: 14 },
   { at: 1, dx: 0 },
 ]);
 /** 滾動距離對應的旋轉角度（度）：不打滑。 */

@@ -95,7 +95,7 @@ const HALF_BODY = HOME_CAT.roomBodyWidth / 2;
 export const HOME_PERCHES: readonly HomePerch[] = Object.freeze([
   Object.freeze({ id: 'home-floor' as const, left: HOME_WALK_RANGE.left - HALF_BODY, right: HOME_WALK_RANGE.right + HALF_BODY, footY: HOME_CAT.roomFeetY }),
   // 坐墊與跳台靠近房間右緣：和地板用同一條右界，側躺睡的尾巴才不會被切掉（#384）。
-  Object.freeze({ id: 'cushion' as const, left: HOME_WALK_RANGE.right - HALF_BODY, right: HOME_WALK_RANGE.right + HALF_BODY, footY: 1094 }),
+  Object.freeze({ id: 'cushion' as const, left: HOME_WALK_RANGE.right - HALF_BODY, right: HOME_WALK_RANGE.right + HALF_BODY, footY: 1200 }),
   Object.freeze({ id: 'sill' as const, left: 118, right: 298, footY: 842 }),
   Object.freeze({ id: 'shelf' as const, left: 425, right: HOME_WALK_RANGE.right + HALF_BODY, footY: 650 }),
 ]);

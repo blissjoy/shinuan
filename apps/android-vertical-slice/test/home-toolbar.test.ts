@@ -7,7 +7,7 @@ import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { act, createElement, useLayoutEffect, type ComponentProps, type ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ANIM_PLAY, HOME_ICON_PATHS, LITTER_BOX_TAP_RECT, createCatPosition, toStageRect, type HomeCareView, type HomeState } from '@shinuan/pet-session';
+import { ANIM_PLAY, HOME_CAT, HOME_ICON_PATHS, HOME_ROOM_SIZE, HOME_WALK_RANGE, LITTER_BOX_TAP_RECT, createCatPosition, toStageRect, type HomeCareView, type HomeState } from '@shinuan/pet-session';
 import type { OverlayState } from '../src/overlay/overlay-bridge';
 
 /** 目前掛載中、有 testID 的元件；`back` 為返回鍵的處理函式。 */
@@ -250,15 +250,21 @@ describe('貓砂盆（#416）', () => {
     expect(on.onPet).not.toHaveBeenCalled();
   });
 
-  it('貓擋住盆的一部分：點到貓算摸貓，點沒擋住的地方開選單', async () => {
-    await show();
+  it('貓擋住盆：點到貓算摸貓，點露出來的地方開選單；貓拖走後整個盆都點得到', async () => {
+    const catPosition = createCatPosition();
+    catPosition.set({ x: (HOME_WALK_RANGE.right - HOME_CAT.roomCenterX) / HOME_ROOM_SIZE.width, y: 0, airborne: false, side: null });
+    await show({ catPosition });
     await act(async () => ui.layouts.forEach((fn) => fn({ nativeEvent: { layout: { x: 0, y: 0, width: 360, height: 640 } } })));
     const { width, height } = toStageRect(LITTER_BOX_TAP_RECT, 360);
-    const tap = (y: number) => get('btn-litter-box').onPress({ nativeEvent: { locationX: width / 2, locationY: height * y } });
-    tap(0.2);
-    expect([on.onLitterBox, on.onPet].map((f) => f.mock.calls.length)).toEqual([1, 0]);
-    tap(0.8);
-    expect([on.onLitterBox, on.onPet].map((f) => f.mock.calls.length)).toEqual([1, 1]);
+    const tap = (x: number, y: number) => get('btn-litter-box').onPress({ nativeEvent: { locationX: width * x, locationY: height * y } });
+    const calls = () => [on.onLitterBox, on.onPet].map((f) => f.mock.calls.length);
+    tap(0.95, 0.3);
+    expect(calls()).toEqual([1, 0]);
+    tap(0.3, 0.8);
+    expect(calls()).toEqual([1, 1]);
+    catPosition.set({ x: 0, y: 0, airborne: false, side: null });
+    tap(0.3, 0.8);
+    expect(calls()).toEqual([2, 1]);
   });
 
   it('沒有照護資料或存檔版本較新時不能點', async () => {

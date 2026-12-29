@@ -290,10 +290,10 @@ test('貓跳上家具：腳踩在家具上、空中沒有陰影、在家具上�
   expect(phases.slice(0, 3)).toEqual([2, 3, 4]);
   expect(log.some((x) => x.shadow === '0')).toBe(true);
   expect(log.at(-1)!.shadow).toBe('1');
-  // 落地高度必為其中一個家具（房間座標腳底 1094、842、650；地板 1255）。
+  // 落地高度必為其中一個家具（房間座標腳底 1200、842、650；地板 1255）。
   const at = await cat();
   const rise = ((floorY - at.y) / stage.height) * 1071;
-  expect([1255 - 1094, 1255 - 842, 1255 - 650].some((v) => Math.abs(v - rise) < 3)).toBe(true);
+  expect([1255 - 1200, 1255 - 842, 1255 - 650].some((v) => Math.abs(v - rise) < 3)).toBe(true);
   await page.screenshot({ path: info.outputPath('on-furniture.png') });
   await page.mouse.click(at.x + at.width / 2, at.y + at.height * 0.4);
   await expect.poll(async () => (await readVm(page))['coreAnimIndex']).toBe(5);

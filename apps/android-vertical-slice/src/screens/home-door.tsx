@@ -1,4 +1,4 @@
-/** 首頁牆角的家門圖（#370）；放在 `HOME_DOOR_SPRITE` 換算出的整張圖範圍內。 */
+/** 首頁的家門圖（#370）；放在 `HOME_DOOR_SPRITE` 換算出的整張圖範圍內。 */
 import React from 'react';
 import { Image, StyleSheet } from 'react-native';
 import { HOME_NIGHT_TINT } from '@shinuan/pet-session';

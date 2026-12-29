@@ -15,7 +15,7 @@ export const LITTER_BOX_CONSTANTS = Object.freeze({
   POOP_DELAY_MS: 8 * MS_PER_HOUR,
   /** 盆內單一種類的次數上限。 */
   MAX_COUNT: 99,
-  /** 存檔可接受的 `pending` 長度上限。 */
+  /** `pending` 長度上限：已滿時不再排入，存檔驗證亦用此值。 */
   MAX_PENDING: 64,
   /** 變髒後超過（含）此時間未清即為太久沒清。 */
   OVERDUE_MS: 24 * MS_PER_HOUR,

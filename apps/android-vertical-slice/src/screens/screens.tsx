@@ -213,7 +213,7 @@ export function StageBox(props: {
   onLitterBox?: (() => void) | undefined;
   /** 領養完成畫面還蓋著：不畫載入文字，淡入時才不會透出來（#408）。 */
   covered?: boolean | undefined;
-  /** 牆角家門；未提供時不畫。沒有 onPress 時不能切換。 */
+  /** 家門；未提供時不畫。沒有 onPress 時不能切換。 */
   door?: { locked: boolean; onPress?: (() => void) | undefined } | undefined;
 }): React.JSX.Element {
   const [contentWidth, setContentWidth] = React.useState(0);
