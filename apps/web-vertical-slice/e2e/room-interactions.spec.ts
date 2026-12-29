@@ -144,7 +144,8 @@ test('room touch, food, water and sleep cues', async ({ page }, info) => {
   await expect(id('bowl-panel')).toHaveCount(0);
   await expectBowl('food_bowl', 'empty');
   await id('btn-food_bowl').click();
-  await expect(id('bowl-panel')).toContainText('飼料碗是空的');
+  await expect(id('alert-cue-food_bowl')).toBeVisible();
+  await expect(id('bowl-panel')).toHaveText('');
   await expect(id('btn-bowl-empty')).toHaveCount(0);
   await id('menu-backdrop').click({ position: { x: 5, y: 5 } });
   await expect(id('bowl-panel')).toHaveCount(0);

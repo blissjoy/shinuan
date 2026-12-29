@@ -119,17 +119,29 @@ const traitText = (care: HomeCareView, kind: BowlKind): string | null => {
   const level = care.traits[TRAIT_KEY[kind]];
   return level === null ? null : TRAIT_TEXT[kind][level];
 };
+const BOWL_LABEL: Readonly<Record<BowlKind, string>> = { food: '飼料碗', water: '水碗' };
+
+/** 碗是空的：房間裡的碗上方顯示驚嘆號。 */
+export function isBowlEmpty(care: HomeCareView, kind: BowlKind): boolean {
+  return care.bowls[kind].fill === 'empty';
+}
+
+/** 房間裡的碗給螢幕報讀的名稱；驚嘆號只有看得到的人知道，空碗在這裡講明。 */
+export function bowlA11yLabel(care: HomeCareView, kind: BowlKind): string {
+  return isBowlEmpty(care, kind) ? `${BOWL_LABEL[kind]}，空的` : BOWL_LABEL[kind];
+}
+
 const bowlTitle = (care: HomeCareView, kind: BowlKind): string => {
   const { freshness } = care.bowls[kind];
-  if (freshness === null) return `${kind === 'food' ? '飼料碗' : '水碗'}是空的`;
+  if (freshness === null) return BOWL_LABEL[kind];
   return `${care.valuable[kind] ? '背包食物' : BOWL_NAME[kind]}・${FRESHNESS_TEXT[freshness]}`;
 };
 
 export interface BowlMenu {
   /** 新鮮度圓點顏色；空碗為 null。 */
   readonly dot: string | null;
-  /** 圖示上方的一行文字：新鮮度，已揭露的食性接在後面。 */
-  readonly text: string;
+  /** 圖示上方的一行文字：新鮮度，已揭露的食性接在後面；空碗為 null，只留補滿的圖示。 */
+  readonly text: string | null;
   readonly items: readonly { readonly id: 'fill' | 'empty'; readonly icon: HomeIconId; readonly label: string }[];
 }
 
@@ -142,7 +154,7 @@ export function bowlMenu(care: HomeCareView, kind: BowlKind): BowlMenu {
   const fill = { id: 'fill', icon: icons.fill, label: '換新補滿' } as const;
   return {
     dot: freshness === null ? null : FRESHNESS_DOT[freshness],
-    text: trait === null ? title : `${title}　${trait}`,
+    text: freshness === null ? null : trait === null ? title : `${title}　${trait}`,
     items: freshness === null ? [fill] : [fill, { id: 'empty', icon: icons.empty, label: '倒掉' }],
   };
 }
@@ -187,6 +199,16 @@ export interface LitterBoxMenu {
   readonly text: string;
   /** 「清理」按鈕；乾淨時為 null。 */
   readonly cleanLabel: string | null;
+}
+
+/** 盆裡有尿或便便：盆上方顯示驚嘆號；太久沒清時改由生氣符號提示，兩者不同時出現。 */
+export function isLitterBoxAlert({ litterBox: { level, overdue } }: HomeCareView): boolean {
+  return level !== 'clean' && !overdue;
+}
+
+/** 房間裡的貓砂盆給螢幕報讀的名稱；髒了講明內容。 */
+export function litterBoxA11yLabel(care: HomeCareView): string {
+  return care.litterBox.level === 'clean' ? '貓砂盆' : `貓砂盆，${litterBoxMenu(care).text}`;
 }
 
 /** 點貓砂盆跳出的選單：一行狀態文字，髒了才有「清理」。 */

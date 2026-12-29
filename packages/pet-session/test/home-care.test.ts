@@ -2,7 +2,11 @@
 import { describe, expect, it } from 'vitest';
 import {
   SLEEPING_BLOCK_FEEDBACK,
+  bowlA11yLabel,
   bowlMenu,
+  isBowlEmpty,
+  isLitterBoxAlert,
+  litterBoxA11yLabel,
   careOutcome,
   bowlPanel,
   createHomeController,
@@ -40,8 +44,8 @@ describe('點碗面板', () => {
     expect(bowlPanel(view('spoiled'), 'food', null).title).toBe('飼料・該換新的了');
     expect(new Set((['fresh', 'stale', 'spoiled'] as const).map((f) => bowlPanel(view(f), 'food', null).dot)).size).toBe(3);
     expect(bowlPanel(view('fresh'), 'food', null).buttons.map((b) => b.id)).toEqual(['empty', 'close']);
-    expect(bowlPanel(view(null), 'food', null)).toMatchObject({ title: '飼料碗是空的', dot: null, buttons: [{ id: 'close' }] });
-    expect(bowlPanel(view('fresh'), 'water', null).title).toBe('水碗是空的');
+    expect(bowlPanel(view(null), 'food', null)).toMatchObject({ title: '飼料碗', dot: null, buttons: [{ id: 'close' }] });
+    expect(bowlPanel(view('fresh'), 'water', null).title).toBe('水碗');
   });
 
   it('食性揭露後才顯示', () => {
@@ -61,7 +65,13 @@ describe('點碗面板', () => {
     expect(bowlMenu(view('stale'), 'food').text).toBe('飼料・不太新鮮了');
     expect(bowlMenu(view('spoiled'), 'food').dot).toBe(bowlPanel(view('spoiled'), 'food', null).dot);
     expect(bowlMenu(view('fresh', { valuable: { food: true, water: false } }), 'food').text).toBe('背包食物・還很新鮮');
-    expect(bowlMenu(view('fresh'), 'water')).toEqual({ dot: null, text: '水碗是空的', items: [{ id: 'fill', icon: 'water', label: '換新補滿' }] });
+    expect(bowlMenu(view('fresh'), 'water')).toEqual({ dot: null, text: null, items: [{ id: 'fill', icon: 'water', label: '換新補滿' }] });
+  });
+
+  it('空碗要提示，報讀名稱也講明；有東西就不提示', () => {
+    const care = view('spoiled');
+    expect([isBowlEmpty(care, 'food'), isBowlEmpty(care, 'water')]).toEqual([false, true]);
+    expect([bowlA11yLabel(care, 'food'), bowlA11yLabel(care, 'water')]).toEqual(['飼料碗', '水碗，空的']);
   });
 
   it('存量對應碗圖；沒有資料時為空碗', () => {
@@ -94,7 +104,10 @@ describe('貓砂盆（#416）', () => {
     ['both', false, '有尿尿和便便', '清理'],
     ['both', true, '有尿尿和便便，該清了', '清理'],
   ])('%s（過久 %s）：一行狀態，髒了才有清理', (level, overdue, text, cleanLabel) => {
-    expect(litterBoxMenu(view('fresh', { litterBox: { level, overdue } }))).toEqual({ text, cleanLabel });
+    const care = view('fresh', { litterBox: { level, overdue } });
+    expect(litterBoxMenu(care)).toEqual({ text, cleanLabel });
+    expect(isLitterBoxAlert(care)).toBe(level !== 'clean' && !overdue);
+    expect(litterBoxA11yLabel(care)).toBe(level === 'clean' ? '貓砂盆' : `貓砂盆，${text}`);
   });
 
   it('清理結果由 Game Core 事件決定；不是清理時沒有提示', () => {

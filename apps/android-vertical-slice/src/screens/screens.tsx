@@ -20,6 +20,13 @@ import {
   HOME_NIGHT_TINT,
   HOME_SHADOW_LAYERS,
   LITTER_BOX_CUE_RECT,
+  ALERT_CUE_COLORS,
+  ALERT_CUE_RECTS,
+  type AlertCueId,
+  bowlA11yLabel,
+  isBowlEmpty,
+  isLitterBoxAlert,
+  litterBoxA11yLabel,
   LITTER_BOX_LEVELS,
   LITTER_BOX_SPRITE,
   LITTER_BOX_TAP_RECT,
@@ -190,6 +197,16 @@ function CatGrab(props: {
   return <View style={props.style} collapsable={false} {...responder.panHandlers}>{props.children}</View>;
 }
 
+/** 空碗與髒貓砂盆上方的驚嘆號；點擊由各自的按鈕接收。 */
+function AlertCue({ id, style }: { id: AlertCueId; style: React.ComponentProps<typeof View>['style'] }): React.JSX.Element {
+  return (
+    <View pointerEvents="none" style={[style, s.alertCue]} testID={`alert-cue-${id}`}>
+      <View style={s.alertCueBar} />
+      <View style={s.alertCueDot} />
+    </View>
+  );
+}
+
 /** 單實例 Rive 舞台區塊：換貓（kittenKey 改變）時 CatStage 先卸載舊實例；合成／載入失敗顯示階段與訊息，不留白。 */
 export function StageBox(props: {
   view: KittenView;
@@ -309,6 +326,7 @@ export function StageBox(props: {
               {sleeping ? (
                 <Image style={[...rect, s.nightTint]} resizeMethod="resize" fadeDuration={0} source={PROP_SOURCES[visible]} />
               ) : null}
+              {care !== null && isBowlEmpty(care, BOWL_KIND[p.id]) ? <AlertCue id={p.id} style={at(ALERT_CUE_RECTS[p.id])} /> : null}
             </React.Fragment>
           );
         })}
@@ -319,6 +337,7 @@ export function StageBox(props: {
         {sleeping ? (
           <Image testID="litter-box-night" style={[...litterBoxRect, s.nightTint]} resizeMethod="resize" fadeDuration={0} source={LITTER_BOX_SOURCES[litterBox.level]} />
         ) : null}
+        {care !== null && isLitterBoxAlert(care) ? <AlertCue id="litter_box" style={at(ALERT_CUE_RECTS.litter_box)} /> : null}
         {away ? null : (
           <>
             <CatLayer position={props.catPosition} stageWidth={stage.width} grounded>{HOME_SHADOW_LAYERS.map((layer, i) => shadow(layer, `cat-${i}`))}</CatLayer>
@@ -339,13 +358,13 @@ export function StageBox(props: {
         {care !== null && props.onBowl ? (Object.keys(BOWL_TAP_RECTS) as HomeBowlId[]).map(id => (
           <CatGrab key={id} style={at(BOWL_TAP_RECTS[id])} drag={props.drag} stageWidth={stage.width} onCat={(x, y) => catIn(BOWL_TAP_RECTS[id], x, y) !== null} onTap={(x, y) => catFirst(BOWL_TAP_RECTS[id], x, y, () => props.onBowl?.(BOWL_KIND[id]))}>
             <Pressable style={StyleSheet.absoluteFill} onPress={e => catFirst(BOWL_TAP_RECTS[id], e.nativeEvent.locationX, e.nativeEvent.locationY, () => props.onBowl?.(BOWL_KIND[id]))}
-              accessibilityRole="button" accessibilityLabel={id === 'food_bowl' ? '飼料碗' : '水碗'} testID={`btn-${id}`} />
+              accessibilityRole="button" accessibilityLabel={bowlA11yLabel(care, BOWL_KIND[id])} testID={`btn-${id}`} />
           </CatGrab>
         )) : null}
         {care !== null && props.onLitterBox ? (
           <CatGrab style={at(LITTER_BOX_TAP_RECT)} drag={props.drag} stageWidth={stage.width} onCat={(x, y) => catIn(LITTER_BOX_TAP_RECT, x, y) !== null} onTap={(x, y) => catFirst(LITTER_BOX_TAP_RECT, x, y, props.onLitterBox)}>
             <Pressable style={StyleSheet.absoluteFill} onPress={e => catFirst(LITTER_BOX_TAP_RECT, e.nativeEvent.locationX, e.nativeEvent.locationY, props.onLitterBox)}
-              accessibilityRole="button" accessibilityLabel="貓砂盆" testID="btn-litter-box" />
+              accessibilityRole="button" accessibilityLabel={litterBoxA11yLabel(care)} testID="btn-litter-box" />
           </CatGrab>
         ) : null}
         {door ? (
@@ -579,6 +598,9 @@ const s = StyleSheet.create({
   layer: { position: 'absolute' },
   hidden: { opacity: 0 },
   nightTint: { tintColor: HOME_NIGHT_TINT.color, opacity: HOME_NIGHT_TINT.opacity },
+  alertCue: { borderRadius: 999, borderWidth: 2, borderColor: ALERT_CUE_COLORS.ring, backgroundColor: ALERT_CUE_COLORS.fill, alignItems: 'center', justifyContent: 'center' },
+  alertCueBar: { width: '16%', height: '38%', borderRadius: 999, backgroundColor: ALERT_CUE_COLORS.mark },
+  alertCueDot: { width: '17%', aspectRatio: 1, marginTop: '9%', borderRadius: 999, backgroundColor: ALERT_CUE_COLORS.mark },
   cueImage: { width: '100%', height: '100%' },
   stage: { alignSelf: 'center', backgroundColor: COLORS.card, borderRadius: 14, overflow: 'hidden' },
   overlay: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },

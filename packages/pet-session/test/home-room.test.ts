@@ -26,6 +26,8 @@ import {
   ballRollDegrees,
   BOWL_TAP_RECTS,
   LITTER_BOX_CUE_RECT,
+  ALERT_CUE_RECTS,
+  HOME_BOWLS,
   LITTER_BOX_LEVELS,
   LITTER_BOX_PATHS,
   LITTER_BOX_SPRITE,
@@ -162,6 +164,21 @@ describe('貓砂盆（#416）', () => {
     const cue = LITTER_BOX_CUE_RECT;
     expect(cue.top + cue.height).toBeLessThanOrEqual(target.top);
     expect(cue.left + cue.width / 2).toBe((target.left + target.right) / 2);
+  });
+});
+
+describe('空碗與髒貓砂盆的驚嘆號', () => {
+  it('在各自的正上方，互不相碰、不超出房間', () => {
+    const cues = [...HOME_BOWLS, { id: 'litter_box' as const, target: LITTER_BOX_SPRITE.target }].map((p) => {
+      const cue = ALERT_CUE_RECTS[p.id];
+      expect(cue.left + cue.width / 2).toBe((p.target.left + p.target.right) / 2);
+      expect(cue.top + cue.height).toBeLessThanOrEqual(p.target.top);
+      expect(cue.left).toBeGreaterThanOrEqual(0);
+      expect(cue.left + cue.width).toBeLessThanOrEqual(HOME_ROOM_SIZE.width);
+      return cue;
+    });
+    const lefts = cues.map((cue) => cue.left).sort((a, b) => a - b);
+    lefts.slice(1).forEach((left, i) => expect(left - lefts[i]!).toBeGreaterThan(cues[0]!.width));
   });
 });
 

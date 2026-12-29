@@ -22,6 +22,9 @@ import {
   HOME_SHADOW_LAYERS,
   HOME_TOYS,
   LITTER_BOX_CUE_RECT,
+  ALERT_CUE_COLORS,
+  ALERT_CUE_RECTS,
+  type AlertCueId,
   LITTER_BOX_LEVELS,
   LITTER_BOX_SPRITE,
   LITTER_BOX_TAP_RECT,
@@ -32,7 +35,11 @@ import {
   WAND_SWING,
   ballRollDegrees,
   bowlFreshnessLayer,
+  bowlA11yLabel,
   bowlMenu,
+  isBowlEmpty,
+  isLitterBoxAlert,
+  litterBoxA11yLabel,
   bowlPanel,
   catRegionAt,
   catRoomRect,
@@ -269,7 +276,7 @@ function BowlPopup({ care, open, anchor, onButton }: { care: HomeCareView; open:
     const menu = bowlMenu(care, open.bowl);
     return (
       <HomeMenu label="貓碗" anchor={anchor} onClose={close} testId="bowl-panel">
-        {title(menu.dot, menu.text)}
+        {menu.text !== null && title(menu.dot, menu.text)}
         <div className="home-menu-items">
           {menu.items.map((item) => (
             <HomeIconButton key={item.id} label={item.label} icon={HOME_ICON_URLS[item.icon]} accent={item.id === 'fill'} onClick={() => onButton(item.id)} testId={`btn-bowl-${item.id}`} />
@@ -291,6 +298,17 @@ function BowlPopup({ care, open, anchor, onButton }: { care: HomeCareView; open:
         ))}
       </div>
     </HomeMenu>
+  );
+}
+
+/** 空碗與髒貓砂盆上方的驚嘆號；點擊由各自的按鈕接收。 */
+function AlertCue({ id }: { id: AlertCueId }): React.JSX.Element {
+  return (
+    <svg className="home-layer" style={at(ALERT_CUE_RECTS[id])} viewBox="0 0 40 40" aria-hidden="true" data-testid={`alert-cue-${id}`}>
+      <circle cx="20" cy="20" r="18.5" fill={ALERT_CUE_COLORS.fill} stroke={ALERT_CUE_COLORS.ring} strokeWidth="3" />
+      <rect x="17" y="9" width="6" height="14" rx="3" fill={ALERT_CUE_COLORS.mark} />
+      <circle cx="20" cy="28.5" r="3.2" fill={ALERT_CUE_COLORS.mark} />
+    </svg>
   );
 }
 
@@ -403,6 +421,7 @@ export function HomeScreen(props: HomeScreenProps): React.JSX.Element {
               ))}
               {stale !== null && <Shadow layer={stale} />}
               {sleeping && <NightTint rect={rect} url={PROP_URLS[visible]} />}
+              {care !== null && isBowlEmpty(care, BOWL_KIND[p.id]) && <AlertCue id={p.id} />}
             </div>
           );
         })}
@@ -413,6 +432,7 @@ export function HomeScreen(props: HomeScreenProps): React.JSX.Element {
           ))}
           {sleeping && <NightTint rect={litterRect} url={LITTER_BOX_URLS[litterLevel]} />}
         </div>
+        {care !== null && isLitterBoxAlert(care) && <AlertCue id="litter_box" />}
         <CatLayer position={props.catPosition} grounded>
           {HOME_SHADOW_LAYERS.map((layer, i) => <Shadow key={i} layer={layer} />)}
         </CatLayer>
@@ -426,10 +446,10 @@ export function HomeScreen(props: HomeScreenProps): React.JSX.Element {
         </CatLayer>
         {HOME_BALLS.map((p) => <YarnBall key={p.id} prop={p} rolling={isBallRolling(home)} sleeping={sleeping} />)}
         {care !== null && !locked && (Object.keys(BOWL_TAP_RECTS) as HomeBowlId[]).map((id) => (
-          <button key={id} ref={bowlRefs[BOWL_KIND[id]]} type="button" className="home-prop-tap" style={at(BOWL_TAP_RECTS[id])} aria-label={id === 'food_bowl' ? '飼料碗' : '水碗'} aria-haspopup="dialog" aria-expanded={!bowlFromToolbar && openBowl?.bowl === BOWL_KIND[id]} onClick={(event) => tapProp(event, openRoomBowl(BOWL_KIND[id]))} data-testid={`btn-${id}`} />
+          <button key={id} ref={bowlRefs[BOWL_KIND[id]]} type="button" className="home-prop-tap" style={at(BOWL_TAP_RECTS[id])} aria-label={bowlA11yLabel(care, BOWL_KIND[id])} aria-haspopup="dialog" aria-expanded={!bowlFromToolbar && openBowl?.bowl === BOWL_KIND[id]} onClick={(event) => tapProp(event, openRoomBowl(BOWL_KIND[id]))} data-testid={`btn-${id}`} />
         ))}
         {care !== null && !locked && (
-          <button ref={litterBox} type="button" className="home-prop-tap" style={at(LITTER_BOX_TAP_RECT)} aria-label="貓砂盆" aria-haspopup="dialog" aria-expanded={home.litterBoxOpen === true} onClick={(event) => tapProp(event, props.onLitterBox)} data-testid="btn-litter-box" />
+          <button ref={litterBox} type="button" className="home-prop-tap" style={at(LITTER_BOX_TAP_RECT)} aria-label={litterBoxA11yLabel(care)} aria-haspopup="dialog" aria-expanded={home.litterBoxOpen === true} onClick={(event) => tapProp(event, props.onLitterBox)} data-testid="btn-litter-box" />
         )}
         {!locked && <button type="button" className="home-prop-tap" style={at(BALL_TAP_RECT)} aria-label="毛線球" onClick={() => props.onPlay('yarn')} data-testid="btn-toy_ball_yarn" />}
         {care?.litterBox.overdue === true && <img className="home-cue" style={at(LITTER_BOX_CUE_RECT)} alt="" aria-hidden="true" src={icon_angry} data-testid="litter-box-cue" />}

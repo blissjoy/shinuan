@@ -152,8 +152,8 @@ export function BowlPopup(props: { onReveal?: ((menu: MenuView) => void) | undef
   if (open.confirm === null) {
     const menu = bowlMenu(care, open.bowl);
     return (
-      <Bubble onReveal={props.onReveal} anchor={props.anchor} width={250} containerWidth={props.containerWidth} testID="bowl-panel">
-        {title(menu.dot, menu.text)}
+      <Bubble onReveal={props.onReveal} anchor={props.anchor} width={menu.text === null ? ICON_SIZE + PADDING * 4 : 250} containerWidth={props.containerWidth} testID="bowl-panel">
+        {menu.text === null ? null : title(menu.dot, menu.text)}
         <View style={s.menuItems}>
           {menu.items.map(item => (
             <IconButton key={item.id} icon={item.icon} label={item.label} testID={`btn-bowl-${item.id}`} accent={item.id === 'fill'} onPress={() => onButton(item.id)} />

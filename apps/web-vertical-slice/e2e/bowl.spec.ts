@@ -71,7 +71,9 @@ test('貓砂盆：乾淨時只有狀態文字；髒了可以清理，過久的�
   const button = page.getByTestId('btn-litter-box');
   const panel = page.getByTestId('litter-box-panel');
   const cue = page.getByTestId('litter-box-cue');
+  const alert = page.getByTestId('alert-cue-litter_box');
   await expect(box).toHaveAttribute('data-level', 'clean');
+  await expect(alert).toHaveCount(0);
   await expect(box.locator('img')).toHaveCount(4);
   // 用鍵盤開啟：貓擋在盆前面時，滑鼠會點到貓。
   await button.focus();
@@ -88,6 +90,7 @@ test('貓砂盆：乾淨時只有狀態文字；髒了可以清理，過久的�
     await reloadWith(page, { hunger: 100, hydration: 100, litter: { pee, poop, ageHours } });
     await expect(box).toHaveAttribute('data-level', level);
     await expect(cue).toHaveCount(overdue ? 1 : 0);
+    await expect(alert).toHaveCount(overdue ? 0 : 1);
     await button.focus();
     await page.keyboard.press('Enter');
     await expect(panel).toContainText(text);
@@ -98,4 +101,5 @@ test('貓砂盆：乾淨時只有狀態文字；髒了可以清理，過久的�
   await expect(page.getByTestId('home-feedback')).toHaveText('貓砂盆清乾淨了');
   await expect(box).toHaveAttribute('data-level', 'clean');
   await expect(cue).toHaveCount(0);
+  await expect(alert).toHaveCount(0);
 });

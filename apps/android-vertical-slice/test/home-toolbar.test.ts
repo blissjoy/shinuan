@@ -215,6 +215,19 @@ describe('貓碗選單', () => {
   });
 });
 
+describe('空碗的驚嘆號', () => {
+  it('只在空碗上方出現、不擋點擊；選單只有補滿', async () => {
+    await show();
+    expect([has('alert-cue-water_bowl'), has('alert-cue-food_bowl')]).toEqual([true, false]);
+    expect(get('alert-cue-water_bowl').pointerEvents).toBe('none');
+    expect(get('btn-water_bowl').accessibilityLabel).toBe('水碗，空的');
+    await show({ home: { ...idle, bowlPanel: { bowl: 'water', confirm: null } } });
+    expect([has('btn-bowl-fill'), has('btn-bowl-empty')]).toEqual([true, false]);
+    await show({ care: null });
+    expect(has('alert-cue-water_bowl')).toBe(false);
+  });
+});
+
 describe('貓砂盆（#416）', () => {
   const box = (level: HomeCareView['litterBox']['level'], overdue = false): HomeCareView => ({ ...care, litterBox: { level, overdue } });
   const opened: HomeState = { ...idle, litterBoxOpen: true };
@@ -231,6 +244,19 @@ describe('貓砂盆（#416）', () => {
     expect(get('litter-box-night').source).toContain('furn_litter_box__poop');
     await show({ care: null });
     expect(shown()).toEqual(['clean']);
+  });
+
+  it('有尿或便便時盆上方出現驚嘆號；太久沒清換成生氣符號；乾淨時都沒有', async () => {
+    const cues = () => [has('alert-cue-litter_box'), has('litter-box-cue')];
+    for (const level of ['pee', 'poop', 'both'] as const) {
+      await show({ care: box(level) });
+      expect(cues()).toEqual([true, false]);
+      expect(get('btn-litter-box').accessibilityLabel).toMatch(/^貓砂盆，有/);
+      await show({ care: box(level, true) });
+      expect(cues()).toEqual([false, true]);
+    }
+    await show({ care: box('clean') });
+    expect(cues()).toEqual([false, false]);
   });
 
   it('太久沒清時盆上方出現提示，不擋點擊', async () => {

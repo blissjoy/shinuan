@@ -99,11 +99,13 @@ test('貓碗選單：換新補滿、倒掉；背包食物先確認', async ({ pa
   await adoptToHome(page);
   const id = page.getByTestId.bind(page);
   await id('btn-water_bowl').click();
-  await expect(id('bowl-panel')).toHaveText('水碗是空的');
+  await expect(id('alert-cue-water_bowl')).toBeVisible();
+  await expect(id('bowl-panel')).toHaveText('');
   await expect(id('btn-bowl-empty')).toHaveCount(0);
   await id('btn-bowl-fill').click();
   await expect(id('home-prop-water_bowl')).toHaveAttribute('data-image', 'water_bowl__full');
   await expect(id('bowl-panel')).toHaveCount(0);
+  await expect(id('alert-cue-water_bowl')).toHaveCount(0);
 
   await reloadWithCan(page);
   await id('btn-food_bowl').click();

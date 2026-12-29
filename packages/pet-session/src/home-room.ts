@@ -332,3 +332,20 @@ export type HomeBowl = HomeProp & { readonly id: HomeBowlId };
 /** 畫在貓後面的兩個碗，與畫在貓前面的毛線球。 */
 export const HOME_BOWLS: readonly HomeBowl[] = HOME_PROPS.filter((p): p is HomeBowl => p.id !== 'toy_ball_yarn');
 export const HOME_BALLS: readonly HomeProp[] = HOME_PROPS.filter((p) => p.id === 'toy_ball_yarn');
+
+export type AlertCueId = HomeBowlId | 'litter_box';
+const ALERT_CUE_SIZE = 40;
+const alertCueRect = ({ target }: Pick<HomeProp, 'target'>): RoomRect => Object.freeze({
+  left: (target.left + target.right - ALERT_CUE_SIZE) / 2,
+  top: target.top - ALERT_CUE_SIZE - 4,
+  width: ALERT_CUE_SIZE,
+  height: ALERT_CUE_SIZE,
+});
+
+/** 空碗與髒貓砂盆的驚嘆號：固定在正上方、畫在貓後面。 */
+export const ALERT_CUE_RECTS: Readonly<Record<AlertCueId, RoomRect>> = Object.freeze({
+  ...(Object.fromEntries(HOME_BOWLS.map((p) => [p.id, alertCueRect(p)])) as Record<HomeBowlId, RoomRect>),
+  litter_box: alertCueRect(LITTER_BOX_SPRITE),
+});
+/** 驚嘆號的配色；形狀由各平台以圓形與圓角長條畫出，不用圖檔與字型。 */
+export const ALERT_CUE_COLORS = Object.freeze({ fill: '#D9534A', ring: '#FFF8F0', mark: '#FFFFFF' });
