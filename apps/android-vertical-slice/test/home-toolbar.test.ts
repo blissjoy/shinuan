@@ -61,6 +61,7 @@ const care: HomeCareView = {
   streak: { days: 0, fed: false, watered: false, interacted: false },
   valuable: { food: false, water: false },
   doorLocked: true,
+  litterBox: { level: 'clean', overdue: false },
 };
 const idle: HomeState = { coreAnimIndex: 0, isSleeping: false, feedback: null };
 const overlayState = (patch: Partial<OverlayState> = {}): OverlayState =>

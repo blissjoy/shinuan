@@ -27,7 +27,7 @@ import { LOCAL_MOTION_INDEX_MAP, type SideWalkView, type TouchRegion } from '@sh
 import { BEHAVIOR_CONSTANTS } from '@shinuan/game-core';
 import { mapTouchToStimulus } from '@shinuan/motion-physics/orchestration';
 import type { InteractionKind, SessionActionResult } from './game-session';
-import { bowlFeedback, careOutcome, rewardFeedback, type BowlAction, type BowlButtonId, type BowlKind, type CareOutcome } from './home-care';
+import { bowlFeedback, careOutcome, litterBoxFeedback, rewardFeedback, type BowlAction, type BowlButtonId, type BowlKind, type CareOutcome, type LitterBoxButtonId } from './home-care';
 import { createHomeMotion, NO_AFFORDANCES, type HomeAffordances, type HomeMotionDeps, type JumpPhase } from './home-motion';
 import type { HomePose } from './home-pose';
 import { DEFAULT_HOME_TOY, type HomeToyId } from './home-toolbar';
@@ -61,6 +61,8 @@ export interface HomeState {
   readonly pose?: HomePose | undefined;
   /** 開啟中的貓碗面板；`confirm` 為等待玩家確認的操作。 */
   readonly bowlPanel?: { readonly bowl: BowlKind; readonly confirm: BowlAction | null } | undefined;
+  /** 貓砂盆選單開著；不與貓碗面板同時開。 */
+  readonly litterBoxOpen?: boolean | undefined;
   /** 最近一次玩耍用的玩具；是否正在玩看 `playingToy`。 */
   readonly toy?: HomeToyId | undefined;
 }
@@ -120,6 +122,10 @@ export interface HomeController {
   tapBowl(bowl: BowlKind): void;
   /** 面板按鈕：換新補滿、倒掉（需要確認時先詢問）、確認、關閉。 */
   pressBowl(button: BowlButtonId): Promise<void>;
+  /** 點貓砂盆：開啟或關閉選單。 */
+  tapLitterBox(): void;
+  /** 貓砂盆選單按鈕；清理不叫醒貓，睡覺中也可以。 */
+  pressLitterBox(button: LitterBoxButtonId): Promise<void>;
   syncStage(): Promise<void>;
   /** 更新沒互動時的姿勢；內容相同時不重寫舞台，只有圖示不同時只更新圖示。 */
   setBasePose(pose: HomePose): void;
@@ -447,7 +453,7 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
   const fill = async (bowl: BowlKind): Promise<void> => {
     if (disposed || (!away && blockedBySleep())) return; // 放養畫面沒有「叫醒」，不受首頁的睡覺影響
     if (deps.needsBowlConfirm?.(bowl, 'fill') === true) {
-      emit({ bowlPanel: { bowl, confirm: 'fill' } });
+      emit({ bowlPanel: { bowl, confirm: 'fill' }, litterBoxOpen: undefined });
       return;
     }
     await runBowl(bowl, 'fill');
@@ -536,7 +542,7 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
     setDoor,
     tapBowl(bowl) {
       if (disposed) return;
-      emit({ bowlPanel: state.bowlPanel?.bowl === bowl ? undefined : { bowl, confirm: null } });
+      emit({ bowlPanel: state.bowlPanel?.bowl === bowl ? undefined : { bowl, confirm: null }, litterBoxOpen: undefined });
     },
     async pressBowl(button) {
       const panel = state.bowlPanel;
@@ -549,6 +555,19 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
       if (button === 'fill') await fill(panel.bowl);
       else if (button === 'empty') await runBowl(panel.bowl, 'empty');
       else if (button === 'confirm' && panel.confirm !== null) await runBowl(panel.bowl, panel.confirm);
+    },
+    tapLitterBox() {
+      if (disposed) return;
+      emit({ litterBoxOpen: state.litterBoxOpen === true ? undefined : true, bowlPanel: undefined });
+    },
+    async pressLitterBox(button) {
+      if (disposed || state.litterBoxOpen !== true) return;
+      emit({ litterBoxOpen: undefined });
+      if (button !== 'clean') return;
+      const r = await settle('clean_litter_box');
+      if (r === null || !r.ok || r.care === undefined) return;
+      const text = litterBoxFeedback(r.care);
+      if (text !== null) showFeedback(text, FEEDBACK_MS);
     },
     syncStage() {
       stageReady = true;
