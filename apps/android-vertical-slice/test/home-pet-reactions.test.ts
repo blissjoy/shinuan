@@ -401,11 +401,27 @@ describe('摸醒自己睡著的貓（E-2）', () => {
       const before = count();
       for (let i = 0; i < 3; i++) {
         if (i > 0) await h.advance(300);
-        void (kind === 'play' ? h.controller.play('wand') : h.host.interact('pet'));
+        void (kind === 'play' ? h.controller.play('wand') : h.controller.pet());
         await flush();
       }
       expect(count()).toBe(before + 1);
     }
+  });
+
+  it('一段時間沒有詢問動作：前面的動作早已結束，再點照常結算', async () => {
+    const h = await home(NIGHT);
+    await h.advance(60_000);
+    await h.tap('head');
+    h.stopIdle();
+    const before = h.pet().memories.totalPlays;
+    const play = () => h.host.interact('play', undefined, true);
+    await play();
+    await h.advance(200);
+    await play();
+    expect(h.pet().memories.totalPlays).toBe(before + 1);
+    await h.advance(60_000);
+    await play();
+    expect(h.pet().memories.totalPlays).toBe(before + 2);
   });
 
   it('夜間起來吃喝途中連點玩具：只結算一次，吃完才玩', async () => {

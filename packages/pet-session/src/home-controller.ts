@@ -111,8 +111,8 @@ export interface HomeControllerDeps {
   motion?: Omit<HomeMotionDeps, 'onSideWalk' | 'onTurn' | 'onJumpPhase' | 'mayJump' | 'onLanded' | 'onStopped'>;
   /** 跳躍結束，或目前無法跳：Game Core 的跳躍決策可以結束了。[afterDrag]：玩家拖曳放下後站穩。 */
   onLanded?: (afterDrag: boolean) => void;
-  /** 互動結算入口（App 接 Game Session；#325 橋接亦經同一入口）。未提供時只做動畫。 */
-  interact?: (kind: InteractKind, headTap?: HeadTap) => Promise<InteractOutcome>;
+  /** 互動結算入口（App 接 Game Session；#325 橋接亦經同一入口）。未提供時只做動畫。[once]：同一種互動已結算、還在等貓醒來或吃喝完才播時，這一下不算。 */
+  interact?: (kind: InteractKind, headTap?: HeadTap, once?: boolean) => Promise<InteractOutcome>;
   /** 此操作會倒掉還能吃的背包食物，須先確認；未提供視為不必。 */
   needsBowlConfirm?: (bowl: BowlKind, action: BowlAction) => boolean;
   /** 目前的貓砂盆；未提供或為 null 時清理不播貓砂鏟。 */
@@ -520,7 +520,7 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
   };
 
   /** 結算一次互動；失敗只顯示提示並回 null（該次互動不生效，不播動畫）。 */
-  const settle = async (kind: InteractKind, headTap?: HeadTap): Promise<InteractOutcome | null> => {
+  const settle = async (kind: InteractKind, headTap?: HeadTap, once = false): Promise<InteractOutcome | null> => {
     const animated = kind === 'pet' || kind === 'poke' || kind === 'play';
     // 走到球旁準備玩時不換姿勢，直接接玩耍。
     if ((animated || kind === 'eat' || kind === 'water') && !(kind === 'play' && visit?.step === 'ball')) endVisit();
@@ -528,7 +528,7 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
     if (animated) settlingCount++;
     let r: InteractOutcome;
     try {
-      r = await deps.interact(kind, headTap);
+      r = await deps.interact(kind, headTap, once);
     } catch (e) {
       r = { ok: false, message: e instanceof Error ? e.message : String(e) };
     } finally {
@@ -573,7 +573,7 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
     if (settling) return null;
     settling = true;
     try {
-      return await settle(kind, headTap);
+      return await settle(kind, headTap, true);
     } finally {
       settling = false;
     }

@@ -86,7 +86,7 @@ export interface PetCareHost {
   /** 離開領養（重置、換貓）：停用 session，等寫入結束才完成。 */
   release(): Promise<void>;
   /** 互動結算入口；失敗（儲存失敗／時鐘回撥／存檔版本較新）回 `ok:false` 與提示文字。 */
-  interact(kind: InteractKind, headTap?: HeadTap): Promise<InteractOutcome>;
+  interact(kind: InteractKind, headTap?: HeadTap, once?: boolean): Promise<InteractOutcome>;
   /** 此操作會不會倒掉還能吃的背包食物（須先確認）。 */
   needsBowlConfirm(bowl: BowlKind, action: BowlAction): boolean;
   /** 目前的貓砂盆；還沒有照護資料為 null。 */
@@ -244,11 +244,14 @@ export function createPetCareHost(deps: PetCareHostDeps): PetCareHost {
     return !byHome;
   };
 
-  /** 同一種互動已結算，正等貓醒來或吃喝完才播。 */
-  const isQueued = (sess: GameSession, type: 'PetCat' | 'PlayWithPet'): boolean =>
-    sess.getEngine().getBehaviorState().queuedInteractions?.some((s) => s.type === type) === true;
+  /** 同一種互動已結算，正等貓醒來或吃喝完才播。前面的動作時間已過、只是還沒重新詢問時不算。 */
+  const isQueued = (sess: GameSession, kind: 'pet' | 'play', now: number): boolean => {
+    const { activeEndsAt, queuedInteractions } = sess.getEngine().getBehaviorState();
+    const type = kind === 'pet' ? 'PetCat' : 'PlayWithPet';
+    return activeEndsAt !== null && now < activeEndsAt && queuedInteractions?.some((s) => s.type === type) === true;
+  };
 
-  const interact = (kind: InteractKind, headTap?: HeadTap): Promise<InteractOutcome> => {
+  const interact = (kind: InteractKind, headTap?: HeadTap, once = false): Promise<InteractOutcome> => {
     const tapped = headTap === undefined ? null : deps.sampleClock().then((s) => s.wallMs, () => null);
     return runSerial(async (): Promise<InteractOutcome> => {
       const sess = sessions.getSession();
@@ -261,8 +264,7 @@ export function createPetCareHost(deps: PetCareHostDeps): PetCareHost {
       const animated = kind === 'pet' || kind === 'poke' || kind === 'play';
       const tapAt = await tapped;
       const second = tapAt !== null && headTaps.isSecond(tapAt);
-      const repeated = (kind === 'play' && isQueued(sess, 'PlayWithPet')) || (kind === 'pet' && isQueued(sess, 'PetCat'));
-      if ((headTap === 'busy' || repeated) && !second) return { ok: true, hiss: false, shown: true };
+      if (headTap === 'busy' && !second) return { ok: true, hiss: false, shown: true };
       let sample: SaveClockSample;
       try {
         sample = await deps.sampleClock();
@@ -270,6 +272,7 @@ export function createPetCareHost(deps: PetCareHostDeps): PetCareHost {
         return { ok: false, message: `無法取得裝置時鐘：${errorText(e)}` };
       }
       if (sessions.getSession() !== sess) return { ok: false, message: '' }; // 取樣途中已重置或換貓，不是存檔失敗
+      if (once && !second && (kind === 'pet' || kind === 'play') && isQueued(sess, kind, sample.wallMs)) return { ok: true, hiss: false, shown: true };
       const before = sess.getEngine().getBehaviorState();
       const r = await sess.applyInteraction(kind, sample, second ? 'double_tap' : undefined);
       if (tapAt !== null) headTaps.note(tapAt, r.ok && r.outcome?.status === 'executed');
@@ -407,8 +410,9 @@ export function createPetCareHost(deps: PetCareHostDeps): PetCareHost {
     joinsPlay: () =>
       runSerial(async () => {
         const sess = sessions.getSession();
-        if (sess === null || isQueued(sess, 'PlayWithPet')) return true; // 已經答應要玩，不再問
-        return rollToyJoin(sess.getEngine().getState().pet, (await deps.sampleClock()).wallMs);
+        if (sess === null) return true;
+        const { wallMs } = await deps.sampleClock();
+        return isQueued(sess, 'play', wallMs) || rollToyJoin(sess.getEngine().getState().pet, wallMs); // 已經答應要玩就不再問
       }),
     playIdle: (onPose, litter) => {
       const walks = litter === undefined ? null : createLitterWalks(litter);

@@ -114,7 +114,7 @@ describe('貓要玩', () => {
     await r.untilPlaying();
     expect(Math.abs(r.x() - BALL_PLAY_CAT_X)).toBeLessThan(5);
     expect(r.interact).toHaveBeenCalledTimes(1);
-    expect(r.interact).toHaveBeenCalledWith('play', undefined);
+    expect(r.interact).toHaveBeenCalledWith('play', undefined, true);
     expect([isBallRolling(r.state()), homeCueIcon(r.state())]).toEqual([true, 'heart']);
     await r.run(PLAY_MS + 200);
     expect([movingToy(r.state()), isToyInUse(r.state()), homeCueIcon(r.state())]).toEqual([null, false, null]);
