@@ -244,6 +244,10 @@ export function createPetCareHost(deps: PetCareHostDeps): PetCareHost {
     return !byHome;
   };
 
+  /** 同一種互動已結算，正等貓醒來或吃喝完才播。 */
+  const isQueued = (sess: GameSession, type: 'PetCat' | 'PlayWithPet'): boolean =>
+    sess.getEngine().getBehaviorState().queuedInteractions?.some((s) => s.type === type) === true;
+
   const interact = (kind: InteractKind, headTap?: HeadTap): Promise<InteractOutcome> => {
     const tapped = headTap === undefined ? null : deps.sampleClock().then((s) => s.wallMs, () => null);
     return runSerial(async (): Promise<InteractOutcome> => {
@@ -257,7 +261,8 @@ export function createPetCareHost(deps: PetCareHostDeps): PetCareHost {
       const animated = kind === 'pet' || kind === 'poke' || kind === 'play';
       const tapAt = await tapped;
       const second = tapAt !== null && headTaps.isSecond(tapAt);
-      if (headTap === 'busy' && !second) return { ok: true, hiss: false, shown: true };
+      const repeated = (kind === 'play' && isQueued(sess, 'PlayWithPet')) || (kind === 'pet' && isQueued(sess, 'PetCat'));
+      if ((headTap === 'busy' || repeated) && !second) return { ok: true, hiss: false, shown: true };
       let sample: SaveClockSample;
       try {
         sample = await deps.sampleClock();
@@ -401,8 +406,9 @@ export function createPetCareHost(deps: PetCareHostDeps): PetCareHost {
     litterBox: () => care?.litterBox ?? null,
     joinsPlay: () =>
       runSerial(async () => {
-        const pet = sessions.getSession()?.getEngine().getState().pet;
-        return pet === undefined || rollToyJoin(pet, (await deps.sampleClock()).wallMs);
+        const sess = sessions.getSession();
+        if (sess === null || isQueued(sess, 'PlayWithPet')) return true; // 已經答應要玩，不再問
+        return rollToyJoin(sess.getEngine().getState().pet, (await deps.sampleClock()).wallMs);
       }),
     playIdle: (onPose, litter) => {
       const walks = litter === undefined ? null : createLitterWalks(litter);
