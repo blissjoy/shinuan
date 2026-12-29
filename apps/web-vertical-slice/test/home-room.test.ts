@@ -35,6 +35,15 @@ describe('網頁首頁房間', () => {
     expect(uiSource).toContain('[homeBgDayUrl, homeBgNightUrl].map(');
   });
 
+  it('貓砂盆畫在貓後面，四態都先載入，點擊沿用貓碗的判斷', () => {
+    const order = ['data-testid="home-litter-box"', 'data-testid="home-cat"', 'data-testid="btn-litter-box"'].map((s) => uiSource.indexOf(s));
+    expect(order).not.toContain(-1);
+    expect(order).toEqual([...order].sort((a, b) => a - b));
+    expect(uiSource).toContain('{LITTER_BOX_LEVELS.map((level) => (');
+    expect(uiSource).toContain('{sleeping && <NightTint rect={litterRect} url={LITTER_BOX_URLS[litterLevel]} />}');
+    expect(uiSource).toContain('onClick={(event) => tapProp(event, props.onLitterBox)}');
+  });
+
   it('房間圖層的樣式不含寫死的位置', () => {
     for (const selector of ['.home-layer', '.home-cat', '.home-cue']) {
       const body = css.split(`\n${selector} {`)[1]?.split('}')[0];
