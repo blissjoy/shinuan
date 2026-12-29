@@ -657,7 +657,7 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
       } finally {
         asking = false;
       }
-      if (disposed || isAsleep() || waitForLanding(toy) || settling || isPlaying()) return;
+      if (disposed || blockedBySleep(isAsleep()) || waitForLanding(toy) || settling || isPlaying()) return;
       if (!joins) {
         showToyAlone(toy);
         return;

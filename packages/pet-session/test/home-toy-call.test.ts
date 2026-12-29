@@ -274,15 +274,17 @@ describe('詢問', () => {
     expect(r.interact).not.toHaveBeenCalled();
   });
 
-  it('問的時候貓自己睡著就不玩', async () => {
+  it('問的時候貓自己睡著就不玩，並提示先叫醒', async () => {
     for (const joined of [true, false]) {
       let answer!: (v: boolean) => void;
       const r = await rig({ joins: () => new Promise<boolean>((resolve) => (answer = resolve)) });
       const asked = r.ctrl.play('wand');
       r.ctrl.setBasePose(pose('sleep', 'SLEEP_MODE'));
+      expect(r.state().feedback).not.toBe('睡覺中，先叫醒牠');
       answer(joined);
       await asked;
       expect([r.interact.mock.calls.length, isToyInUse(r.state()), isHomeSleeping(r.state())]).toEqual([0, false, true]);
+      expect(r.state().feedback).toBe('睡覺中，先叫醒牠');
     }
   });
 
