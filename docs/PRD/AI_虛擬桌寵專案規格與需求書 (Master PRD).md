@@ -1,12 +1,19 @@
-# 拾暖伴伴 (shinuan) AI 虛擬桌寵專案規格與需求書 (Master PRD v2.1.40)
+# 拾暖伴伴 (shinuan) AI 虛擬桌寵專案規格與需求書 (Master PRD v2.1.41)
 
-**【版本資訊】** Master PRD v2.1.40（2026-12-29 規格增修，承接 v2.1.39；領養命名畫面的提示調整，任務 SHINUAN-UI-POLISH-01）
-**【本次修訂重點（v2.1.39 → v2.1.40，PO 2026-12-29 依 D-UP-05、D-UP-12 裁定）】**
+**【版本資訊】** Master PRD v2.1.41（2026-12-29 規格增修，承接 v2.1.40；貓砂盆、如廁與清理，Issue #416，任務 SHINUAN-LITTER-01）
+**【本次修訂重點（v2.1.40 → v2.1.41，PO 2026-12-29 依 D-LT-01、D-LT-02 裁定）】**
+
+1. **如廁（§8.C.5）：** 貓依實際吃喝到的量累計，喝水後 `2` 小時尿尿、吃飯後 `8` 小時便便，離線照算。
+2. **清理（§8.C.5、§8.D）：** 新增指令 `CleanLitterBox` 與事件 `LitterBoxUsed`、`LitterBoxCleaned`；首頁新增貓砂盆。超過 `24` 小時沒清只提示與改變貓的小動作。
+3. **存檔與畫面契約（§5.2、§8.A.1、§8.E.1）：** 新增選填欄位 `PetState.litterBox` 與 `PetViewModel.litterBox`；`schema_version` 維持 `2`。新增 `TC-LITTER-01`～`TC-LITTER-10`（§8.E.8）。
+4. **【核心規則聲明】** 本次只**新增**貓砂盆功能；**未更動**需求衰退、商品效果、貓碗與自己吃喝、心情、健康、Recovery、積分與經濟、基因與小怪癖機率、出門機率、作息、隨機數消耗順序、`schema_version = 2`，以及全部既有 `TC-*` 驗收值。
+
+**【前次修訂摘要（v2.1.39 → v2.1.40，PO 2026-12-29 依 D-UP-05、D-UP-12 裁定）】**
 
 1. **命名前的提示（§8.C、§8.D）：** 不再提示「其餘兄弟姊妹將被其他玩家領養」，改為顯示這隻小貓的個性。放棄整胎重抽前的提示不變。
 2. **【核心規則聲明】** 本次只改這一則提示；**未更動**任何數值、機率、領養名額、每日胎數、存檔格式，以及全部既有 `TC-*` 驗收值。
 
-**【前次修訂摘要（v2.1.38 → v2.1.39，PO 2026-12-28 依 Issue #405、D-RL-01～D-RL-09 裁定）】**
+**【歷史修訂摘要（v2.1.38 → v2.1.39，PO 2026-12-28 依 Issue #405、D-RL-01～D-RL-09 裁定）】**
 
 1. **放下後先走動（§8.B.1-C）：** 拖曳放下著地後先站、再走，`20,000 ms` 內不躺；夜間走一小段再回去睡。
 2. **轉身改為原地（§8.B.1-B）：** 不再蓄力、小跳與蹲伏落地；起步轉身 `600 ms`、折返 `900 ms`。
@@ -101,6 +108,7 @@
 - **FeedingTraits（天生食性）：** 每隻貓的食慾 `appetite` 與愛喝水 `thirst`，各為 `low`／`normal`／`high`，只決定貓何時自己開始與停止吃喝（§3.2、§8.C.4）。
 - **Bowl（貓碗）：** 家中的食物碗與水碗，記錄商品、剩餘份數與放入時間；新鮮度由放入時間推算（§8.C.4）。
 - **HomeDoor（家門）：** 決定貓能不能自己從家裡出門到手機桌面；上鎖只擋出門，不擋回家（§8.B.4）。
+- **LitterBox（貓砂盆）：** 家中讓貓如廁的地方，記錄尿尿與便便次數、變髒的時間，以及尚未排出的累計量（§8.C.5，v2.1.41）。
 - **CurrentState：** 寵物當下的生理與情緒即時數值（`hunger`、`hydration`、`mood`、`health`）與作息狀態。
 - **BehaviorDecision：** `BehaviorEngine` 輸出的完整行為決策物件（含 `animationId`、`tailState`、`iconIds`、`soundId`、`durationMs`、`interruptible`、`cooldownMs`）。
 - **PetViewModel：** Game Core 轉出的跨平台統一呈現資料契約，供本機可視化測試看板、React Native UI、Android 懸浮窗與 iOS Widget 唯讀渲染。
@@ -325,6 +333,7 @@
 - `bowls`（v2.1.35 新增）：`food`、`water` 各為 `{ itemId: ItemId | null, servings: number, fill: "empty" | "half" | "full", freshness: "fresh" | "stale" | "spoiled" | null }`，由 Game Core 依 §8.C.4 算出，空碗時 `itemId` 與 `freshness` 為 `null`
 - `revealedFeedingTraits`（v2.1.35 新增）：`{ appetite, thirst }`，未揭露者為 `null`
 - `homeDoorLocked`（v2.1.37 新增）：家門是否上鎖（`boolean`）
+- `litterBox`（v2.1.41 新增，選填）：`{ pee, poop, level, overdue }`；`level` 為 `"clean" | "pee" | "poop" | "both"`（依尿尿與便便次數是否大於 `0` 決定），`overdue` 依 §8.C.5 第 6 點，皆由 Game Core 算出
 - `updatedAt` (`number`，Unix timestamp ms)
 
 ## 5.3 Monorepo 專案目錄結構
@@ -466,6 +475,7 @@
    - `foodBowl`、`waterBowl` (`{ itemId: ItemId; servings: number; placedAt: number } | null`，v2.1.35 選填增量，預設 `null`)：食物碗與水碗的商品、剩餘份數（正整數）與放入時間戳 (ms)；最後 1 份吃完即設為 `null`。
    - `selfFeedingStats` (`{ meals: number; drinks: number; lastMealAt?: number; lastDrinkAt?: number }`，v2.1.35 選填增量，預設 `{ meals: 0, drinks: 0 }`)：貓自己吃、喝的累計次數（計次方式見 §3.2），用於揭露天生食性。`lastMealAt`、`lastDrinkAt`（v2.1.36 選填增量）為最後一次計入吃、喝的 Unix 時間戳（ms），用於避免同一時間點重複計次（時間相差在 §8.C.1 的時間誤差容許值內，視為同一時間點）；從未計次時不存在。既有存檔已有次數但缺少對應時間戳者，保留原次數並視為該時間點尚未計次，下一次吃喝照常計次並寫入時間戳；自此起適用去重。
    - `homeDoor` (`{ locked: boolean; lastCheckedSlot: number | null }`，v2.1.37 選填增量，預設 `{ locked: true, lastCheckedSlot: null }`)：家門是否上鎖，以及最後一個已用掉的出門判定時段（§8.B.4）。貓目前在家或在桌面不寫入存檔，以懸浮窗服務是否執行為準。
+   - `litterBox` (`{ pee: number; poop: number; dirtySince: number | null; bladder: number; bowel: number; pending: { kind: "pee" | "poop"; dueAt: number }[] }`，v2.1.41 選填增量，預設 `{ pee: 0, poop: 0, dirtySince: null, bladder: 0, bowel: 0, pending: [] }`)：貓砂盆內容與尚未排出的累計量（§8.C.5）。
 
 ### 8.A.2 初期收錄 6 大基礎品種初始特徵池 (`breeds.v1.json`) 與變異分布
 
@@ -571,7 +581,7 @@
 
 `BehaviorEngine` 輸出單一標準結構 `BehaviorDecision`（`animationId`、`tailState`、`iconIds: string[]`、`soundId`、`durationMs`、`interruptible`、`cooldownMs`）。
 
-**Phase A 完整 `GameCommand` 指令聯集：** `FeedPet`、`DrinkWater`、`PetCat`、`PlayWithPet`、`PokePet`、`TriggerLanding`、`ToggleCarePause`、`ClaimDailyCheckIn`、`OpenShop`、`InspectProduct`、`BuyItem`；v2.1.35 另新增 `FillBowl`（放入貓碗）與 `EmptyBowl`（倒掉貓碗），見 §8.C.4；v2.1.37 另新增 `SetHomeDoor`（家門上鎖／沒上鎖），見 §8.B.4。其中 `DrinkWater` 預設使用 `free_fresh_water`，與 `FeedPet`（使用乾糧／主食罐／零食）清楚分工並對齊 §8.E.2 `TC-09`。v2.1.39 起 `TriggerLanding` 新增選填欄位 `afterDrag: true`，表示玩家拖曳放下之落地（§8.B.1-C）；只在執行期使用，不寫入存檔。
+**Phase A 完整 `GameCommand` 指令聯集：** `FeedPet`、`DrinkWater`、`PetCat`、`PlayWithPet`、`PokePet`、`TriggerLanding`、`ToggleCarePause`、`ClaimDailyCheckIn`、`OpenShop`、`InspectProduct`、`BuyItem`；v2.1.35 另新增 `FillBowl`（放入貓碗）與 `EmptyBowl`（倒掉貓碗），見 §8.C.4；v2.1.37 另新增 `SetHomeDoor`（家門上鎖／沒上鎖），見 §8.B.4；v2.1.41 另新增 `CleanLitterBox`（清理貓砂盆，無參數），見 §8.C.5。其中 `DrinkWater` 預設使用 `free_fresh_water`，與 `FeedPet`（使用乾糧／主食罐／零食）清楚分工並對齊 §8.E.2 `TC-09`。v2.1.39 起 `TriggerLanding` 新增選填欄位 `afterDrag: true`，表示玩家拖曳放下之落地（§8.B.1-C）；只在執行期使用，不寫入存檔。
 
 | 優先級 | 狀態類別 | 觸發條件（嚴格運算符） | 行為輸出（主動畫 / 尾巴 / 圖示陣列） | 同級仲裁、持續與中斷規範 |
 | :---- | :---- | :---- | :---- | :---- |
@@ -753,6 +763,7 @@ pWhim    = 0.03 + 0.0005 × curiosity
 4. 低心情門檻與持續時間到期交點：`Mood = 40`、`Mood = 20` 穿越交點，以及 `below40Hours` 累計滿 `72.0` 小時、`below20Hours` 累計滿 `48.0` 小時的精確時間交點。
 5. 玩家數值 `GameCommand` 發生時間與 Care Pause 啟用／解除時間。
 6. 貓碗事件（v2.1.35 新增，僅於對應的碗有剩餘份數時建立）：`hunger`／`hydration` 抵達當下適用的開始門檻（`35`、`45` 或 `55`）、`health` 抵達 `40`，以及碗內新鮮度抵達 `70` 與 `30` 的時間點。新鮮度的門檻比較同樣採 `VALUE_EPSILON`，與 `30` 相差在容差內視為 `30`（可以吃）。於交點依 §8.C.4 立即結算吃喝，再重新評估健康狀態機。
+7. 貓砂盆事件（v2.1.41 新增）：`litterBox.pending` 各筆的 `dueAt`，模擬時間到達（含相等）時依 §8.C.5 移入貓砂盆；此事件不影響需求、健康與健康狀態機。
 
 當執行數值 `GameCommand` 時，直接推進至 `commandTimestamp` 並按實際經過小時數 (`actualHours = segmentMs / 3_600_000`) 結算，更新 `lastSimulatedAt`。
 
@@ -907,6 +918,21 @@ MVP 階段不設自動營養換算公式，所有上架商品（含一般商品�
 7. **直接餵食：** `FeedPet`／`DrinkWater` 保留原有效果，不經過貓碗，也不套用新鮮度。
 8. **傲嬌：** 貓自己吃免費乾糧時，沿用 §8.B.2 第 1 點的先嫌棄再吃，只影響動畫。
 
+### 8.C.5 貓砂盆、如廁與清理（v2.1.41 新增）
+
+下列比較皆沿用 §8.C.1 的 `VALUE_EPSILON` 容差，時間一律由注入的 `Clock` 提供。本功能的狀態為 `PetState.litterBox`（§8.A.1）。
+
+1. **攝取累計：** 貓每次吃喝（貓碗自己吃喝、`FillBowl` 當下吃喝、`FeedPet`、`DrinkWater`），取**實際增加量**（套用上限 `100` 之後的增加值，只取正值）：`hydration` 增加量加入 `bladder`；`hunger` 增加量加入 `bowel`。主食罐補的水分同樣計入 `bladder`。需求的自然衰退不影響累計。
+2. **產生：** `bladder >= 30` 時扣 `30`，排入一筆 `{ kind: "pee", dueAt: 該次吃喝時間 + 2 小時 }`，重複到小於 `30`；`bowel >= 75` 時扣 `75`，排入 `{ kind: "poop", dueAt: 該次吃喝時間 + 8 小時 }`，重複到小於 `75`。累計不得為負。
+3. **上廁所：** 模擬時間到達 `dueAt`（含相等）時移入貓砂盆：對應次數 `+1`（上限 `99`），發出 `LitterBoxUsed { kind }`，事件時間為 `dueAt`。依 `dueAt` 由小到大處理，同時間先 `pee` 後 `poop`。盆由乾淨變髒時 `dirtySince = dueAt`。
+4. **不影響其他數值：** 不改變飽食、水分、心情、健康、積分、Recovery、照顧天數、家門與睡眠；不計玩家互動、不喚醒貓。
+5. **清理（`CleanLitterBox`）：** `pee`、`poop` 歸 `0`、`dirtySince = null`，發出 `LitterBoxCleaned { pee, poop }`（帶清理前的次數）；不影響 `bladder`、`bowel` 與 `pending`。盆已乾淨時不生效，拒絕原因 `LITTER_BOX_ALREADY_CLEAN`。不給積分、不加心情、不計連續照顧、不喚醒貓。
+6. **太久沒清（`overdue`）：** `dirtySince` 不為 `null` 且現在 − `dirtySince` `>= 24` 小時。只影響提示與貓的小動作（§8.D），沒有健康、心情或積分懲罰。
+7. **Care Pause：** 暫停期間凍結；解除時 `pending[].dueAt` 與 `dirtySince` 同步往後延暫停時間（比照 §8.C.4 貓碗 `placedAt`）。暫停中可以清理。
+8. **分段不變性：** 一次推進與任意分段推進的結果必須相同。
+9. **存檔：** `PetState.litterBox` 為選填，缺少時視為 `{ pee: 0, poop: 0, dirtySince: null, bladder: 0, bowel: 0, pending: [] }`；`schema_version` 維持 `2`。存在時須驗證：數值有限且非負、次數為 `0～99` 整數、`bladder < 30`、`bowel < 75`、`pending` 長度不超過 `64`、`kind` 合法；盆乾淨（`pee` 與 `poop` 皆為 `0`）與 `dirtySince` 為 `null` 必須一致。新領養的貓從預設值開始。
+10. **隨機：** 本功能不使用隨機數，不得改變既有隨機數的消耗順序。
+
 ---
 
 ## 8.D UI/UX 介面與操作動線 (UI/UX Flow)
@@ -917,6 +943,9 @@ MVP 階段不設自動營養換算公式，所有上架商品（含一般商品�
    - 頂部顯示四大狀態條與積分；底部為「背包餵食」、「商店」、「圖鑑」與「設定」。
    - **貓碗（v2.1.35 新增）：** 房間內顯示食物碗與水碗，並排放在盆栽旁、靠牆處。剩餘份數等於容量為「滿」、`0` 為「空」，其餘為「一半」。新鮮度 `>= 70`、`30 <= freshness < 70`、`< 30` 分別以正常、稍暗、暗濁呈現；點碗才顯示「還很新鮮」「不太新鮮了」「該換新的了」，以及「倒掉」按鈕（空碗時不顯示）。
    - **家門（v2.1.37 新增，僅 Android）：** 主房間提供「上鎖／沒上鎖」切換，並說明上鎖時貓不會自己出門、但仍能回家吃喝。切換為沒上鎖需要懸浮窗權限；未授權時引導授權，玩家拒絕則維持上鎖。
+   - **貓砂盆（v2.1.41 新增）：** 房間內顯示貓砂盆，畫在貓後面，依內容顯示乾淨、有尿尿、有便便、兩者都有四種圖；點擊範圍不得與食物碗、貓門重疊（位置見 `docs/architecture/HOME-SCENE-LAYERS.md`）。點貓砂盆開啟比照貓碗的選單：一行狀態文字（例：「貓砂盆很乾淨」「有尿尿」「有便便」「有尿尿和便便」，過久加「該清了」）與「清理」按鈕；乾淨時只有狀態文字。清理後立即顯示乾淨的圖。無障礙名稱與減少動態設定比照貓碗。
+     - 前景收到 `LitterBoxUsed`：貓走到盆的位置，以現有坐姿停約 `4` 秒再走回原位。貓正在睡覺、被互動、吃喝、玩耍、外出或已有其他動作時不演出，只換圖，不排隊補演；回到前景時補算出的事件也不演出。
+     - `overdue`：盆上方出現小提示，貓閒置時偶爾走到盆邊坐一下，不影響其他互動。
    - **照顧保護與顯示設定：** 支援「暫時隱藏懸浮窗至通知列」、「貓咪顯示尺寸調整（小／中／大）」以及「照護暫停保護模式 (Care Pause)」。
 3. **商店與商品詳情頁 (`ShopScreen` & `ProductDetailModal`)：**（階段邊界：Phase B 僅建立固定 Mock Data 之靜態 UI Prototype，不含購買與經濟結算；正式商品目錄、積分購買、背包、探索任務與 Remote Config 統一於 Phase D 上線。）
    - 列表支援分類篩選與「品牌合作／測試商品」清晰標示；詳情頁完整呈現「真實品牌、原料、粗蛋白／脂肪／水分分析、資料來源、免責標示與更新日期」，以及獨立區塊的「遊戲回復數值」與「購買放入背包」按鈕。
@@ -930,7 +959,7 @@ MVP 階段不設自動營養換算公式，所有上架商品（含一般商品�
 1. **時間戳單一權威來源：** `PetState.lastSimulatedAt` 為遊戲模擬時間的唯一權威來源；資料庫外層之 `created_at` 與 `updated_at` 僅供維運追蹤，寫入時由 Adapter 注入之 `Clock` 同步填入，不得與 `PetState.lastSimulatedAt` 產生雙頭馬車。
 2. **Phase A (Windows 本機)：** 採用防損 JSON 寫檔流程（先寫入 `save.tmp` ➔ 驗證 JSON 結構 ➔ 備份舊檔為 `save.bak` ➔ 原子替換為 `save.json`）。
 3. **Phase C (手機端 SQLite)：**
-   - `game_saves` 表包含：`id`、`schema_version`（目前為 `2`；此 Schema 版本於 Master PRD v2.1.4 引入，v2.1.5 ～ v2.1.40 維持向後相容，v2.1.30、v2.1.35、v2.1.36 與 v2.1.37 新增欄位皆為可選或具預設值）、`game_core_version`、`pet_state_json`（完整序列化保存整個 `PetState`，明確包含 `microchipId`、`genetics`、`appearance`、`basePersonality`、`quirks`、`discoveredQuirks`、`memories`、`needs`、`health`、`recoveryState`、`recoveryBoostAccumulatedHours`、`lowMoodDuration`、`isCarePaused`、`coins`、`inventory`、`lastSimulatedAt`、`foodBowl`、`waterBowl`、`selfFeedingStats`、`homeDoor`）、`daily_limits_json`、`created_at`、`updated_at`。
+   - `game_saves` 表包含：`id`、`schema_version`（目前為 `2`；此 Schema 版本於 Master PRD v2.1.4 引入，v2.1.5 ～ v2.1.41 維持向後相容，v2.1.30、v2.1.35、v2.1.36、v2.1.37 與 v2.1.41 新增欄位皆為可選或具預設值）、`game_core_version`、`pet_state_json`（完整序列化保存整個 `PetState`，明確包含 `microchipId`、`genetics`、`appearance`、`basePersonality`、`quirks`、`discoveredQuirks`、`memories`、`needs`、`health`、`recoveryState`、`recoveryBoostAccumulatedHours`、`lowMoodDuration`、`isCarePaused`、`coins`、`inventory`、`lastSimulatedAt`、`foodBowl`、`waterBowl`、`selfFeedingStats`、`homeDoor`、`litterBox`）、`daily_limits_json`、`created_at`、`updated_at`。
    - `game_events` 表僅作為行為追蹤與除錯日誌（非主存檔來源），定期清理超過 30 天之舊紀錄。
 4. **存檔升級遷移規則 (Migration)：** 每次 App 升級偵測到 `schema_version` 落後時，先自動備份原始存檔再執行漸進式遷移腳本（`v1 -> v2`），當載入 `schema_version = 1` 的舊存檔時，自動補齊 `microchipId: null`、`genetics.fatherPetId: null`、`genetics.motherPetId: null`、`recoveryBoostAccumulatedHours: 0`、`lowMoodDuration: { below40Hours: 0, below20Hours: 0 }` 與 `isCarePaused: false` 等預設值，**嚴禁因版本更新而重置或重新生成既有貓咪的外觀與個性**；若遷移失敗則安全回退至備份檔。
 
@@ -1062,6 +1091,19 @@ RD 完成 Phase A 時必須通過以下 10 項核心測試與照護負擔驗證�
 4. **TC-PUT-04（不受影響）：** 跳躍落地、啟動落下、旋轉螢幕、平台消失不套用；Priority 100、90、一般需求提醒與玩家互動照原規則搶佔。
 5. **TC-TURN-01（原地轉身）：** 起步 `600 ms`、折返 `900 ms`，全程腳不離地、不壓扁彈跳、不揚塵。
 6. **TC-HEART-01（心情愛心）：** `mood` 於 `70` 的邊界正確；夜間、睡眠、非待機或已有其他圖示時不出現；同一 `seed` 與 `slot` 結果恆定；不影響行為與出門亂數、數值與積分；圖示變化不使動作重播。
+
+### 8.E.8 貓砂盆驗收測試清單（`TC-LITTER-01 ~ TC-LITTER-10`，v2.1.41 新增）
+
+1. **TC-LITTER-01（攝取累計）：** 四種吃喝方式皆累計；只計套用上限 `100` 之後的實際增加值（例：`hydration = 90` 時補 `+25` 只計 `10`）；效果為負值或 `0` 不計、不扣累計；主食罐的水分計入 `bladder`；自然衰退不影響累計。
+2. **TC-LITTER-02（產生）：** `bladder = 0` 時實際增加 `30` 排入 1 筆尿尿且 `bladder = 0`；增加 `75` 排入 2 筆且剩 `15`；`bowel` 累計滿 `75` 排入 1 筆便便且剩 `0`；`29`、`74` 不排入；`dueAt` 分別為吃喝時間 `+2`、`+8` 小時。
+3. **TC-LITTER-03（上廁所）：** `dueAt` 前 `1 ms` 無變化，到達時次數 `+1`、事件時間為 `dueAt`；同時間先尿尿後便便；`dirtySince` 為盆變髒的第一筆 `dueAt`，之後不更新；次數不超過 `99`；其他數值、積分、照顧天數、家門與睡眠不變。
+4. **TC-LITTER-04（清理）：** 清理後次數為 `0`、`dirtySince = null`，事件帶清理前次數；`bladder`、`bowel`、`pending` 不變；不給積分、不加心情、不喚醒貓；乾淨時拒絕 `LITTER_BOX_ALREADY_CLEAN`。
+5. **TC-LITTER-05（過久）：** `dirtySince` 起 `24` 小時前 `1 ms` 不是 `overdue`，滿 `24` 小時是；清理後解除；健康、心情與積分和未過久時相同。
+6. **TC-LITTER-06（Care Pause）：** 暫停期間不上廁所；解除時 `pending[].dueAt` 與 `dirtySince` 延後暫停時長；暫停中可清理。
+7. **TC-LITTER-07（分段不變）：** 同一段期間一次推進與任意分段推進的 `litterBox` 與事件相同。
+8. **TC-LITTER-08（存檔）：** 缺少 `litterBox` 的既有存檔以預設值載入、其餘狀態不變；`schema_version = 2`；第 8.C.5 節第 9 點列出的不合法內容皆拒絕；存讀檔後結果一致；新領養的貓為預設值。
+9. **TC-LITTER-09（隨機）：** 加入本功能後隨機數消耗順序不變，`TC-01`、`TC-02` 結果不變。
+10. **TC-LITTER-10（畫面）：** 四種圖正確；選單文字與「清理」顯示條件正確；點擊範圍不與食物碗、貓門重疊；前景閒置時播放如廁演出，睡覺、互動中、外出與回到前景補算時不播放；`overdue` 顯示提示。
 
 ---
 
