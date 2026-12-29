@@ -25,6 +25,11 @@ import {
   BALL_TAP_RECT,
   ballRollDegrees,
   BOWL_TAP_RECTS,
+  LITTER_BOX_CUE_RECT,
+  LITTER_BOX_LEVELS,
+  LITTER_BOX_PATHS,
+  LITTER_BOX_SPRITE,
+  LITTER_BOX_TAP_RECT,
   homeStageSize,
   propImagePath,
   propShadowLayers,
@@ -129,6 +134,33 @@ describe('家門（#370）', () => {
     expect(target.top).toBeGreaterThanOrEqual(HOME_DOOR_RECT.top);
     expect(target.right).toBeLessThanOrEqual(HOME_DOOR_RECT.left + HOME_DOOR_RECT.width);
     expect(target.bottom).toBeLessThanOrEqual(HOME_DOOR_RECT.top + HOME_DOOR_RECT.height);
+  });
+});
+
+describe('貓砂盆（#416）', () => {
+  it('四張圖尺寸相同，不透明範圍與擺放資料相符', () => {
+    expect(LITTER_BOX_LEVELS).toEqual(['clean', 'pee', 'poop', 'both']);
+    for (const level of LITTER_BOX_LEVELS) {
+      const { image, opaque } = measure(LITTER_BOX_PATHS[level]);
+      expect(image, level).toEqual(LITTER_BOX_SPRITE.image);
+      // 乾淨那張的邊緣較淡，差 2～3 px，畫面上不到 1 房間 px。
+      for (const side of ['left', 'top', 'right', 'bottom'] as const) expect(Math.abs(opaque[side] - LITTER_BOX_SPRITE.opaque[side]), `${level} ${side}`).toBeLessThanOrEqual(3);
+    }
+  });
+
+  it('等比例；點擊範圍蓋住盆身，且不與食物碗、家門重疊；提示圖在盆正上方', () => {
+    const { opaque, target } = LITTER_BOX_SPRITE;
+    const k = (target.right - target.left) / (opaque.right - opaque.left);
+    expect(Math.abs((opaque.bottom - opaque.top) * k - (target.bottom - target.top))).toBeLessThanOrEqual(1);
+    const tap = LITTER_BOX_TAP_RECT;
+    const food = BOWL_TAP_RECTS.food_bowl;
+    expect(tap.left).toBeGreaterThanOrEqual(food.left + food.width);
+    expect(tap.left + tap.width).toBeLessThanOrEqual(HOME_DOOR_RECT.left);
+    expect(tap.top).toBeLessThanOrEqual(target.top);
+    expect(tap.top + tap.height).toBeGreaterThanOrEqual(target.bottom);
+    const cue = LITTER_BOX_CUE_RECT;
+    expect(cue.top + cue.height).toBeLessThanOrEqual(target.top);
+    expect(cue.left + cue.width / 2).toBe((target.left + target.right) / 2);
   });
 });
 

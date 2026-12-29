@@ -185,6 +185,24 @@ export const HOME_DOOR_PATHS = Object.freeze({
   open: 'assets/scene/furniture/furn_cat_door__open.png',
 });
 
+/** 貓砂盆的內容；決定用哪張圖。 */
+export type LitterBoxLevel = 'clean' | 'pee' | 'poop' | 'both';
+/** 貓砂盆四張圖共用的擺放（#416）。 */
+export const LITTER_BOX_SPRITE: RoomSprite = Object.freeze({
+  image: Object.freeze({ width: 1200, height: 900 }),
+  opaque: edges(96, 110, 1104, 796),
+  target: edges(255, 994, 425, 1110),
+});
+export const LITTER_BOX_PATHS: Readonly<Record<LitterBoxLevel, string>> = Object.freeze({
+  clean: 'assets/scene/furniture/furn_litter_box__clean.png',
+  pee: 'assets/scene/furniture/furn_litter_box__pee.png',
+  poop: 'assets/scene/furniture/furn_litter_box__poop.png',
+  both: 'assets/scene/furniture/furn_litter_box__both.png',
+});
+export const LITTER_BOX_LEVELS = Object.freeze(Object.keys(LITTER_BOX_PATHS) as LitterBoxLevel[]);
+/** 貓砂盆的點擊範圍：夾在食物碗與家門的點擊範圍之間，三者不重疊。 */
+export const LITTER_BOX_TAP_RECT: RoomRect = Object.freeze({ left: 267, top: 980, width: 167, height: 144 });
+
 /** 毛線球滾動的關鍵點：`at` 為全程比例，`dx` 為離原位的水平距離（房間座標）；最後回到原位。 */
 export const BALL_ROLL: readonly { readonly at: number; readonly dx: number }[] = Object.freeze([
   { at: 0, dx: 0 },
@@ -224,7 +242,7 @@ export function bowlFreshnessLayer(prop: HomeProp, level: BowlLevel, freshness: 
 }
 
 /** 道具的接觸陰影，由外（淡）到內（深）疊加。 */
-export function propShadowLayers({ target }: HomeProp): readonly ShadowLayer[] {
+export function propShadowLayers({ target }: Pick<RoomSprite, 'target'>): readonly ShadowLayer[] {
   const width = target.right - target.left;
   const layer = (widthRatio: number, heightRatio: number, alpha: number): ShadowLayer =>
     shadowLayer((target.left + target.right) / 2, target.bottom - 3, width * widthRatio, width * heightRatio, alpha);
@@ -238,6 +256,14 @@ export function cueRoomRect(raised: boolean): RoomRect {
   const at = raised ? { left: 470, top: 960 } : { left: 200, top: 1230 };
   return { ...at, width: CUE_SIZE, height: CUE_SIZE };
 }
+
+/** 貓砂盆太久沒清的提示圖：固定在盆的正上方，不跟著貓走。 */
+export const LITTER_BOX_CUE_RECT: RoomRect = Object.freeze({
+  left: (LITTER_BOX_SPRITE.target.left + LITTER_BOX_SPRITE.target.right - CUE_SIZE) / 2,
+  top: LITTER_BOX_SPRITE.target.top - CUE_SIZE,
+  width: CUE_SIZE,
+  height: CUE_SIZE,
+});
 
 /** 提示圖跟著貓移動時最多往右多少（以房間寬為 1），超過會被房間右緣切掉。 */
 export const CUE_MAX_OFFSET = (HOME_ROOM_SIZE.width - CUE_SIZE - 8 - cueRoomRect(true).left) / HOME_ROOM_SIZE.width;

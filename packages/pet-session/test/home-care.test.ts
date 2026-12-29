@@ -3,17 +3,21 @@ import { describe, expect, it } from 'vitest';
 import {
   SLEEPING_BLOCK_FEEDBACK,
   bowlMenu,
+  careOutcome,
   bowlPanel,
   createHomeController,
   formatStreakLine,
   homeBowls,
   homeFeedbackText,
+  litterBoxFeedback,
+  litterBoxMenu,
   type BowlAction,
   type BowlFreshness,
   type HomeCareView,
   type HomePose,
   type InteractKind,
   type InteractOutcome,
+  type LitterBoxLevel,
 } from '../src/index';
 
 const view = (freshness: BowlFreshness | null, patch: Partial<HomeCareView> = {}): HomeCareView => ({
@@ -25,6 +29,7 @@ const view = (freshness: BowlFreshness | null, patch: Partial<HomeCareView> = {}
   streak: { days: 0, fed: false, watered: false, interacted: false },
   valuable: { food: false, water: false },
   doorLocked: true,
+  litterBox: { level: 'clean', overdue: false },
   ...patch,
 });
 
@@ -81,6 +86,27 @@ describe('聞一聞提示', () => {
   });
 });
 
+describe('貓砂盆（#416）', () => {
+  it.each<[LitterBoxLevel, boolean, string, string | null]>([
+    ['clean', false, '貓砂盆很乾淨', null],
+    ['pee', false, '有尿尿', '清理'],
+    ['poop', false, '有便便', '清理'],
+    ['both', false, '有尿尿和便便', '清理'],
+    ['both', true, '有尿尿和便便，該清了', '清理'],
+  ])('%s（過久 %s）：一行狀態，髒了才有清理', (level, overdue, text, cleanLabel) => {
+    expect(litterBoxMenu(view('fresh', { litterBox: { level, overdue } }))).toEqual({ text, cleanLabel });
+  });
+
+  it('清理結果由 Game Core 事件決定；不是清理時沒有提示', () => {
+    const outcome = (events: unknown[]) => careOutcome({ events } as unknown as Parameters<typeof careOutcome>[0]);
+    const cleaned = outcome([{ type: 'LitterBoxCleaned', timestamp: 0, pee: 1, poop: 0 }]);
+    const already = outcome([{ type: 'CommandRejected', timestamp: 0, reason: 'LITTER_BOX_ALREADY_CLEAN' }]);
+    expect([cleaned.litterBox, already.litterBox]).toEqual(['cleaned', 'already_clean']);
+    expect([litterBoxFeedback(cleaned), litterBoxFeedback(already)]).toEqual(['貓砂盆清乾淨了', '貓砂盆很乾淨']);
+    expect(litterBoxFeedback(outcome([]))).toBeNull();
+  });
+});
+
 describe('控制器', () => {
   function setup(confirmFor: readonly BowlAction[] = [], outcome: InteractOutcome = { ok: true, hiss: false, care: { bowl: 'filled', reward: 0 } }) {
     const calls: InteractKind[] = [];
@@ -108,6 +134,35 @@ describe('控制器', () => {
     await c.pressBowl('empty');
     expect(calls).toEqual(['empty_food']);
     expect(c.getState()).toMatchObject({ bowlPanel: undefined, feedback: '飼料倒掉了' });
+  });
+
+  const CLEANED: InteractOutcome = { ok: true, hiss: false, care: { bowl: null, reward: 0, litterBox: 'cleaned' } };
+
+  it('點貓砂盆開關選單，與貓碗面板互斥；關閉不清理（#416）', async () => {
+    const { c, calls } = setup([], CLEANED);
+    c.tapBowl('food');
+    c.tapLitterBox();
+    expect(c.getState()).toMatchObject({ litterBoxOpen: true, bowlPanel: undefined });
+    c.tapBowl('water');
+    expect(c.getState().litterBoxOpen).toBeUndefined();
+    expect(c.getState().bowlPanel).toEqual({ bowl: 'water', confirm: null });
+    c.tapLitterBox();
+    c.tapLitterBox();
+    expect(c.getState().litterBoxOpen).toBeUndefined();
+    c.tapLitterBox();
+    await c.pressLitterBox('close');
+    expect(c.getState().litterBoxOpen).toBeUndefined();
+    expect(calls).toEqual([]);
+  });
+
+  it('清理：連按只送一次；睡覺中可清理且不叫醒貓（#416）', async () => {
+    const { c, calls } = setup([], CLEANED);
+    c.setVisible(true);
+    await c.sleep();
+    c.tapLitterBox();
+    await Promise.all([c.pressLitterBox('clean'), c.pressLitterBox('clean')]);
+    expect(calls).toEqual(['clean_litter_box']);
+    expect(c.getState()).toMatchObject({ isSleeping: true, feedback: '貓砂盆清乾淨了', litterBoxOpen: undefined });
   });
 
   it('選單換新補滿：免費飼料直接換；背包食物先確認（#395）', async () => {

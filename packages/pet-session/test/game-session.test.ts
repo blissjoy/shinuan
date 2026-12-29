@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { BUILT_IN_DEFAULT_CONFIG } from '../../config-loader/src/defaults';
 import { BUILT_IN_DEFAULT_PRESET_PARENTS } from '../../config-loader/src/defaults-preset-parents';
 import { NO_AFFORDANCES, SAVE_FAILED_MESSAGE, buildAdoptedGameState, createGameSession, createHomeController, type InteractOutcome } from '../src/index';
+import { commandFor } from '../src/game-session';
 
 /** 台北時間 12:00。 */
 const T0 = Date.UTC(2026, 11, 1, 4, 0, 0);
@@ -77,6 +78,10 @@ describe('互動途中停用不算儲存失敗', () => {
     const r = await s.applyInteraction('eat', at(T0 + 1000));
     expect(!r.ok && r.message).toBe(SAVE_FAILED_MESSAGE);
     expect(io.logs.join()).toContain('存檔失敗');
+  });
+
+  it('清理貓砂盆送出 CleanLitterBox（#416）', () => {
+    expect(commandFor('clean_litter_box', 5)).toEqual({ type: 'CleanLitterBox', timestamp: 5 });
   });
 
   it('首頁控制器：空訊息不顯示提示', async () => {
