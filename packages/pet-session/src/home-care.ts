@@ -196,7 +196,8 @@ const LITTER_BOX_TEXT: Readonly<Record<LitterBoxLevel, string>> = { clean: '貓�
 export type LitterBoxButtonId = 'clean' | 'close';
 
 export interface LitterBoxMenu {
-  readonly text: string;
+  /** 狀態文字；髒了只留「清理」，為 null。 */
+  readonly text: string | null;
   /** 「清理」按鈕；乾淨時為 null。 */
   readonly cleanLabel: string | null;
 }
@@ -207,13 +208,13 @@ export function isLitterBoxAlert({ litterBox: { level, overdue } }: HomeCareView
 }
 
 /** 房間裡的貓砂盆給螢幕報讀的名稱；髒了講明內容。 */
-export function litterBoxA11yLabel(care: HomeCareView): string {
-  return care.litterBox.level === 'clean' ? '貓砂盆' : `貓砂盆，${litterBoxMenu(care).text}`;
+export function litterBoxA11yLabel({ litterBox: { level, overdue } }: HomeCareView): string {
+  return level === 'clean' ? '貓砂盆' : `貓砂盆，${LITTER_BOX_TEXT[level]}${overdue ? '，該清了' : ''}`;
 }
 
-/** 點貓砂盆跳出的選單：一行狀態文字，髒了才有「清理」。 */
-export function litterBoxMenu({ litterBox: { level, overdue } }: HomeCareView): LitterBoxMenu {
-  return { text: `${LITTER_BOX_TEXT[level]}${overdue ? '，該清了' : ''}`, cleanLabel: level === 'clean' ? null : '清理' };
+/** 點貓砂盆跳出的選單：乾淨時一行狀態文字，髒了只有「清理」。 */
+export function litterBoxMenu({ litterBox: { level } }: HomeCareView): LitterBoxMenu {
+  return level === 'clean' ? { text: LITTER_BOX_TEXT.clean, cleanLabel: null } : { text: null, cleanLabel: '清理' };
 }
 
 export function litterBoxFeedback(outcome: CareOutcome): string | null {

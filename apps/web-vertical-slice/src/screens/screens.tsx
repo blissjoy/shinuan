@@ -317,7 +317,7 @@ function LitterBoxPopup({ care, anchor, onButton }: { care: HomeCareView; anchor
   const { text, cleanLabel } = litterBoxMenu(care);
   return (
     <HomeMenu label="貓砂盆" anchor={anchor} onClose={() => onButton('close')} testId="litter-box-panel">
-      <p className="home-bowl-title">{text}</p>
+      {text !== null && <p className="home-bowl-title">{text}</p>}
       {cleanLabel !== null && (
         <div className="home-menu-items">
           <Button kind="secondary" onClick={() => onButton('clean')} testId="btn-litter-box-clean">

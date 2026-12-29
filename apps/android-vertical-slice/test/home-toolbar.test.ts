@@ -301,9 +301,9 @@ describe('貓砂盆（#416）', () => {
     expect(has('btn-litter-box')).toBe(false);
   });
 
-  it('髒了有狀態文字與「清理」；乾淨時只有狀態文字', async () => {
+  it('髒了只有「清理」；乾淨時只有狀態文字', async () => {
     await show({ care: box('both', true), home: opened });
-    expect(get('litter-box-text').children).toBe('有尿尿和便便，該清了');
+    expect(has('litter-box-text')).toBe(false);
     await press('btn-litter-box-clean');
     expect(on.onLitterBoxButton.mock.calls).toEqual([['clean']]);
     await show({ home: opened });

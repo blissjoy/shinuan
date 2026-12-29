@@ -64,7 +64,7 @@ test('不新鮮：碗變暗、說明改變；太舊時貓聞一聞不吃', async
   await expect(bowl).toHaveAttribute('data-image', 'food_bowl__full');
 });
 
-test('貓砂盆：乾淨時只有狀態文字；髒了可以清理，過久的提示一併消失', async ({ page }, info) => {
+test('貓砂盆：乾淨時只有狀態文字；髒了只有「清理」，過久的提示一併消失', async ({ page }, info) => {
   await startAtHour(page, 12);
   await adoptToHome(page);
   const box = page.getByTestId('home-litter-box');
@@ -82,18 +82,18 @@ test('貓砂盆：乾淨時只有狀態文字；髒了可以清理，過久的�
   await expect(page.getByTestId('btn-litter-box-clean')).toHaveCount(0);
 
   const cases = [
-    { pee: 1, poop: 0, ageHours: 1, level: 'pee', text: '有尿尿', overdue: false },
-    { pee: 0, poop: 1, ageHours: 1, level: 'poop', text: '有便便', overdue: false },
-    { pee: 1, poop: 1, ageHours: 25, level: 'both', text: '有尿尿和便便，該清了', overdue: true },
+    { pee: 1, poop: 0, ageHours: 1, level: 'pee', overdue: false },
+    { pee: 0, poop: 1, ageHours: 1, level: 'poop', overdue: false },
+    { pee: 1, poop: 1, ageHours: 25, level: 'both', overdue: true },
   ];
-  for (const { pee, poop, ageHours, level, text, overdue } of cases) {
+  for (const { pee, poop, ageHours, level, overdue } of cases) {
     await reloadWith(page, { hunger: 100, hydration: 100, litter: { pee, poop, ageHours } });
     await expect(box).toHaveAttribute('data-level', level);
     await expect(cue).toHaveCount(overdue ? 1 : 0);
     await expect(alert).toHaveCount(overdue ? 0 : 1);
     await button.focus();
     await page.keyboard.press('Enter');
-    await expect(panel).toContainText(text);
+    await expect(panel).toHaveText('清理');
     await page.screenshot({ path: info.outputPath(`litter-${level}.png`) });
   }
   await page.getByTestId('btn-litter-box-clean').click();

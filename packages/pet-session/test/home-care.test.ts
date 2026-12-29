@@ -97,17 +97,17 @@ describe('聞一聞提示', () => {
 });
 
 describe('貓砂盆（#416）', () => {
-  it.each<[LitterBoxLevel, boolean, string, string | null]>([
-    ['clean', false, '貓砂盆很乾淨', null],
-    ['pee', false, '有尿尿', '清理'],
-    ['poop', false, '有便便', '清理'],
-    ['both', false, '有尿尿和便便', '清理'],
-    ['both', true, '有尿尿和便便，該清了', '清理'],
-  ])('%s（過久 %s）：一行狀態，髒了才有清理', (level, overdue, text, cleanLabel) => {
+  it.each<[LitterBoxLevel, boolean, string]>([
+    ['clean', false, '貓砂盆'],
+    ['pee', false, '貓砂盆，有尿尿'],
+    ['poop', false, '貓砂盆，有便便'],
+    ['both', false, '貓砂盆，有尿尿和便便'],
+    ['both', true, '貓砂盆，有尿尿和便便，該清了'],
+  ])('%s（過久 %s）：乾淨時一行狀態，髒了只有清理；報讀名稱講明內容', (level, overdue, a11y) => {
     const care = view('fresh', { litterBox: { level, overdue } });
-    expect(litterBoxMenu(care)).toEqual({ text, cleanLabel });
+    expect(litterBoxMenu(care)).toEqual(level === 'clean' ? { text: '貓砂盆很乾淨', cleanLabel: null } : { text: null, cleanLabel: '清理' });
     expect(isLitterBoxAlert(care)).toBe(level !== 'clean' && !overdue);
-    expect(litterBoxA11yLabel(care)).toBe(level === 'clean' ? '貓砂盆' : `貓砂盆，${text}`);
+    expect(litterBoxA11yLabel(care)).toBe(a11y);
   });
 
   it('清理結果由 Game Core 事件決定；不是清理時沒有提示', () => {

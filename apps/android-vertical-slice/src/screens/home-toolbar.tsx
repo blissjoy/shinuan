@@ -176,14 +176,16 @@ export function BowlPopup(props: { onReveal?: ((menu: MenuView) => void) | undef
   );
 }
 
-/** 貓砂盆選單；乾淨時只有狀態文字。 */
+/** 貓砂盆選單；乾淨時只有狀態文字，髒了只有「清理」。 */
 export function LitterBoxPopup(props: { onReveal?: ((menu: MenuView) => void) | undefined; care: HomeCareView; anchor: MenuAnchor; containerWidth: number; onButton: (button: LitterBoxButtonId) => void }): React.JSX.Element {
   const { text, cleanLabel } = litterBoxMenu(props.care);
   return (
-    <Bubble onReveal={props.onReveal} anchor={props.anchor} width={250} containerWidth={props.containerWidth} testID="litter-box-panel">
-      <View style={s.titleRow}>
-        <Text style={s.title} maxFontSizeMultiplier={MAX_FONT_SCALE} testID="litter-box-text">{text}</Text>
-      </View>
+    <Bubble onReveal={props.onReveal} anchor={props.anchor} width={text === null ? 140 : 250} containerWidth={props.containerWidth} testID="litter-box-panel">
+      {text === null ? null : (
+        <View style={s.titleRow}>
+          <Text style={s.title} maxFontSizeMultiplier={MAX_FONT_SCALE} testID="litter-box-text">{text}</Text>
+        </View>
+      )}
       {cleanLabel === null ? null : (
         <View style={s.menuItems}>
           <Button label={cleanLabel} testID="btn-litter-box-clean" onPress={() => props.onButton('clean')} />
