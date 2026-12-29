@@ -556,7 +556,10 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
     if (!atHome) return undefined;
     const ctrl = homeRef.current;
     ctrl?.setVisible(true);
-    const stopIdle = petCare.playIdle((pose) => homeRef.current?.setBasePose(pose));
+    const stopIdle = petCare.playIdle((pose) => homeRef.current?.setBasePose(pose), {
+      visit: () => homeRef.current?.visitLitterBox() ?? false,
+      cancel: () => homeRef.current?.cancelLitterVisit(),
+    });
     // #408：跳躍途中選了玩具又把 App 切到背景，回來不補玩（與離開貓家相同）。
     const sub = AppState.addEventListener('change', (st) => {
       if (st === 'background') homeRef.current?.cancelQueuedToy();
