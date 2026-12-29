@@ -40,4 +40,4 @@
 | `apps/android-vertical-slice/android/app/src/main/res/mipmap-xxhdpi/ic_launcher_round.png` | 144×144 | `cb696d58186c6523dcbf39e3699d2f188091121b30e2ee901792c155aa979cef` |
 | `apps/android-vertical-slice/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png` | 192×192 | `a47eaf60dfe9968b219f636d9b26e3db5d9043ddc9f418495f9e02c2ae379f41` |
 | `apps/android-vertical-slice/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png` | 192×192 | `a47eaf60dfe9968b219f636d9b26e3db5d9043ddc9f418495f9e02c2ae379f41` |
-| `apps/android-vertical-slice/android/app/src/main/res/mipmap-xxxhdpi/ic_oba.png`（Android 8 以上的自適應圖示前景與通知小圖示；圖示底色 #B9D3EA，D-UP-16） | 264×264 | `c2662d8b67d27a48f638a217af97237889c9351c9df8091ffd1f4ba0b34a8e80` |
+| `apps/android-vertical-slice/android/app/src/main/res/mipmap-xxxhdpi/ic_oba.png`（資產用途：Android 8 以上的自適應圖示前景與通知小圖示，檔案本身為透明底；自適應圖示底色另由背景層設定為 #B9D3EA，不在此檔內，D-UP-16） | 264×264 | `c2662d8b67d27a48f638a217af97237889c9351c9df8091ffd1f4ba0b34a8e80` |

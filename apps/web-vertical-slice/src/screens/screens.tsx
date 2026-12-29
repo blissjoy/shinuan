@@ -432,7 +432,7 @@ export function HomeScreen(props: HomeScreenProps): React.JSX.Element {
           <button ref={litterBox} type="button" className="home-prop-tap" style={at(LITTER_BOX_TAP_RECT)} aria-label="貓砂盆" aria-haspopup="dialog" aria-expanded={home.litterBoxOpen === true} onClick={(event) => tapProp(event, props.onLitterBox)} data-testid="btn-litter-box" />
         )}
         {!locked && <button type="button" className="home-prop-tap" style={at(BALL_TAP_RECT)} aria-label="毛線球" onClick={() => props.onPlay('yarn')} data-testid="btn-toy_ball_yarn" />}
-        {care?.litterBox.overdue === true && <img className="home-cue" style={at(LITTER_BOX_CUE_RECT)} alt="" aria-hidden="true" src={icon_sweat} data-testid="litter-box-cue" />}
+        {care?.litterBox.overdue === true && <img className="home-cue" style={at(LITTER_BOX_CUE_RECT)} alt="" aria-hidden="true" src={icon_angry} data-testid="litter-box-cue" />}
         {cueId !== null && (
           <CatLayer position={props.catPosition} maxOffset={CUE_MAX_OFFSET} cueEars={kitten.kitten.genetics.appearance.ears}>
             <img className="home-cue" style={at(cueRoomRect(true))} alt="" aria-hidden="true" src={ICON_URLS[cueId]} />

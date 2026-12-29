@@ -357,7 +357,7 @@ export function StageBox(props: {
         {props.onPlay ? <Pressable style={at(BALL_TAP_RECT)} onPress={props.onPlay} accessibilityRole="button" accessibilityLabel="毛線球" testID="btn-toy_ball_yarn" /> : null}
         {litterBox.overdue ? (
           <View pointerEvents="none" style={at(LITTER_BOX_CUE_RECT)} testID="litter-box-cue">
-            <Image source={ICON_SOURCES.sweat} style={s.cueImage} resizeMode="contain" resizeMethod="resize" fadeDuration={0} />
+            <Image source={ICON_SOURCES.angry} style={s.cueImage} resizeMode="contain" resizeMethod="resize" fadeDuration={0} />
           </View>
         ) : null}
         {cue && <CatLayer position={props.catPosition} stageWidth={stage.width} maxOffset={CUE_MAX_OFFSET} cueEars={props.view.kitten.genetics.appearance.ears}>
