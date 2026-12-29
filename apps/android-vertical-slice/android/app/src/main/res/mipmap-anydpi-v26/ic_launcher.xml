@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 底色固定為天空藍（#410，D-UP-16）：只給去背圖或透明底時，Samsung 桌面會自動補白底或黑底。 -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background>
+        <color android:color="#B9D3EA" />
+    </background>
+    <foreground>
+        <inset android:drawable="@mipmap/ic_oba" android:inset="20%" />
+    </foreground>
+</adaptive-icon>

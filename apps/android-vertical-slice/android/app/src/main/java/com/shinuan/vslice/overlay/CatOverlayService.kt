@@ -664,7 +664,7 @@ class CatOverlayService : Service() {
       this, 0, stopIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
     )
     return NotificationCompat.Builder(this, CHANNEL_ID)
-      .setSmallIcon(com.shinuan.vslice.R.mipmap.ic_launcher) // D7：沿用既有圖示，不新增 res/
+      .setSmallIcon(com.shinuan.vslice.R.mipmap.ic_oba) // 與 App 圖示同一張去背圖；自適應圖示不能當通知小圖示
       .setContentTitle("$kittenName 正在桌面散步")
       .setContentText(statusText)
       .setStyle(NotificationCompat.BigTextStyle().bigText(statusText))
