@@ -722,6 +722,22 @@
       }
     },
     {
+      "path": "assets/scene/props/prop_litter_scoop.png",
+      "category": "prop",
+      "sha256": "1d1719fbfaec0ff5f7a93cb8adb8c76c64ec2d8cf1b2c0c16ada8a68c9df6e69",
+      "bytes": 160395,
+      "width": 512,
+      "height": 512,
+      "bitDepth": 8,
+      "colorType": 6,
+      "hasTrns": false,
+      "hasAlpha": true,
+      "source": {
+        "path": "art-assets/batches/batch-410-litter-scoop/final/prop_litter_scoop.png",
+        "sha256": "1d1719fbfaec0ff5f7a93cb8adb8c76c64ec2d8cf1b2c0c16ada8a68c9df6e69"
+      }
+    },
+    {
       "path": "assets/scene/props/prop_water_bowl.png",
       "category": "prop",
       "sha256": "e354b15e804de37e16c17bcde21db29efb735aa8348680195e61f115bab119e8",
