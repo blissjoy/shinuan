@@ -1094,6 +1094,8 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
           care={care}
           onBowl={(bowl) => homeRef.current?.tapBowl(bowl)}
           onBowlButton={(button) => void homeRef.current?.pressBowl(button)}
+          onLitterBox={() => homeRef.current?.tapLitterBox()}
+          onLitterBoxButton={(button) => void homeRef.current?.pressLitterBox(button)}
           onMenuLayout={revealMenu}
           onReset={onReset}
           menusClosed={resetAsking}

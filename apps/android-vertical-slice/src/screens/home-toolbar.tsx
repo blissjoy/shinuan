@@ -10,6 +10,7 @@ import {
   bowlMenu,
   bowlPanel,
   homeWandPlacement,
+  litterBoxMenu,
   menuPlacement,
   toStageRect,
   type BowlButtonId,
@@ -20,6 +21,7 @@ import {
   type HomeToolbarItem,
   type HomeToolbarItemId,
   type HomeToyId,
+  type LitterBoxButtonId,
 } from '@shinuan/pet-session';
 import { useReduceMotion } from '../platform/reduce-motion';
 import { Button, COLORS, styles as ui } from './ui';
@@ -170,6 +172,23 @@ export function BowlPopup(props: { onReveal?: ((menu: MenuView) => void) | undef
           <Button key={b.id} label={b.label} testID={`btn-bowl-${b.id}`} variant={b.id === 'close' ? 'secondary' : 'primary'} onPress={() => onButton(b.id)} />
         ))}
       </View>
+    </Bubble>
+  );
+}
+
+/** 貓砂盆選單；乾淨時只有狀態文字。 */
+export function LitterBoxPopup(props: { onReveal?: ((menu: MenuView) => void) | undefined; care: HomeCareView; anchor: MenuAnchor; containerWidth: number; onButton: (button: LitterBoxButtonId) => void }): React.JSX.Element {
+  const { text, cleanLabel } = litterBoxMenu(props.care);
+  return (
+    <Bubble onReveal={props.onReveal} anchor={props.anchor} width={250} containerWidth={props.containerWidth} testID="litter-box-panel">
+      <View style={s.titleRow}>
+        <Text style={s.title} maxFontSizeMultiplier={MAX_FONT_SCALE} testID="litter-box-text">{text}</Text>
+      </View>
+      {cleanLabel === null ? null : (
+        <View style={s.panelButtons}>
+          <Button label={cleanLabel} testID="btn-litter-box-clean" onPress={() => props.onButton('clean')} />
+        </View>
+      )}
     </Bubble>
   );
 }
