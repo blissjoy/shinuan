@@ -49,7 +49,7 @@ test('E1 彩蛋（玳瑁）：文案為招財公玳瑁', async ({ page }) => {
   watch.assertClean();
 });
 
-test('無測試參數時不出現彩蛋；命名彈窗：空白與超長被擋、隨機取名、先再看看、確定領養', async ({ page }) => {
+test('無測試參數時不出現彩蛋；命名彈窗：空白與超長被擋、隨機、再想想、帶牠回家', async ({ page }) => {
   const watch = new ConsoleWatch(page);
   await openParents(page);
   await pickPairAndConfirm(page);
@@ -60,12 +60,10 @@ test('無測試參數時不出現彩蛋；命名彈窗：空白與超長被擋�
     await page.locator('[data-testid^="litter-avatar-"][data-easter-egg="true"]').count(),
   );
 
-  // 未選定前沒有「帶牠回家 →」；單擊開檢視卡→「♡ 選這隻」選定後才出現
-  await expect(page.getByTestId('btn-adopt')).toHaveCount(0);
+  // 單擊開檢視卡→「♡ 選這隻」直接進命名；命名視窗顯示個性、不顯示兄弟姊妹提示
   await litterPickCat(page, 0);
-  await page.getByTestId('btn-adopt').click();
-  await expect(page.getByTestId('naming-modal')).toBeVisible();
-  await expect(page.getByTestId('sibling-notice')).toBeVisible();
+  await expect(page.getByTestId('naming-personality')).toContainText('個性：');
+  await expect(page.getByTestId('sibling-notice')).toHaveCount(0);
 
   await page.getByTestId('name-input').fill('   ');
   await page.getByTestId('btn-confirm-name').click();
@@ -82,7 +80,7 @@ test('無測試參數時不出現彩蛋；命名彈窗：空白與超長被擋�
   await expect(page.getByTestId('naming-modal')).toHaveCount(0);
   await expect(page.getByTestId('screen-litter-room')).toBeVisible();
 
-  await page.getByTestId('btn-adopt').click();
+  await litterPickCat(page, 0);
   await page.getByTestId('name-input').fill('奶茶');
   await page.getByTestId('btn-confirm-name').click();
   await passAdoptedCard(page);
@@ -99,7 +97,6 @@ for (const width of [320, 360, 390]) {
     await birthAndWaitCards(page);
     await litterPickCat(page, 0);
     await page.setViewportSize({ width, height: 844 });
-    await page.getByTestId('btn-adopt').click();
     const modal = page.getByTestId('naming-modal');
     await expect(modal).toBeVisible();
 
@@ -138,7 +135,6 @@ for (const [width, height] of [[320, 480], [320, 568], [320, 640], [320, 844], [
     await birthAndWaitCards(page);
     await litterPickCat(page, 0);
     await page.setViewportSize({ width, height });
-    await page.getByTestId('btn-adopt').click();
     const modal = page.getByTestId('naming-modal');
     await expect(modal).toBeVisible();
 
@@ -179,7 +175,6 @@ test('命名彈窗：錯誤訊息出現後旋轉或視窗變矮，按鈕或輸�
   await birthAndWaitCards(page);
   await litterPickCat(page, 0);
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.getByTestId('btn-adopt').click();
   const confirm = page.getByTestId('btn-confirm-name');
   const input = page.getByTestId('name-input');
   await confirm.click();
@@ -212,7 +207,6 @@ test('命名彈窗：視窗很矮時改正錯誤名字，正在操作的欄位�
   await selectSeed(page, 'vs-core-001');
   await birthAndWaitCards(page);
   await litterPickCat(page, 0);
-  await page.getByTestId('btn-adopt').click();
   const input = page.getByTestId('name-input');
   for (const height of [250, 220, 200, 180]) {
     await page.setViewportSize({ width: 844, height: 390 });
@@ -270,7 +264,6 @@ for (const [width, height] of [[390, 640], [320, 568], [844, 390]] as const) {
     await page.setViewportSize({ width, height });
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
-    await page.getByTestId('btn-adopt').click();
     await page.getByTestId('name-input').fill('奶茶');
     await page.getByTestId('btn-confirm-name').click();
     await passAdoptedCard(page);

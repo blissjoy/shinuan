@@ -70,6 +70,20 @@ export function buildKittenCard(view: KittenView): KittenCardModel {
   };
 }
 
+/** 性格四項的短詞；順序即同分時的優先序。 */
+const PERSONALITY_WORDS = [
+  ['affection', '黏人'],
+  ['curiosity', '好奇'],
+  ['laziness', '慵懶'],
+  ['tsundere', '傲嬌'],
+] as const;
+
+/** D-UP-05 命名視窗的個性短詞：`basePersonality` 最高的兩項（值為 0 者不列，至少一項）；不含數值與小怪癖。 */
+export function personalityWords(p: KittenView['kitten']['basePersonality']): readonly string[] {
+  const ranked = PERSONALITY_WORDS.map(([key, word]) => ({ word, value: p[key] })).sort((a, b) => b.value - a.value);
+  return ranked.filter((x, i) => i === 0 || (i === 1 && x.value > 0)).map((x) => x.word);
+}
+
 /** 比較用之暫代警告正規形（code、field、requested、fallback、message）。 */
 function canonicalWarning(w: PlaceholderWarning): string {
   return JSON.stringify([w.code, w.field, w.requested, w.fallback, w.message]);

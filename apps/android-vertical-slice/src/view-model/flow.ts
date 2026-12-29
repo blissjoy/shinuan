@@ -52,7 +52,7 @@ export const SCREEN_TITLES: Readonly<Record<ScreenId, string>> = Object.freeze({
   SHOP: '商店',
   SETTINGS: '設定',
   SELECT_PARENTS: '拾暖育種室',
-  CONFIRM_PAIRING: '寶寶可能會長這樣',
+  CONFIRM_PAIRING: '拾起你我緣分',
   LITTER_RESULT: '這一胎的小寶貝',
   VIEW_KITTEN: '看看這隻小貓',
   NAMING: '幫牠取個名字',

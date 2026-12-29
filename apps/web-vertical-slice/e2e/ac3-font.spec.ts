@@ -123,7 +123,6 @@ test('AC-3：字型 jf-openhuninn 實際載入並套用；漢字全數由該字�
   await litterOpenCard(page, 4);
   await collectText(page, chars);
   await page.getByTestId('btn-focus-pick').click();
-  await page.getByTestId('btn-adopt').click();
   await expect(page.getByTestId('naming-modal')).toBeVisible();
   await page.getByTestId('name-input').fill(' ');
   await page.getByTestId('btn-confirm-name').click();

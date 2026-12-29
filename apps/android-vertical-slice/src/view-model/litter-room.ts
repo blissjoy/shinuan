@@ -41,8 +41,8 @@ const kittenAnchor = (id: string, xPct: number, yPct: number, scale: number, fli
 
 /** 背景父母陪伴固定錨點（2 個）：左方奶油大軟窩（爸爸，睡眠 Zzz）、右方矮抓柱／跳台（媽媽）。 */
 export const LITTER_ROOM_PARENT_ANCHORS: readonly LitterRoomParentAnchor[] = Object.freeze([
-  parentAnchor('father', 'soft_nest', 24, 38, 0.8, false, true),
-  parentAnchor('mother', 'low_tower', 78, 36, 0.75, true, false),
+  parentAnchor('father', 'soft_nest', 24, 38, 1, false, true),
+  parentAnchor('mother', 'low_tower', 78, 36, 0.95, true, false),
 ]);
 
 /**

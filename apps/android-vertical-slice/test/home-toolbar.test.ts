@@ -67,7 +67,7 @@ const overlayState = (patch: Partial<OverlayState> = {}): OverlayState =>
   ({ phase: 'idle', kittenId: null, permissionRequired: false, notificationDenied: false, error: null, gridPreset: '4x6', ...patch }) as OverlayState;
 
 let root: { render(node: ReactNode): void; unmount(): void };
-const on = { onPet: vi.fn(), onPlay: vi.fn(), onEat: vi.fn(), onWater: vi.fn(), onBowl: vi.fn(), onBowlButton: vi.fn(), onDoor: vi.fn(), onStart: vi.fn(), onStop: vi.fn(), onGridPreset: vi.fn(), onPreviewGrid: vi.fn(), onOpenSettings: vi.fn() };
+const on = { onPet: vi.fn(), onPlay: vi.fn(), onReset: vi.fn(), onBowl: vi.fn(), onBowlButton: vi.fn(), onDoor: vi.fn(), onStart: vi.fn(), onStop: vi.fn(), onGridPreset: vi.fn(), onPreviewGrid: vi.fn(), onOpenSettings: vi.fn() };
 
 async function show(patch: Partial<Props> = {}, state: Partial<OverlayState> | null = {}): Promise<void> {
   const props = {
@@ -109,13 +109,14 @@ describe('圖示工具列', () => {
     await press('btn-home-water');
     await press('btn-home-food');
     await press('btn-home-door');
-    expect([on.onWater, on.onEat, on.onStart].map((f) => f.mock.calls.length)).toEqual([1, 1, 1]);
+    expect(on.onBowl.mock.calls).toEqual([['water'], ['food']]);
+    expect(on.onStart).toHaveBeenCalledOnce();
   });
 
-  it('不能放養時沒有貓門與齒輪；正在出門時貓門停用；存檔版本較新時照護停用', async () => {
+  it('不能放養時沒有貓門，齒輪仍在；正在出門時貓門停用；存檔版本較新時照護停用', async () => {
     await show({}, null);
     expect(toolbar().map(([label]) => label)).toEqual(['換水', '放食物', '玩具']);
-    expect(has('btn-home-settings')).toBe(false);
+    expect(has('btn-home-settings')).toBe(true);
     await show({}, { phase: 'starting' });
     expect(get('btn-home-door')).toMatchObject({ disabled: true, accessibilityState: { disabled: true } });
     await show({ futureLocked: true });
@@ -219,8 +220,8 @@ describe('放養中的房間', () => {
     await press('btn-home-door');
     await press('btn-food_bowl');
     await press('btn-home-water');
-    expect([on.onStop, on.onStart, on.onWater].map((f) => f.mock.calls.length)).toEqual([1, 0, 1]);
-    expect(on.onBowl.mock.calls).toEqual([['food']]);
+    expect([on.onStop, on.onStart].map((f) => f.mock.calls.length)).toEqual([1, 0]);
+    expect(on.onBowl.mock.calls).toEqual([['food'], ['water']]);
     await show({}, { phase: 'stopping' });
     expect([ui.cats, get('btn-home-door').disabled]).toEqual([0, true]);
   });
@@ -249,5 +250,62 @@ describe('設定', () => {
     await press('btn-grid-preview');
     expect(on.onPreviewGrid).toHaveBeenCalledOnce();
     expect(has('home-settings-panel')).toBe(false);
+  });
+
+  it('「重置」在選單裡，按了先收選單再交給 App 確認；不能放養、尚無需求資料或存檔版本較新時也能用（D-UP-10）', async () => {
+    await show();
+    expect(has('btn-reset')).toBe(false);
+    for (const [patch, state] of [[{}, {}], [{}, null], [{ futureLocked: true }, {}], [{ needs: null, care: null }, null]] as const) {
+      on.onReset.mockClear();
+      await show(patch, state);
+      await press('btn-home-settings');
+      expect(has('overlay-grid-controls')).toBe(state !== null);
+      expect(get('btn-reset').accessibilityLabel ?? '重置').toBe('重置');
+      await press('btn-reset');
+      expect(on.onReset).toHaveBeenCalledOnce();
+      expect(has('home-settings-panel')).toBe(false);
+    }
+  });
+
+  it('齒輪再按一次就關閉；與狀態面板、貓碗選單不會同時打開（D-UP-08）', async () => {
+    const needs = { hunger: 50, hydration: 50, mood: 50, health: 50, coins: 225.9 };
+    await show({ needs });
+    await press('home-status');
+    expect([has('home-status-panel'), has('home-coins')]).toEqual([true, true]);
+    await press('btn-home-settings');
+    expect([has('home-status-panel'), has('home-settings-panel'), get('btn-home-settings').accessibilityState.expanded]).toEqual([false, true, true]);
+    await press('home-status');
+    expect([has('home-status-panel'), has('home-settings-panel')]).toEqual([true, false]);
+    await press('btn-home-settings');
+    await press('btn-home-settings');
+    expect(has('home-settings-panel')).toBe(false);
+    await show({ needs, home: { ...idle, bowlPanel: { bowl: 'water', confirm: null } } });
+    await press('btn-home-settings');
+    expect(on.onBowlButton).toHaveBeenLastCalledWith('close');
+  });
+});
+
+describe('工具列的水與食物（D-UP-11）', () => {
+  const opened = (bowl: 'water' | 'food'): Partial<Props> => ({ home: { ...idle, bowlPanel: { bowl, confirm: null } } });
+
+  it('打開和點房間的碗一樣的選單，指向工具列的按鈕；點碗時不算工具列打開', async () => {
+    await show();
+    await press('btn-home-food');
+    expect(on.onBowl.mock.calls).toEqual([['food']]);
+    await show(opened('food'));
+    expect([has('bowl-panel'), has('btn-bowl-fill'), has('btn-bowl-empty')]).toEqual([true, true, true]);
+    expect(['water', 'food', 'toy'].map((id) => get(`btn-home-${id}`).accessibilityState.expanded)).toEqual([false, true, false]);
+    expect(get('btn-home-door').accessibilityState).not.toHaveProperty('expanded');
+    await press('btn-bowl-fill');
+    expect(on.onBowlButton).toHaveBeenLastCalledWith('fill');
+    await show();
+    await press('btn-food_bowl');
+    await show(opened('food'));
+    expect(get('btn-home-food').accessibilityState.expanded).toBe(false);
+  });
+
+  it('還沒有貓碗資料時停用，不會按了沒反應', async () => {
+    await show({ care: null });
+    expect(toolbar().slice(0, 3)).toEqual([['換水', true], ['放食物', true], ['玩具', false]]);
   });
 });

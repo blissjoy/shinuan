@@ -610,7 +610,6 @@ const LITTER_SCRIPT = `
     if (!state.pending) { showError('目前沒有可領養的一胎。'); return; }
     var ids = state.pending.kittens.filter(function (k) { return state.selected[k.kittenId]; }).map(function (k) { return k.kittenId; });
     if (ids.length === 0) { showError('請勾選要領養的小貓。'); return; }
-    if (ids.length < state.pending.kittens.length && !window.confirm('若此次放棄多領養，其餘兄弟姊妹將被其他玩家領養')) return;
     request('POST', '/api/litter/adopt', { kittenIds: ids }).then(function (d) {
       if (d.dailyLitter) renderSession(d);
       if (!d.ok) { showError(d.code === 'ADOPTION_SLOT_LIMIT_REACHED' ? '帳號免費領養名額已滿。' : d.code + '：' + d.message); return; }

@@ -80,7 +80,8 @@ export const toolbarItemCenter = (index: number, count: number, width: number): 
 export function HomeToolbar(props: {
   items: readonly HomeToolbarItem[];
   width: number;
-  toyMenuOpen: boolean;
+  /** 目前從工具列打開的選單。 */
+  openMenu: HomeToolbarItemId | null;
   onPress: Readonly<Record<HomeToolbarItemId, () => void>>;
   onLayout: (e: LayoutChangeEvent) => void;
 }): React.JSX.Element {
@@ -89,7 +90,7 @@ export function HomeToolbar(props: {
       {props.items.map(item => (
         <View key={item.id} style={s.cell}>
           <IconButton icon={item.icon} label={item.label} testID={`btn-home-${item.id}`} disabled={item.disabled} accent={item.id === 'door'}
-            {...(item.id === 'toy' && { expanded: props.toyMenuOpen })} onPress={props.onPress[item.id]} />
+            {...(item.id !== 'door' && { expanded: props.openMenu === item.id })} onPress={props.onPress[item.id]} />
         </View>
       ))}
     </View>
@@ -173,10 +174,10 @@ export function BowlPopup(props: { onReveal?: ((menu: MenuView) => void) | undef
   );
 }
 
-/** 房間右上角的齒輪；沒有現成圖檔，用色塊拼成。 */
-export function SettingsButton(props: { style: StyleProp<ViewStyle>; expanded: boolean; onPress: () => void }): React.JSX.Element {
+/** 狀態列右邊的齒輪；沒有現成圖檔，用色塊拼成。 */
+export function SettingsButton(props: { expanded: boolean; onPress: () => void }): React.JSX.Element {
   return (
-    <Pressable testID="btn-home-settings" style={[s.settings, props.style]} accessibilityRole="button" accessibilityLabel={HOME_A11Y_LABELS.settings} accessibilityState={{ expanded: props.expanded }} onPress={props.onPress}>
+    <Pressable testID="btn-home-settings" style={s.settings} accessibilityRole="button" accessibilityLabel={HOME_A11Y_LABELS.settings} accessibilityState={{ expanded: props.expanded }} onPress={props.onPress}>
       <View style={s.gearDisc}>
         {[0, 45, 90, 135].map(deg => <View key={deg} style={[s.gearTeeth, { transform: [{ rotate: `${deg}deg` }] }]} />)}
         <View style={s.gearBody} />
@@ -240,7 +241,7 @@ const s = StyleSheet.create({
   title: { flexShrink: 1, fontSize: 16, fontWeight: '700', color: COLORS.text },
   dot: { width: 12, height: 12, borderRadius: 6, marginRight: 6 },
   panelButtons: { flexDirection: 'row', flexWrap: 'wrap', gap: PADDING, marginTop: 6 },
-  settings: { position: 'absolute', width: MIN_TOUCH_SIZE, height: MIN_TOUCH_SIZE, alignItems: 'center', justifyContent: 'center' },
+  settings: { width: MIN_TOUCH_SIZE, height: MIN_TOUCH_SIZE, alignItems: 'center', justifyContent: 'center' },
   gearDisc: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: COLORS.card, ...softBorder },
   gearTeeth: { position: 'absolute', width: 22, height: 5, borderRadius: 1.5, backgroundColor: COLORS.textSecondary },
   gearBody: { width: 16, height: 16, borderRadius: 8, borderWidth: 5, borderColor: COLORS.textSecondary, backgroundColor: COLORS.card },

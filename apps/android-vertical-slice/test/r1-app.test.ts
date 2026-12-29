@@ -32,7 +32,6 @@ import {
   ABANDON_CONFIRM_TEXT,
   FIXTURE_SEED_OPTIONS,
   MAX_SEED_LENGTH,
-  SIBLING_NOTICE_TEXT,
   TEST_MODE_BANNER_TEXT,
   buildClockSample,
   checkSpecifiedSeed,
@@ -174,7 +173,6 @@ describe('文字與判斷', () => {
   });
   it('PO 核准原文（AC-7h／AC-7i）', () => {
     expect(ABANDON_CONFIRM_TEXT).toBe('此胎貓咪將由其他玩家領養，確定要尋找下一段緣份嗎？');
-    expect(SIBLING_NOTICE_TEXT).toBe('若此次放棄多領養，其餘兄弟姊妹將被其他玩家領養');
     expect(TEST_MODE_BANNER_TEXT).toBe('測試模式：不限胎數');
   });
   it('withClock 只對需要時鐘的動作補樣本', () => {
@@ -425,7 +423,8 @@ describe('來源守門（AC-18／AC-22）', () => {
     }
     expect(app).toContain('{allowed ? <Text style={styles.footer}>');
     const ui = text(join(srcDir, 'screens', 'ui.tsx'));
-    expect(ui.match(/props\.dataSource === null \?/g)).toHaveLength(2);
+    expect(ui).toContain('{props.dataSource === null ? null : <Chip label={props.dataSource}');
+    expect(ui).toContain('if (props.dataSource === null) return null;');
   });
 
   it('App 不使用 __DEV__ 判斷測試工具', () => {

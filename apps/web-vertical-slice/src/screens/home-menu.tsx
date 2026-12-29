@@ -26,6 +26,19 @@ export function HomeIconButton({ label, icon, onClick, testId, ref, disabled, ac
   );
 }
 
+/** 狀態列右邊的齒輪；沒有現成圖檔，用向量圖畫。 */
+export function HomeSettingsButton({ ref, expanded, onClick }: { readonly ref: Ref<HTMLButtonElement>; readonly expanded: boolean; readonly onClick: () => void }): React.JSX.Element {
+  return (
+    <button ref={ref} type="button" className={`home-settings-btn ${pairClass('card.textSecondary')}`} aria-label={HOME_A11Y_LABELS.settings} aria-haspopup="dialog" aria-expanded={expanded} onClick={onClick} data-testid="btn-home-settings">
+      <svg viewBox="-12 -12 24 24" aria-hidden="true">
+        {[0, 45, 90, 135].map((deg) => <rect key={deg} x="-11" y="-2.5" width="22" height="5" rx="1.5" transform={`rotate(${deg})`} fill="currentColor" />)}
+        <circle r="8" fill="currentColor" />
+        <circle className="home-settings-hole" r="3" />
+      </svg>
+    </button>
+  );
+}
+
 /** 選單與按鈕、選單與畫面邊緣的距離。 */
 const ARROW_GAP = 12;
 const EDGE = 8;

@@ -1,6 +1,7 @@
 /** 首頁狀態列與展開面板（#380）；數值與顏色由 @shinuan/pet-session 換算，本檔只負責畫面。 */
-import type { CSSProperties } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import {
+  HOME_COINS_NAME,
   HOME_STAGE_MAX_WIDTH,
   HOME_STATUS_COLORS,
   HOME_STATUS_ICON_RECT,
@@ -56,32 +57,45 @@ function CatSection({ name, items }: { readonly name: string; readonly items: re
   );
 }
 
-/** 放在房間外面的上方：面板浮在房間上，按在面板上不會碰到房間裡的東西。 */
+/** 狀態列與齒輪同一行，放在房間外面的上方：面板浮在房間上，按在面板上不會碰到房間裡的東西。 */
 export function HomeStatusBar(props: {
   readonly name: string;
-  readonly needs: NeedsAndCoins;
+  /** 尚無 GameState 時為 null，只留齒輪。 */
+  readonly needs: NeedsAndCoins | null;
   readonly streak: HomeCareView['streak'] | null;
   readonly open: boolean;
   readonly onToggle: () => void;
+  /** 狀態列右邊的齒輪。 */
+  readonly settings: ReactNode;
 }): React.JSX.Element {
-  const { name, needs, streak, open, onToggle } = props;
-  const status = homeStatus(needs);
+  const { name, needs, streak, open, onToggle, settings } = props;
+  const status = needs === null ? null : homeStatus(needs);
   return (
     <div className="home-status" style={{ maxWidth: HOME_STAGE_MAX_WIDTH }}>
-      <button type="button" className={`home-status-bar ${pairClass('card.text')}`} aria-label={homeStatusLabel(status)} aria-expanded={open} onClick={onToggle} data-testid="home-status">
-        {status.items.map((item) => (
-          <span key={item.id} className="home-status-item">
-            <StatusIcon icon={item.icon} />
-            <Meter item={item} />
-          </span>
-        ))}
-        <img className="home-status-coins" src={coinsUrl} alt="" />
-        {status.coins}
-        <span className="home-status-arrow">{open ? '▲' : '▼'}</span>
-      </button>
-      {open && (
+      <div className="home-status-top">
+        {status !== null && (
+          <button type="button" className={`home-status-bar ${pairClass('card.text')}`} aria-label={homeStatusLabel(status)} aria-expanded={open} onClick={onToggle} data-testid="home-status">
+            {status.items.map((item) => (
+              <span key={item.id} className="home-status-item">
+                <StatusIcon icon={item.icon} />
+                <Meter item={item} />
+              </span>
+            ))}
+            <img className="home-status-coins" src={coinsUrl} alt="" />
+            {status.coins}
+            <span className="home-status-arrow">{open ? '▲' : '▼'}</span>
+          </button>
+        )}
+        {settings}
+      </div>
+      {status !== null && open && (
         <div className={`home-status-panel ${pairClass('card.text')}`} data-testid="home-status-panel">
           <CatSection name={name} items={status.items} />
+          <div className="home-status-row" data-testid="home-coins">
+            <span className="home-status-coins-cell"><img className="home-status-coins" src={coinsUrl} alt="" /></span>
+            {HOME_COINS_NAME}
+            <span className="home-status-value home-status-coins-value">{status.coins}</span>
+          </div>
           {streak !== null && <p className={`home-status-streak ${pairClass('card.textSecondary')}`} data-testid="home-streak">{formatStreakLine(streak)}</p>}
         </div>
       )}

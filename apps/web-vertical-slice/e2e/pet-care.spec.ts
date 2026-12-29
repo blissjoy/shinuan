@@ -42,10 +42,11 @@ test('照顧結果會保存；重新整理、進出商店都不洗掉', async ({
   const status = page.getByTestId('home-status');
   await expect(status).toHaveAccessibleName(/^飽食 \d+.*、水分 \d+.*、心情 \d+.*、健康 \d+.*、積分 \d+$/);
   await expect(status).toHaveAttribute('aria-expanded', 'false');
-  expect((await status.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  expect((await status.boundingBox())!.height).toBeGreaterThanOrEqual(48);
   await reloadWith(page, { hunger: 40 });
   expect(await hunger(page)).toBeCloseTo(40, 0);
   await page.getByTestId('btn-home-food').click();
+  await page.getByTestId('btn-bowl-fill').click();
   await expect.poll(() => hunger(page)).toBeGreaterThan(45);
   const fed = await hunger(page);
   await page.getByTestId('nav-shop').click();
@@ -67,6 +68,7 @@ test('兩個分頁：另一頁的照顧會同步過來；另一頁清除資料�
   await other.goto('/');
   await settled(other);
   await other.getByTestId('btn-home-food').click();
+  await other.getByTestId('btn-bowl-fill').click();
   await expect.poll(() => hunger(other)).toBeGreaterThan(45);
   const fed = await hunger(other);
   await expect.poll(() => hunger(page)).toBeCloseTo(fed, 0);
@@ -77,6 +79,7 @@ test('兩個分頁：另一頁的照顧會同步過來；另一頁清除資料�
   expect(saved).toBeCloseTo(fed, 0);
 
   await other.bringToFront();
+  await other.getByTestId('btn-home-settings').click();
   await other.getByTestId('btn-reset').click();
   await other.getByTestId('reset-confirm-confirm').click();
   await expect(other.getByTestId('screen-adopt-hub')).toBeVisible();
@@ -86,7 +89,9 @@ test('兩個分頁：另一頁的照顧會同步過來；另一頁清除資料�
 
 test('清除資料確認視窗：Tab 只在視窗內循環，關閉後恢復正常', async ({ page }) => {
   await adoptToHome(page);
+  await page.getByTestId('btn-home-settings').click();
   await page.getByTestId('btn-reset').click();
+  await expect(page.getByTestId('home-settings-panel')).toHaveCount(0);
   const cancel = page.getByTestId('reset-confirm-cancel');
   const confirm = page.getByTestId('reset-confirm-confirm');
   await expect(cancel).toBeFocused();
@@ -114,7 +119,11 @@ test('健康危急：舞台旗標與表情跟著 Game Core；恢復後解除', a
   expect((await snapshot(page)).display.isHealthCritical).toBe(true);
   await expect.poll(async () => (await readVm(page))['isHealthCritical']).toBe(true);
   // 危急時摸摸、吃飯都不會把旗標洗掉。
-  for (const [act, core] of [[() => petByKeyboard(page), 5], [() => page.getByTestId('btn-home-food').click(), 4]] as const) {
+  const feed = async () => {
+    await page.getByTestId('btn-home-food').click();
+    await page.getByTestId('btn-bowl-fill').click();
+  };
+  for (const [act, core] of [[() => petByKeyboard(page), 5], [feed, 4]] as const) {
     await act();
     await expect.poll(async () => (await readVm(page))['coreAnimIndex']).toBe(core);
     expect((await readVm(page))['isHealthCritical']).toBe(true);
@@ -145,5 +154,9 @@ test('較新版本的存檔：顯示提示、停用互動、不改寫', async ({
   await reloadWith(page, { saveVersion: 99 });
   await expect(page.getByTestId('home-notice')).toBeVisible();
   for (const id of ['cat', 'food', 'water', 'toy']) await expect(page.getByTestId(`btn-home-${id}`)).toBeDisabled();
+  // 照顧停用時，齒輪與重置仍可用（D-UP-10）；先確認，取消就不動存檔。
+  await page.getByTestId('btn-home-settings').click();
+  await page.getByTestId('btn-reset').click();
+  await page.getByTestId('reset-confirm-cancel').click();
   expect(await page.evaluate((key) => JSON.parse(localStorage.getItem(key)!).adoptedSaveVersion as number, ADOPTED_STORAGE_KEY)).toBe(99);
 });

@@ -46,6 +46,7 @@ import { bootR1, submitPlan, type PlanStage } from './app/flow-driver';
 import {
   ADOPTED_STORAGE_KEY,
   DEFAULT_HOME_TOY,
+  HOME_RESET_LABEL,
   FUTURE_SAVE_NOTICE,
   createHomeController,
   NO_AFFORDANCES,
@@ -117,7 +118,6 @@ import {
   checkSpecifiedSeed,
   createSeedProvider,
   pendingLitterOf,
-  showSiblingNotice,
   statusOf,
   type LiveSeedProvider,
 } from './view-model/r1';
@@ -620,6 +620,7 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
     setSnap(null);
     setHome(INITIAL_HOME);
     setToy(DEFAULT_HOME_TOY);
+    setAdoptedCard(false);
   };
 
   const doReset = async (): Promise<ActionOutcome> => {
@@ -957,7 +958,17 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
 
   const testMode = flow.session?.record.testMode === true;
   const viewed = flow.litter?.kittens.find((k) => k.kitten.kittenId === flow.viewedKittenId) ?? null;
-  const missing = (msg: string): React.JSX.Element => <ErrorBox message={msg} testID="missing-data" />;
+  const onReset = (): void => {
+    setConfirm(null);
+    resetAsk.ask();
+  };
+  // 進不了貓家的異常畫面沒有齒輪，重置放在訊息下方，玩家才不會卡住。
+  const missing = (msg: string): React.JSX.Element => (
+    <>
+      <ErrorBox message={msg} testID="missing-data" />
+      {busy ? null : <Button label={HOME_RESET_LABEL} testID="btn-reset" variant="secondary" onPress={onReset} />}
+    </>
+  );
 
   let body: React.JSX.Element;
   switch (screen) {
@@ -1021,7 +1032,6 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
                   kitten={viewed}
                   name={name}
                   error={error}
-                  showSibling={showSiblingNotice(flow)}
                   onName={setName}
                   onBack={() => act({ type: 'BACK' })}
                   onConfirm={() => run([{ type: 'CONFIRM_NAME', name }], () => setAdoptedCard(true))}
@@ -1059,8 +1069,6 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
             if (playingToy(home) === null) setToy(next); // 玩耍中不換玩具，圖示也不換
             void homeRef.current?.play(next);
           }}
-          onEat={() => void homeRef.current?.eat()}
-          onWater={() => void homeRef.current?.water()}
           onDoor={locked => {
             setDoorPrompt(null); // 玩家自己動了家門就不再提醒
             if (locked) return void homeRef.current?.setDoor(true);
@@ -1083,6 +1091,7 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
           onBowl={(bowl) => homeRef.current?.tapBowl(bowl)}
           onBowlButton={(button) => void homeRef.current?.pressBowl(button)}
           onMenuLayout={revealMenu}
+          onReset={onReset}
           menusClosed={resetAsking}
           notice={futureLocked ? FUTURE_SAVE_NOTICE : notice}
           futureLocked={futureLocked}
@@ -1110,10 +1119,6 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
       body = missing('未知畫面');
   }
 
-  const onReset = (): void => {
-    setConfirm(null);
-    resetAsk.ask();
-  };
   const runReset = (): void => {
     void doReset().catch((e: unknown) => {
       setError(`重設失敗（${e instanceof Error ? e.message : String(e)}）`);
@@ -1121,6 +1126,8 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
   };
   // 首頁不顯示標題列，狀態列在最上方（#380）；避開系統列由原生 MainActivity 處理。
   const noTitleBar = screen === 'ADOPTED';
+  /** 領養流程只有配對頁顯示標題（D-UP-01）；其他頁的頁名只給螢幕報讀。 */
+  const visibleTitle = screen === 'CONFIRM_PAIRING' ? SCREEN_TITLES[screen] : null;
   /** 資料來源標籤只在測試工具旗標開啟時顯示（#408）。 */
   const dataSourceLabel = allowed ? flow.dataSource : null;
   /** 命名時鍵盤彈出會縮小畫面：捲到整個命名視窗（含底部兩個按鈕）都看得到。 */
@@ -1140,16 +1147,15 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
     <View style={styles.root} testID="app" onLayout={({ nativeEvent: { layout } }) => setSafeSize({ width: layout.width, height: layout.height })}>
       {/* App 只有淺色底：系統深色模式下時間與電量也要用深色字。 */}
       <StatusBar barStyle="dark-content" />
-      {noTitleBar ? (
-        <HiddenTitle title={SCREEN_TITLES[screen]} />
-      ) : (
+      {visibleTitle === null ? <HiddenTitle title={SCREEN_TITLES[screen]} /> : null}
+      {noTitleBar ? null : (
         <View pointerEvents={locked ? 'none' : 'auto'}>
-          <TopBar title={SCREEN_TITLES[screen]} dataSource={dataSourceLabel} onBack={backAllowed[screen] ?? null} onReset={onReset} />
+          <TopBar title={visibleTitle} dataSource={dataSourceLabel} onBack={backAllowed[screen] ?? null} />
         </View>
       )}
       {allowed && testMode ? <TestModeBanner /> : null}
       {corrupt !== null ? <CorruptRecordNotice reason={corrupt} disabled={busy} onClear={() => void clearCorrupt()} /> : null}
-      <ScrollView ref={scrollRef} onLayout={revealNaming} onScroll={e => { scrollY.current = e.nativeEvent.contentOffset.y; }} scrollEventThrottle={16} onScrollBeginDrag={namingScroll.drag} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <ScrollView ref={scrollRef} onLayout={revealNaming} importantForAccessibility={adoptedCard ? 'no-hide-descendants' : 'auto'} accessibilityElementsHidden={adoptedCard} onScroll={e => { scrollY.current = e.nativeEvent.contentOffset.y; }} scrollEventThrottle={16} onScrollBeginDrag={namingScroll.drag} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         {error && screen !== 'NAMING' ? <ErrorBox message={error} testID="flow-error" /> : null}
         <View pointerEvents={locked ? 'none' : 'auto'} testID="body-lock" accessibilityState={{ busy: locked }}>
           {body}
@@ -1193,11 +1199,7 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
             ) : null}
           </DiagnosticsPanel>
         ) : null}
-        {noTitleBar ? (
-          <View pointerEvents={locked ? 'none' : 'auto'}>
-            <PageFooter dataSource={dataSourceLabel} onReset={onReset} />
-          </View>
-        ) : null}
+        {noTitleBar ? <PageFooter dataSource={dataSourceLabel} /> : null}
         {allowed ? <Text style={styles.footer}>拾暖伴伴垂直切片（Android）</Text> : null}
       </ScrollView>
       {adoptedCard ? <AdoptedCard reduceMotion={reduceMotion} catSettled={snap?.status === 'ready' || snap?.status === 'error'} onDone={() => setAdoptedCard(false)} /> : null}

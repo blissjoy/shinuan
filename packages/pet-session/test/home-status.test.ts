@@ -1,6 +1,6 @@
 import { BEHAVIOR_CONSTANTS as C } from '@shinuan/game-core';
 import { describe, expect, it } from 'vitest';
-import { HOME_STATUS_COLORS, awayNotificationText, homeStatus, homeStatusLabel, type HomeStatusItem } from '../src/index';
+import { HOME_COINS_NAME, HOME_STATUS_COLORS, awayNotificationText, homeStatus, homeStatusLabel, type HomeStatusItem } from '../src/index';
 
 const FULL = { hunger: 100, hydration: 100, mood: 100, health: 100, coins: 0 };
 type Need = HomeStatusItem['id'];
@@ -16,6 +16,8 @@ describe('首頁狀態列換算（#380）', () => {
       ['健康', 'hospital', 80],
     ]);
     expect(s.coins).toBe(205);
+    expect(HOME_COINS_NAME).toBe('積分');
+    expect(homeStatusLabel(s)).toMatch(/、積分 205$/);
   });
 
   it.each<[Need, number, 'low' | 'critical', 'ok' | 'low']>([

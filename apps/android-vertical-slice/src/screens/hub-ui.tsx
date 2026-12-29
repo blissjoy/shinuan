@@ -131,16 +131,6 @@ function ParentCard(props: { role: 'father' | 'mother'; parentId: string; view: 
         <Text style={s.roleText}>{male ? '爸爸' : '媽媽'}</Text>
       </View>
       <Image source={ICO_CHECK} style={s.check} />
-      <Pressable
-        testID={`hub-change-${props.role}`}
-        accessibilityRole="button"
-        accessibilityLabel={male ? '更換爸爸' : '更換媽媽'}
-        onPress={props.onPress}
-        hitSlop={8}
-        style={s.swapBtn}
-      >
-        <Text style={s.swapText}>↻</Text>
-      </Pressable>
       {view ? (
         <Breathing index={male ? 0 : 1}>
           <AppearanceImage
@@ -207,7 +197,6 @@ export function AdoptHubScreen(props: {
   return (
     <ImageBackground source={BG} style={s.root} resizeMode="cover" testID="hub-root">
       <View style={s.topRow}>
-        <Text style={s.title}>拾起你我緣分</Text>
         {badge ? (
           <View style={s.badge} testID="hub-quota-badge">
             <Image source={ICO_PAW} style={s.badgeIcon} />
@@ -222,7 +211,7 @@ export function AdoptHubScreen(props: {
         <ParentCard role="mother" parentId={motherId} view={find(motherId)} onPress={() => parentViews !== null && setPicking('mother')} />
       </View>
       <View style={s.panel}>
-        <Text style={s.heading} testID="hub-prob-title">這對爸媽的寶寶預測</Text>
+        <Text style={s.heading} testID="hub-prob-title">寶寶預測</Text>
         <View style={s.bar} testID="probability-bar">
           {bar
             .filter((g) => g.pct > 0)
@@ -267,7 +256,7 @@ export function AdoptHubScreen(props: {
         style={({ pressed }) => [s.birth, { backgroundColor: pressed ? COLORS.coralPressed : COLORS.coral }, disabled ? { backgroundColor: COLORS.disabledBg } : null]}
       >
         <Image source={ICO_SPARKLE} style={s.gender} />
-        <Text style={[s.birthText, disabled ? { color: COLORS.disabledText } : null]}>迎接一胎小貓</Text>
+        <Text style={[s.birthText, disabled ? { color: COLORS.disabledText } : null]}>迎接小寶貝</Text>
       </Pressable>
     </ImageBackground>
   );
@@ -275,20 +264,16 @@ export function AdoptHubScreen(props: {
 
 const s = StyleSheet.create({
   root: { padding: 12, borderRadius: 14, overflow: 'hidden' },
-  topRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 },
-  title: { fontFamily: HUB_FONT, fontSize: 22, fontWeight: '700', color: COLORS.text },
+  topRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', marginBottom: 8 },
   badge: { flexDirection: 'row', alignItems: 'center', backgroundColor: COLORS.card, borderRadius: 999, paddingHorizontal: 8, height: 26 },
   badgeIcon: { width: 14, height: 14, marginRight: 3 },
   badgeText: { fontFamily: HUB_FONT, fontSize: 12, color: COLORS.text },
   roleCapsule: { flexDirection: 'row', alignItems: 'center', alignSelf: 'center', borderRadius: 999, paddingHorizontal: 10, height: 26, marginBottom: 4 },
   roleIcon: { width: 16, height: 16, marginRight: 3 },
   roleText: { fontFamily: HUB_FONT, fontSize: 14, fontWeight: '700', color: ROLE_TEXT },
-  swapBtn: { position: 'absolute', bottom: 6, right: 6, width: 26, height: 26, borderRadius: 13, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: COLORS.pink, alignItems: 'center', justifyContent: 'center', zIndex: 3 },
-  swapText: { fontFamily: HUB_FONT, fontSize: 15, color: ROLE_TEXT },
   row: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap' },
   pairRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  // 底部留給右下角的 ↻（bottom 6 + 高 26），品種名再長也不會被蓋住（#395）。
-  parentCard: { flex: 1, backgroundColor: COLORS.card, borderRadius: 24, padding: 10, paddingBottom: 36, alignItems: 'center' },
+  parentCard: { flex: 1, backgroundColor: COLORS.card, borderRadius: 24, padding: 10, alignItems: 'center' },
   check: { position: 'absolute', top: 6, right: 6, width: 24, height: 24 },
   parentName: { fontFamily: HUB_FONT, fontSize: 16, fontWeight: '700', color: COLORS.text, marginTop: 6 },
   gender: { width: 20, height: 20, marginRight: 4 },

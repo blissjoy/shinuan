@@ -3,7 +3,7 @@
  * 涵蓋：剩餘胎數、重新載入後續玩／不扣次數、放棄確認、重抽、每日上限、測試模式、清除紀錄、損壞紀錄、兄弟姊妹提示、連點只扣一次。
  */
 import { expect, test, type Page } from '@playwright/test';
-import { ConsoleWatch, SESSION_STORAGE_KEY, birthAndWaitCards, fixtureEntry, litterBackToHub, litterPickCat, litterRedrawSameParents, openParents, pickPairAndConfirm, selectSeed, vs } from './helpers';
+import { ConsoleWatch, SESSION_STORAGE_KEY, birthAndWaitCards, litterBackToHub, litterPickCat, litterRedrawSameParents, openParents, pickPairAndConfirm, selectSeed, vs } from './helpers';
 
 // 剩餘胎數改顯示於「拾起你我緣分」的 free-badge（「今日 X/3 胎」）；舊 r1-remaining 已移除
 const REMAINING = '[data-testid="free-badge"]';
@@ -113,21 +113,15 @@ test('連點誕生只扣一胎（存檔進行中不再派發）', async ({ page 
   watch.assertClean();
 });
 
-test('命名步驟：一胎多隻時顯示兄弟姊妹提示', async ({ page }) => {
+test('命名步驟：顯示個性、不顯示兄弟姊妹提示', async ({ page }) => {
   const watch = new ConsoleWatch(page);
-  const entry = fixtureEntry('vs-core-001');
   await openParents(page);
   await pickPairAndConfirm(page);
   await selectSeed(page, 'vs-core-001');
   await birthAndWaitCards(page);
   await litterPickCat(page, 0);
-  await page.getByTestId('btn-adopt').click();
-  await expect(page.getByTestId('naming-modal')).toBeVisible();
-  if (entry.litter.litterSize > 1) {
-    await expect(page.getByTestId('sibling-notice')).toHaveText('若此次放棄多領養，其餘兄弟姊妹將被其他玩家領養');
-  } else {
-    await expect(page.getByTestId('sibling-notice')).toHaveCount(0);
-  }
+  await expect(page.getByTestId('naming-personality')).toContainText('個性：');
+  await expect(page.getByTestId('sibling-notice')).toHaveCount(0);
   watch.assertClean();
 });
 

@@ -227,7 +227,7 @@ export interface PigmentedFeatureColor {
   3. **原子遞增與防重入：** 單次成功產生一胎後，連同當胎 `activePendingLitter` 一併原子寫入存檔，同步遞增 `littersGeneratedToday += 1` 並更新 `lastLitterGeneratedAt = nowTimestamp`；對同一 `litterSeed` 重複點擊或 App 重啟還原未領養之當胎時，直接回傳既有當胎且**不得重複扣減胎數**。
   4. **放棄與保底規則：**
      - 放棄整胎換下一胎前提示：「**此胎貓咪將由其他玩家領養，確定要尋找下一段緣份嗎？**」
-     - 領養確認且本胎仍有未領養小貓時提示：「**若此次放棄多領養，其餘兄弟姊妹將被其他玩家領養**」
+     - 領養確認時不提示其餘兄弟姊妹的去向（Master PRD v2.1.40）
      - 當 `littersGeneratedToday >= 3` 時禁止放棄重抽，保留第 3 胎 3～5 隻供玩家當日完成領養不卡死新手。
 - **帳號總免費擁有上限（`AdoptionSlotPolicy`）與持久化位置（`P1-04`）：**
   - 公式：`totalAllowedPets = maxFreeOwnedPets + purchasedExtraPetSlots`（MVP 預設 `1 + 0 = 1`，架構支援設定為 `n` 並於 Phase E 接付費擴充名額）。

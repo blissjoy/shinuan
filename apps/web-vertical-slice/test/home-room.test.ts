@@ -7,6 +7,8 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { HOME_BACKGROUND_PATHS, HOME_FURNITURE, HOME_ICON_PATHS, HOME_PROPS, HOME_STATUS_COLORS, propImagePath } from '@shinuan/pet-session';
 import { HomeStatusBar } from '../src/screens/home-status-bar';
+import { TopBar } from '../src/components/ui';
+import { SCREEN_TITLES } from '../src/view-model/flow';
 
 const app = join(import.meta.dirname, '..');
 const repoRoot = join(app, '..', '..');
@@ -52,27 +54,59 @@ describe('狀態列（#380）', () => {
     expect(uiSource).toContain('onDragStart(props.drag, () => setStatusOpen(false))');
   });
 
-  it('整列是一個有展開狀態的按鈕，高度沿用 44 的按鈕尺寸；面板浮在房間上', () => {
+  it('整列是一個有展開狀態的按鈕，與齒輪同一行且都至少 48；面板浮在房間上', () => {
     expect(bar.match(/<button /g)).toHaveLength(1);
     expect(bar).toContain('aria-label={homeStatusLabel(status)} aria-expanded={open}');
     const rule = (selector: string): string => css.split(`\n${selector} {`).at(-1)!.split('}')[0]!;
-    expect(rule('.home-status-bar')).toContain('min-height: var(--size-button-secondary);');
+    expect(rule('.home-status-bar')).toContain('min-height: calc(var(--space-unit) * 12);');
+    expect(rule('.home-status-top')).toContain('display: flex;');
+    expect(rule('.home-settings-btn')).toMatch(/flex: none;[\s\S]*width: calc\(var\(--space-unit\) \* 12\);\s+height: calc\(var\(--space-unit\) \* 12\);/);
     expect(rule('.home-status')).toMatch(/position: relative;[\s\S]*z-index: 1;/);
     expect(rule('.home-status-panel')).toContain('position: absolute;');
   });
 
-  it('長條放不下時換到圖示下方；重置按鈕整顆換行、文字不折行', () => {
+  it('長條放不下時換到圖示下方', () => {
     expect(css).toMatch(/\.home-status-item \{ flex-wrap: wrap;/);
     expect(css).toContain('.home-status-item .home-status-track { flex: 1 0 calc(var(--space-unit) * 6); }');
-    expect(css).toMatch(/\.topbar-actions \{[^}]*flex-wrap: wrap;/);
-    expect(css).toMatch(/\.topbar-actions \.link-btn \{[^}]*white-space: nowrap;/);
   });
 
-  it('首頁不顯示標題列：名稱留給報讀，資料來源與重置在最下方', () => {
+  it('首頁不顯示標題列：名稱留給報讀，資料來源在最下方', () => {
     const page = readFileSync(join(app, 'src', 'App.tsx'), 'utf8');
     expect(page).toContain("const noTitleBar = screen === 'ADOPTED';");
     expect(page).toContain('{noTitleBar ? <h1 className="visually-hidden" data-testid="screen-title">{title}</h1> : <TopBar ');
-    expect(page).toMatch(/<\/DiagnosticsPanel>\s+\) : null\}\s+\{noTitleBar && <PageActions \{\.\.\.pageActions\} \/>\}/);
+    expect(page).toMatch(/<\/DiagnosticsPanel>\s+\) : null\}\s+\{noTitleBar && <PageActions dataSource=\{dataSource\} \/>\}/);
+  });
+
+  it('領養流程只有配對頁顯示標題，頂列沒有重置；沒有返回鍵與資料來源時只留報讀名稱（D-UP-01）', () => {
+    const bar = (props: Partial<Parameters<typeof TopBar>[0]>): string => renderToStaticMarkup(createElement(TopBar, { title: '頁名', showTitle: false, onBack: null, dataSource: null, ...props }));
+    expect(bar({})).toBe('<h1 class="visually-hidden" data-testid="screen-title">頁名</h1>');
+    expect(bar({ showTitle: true })).toMatch(/<h1 class="title [^"]*" data-testid="screen-title">頁名/);
+    expect(bar({ onBack: () => undefined })).toMatch(/visually-hidden[\s\S]*btn-back/);
+    expect(bar({ dataSource: 'fixture' })).toContain('data-source-badge');
+    expect(bar({ showTitle: true, onBack: () => undefined, dataSource: 'fixture' })).not.toContain('btn-reset');
+    const page = readFileSync(join(app, 'src', 'App.tsx'), 'utf8');
+    expect(page).toContain("const showTitle = route !== 'FLOW' || (screen === 'CONFIRM_PAIRING' && picking === null);");
+    expect(SCREEN_TITLES.CONFIRM_PAIRING).toBe('拾起你我緣分');
+  });
+
+  it('重置在齒輪選單，不受測試工具旗標限制；進不了貓家的畫面也有（D-UP-10）', () => {
+    const page = readFileSync(join(app, 'src', 'App.tsx'), 'utf8');
+    expect(page).toContain("onReset={() => setConfirm('reset')}");
+    expect(uiSource).toMatch(/settingsOpen && \([\s\S]*?testId="home-settings-panel"[\s\S]*?setSettingsOpen\(false\); props\.onReset\(\);[\s\S]*?testId="btn-reset"/);
+    for (const id of ['no-parents', 'missing-preview', 'missing-litter', 'missing-kitten', 'missing-adopted']) expect(page, id).toMatch(new RegExp(`stuck\\('[^']+', '${id}'\\)`));
+  });
+
+  it('工具列的水與食物打開貓碗選單，錨在工具列按鈕（D-UP-11）', () => {
+    expect(uiSource).toContain("water: toolbarBowl('water'), food: toolbarBowl('food'),");
+    expect(uiSource).toContain('anchor={(bowlFromToolbar ? toolbarRefs : bowlRefs)[openBowl.bowl]}');
+    expect(uiSource).toContain('noBowls: care === null');
+  });
+
+  it('領養完成畫面不透明、蓋滿視窗且沒有淡入（D-UP-09）', () => {
+    const rule = css.split('\n.adopted-card {')[1]!.split('}')[0]!;
+    expect(rule).toMatch(/position: fixed;\s+inset: 0;/);
+    expect(rule).toContain('background-color: var(--color-bg-paper);');
+    expect(rule).not.toMatch(/opacity|animation|transition/);
   });
 
   it('實際畫出的內容：收合只有積分文字，展開第一行是名字；長條與顏色依數值', () => {
@@ -84,6 +118,7 @@ describe('狀態列（#380）', () => {
           streak: { days: 1, fed: true, watered: false, interacted: true },
           open,
           onToggle: () => undefined,
+          settings: null,
         }),
       );
     const text = (html: string): string => html.replace(/<[^>]*>/g, '');
@@ -95,7 +130,7 @@ describe('狀態列（#380）', () => {
     }
     const opened = render(true);
     expect(opened).toContain('aria-expanded="true"');
-    expect(text(opened)).toMatch(/^225▲小黑糖飽食39水分80心情94健康25連續照顧 1／3 天/);
+    expect(text(opened)).toMatch(/^225▲小黑糖飽食39水分80心情94健康25積分225連續照顧 1／3 天/);
   });
 });
 

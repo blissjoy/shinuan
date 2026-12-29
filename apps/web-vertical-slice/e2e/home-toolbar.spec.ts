@@ -26,7 +26,7 @@ async function expectUsable(page: Page, testId: string): Promise<void> {
   for (const button of await box.locator('button').all()) {
     await button.scrollIntoViewIfNeeded();
     const size = (await button.boundingBox())!;
-    expect(Math.min(size.width, size.height)).toBeGreaterThanOrEqual(testId === 'home-toolbar' || (await button.locator('img').count()) > 0 ? MIN_TOUCH : 44);
+    expect(Math.min(size.width, size.height)).toBeGreaterThanOrEqual(testId === 'home-toolbar' || testId === 'home-settings-panel' || (await button.locator('img').count()) > 0 ? MIN_TOUCH : 44);
     expect(await button.evaluate((el) => {
       const r = el.getBoundingClientRect();
       return el.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
@@ -116,7 +116,8 @@ test('貓碗選單：換新補滿、倒掉；背包食物先確認', async ({ pa
   // 工具列與選單的換新、倒掉都要先確認；「先不要」不會動到碗。
   for (const open of [
     async () => { await id('btn-bowl-fill').click(); },
-    async () => { await id('btn-home-food').click(); },
+    async () => { await id('btn-home-food').click(); await id('btn-bowl-fill').click(); },
+    async () => { await id('btn-home-food').click(); await id('btn-bowl-empty').click(); },
     async () => { await id('btn-food_bowl').click(); await id('btn-bowl-empty').click(); },
   ]) {
     await open();
@@ -152,12 +153,34 @@ test('小螢幕、橫式與放大字體：工具列捲得到，選單不超出�
     await expectUsable(page, 'bowl-panel');
     await shot('bowl');
     await page.keyboard.press('Escape');
-    // 從工具列放食物要先確認：確認視窗指向房間裡的碗，須自動捲到看得到的地方。
+    // 從工具列打開同一個選單，指向工具列按鈕；換掉背包食物要先確認。
     await id('btn-home-food').click();
+    await expect(id('btn-home-food')).toHaveAttribute('aria-expanded', 'true');
+    await expect(id('btn-food_bowl')).toHaveAttribute('aria-expanded', 'false');
+    await expectUsable(page, 'bowl-panel');
+    await id('btn-bowl-fill').click();
     await expect(id('btn-bowl-confirm')).toBeVisible();
     await expectUsable(page, 'bowl-panel');
     await shot('confirm');
     await id('btn-bowl-close').click();
+    // 齒輪與狀態列同一行、不重疊、不小於 48；展開面板有積分；重置在齒輪選單裡（D-UP-08、D-UP-10）。
+    await id('home-status').scrollIntoViewIfNeeded();
+    const bar = (await id('home-status').boundingBox())!;
+    const gear = (await id('btn-home-settings').boundingBox())!;
+    expect(Math.min(gear.width, gear.height, bar.height)).toBeGreaterThanOrEqual(MIN_TOUCH);
+    expect(gear.x).toBeGreaterThanOrEqual(bar.x + bar.width);
+    expect(gear.x + gear.width).toBeLessThanOrEqual(width);
+    expect(gear.y).toBeGreaterThanOrEqual(bar.y - 1);
+    expect(gear.y + gear.height).toBeLessThanOrEqual(bar.y + bar.height + 1);
+    await id('home-status').click();
+    await expect(id('home-coins')).toHaveText(/^積分\d+$/);
+    await id('home-status').click();
+    await id('btn-home-settings').click();
+    await expectUsable(page, 'home-settings-panel');
+    await shot('settings');
+    await page.keyboard.press('Escape');
+    await expect(id('home-settings-panel')).toHaveCount(0);
+    await expect(id('btn-home-settings')).toBeFocused();
   }
 });
 

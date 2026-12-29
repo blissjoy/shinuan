@@ -21,6 +21,7 @@ import {
   waitStageSettled,
   writeEvidence,
   passAdoptedCard,
+  litterBackToHub,
 } from './helpers';
 
 test('完整領養流程＋重置重現（診斷面板指定 seed vs-core-001）', async ({ page }) => {
@@ -116,13 +117,11 @@ test('完整領養流程＋重置重現（診斷面板指定 seed vs-core-001）
   }
   await page.getByTestId(`litter-cat-${target}`).click();
   await expect(page.getByTestId('litter-info')).toHaveAttribute('data-kitten-id', entry.litter.kittens[target]!.kittenId);
-  // 「♡ 選這隻」選定後才出現「帶牠回家 →」
+  // 「♡ 選這隻」直接進命名（D-UP-06）
   await page.getByTestId('btn-focus-pick').click();
-  await expect(page.getByTestId(`litter-pick-check-${target}`)).toBeVisible();
 
   watch.step = 'naming';
   // 命名彈窗：非法名稱顯示錯誤、合法名稱 trim 後領養
-  await page.getByTestId('btn-adopt').click();
   await expect(page.getByTestId('naming-modal')).toBeVisible();
   expect((await vs(page, (api) => api.getStageStats())).live).toBe(0);
   await page.getByTestId('name-input').fill('   ');
@@ -136,43 +135,36 @@ test('完整領養流程＋重置重現（診斷面板指定 seed vs-core-001）
   watch.step = 'home';
   // Home：只播 idle
   await expect(page.getByTestId('screen-home')).toBeVisible();
-  // 不顯示標題列（#380）：頁面名稱仍讀得到、狀態列在最上方、重置在最下方；名字在展開面板。
+  // 不顯示標題列（#380）：頁面名稱仍讀得到、狀態列在最上方、重置收在齒輪選單；名字在展開面板。
   await expect(page.getByRole('heading', { level: 1, name: '我的貓家' })).toHaveCount(1);
   await expect(page.locator('.topbar')).toHaveCount(0);
   const barBox = (await page.getByTestId('home-status').boundingBox())!;
   expect(barBox.y + barBox.height).toBeLessThanOrEqual((await page.getByTestId('home-stage').boundingBox())!.y);
-  expect((await page.getByTestId('btn-reset').boundingBox())!.y).toBeGreaterThan((await page.getByTestId('home-toolbar').boundingBox())!.y);
-  // 窄畫面、字級 1.3 倍、大積分：長條至少 24px、列高不變、不水平捲動、重置按鈕不折行。
+  await expect(page.getByTestId('btn-reset')).toHaveCount(0);
+  // 窄畫面、字級 1.3 倍、大積分：長條至少 24px、列高不變、不水平捲動。
   const viewport = page.viewportSize()!;
   for (const width of [320, 360]) {
     await page.setViewportSize({ width, height: viewport.height });
     for (const scale of [1, 1.3]) {
       const layout = await page.evaluate((scale) => {
         const bar = document.querySelector<HTMLElement>('[data-testid="home-status"]')!;
-        const reset = document.querySelector<HTMLElement>('[data-testid="btn-reset"]')!;
-        const scaled = [bar, reset];
-        const sizes = scaled.map((el) => parseFloat(getComputedStyle(el).fontSize));
-        scaled.forEach((el, i) => (el.style.fontSize = `${sizes[i]! * scale}px`));
+        bar.style.fontSize = `${parseFloat(getComputedStyle(bar).fontSize) * scale}px`;
         const coins = [...bar.childNodes].find((n) => n.nodeType === Node.TEXT_NODE)!;
         const before = coins.textContent;
         coins.textContent = '999999';
-        const range = document.createRange();
-        range.selectNodeContents(reset);
         const result = {
           tracks: [...bar.querySelectorAll('.home-status-track')].map((el) => el.getBoundingClientRect().width),
           height: bar.getBoundingClientRect().height,
           overflow: Math.max(document.documentElement.scrollWidth - document.documentElement.clientWidth, bar.scrollWidth - bar.clientWidth),
-          resetLines: new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size,
         };
         coins.textContent = before;
-        scaled.forEach((el) => (el.style.fontSize = ''));
+        bar.style.fontSize = '';
         return result;
       }, scale);
       expect(layout.tracks).toHaveLength(4);
       for (const track of layout.tracks) expect(track).toBeGreaterThanOrEqual(24);
-      expect(layout.height).toBe(44);
+      expect(layout.height).toBe(48);
       expect(layout.overflow).toBeLessThanOrEqual(0);
-      expect(layout.resetLines).toBe(1);
     }
   }
   await page.setViewportSize(viewport);
@@ -200,6 +192,7 @@ test('完整領養流程＋重置重現（診斷面板指定 seed vs-core-001）
 
   watch.step = 'reset';
   // 重置：回到「拾起你我緣分」（預載預設配對）、Rive 實例全部釋放
+  await page.getByTestId('btn-home-settings').click();
   await page.getByTestId('btn-reset').click();
   await page.getByTestId('reset-confirm-confirm').click();
   await expect(page.getByTestId('screen-adopt-hub')).toBeVisible();
@@ -219,10 +212,9 @@ test('完整領養流程＋重置重現（診斷面板指定 seed vs-core-001）
   }
   expect((await vs(page, (api) => api.getFlowState())).litter!.litterSeed).toBe('vs-core-001');
 
-  // 中途重置（非 ADOPTED 步驟）亦回到起點
-  await page.getByTestId('btn-reset').click();
-  await page.getByTestId('reset-confirm-confirm').click();
-  await expect(page.getByTestId('screen-adopt-hub')).toBeVisible();
+  // 領養途中沒有重置（D-UP-10）；按返回放棄這胎亦回到起點
+  await expect(page.getByTestId('btn-reset')).toHaveCount(0);
+  await litterBackToHub(page);
 
   const stats = await vs(page, (api) => api.getStageStats());
   evidence['stageStats'] = stats;
@@ -246,20 +238,20 @@ test('清除資料重來要先確認（首頁）：取消與 Esc 不動資料，
   const before = await petId();
   expect(before).not.toBeNull();
 
-  await page.getByTestId('btn-reset').scrollIntoViewIfNeeded();
+  await page.getByTestId('btn-home-settings').click();
   await page.getByTestId('btn-reset').click();
   await expect(dialog).toBeInViewport({ ratio: 1 });
   await expect(page.getByTestId('reset-confirm-cancel')).toBeFocused();
   await expect(page.getByTestId('reset-confirm-message')).toHaveText('要清除所有資料、重新開始嗎？目前的貓和紀錄都會消失，無法復原。');
   await expect(page.getByTestId('reset-confirm-cancel')).toHaveClass(/btn-primary/);
   await expect(page.getByTestId('reset-confirm-confirm')).toHaveClass(/btn-secondary/);
-  await expect(page.getByTestId('btn-reset')).toBeEnabled();
   expect((await vs(page, (api) => api.getStageStats())).live).toBe(1);
   await page.screenshot({ path: evidencePath('reset-confirm', 'home.png') });
   await page.getByTestId('reset-confirm-cancel').click();
   await expect(dialog).toHaveCount(0);
   expect(await petId()).toBe(before);
 
+  await page.getByTestId('btn-home-settings').click();
   await page.getByTestId('btn-reset').click();
   await page.keyboard.press('Escape');
   await expect(dialog).toHaveCount(0);
@@ -268,6 +260,7 @@ test('清除資料重來要先確認（首頁）：取消與 Esc 不動資料，
   await expect(dialog).toHaveCount(0);
   expect(await petId()).toBe(before);
 
+  await page.getByTestId('btn-home-settings').click();
   await page.getByTestId('btn-reset').click();
   await page.getByTestId('reset-confirm-confirm').dblclick();
   await expect(page.getByTestId('screen-adopt-hub')).toBeVisible();
@@ -275,25 +268,19 @@ test('清除資料重來要先確認（首頁）：取消與 Esc 不動資料，
   expect(await petId()).toBeNull();
 });
 
-test('清除資料重來要先確認（一般頁面）：標題列入口，捲到底也看得到視窗', async ({ page }) => {
+test('清除資料重來要先確認（矮視窗）：領養途中沒有重置；捲到底也看得到視窗', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByTestId('screen-adopt-hub')).toBeVisible();
-  await pickPairAndConfirm(page);
-  await birthAndWaitCards(page);
+  await expect(page.getByTestId('btn-reset')).toHaveCount(0);
+  await adoptToHome(page);
   const dialog = page.getByTestId('reset-confirm');
   // 矮視窗讓頁面可捲動
   await page.setViewportSize({ width: 390, height: 480 });
+  await page.getByTestId('btn-home-settings').click();
   await page.getByTestId('btn-reset').click();
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
   await expect(dialog).toBeInViewport({ ratio: 1 });
   await page.getByTestId('reset-confirm-cancel').click();
   await expect(dialog).toHaveCount(0);
-  await expect(page.getByTestId('screen-litter-room')).toBeVisible();
-  await page.reload();
-  await expect(page.getByTestId('screen-litter-room')).toBeVisible();
-
-  await page.getByTestId('btn-reset').click();
-  await page.getByTestId('reset-confirm-confirm').click();
-  await expect(page.getByTestId('screen-adopt-hub')).toBeVisible();
-  await expect(dialog).toHaveCount(0);
+  await expect(page.getByTestId('screen-home')).toBeVisible();
 });

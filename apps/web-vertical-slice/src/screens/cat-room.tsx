@@ -18,7 +18,6 @@ import {
 } from '../view-model/cat-room';
 import {
   EMPTY_PICK_STATE,
-  FOCUS_CANCEL_LABEL,
   cancelFocus,
   focusCat,
   staggerDelaySeconds,
@@ -241,7 +240,7 @@ export function CatRoomScreen({ role, views, currentId, isOffered, onConfirm, on
                         {info.name}
                       </span>
                       <span className="catroom-info-role" data-testid="catroom-info-role">
-                        {info.roleLabel}・{info.breedLabel}
+                        {info.roleLabel}
                       </span>
                     </div>
                     {info.summaryTagLabels.length > 0 ? (
@@ -273,7 +272,7 @@ export function CatRoomScreen({ role, views, currentId, isOffered, onConfirm, on
                     ♡ 選這隻
                   </button>
                   <button type="button" className={`btn btn-secondary ${pairClass('button.secondary')}`} onClick={() => setPick((p) => cancelFocus(p))} data-testid="btn-focus-cancel">
-                    {FOCUS_CANCEL_LABEL}
+                    取消
                   </button>
                 </div>
               </div>

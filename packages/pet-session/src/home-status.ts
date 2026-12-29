@@ -39,6 +39,9 @@ export interface HomeStatusItem {
   readonly level: HomeStatusLevel;
 }
 
+/** 展開面板裡積分列的名稱。 */
+export const HOME_COINS_NAME = '積分';
+
 export interface HomeStatus {
   readonly items: readonly HomeStatusItem[];
   readonly coins: number;
@@ -64,7 +67,7 @@ export function homeStatus(needs: NeedsAndCoins): HomeStatus {
 
 /** 整列給螢幕報讀的一句話；展開狀態由各平台的無障礙屬性提供。 */
 export function homeStatusLabel({ items, coins }: HomeStatus): string {
-  return `${items.map((i) => `${i.name} ${i.value}${LEVEL_LABEL[i.level]}`).join('、')}、積分 ${coins}`;
+  return `${items.map((i) => `${i.name} ${i.value}${LEVEL_LABEL[i.level]}`).join('、')}、${HOME_COINS_NAME} ${coins}`;
 }
 
 /** 放養通知內文。 */

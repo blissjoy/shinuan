@@ -42,7 +42,7 @@ corepack pnpm vs:web            # 啟動開發伺服器 http://127.0.0.1:5200/
 6. **看小貓**：點任一卡片 → 上方為真實 Rive 貓咪（只播 idle），下方為性別、花色・毛長、暫代標示與遺傳小知識；下方 1～N 圓鈕可切換同胎其他小貓。
 7. **命名領養**：按「領養這隻 💕」→ 輸入名字（1～12 個字；只輸入空白會顯示錯誤）→「就叫這個名字 🏠」。
 8. **Home**：顯示 Rive 貓咪與房間上方的狀態列（飽食、水分、心情、健康四條狀態條與積分）；點狀態列展開貓的名字、數值與連續照顧，再點收合。可摸頭、餵食、喝水、睡覺／醒來，也可直接點貓；結果由 Game Core 結算並存檔，重新整理後保留。沒有互動時的動作（坐、趴、玩耍、睡覺等）由 Game Core 決定；走路與追逐時貓會左右移動、碰到邊界轉向，也會跳上坐墊、窗台與跳台；互動時停在原地；系統開啟「減少動態效果」時維持正面走路（不側走、不奔跑、不跳上家具）；走路中開啟會先停住，下一次走路起正面走，關閉後恢復側走。
-9. **重置**：任何頁面按右上「↺ 重置回到起點」→ 回到入口；重置不清除育種紀錄（今日胎數與待領養胎保留）。重走時於診斷面板指定同一個固定 seed（例如 `vs-core-001`）與同一對父母，在當日仍有剩餘胎數或已開啟測試模式時，會得到相同的一胎（`e2e/main-flow.spec.ts` 的「重現」段落；預設 live seed 每次不同）。若仍有同一對父母的待領養胎且未指定 seed，按「誕生」會接續該胎。
+9. **重置**：貓家按狀態列右邊的齒輪 →「重置」→ 確認後回到入口（領養途中沒有重置）；重置不清除育種紀錄（今日胎數與待領養胎保留）。重走時於診斷面板指定同一個固定 seed（例如 `vs-core-001`）與同一對父母，在當日仍有剩餘胎數或已開啟測試模式時，會得到相同的一胎（`e2e/main-flow.spec.ts` 的「重現」段落；預設 live seed 每次不同）。若仍有同一對父母的待領養胎且未指定 seed，按「誕生」會接續該胎。
 10. **診斷面板**：可看到資料來源、流程步驟、目前 seed、「Rive 控制方式：ViewModel Data Binding（ADR-004 第 2a 單）」、Runtime 版本、各槽注入狀態（正面 33 槽，含側面 53 槽）、ViewModel 契約、`coreAnimIndex`（讀取值）、Rive 實例建立／釋放數、資產池耗時、「暫代警告 vs 預測」是否一致、字型載入狀態。
 
 錯誤畫面可用診斷參數重現（只供驗證，正常使用不帶參數）：`?vsFault=riv-missing`（.riv 404）、`riv-corrupt`（.riv 損毀）、`part-missing`（母片 404）、`compose`（合成失敗）。進入單隻小貓頁時舞台位置會顯示「舞台載入失敗（階段）」與原因，並釋放 Rive 實例與圖片資源。
@@ -79,7 +79,7 @@ corepack pnpm vitest run apps/web-vertical-slice/test tests/unit/ui-tokens-contr
 
 - **資料來源（live）**：`src/main.tsx` 以 `content/` 設定 JSON 經 `src/boot/live-source.ts`（`buildLiveSource`，內部使用 `@shinuan/config-loader/pure` 驗證）組成 `CORE-SIM`；驗證失敗顯示致命錯誤畫面（`data-testid="fatal-error"`）。預設 seed 由 `createSeedProvider()`（`src/view-model/r1.ts`）依本次時鐘樣本的 wallMs 產生 `live-<wallMs 36 進位>-<序號>`，不使用隨機數。
 - **R1 紀錄**：以 `src/platform/session-store.ts` 存於 localStorage（鍵 `ADOPTION_SESSION_STORAGE_KEY` ＝ `shinuan.vslice.adoptionSession.v1`）；每次動作經 `commitFlowResult` 先存檔再生效，存檔失敗以 `SESSION_PERSIST_FAILED` 顯示；存檔進行中 `createFlowDriver`（`src/view-model/r1.ts`）回 `busy`，不再派發下一個動作。這是垂直切片的 R1 紀錄，不是正式存檔；不改正式存檔格式，與正式存檔的併入留待後續（ADR-007）。
-- **畫面**：「今日剩餘 n／3 胎」（測試模式時為「今日胎數：不限（測試模式）」）；有待領養胎時，啟動直接導向育兒房（同一胎、不扣次數）；離開育兒房先出「離開育兒房」確認框，確認後該胎即放棄，因此中控台不會同時存在待領養胎、按「誕生」也不再出放棄確認框；命名步驟在該胎超過 1 隻時顯示兄弟姊妹提示。確認框與提示之原文取自 S1-04 §4 第 4 點（`src/view-model/r1.ts` `ABANDON_CONFIRM_TEXT`、`SIBLING_NOTICE_TEXT`）。
+- **畫面**：「今日剩餘 n／3 胎」（測試模式時為「今日胎數：不限（測試模式）」）；有待領養胎時，啟動直接導向育兒房（同一胎、不扣次數）；離開育兒房先出「離開育兒房」確認框，確認後該胎即放棄，因此中控台不會同時存在待領養胎、按「誕生」也不再出放棄確認框；命名視窗顯示小貓的個性，不提示其餘兄弟姊妹（Master PRD v2.1.40）。確認框原文取自 S1-04 §4 第 4 點（`src/view-model/r1.ts` `ABANDON_CONFIRM_TEXT`）。
 - **測試工具旗標**（`src/platform/test-tools.ts`）：`import.meta.env.DEV` 為真（`corepack pnpm vs:web` 的開發伺服器），或建置時設定 `VITE_SHINUAN_TEST_TOOLS=1`，才允許測試工具；正式建置（`vite build`）兩者皆未設定時為假。
 - **測試工具使用方式**（旗標為真時）：展開頁面底部「🔧 診斷面板」→「測試工具」區有兩個按鈕。「開啟測試模式（不限胎數）」切換測試模式（再按一次關閉並恢復每日 3 胎），開啟時全畫面顯示橫幅「測試模式：不限胎數」；「清除育種紀錄」先出確認框，確認後清除今日胎數與待領養胎（E2E 驗證清除後測試模式旗標仍保留，見 `e2e/r1.spec.ts`）。旗標為假時，測試工具與橫幅不渲染，即使 localStorage 預先寫入 `testMode:true` 也不顯示橫幅、仍受每日上限（`e2e/test-tools-prod.spec.ts`）。
 - **紀錄損壞**：開發測試版顯示錯誤與「清除並重新開始」且不覆寫原文；非開發測試版視為新玩家，`reason` 只記入 debug 資訊（`window.__vs` 的 boot info），不輸出 console warning／error。`localStorage` 讀取本身拋錯時顯示「讀取育種紀錄失敗，請重新載入頁面再試。」與「重新載入」鈕（`src/main.tsx`）。

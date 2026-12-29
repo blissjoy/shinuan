@@ -2,6 +2,7 @@
 import React from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import {
+  HOME_COINS_NAME,
   HOME_STATUS_COLORS,
   HOME_STATUS_ICON_RECT,
   formatStreakLine,
@@ -60,35 +61,47 @@ function CatSection(props: { name: string; items: readonly HomeStatusItem[] }): 
   );
 }
 
-/** 狀態列在上、`children` 在下；展開的面板蓋在 `children` 上面，不推動版面，也擋住底下的點擊。 */
+/** 狀態列與齒輪同一行在上、`children` 在下；展開的面板蓋在 `children` 上面，不推動版面，也擋住底下的點擊。 */
 export function HomeStatusFrame(props: {
   name: string;
   needs: NeedsAndCoins | null;
   streak: HomeCareView['streak'] | null;
   open: boolean;
   onToggle: () => void;
+  /** 狀態列右邊的齒輪；沒有需求資料時仍顯示。 */
+  settings: React.ReactNode;
   children: React.ReactNode;
 }): React.JSX.Element {
   const status = props.needs === null ? null : homeStatus(props.needs);
   return (
     <View>
-      {status === null ? null : (
-        <Pressable testID="home-status" accessibilityRole="button" accessibilityLabel={homeStatusLabel(status)} accessibilityState={{ expanded: props.open }} onPress={props.onToggle} style={s.bar}>
-          {status.items.map(item => (
-            <View key={item.id} style={s.item}>
-              <StatusIcon icon={item.icon} />
-              <Meter item={item} />
-            </View>
-          ))}
-          <Image style={s.coinsIcon} resizeMethod="resize" fadeDuration={0} source={COINS_ICON} />
-          <Text style={s.coins} numberOfLines={1} maxFontSizeMultiplier={MAX_FONT_SCALE}>{status.coins}</Text>
-          <Text style={s.arrow} maxFontSizeMultiplier={MAX_FONT_SCALE}>{props.open ? '▲' : '▼'}</Text>
-        </Pressable>
-      )}
+      <View style={s.top}>
+        {status === null ? <View style={s.barSpace} /> : (
+          <Pressable testID="home-status" accessibilityRole="button" accessibilityLabel={homeStatusLabel(status)} accessibilityState={{ expanded: props.open }} onPress={props.onToggle} style={s.bar}>
+            {status.items.map(item => (
+              <View key={item.id} style={s.item}>
+                <StatusIcon icon={item.icon} />
+                <Meter item={item} />
+              </View>
+            ))}
+            <Image style={s.coinsIcon} resizeMethod="resize" fadeDuration={0} source={COINS_ICON} />
+            <Text style={s.coins} numberOfLines={1} maxFontSizeMultiplier={MAX_FONT_SCALE}>{status.coins}</Text>
+            <Text style={s.arrow} maxFontSizeMultiplier={MAX_FONT_SCALE}>{props.open ? '▲' : '▼'}</Text>
+          </Pressable>
+        )}
+        {props.settings}
+      </View>
       {props.children}
       {status !== null && props.open ? (
         <View testID="home-status-panel" style={s.panel}>
           <CatSection name={props.name} items={status.items} />
+          <View style={s.row} testID="home-coins">
+            <View style={s.coinsCell}>
+              <Image style={s.coinsIcon} resizeMethod="resize" fadeDuration={0} source={COINS_ICON} />
+            </View>
+            <Text style={s.name} maxFontSizeMultiplier={MAX_FONT_SCALE}>{HOME_COINS_NAME}</Text>
+            <Text style={[s.value, s.coinsValue]} maxFontSizeMultiplier={MAX_FONT_SCALE}>{status.coins}</Text>
+          </View>
           {props.streak === null ? null : (
             <Text style={s.streak} testID="home-streak" maxFontSizeMultiplier={MAX_FONT_SCALE}>{formatStreakLine(props.streak)}</Text>
           )}
@@ -100,8 +113,11 @@ export function HomeStatusFrame(props: {
 
 const card = { backgroundColor: COLORS.card, borderWidth: 1, borderColor: COLORS.disabledBg } as const;
 const s = StyleSheet.create({
-  bar: { ...card, height: BAR_HEIGHT, borderRadius: BAR_HEIGHT / 2, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, gap: 6, marginBottom: 6 },
-  item: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 3 },
+  top: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 6 },
+  barSpace: { flex: 1 },
+  bar: { ...card, flex: 1, height: BAR_HEIGHT, borderRadius: BAR_HEIGHT / 2, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, gap: 6 },
+  // 窄螢幕放不下時，長條換到圖示下方。
+  item: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: 3 },
   icon: { width: ICON_SIZE, height: ICON_SIZE, borderRadius: ICON_SIZE / 2, overflow: 'hidden' },
   iconImage: {
     position: 'absolute',
@@ -110,9 +126,11 @@ const s = StyleSheet.create({
     width: HOME_STATUS_ICON_RECT.size * ICON_SIZE,
     height: HOME_STATUS_ICON_RECT.size * ICON_SIZE,
   },
-  track: { flex: 1, height: 8, borderRadius: 4, overflow: 'hidden', backgroundColor: HOME_STATUS_COLORS.track },
+  track: { flexGrow: 1, flexShrink: 1, flexBasis: 24, height: 8, borderRadius: 4, overflow: 'hidden', backgroundColor: HOME_STATUS_COLORS.track },
   fill: { height: '100%', borderRadius: 4 },
   coinsIcon: { width: 16, height: 16 },
+  coinsCell: { width: ICON_SIZE, alignItems: 'center' },
+  coinsValue: { flex: 1 },
   coins: { color: COLORS.text, fontSize: 14, fontWeight: '700' },
   arrow: { color: COLORS.textSecondary, fontSize: 10 },
   panel: { ...card, position: 'absolute', top: BAR_HEIGHT + 4, left: 0, right: 0, borderRadius: 14, padding: 12, gap: 8, elevation: 4 },

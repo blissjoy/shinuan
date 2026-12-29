@@ -46,7 +46,7 @@
    - 卡片僅呈現：外觀預覽、性別（`♂ 男寶`／`♀ 女寶`）、隱藏小怪癖提示（**嚴格僅示「有／無」，例如「✨ 有神秘小習慣」，絕不透露怪癖數量與名稱**）、以及 2% 公三花 XXY 罕見彩蛋祝賀標章。
    - 放棄重抽前必須彈出溫馨提示：「此胎小貓將由其他玩家領養」；3 胎用完後鎖定放棄按鈕，保留最後一胎供挑選。
 3. **命名與領養鎖定（Phase C 正式上線）：**
-   - 挑選 1 隻小貓輸入名稱（1～12 字元），確認前提示其餘未領養兄弟姊妹將被其他玩家領養；確認後鎖定 `seed`、`appearance`、`fatherPetId`、`motherPetId` 並檢查 `AdoptionSlotPolicy`，引導進入雙平台權限教學（Android 懸浮窗授權／iOS Widget 教學）。
+   - 挑選 1 隻小貓輸入名稱（1～12 字元），命名時顯示個性（Master PRD v2.1.40）；確認後鎖定 `seed`、`appearance`、`fatherPetId`、`motherPetId` 並檢查 `AdoptionSlotPolicy`，引導進入雙平台權限教學（Android 懸浮窗授權／iOS Widget 教學）。
 
 ### 2.2 拾暖小窩主畫面（`HomeScreen`｜Phase B 靜態展示與本地互動 PoC ／ Phase C 照護上線 ／ Phase D 經濟與簽到接線，對齊 PRD §8.D #2）
 

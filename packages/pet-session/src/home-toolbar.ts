@@ -40,6 +40,8 @@ export const ADOPTED_CARD = Object.freeze({
 
 /** 工具列以外的無障礙名稱。 */
 export const HOME_A11Y_LABELS = Object.freeze({ cat: '摸貓', settings: '設定', closeMenu: '關閉' });
+/** 齒輪選單裡的重置；按了仍會先確認。 */
+export const HOME_RESET_LABEL = '重置';
 /** 工具列與選單每個圖示的最小觸控邊長（dp／CSS px）。 */
 export const MIN_TOUCH_SIZE = 48;
 
@@ -67,14 +69,16 @@ export interface HomeToolbarItem {
 export function homeToolbarItems(options: {
   readonly toy: HomeToyId;
   readonly futureLocked: boolean;
+  /** 還沒有貓碗資料，水與食物的選單打不開。 */
+  readonly noBowls?: boolean;
   /** `away`＝貓在桌面；`disabled`＝正在出門、回家，或目前不能放養。 */
   readonly roam?: { readonly away: boolean; readonly disabled: boolean } | undefined;
 }): readonly HomeToolbarItem[] {
-  const { toy, futureLocked, roam } = options;
+  const { toy, futureLocked, noBowls = false, roam } = options;
   const off = homeInteractionDisabled(futureLocked);
   const items: HomeToolbarItem[] = [
-    { id: 'water', icon: 'water', label: '換水', disabled: off.water },
-    { id: 'food', icon: 'food', label: '放食物', disabled: off.eat },
+    { id: 'water', icon: 'water', label: '換水', disabled: off.water || noBowls },
+    { id: 'food', icon: 'food', label: '放食物', disabled: off.eat || noBowls },
     { id: 'toy', icon: toy, label: '玩具', disabled: off.play || roam?.away === true },
   ];
   if (roam !== undefined) {

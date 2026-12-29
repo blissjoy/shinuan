@@ -86,7 +86,6 @@ test('AC-2：53 槽 loaded、ViewModel 契約通過、舞台非透明像素比�
   await litterPickCat(page, idx);
 
   // Home（只播 idle）
-  await page.getByTestId('btn-adopt').click();
   await page.getByTestId('name-input').fill('玳瑁寶');
   await page.getByTestId('btn-confirm-name').click();
   await passAdoptedCard(page);

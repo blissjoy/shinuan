@@ -26,17 +26,17 @@
 | 來源 | AI 產圖；PO 付費製作的 LINE 貼圖（PO 口述，2026-12-27，D-395-09、D-395-10） |
 | 產圖工具、模型、Prompt | `unknown`：PO 未提供 |
 | 授權狀態 | `unknown`：尚無授權文件，**未核實**；上架前須補證據 |
-| 加工 | 裁切 (105, 0)–(905, 800)、透明處鋪白底、Lanczos 縮放、套圓角方形或圓形遮罩 |
+| 加工 | 裁切 (60, 74)–(960, 974)、保留透明底、Lanczos 縮放；方形與圓形圖示同圖（2026-12-29，D-UP-07） |
 
 | 輸出檔 | 尺寸 | SHA-256 |
 | --- | --- | --- |
-| `apps/android-vertical-slice/android/app/src/main/res/mipmap-mdpi/ic_launcher.png` | 48×48 | `6ff0dbe0c60b98c79bbb37f726dee86963cd3f7dec66f1f44779e990ba53e523` |
-| `apps/android-vertical-slice/android/app/src/main/res/mipmap-mdpi/ic_launcher_round.png` | 48×48 | `45125636ea33eb717f504a2152f28089c5cb887e6b8f1fcb2b7fd4de65ebc10d` |
-| `apps/android-vertical-slice/android/app/src/main/res/mipmap-hdpi/ic_launcher.png` | 72×72 | `ba086db8529f71821bfd494b2e5df56b2da5682bb09cec856743f3fc6b638d5a` |
-| `apps/android-vertical-slice/android/app/src/main/res/mipmap-hdpi/ic_launcher_round.png` | 72×72 | `29da95b90da27d9af42adfe90048f0840255597d7f1b9b9152b24846ec46400e` |
-| `apps/android-vertical-slice/android/app/src/main/res/mipmap-xhdpi/ic_launcher.png` | 96×96 | `2ed7512b71722fb33beee1e171295ec5c7938abfaaac803b1f32a63481b79b1e` |
-| `apps/android-vertical-slice/android/app/src/main/res/mipmap-xhdpi/ic_launcher_round.png` | 96×96 | `0245b0bf2ad7be3a60c7bac0ede8ef7f5fc30ae1c5f8ea07acbeb06f6e425868` |
-| `apps/android-vertical-slice/android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png` | 144×144 | `9cbda2ef6be74ae3542d69ef3582daed25c6ba8c6faf0d0f03cebeb1328b3ec9` |
-| `apps/android-vertical-slice/android/app/src/main/res/mipmap-xxhdpi/ic_launcher_round.png` | 144×144 | `7af871222b450009993adfa255efdd9726c9643e02068fda5c33d92b4cb4528d` |
-| `apps/android-vertical-slice/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png` | 192×192 | `dcb55e34d87cc0698990024e2be392427c090b6d750afe1f003ad5ae6d762ed9` |
-| `apps/android-vertical-slice/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png` | 192×192 | `b0deae145a5c986f8c0171707087c6b86a911c405e80bab2282a552b9fd7b879` |
+| `apps/android-vertical-slice/android/app/src/main/res/mipmap-mdpi/ic_launcher.png` | 48×48 | `ef6674ad466b0ffbcd6b4fc3cd18c3da8786bcd15f3b2b5202ce7e09f99e2ad0` |
+| `apps/android-vertical-slice/android/app/src/main/res/mipmap-mdpi/ic_launcher_round.png` | 48×48 | `ef6674ad466b0ffbcd6b4fc3cd18c3da8786bcd15f3b2b5202ce7e09f99e2ad0` |
+| `apps/android-vertical-slice/android/app/src/main/res/mipmap-hdpi/ic_launcher.png` | 72×72 | `9ccbdb7fd69e356672726ed23a0b39441db0997597891c7bcecab8364a7289e9` |
+| `apps/android-vertical-slice/android/app/src/main/res/mipmap-hdpi/ic_launcher_round.png` | 72×72 | `9ccbdb7fd69e356672726ed23a0b39441db0997597891c7bcecab8364a7289e9` |
+| `apps/android-vertical-slice/android/app/src/main/res/mipmap-xhdpi/ic_launcher.png` | 96×96 | `d4089101e7839abb7f8fd3e2133a2915b46a211ece825f2fdb0bcf8fa7ea344a` |
+| `apps/android-vertical-slice/android/app/src/main/res/mipmap-xhdpi/ic_launcher_round.png` | 96×96 | `d4089101e7839abb7f8fd3e2133a2915b46a211ece825f2fdb0bcf8fa7ea344a` |
+| `apps/android-vertical-slice/android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png` | 144×144 | `cb696d58186c6523dcbf39e3699d2f188091121b30e2ee901792c155aa979cef` |
+| `apps/android-vertical-slice/android/app/src/main/res/mipmap-xxhdpi/ic_launcher_round.png` | 144×144 | `cb696d58186c6523dcbf39e3699d2f188091121b30e2ee901792c155aa979cef` |
+| `apps/android-vertical-slice/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png` | 192×192 | `a47eaf60dfe9968b219f636d9b26e3db5d9043ddc9f418495f9e02c2ae379f41` |
+| `apps/android-vertical-slice/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png` | 192×192 | `a47eaf60dfe9968b219f636d9b26e3db5d9043ddc9f418495f9e02c2ae379f41` |

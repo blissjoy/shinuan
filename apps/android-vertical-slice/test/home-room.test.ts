@@ -3,6 +3,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { HOME_BACKGROUND_PATHS, HOME_DOOR_PATHS, HOME_FURNITURE, HOME_PROPS, propImagePath } from '@shinuan/pet-session';
+import { SCREEN_TITLES } from '../src/view-model/flow';
 
 const repoRoot = join(import.meta.dirname, '..', '..', '..');
 const uiSource = readFileSync(join(import.meta.dirname, '..', 'src', 'screens', 'screens.tsx'), 'utf8');
@@ -93,6 +94,10 @@ describe('狀態列（#380）', () => {
     expect(Number(/BAR_HEIGHT = (\d+)/.exec(bar)?.[1])).toBeGreaterThanOrEqual(44);
     expect(bar.indexOf('testID="home-status-panel"')).toBeGreaterThan(bar.indexOf('{props.children}'));
     expect(bar).toMatch(/panel: \{[^}]*position: 'absolute'/);
+    // D-UP-08：齒輪在同一行，窄畫面長條換到圖示下方。
+    expect(bar).toMatch(/<\/Pressable>\s+\)\}\s+\{props\.settings\}\s+<\/View>\s+\{props\.children\}/);
+    expect(bar).toMatch(/top: \{ flexDirection: 'row'/);
+    expect(bar).toMatch(/item: \{[^}]*flexWrap: 'wrap'/);
     expect(bar).not.toContain('pointerEvents');
   });
 
@@ -102,15 +107,19 @@ describe('狀態列（#380）', () => {
     expect(bar).toMatch(/style=\{s\.section\}>\s*<Text [^>]*testID="home-name"[^>]*>\{props\.name\}<\/Text>/);
   });
 
-  it('首頁不顯示標題列：避開系統狀態列、名稱留給報讀，資料來源與重置在最下方', () => {
+  it('首頁與配對以外的領養頁不顯示標題，名稱留給報讀；資料來源在最下方，頂列與頁尾都沒有重置（D-UP-01、D-UP-10）', () => {
     const app = readFileSync(join(import.meta.dirname, '..', 'src', 'App.tsx'), 'utf8');
     const ui = readFileSync(join(import.meta.dirname, '..', 'src', 'screens', 'ui.tsx'), 'utf8');
     expect(app).toContain("const noTitleBar = screen === 'ADOPTED';");
     expect(app).toContain('<StatusBar barStyle="dark-content" />');
-    expect(app).toMatch(/\{noTitleBar \? \(\s+<HiddenTitle title=\{SCREEN_TITLES\[screen\]\} \/>\s+\) : \([\s\S]*?<TopBar /);
-    expect(app).toMatch(/<\/DiagnosticsPanel>\s+\) : null\}\s+\{noTitleBar \? \(\s+<View pointerEvents=\{locked \? 'none' : 'auto'\}>\s+<PageFooter dataSource=\{dataSourceLabel\} onReset=\{onReset\} \/>/);
+    expect(app).toContain("const visibleTitle = screen === 'CONFIRM_PAIRING' ? SCREEN_TITLES[screen] : null;");
+    expect(app).toContain('{visibleTitle === null ? <HiddenTitle title={SCREEN_TITLES[screen]} /> : null}');
+    expect(app).toMatch(/\{noTitleBar \? null : \([\s\S]*?<TopBar title=\{visibleTitle\} /);
+    expect(SCREEN_TITLES.CONFIRM_PAIRING).toBe('拾起你我緣分');
+    expect(app).toMatch(/<\/DiagnosticsPanel>\s+\) : null\}\s+\{noTitleBar \? <PageFooter dataSource=\{dataSourceLabel\} \/> : null\}/);
     expect(ui).toMatch(/style=\{styles\.hiddenTitle\} accessibilityRole="header"/);
-    expect(ui.match(/onPress=\{props\.onReset\} testID="btn-reset"/g)).toHaveLength(2);
+    expect(ui).not.toMatch(/btn-reset|onReset/);
+    expect(ui).toContain('if (props.title === null && props.dataSource === null && props.onBack === null) return null;');
   });
 
   it('避開系統列只在原生內容容器做一次，底色同頁面底色', () => {
