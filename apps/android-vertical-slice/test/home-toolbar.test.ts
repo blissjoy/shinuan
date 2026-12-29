@@ -7,11 +7,11 @@ import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { act, createElement, useLayoutEffect, type ComponentProps, type ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ANIM_PLAY, HOME_ICON_PATHS, createCatPosition, type HomeCareView, type HomeState } from '@shinuan/pet-session';
+import { ANIM_PLAY, HOME_ICON_PATHS, LITTER_BOX_TAP_RECT, createCatPosition, toStageRect, type HomeCareView, type HomeState } from '@shinuan/pet-session';
 import type { OverlayState } from '../src/overlay/overlay-bridge';
 
 /** 目前掛載中、有 testID 的元件；`back` 為返回鍵的處理函式。 */
-const ui = vi.hoisted(() => ({ byId: new Map<string, Record<string, any>>(), back: [] as (() => boolean)[], cats: 0 }));
+const ui = vi.hoisted(() => ({ byId: new Map<string, Record<string, any>>(), back: [] as (() => boolean)[], cats: 0, layouts: new Set<(e: unknown) => void>() }));
 
 vi.mock('react-native', () => {
   const host = (leaf: boolean) => function Host(props: Record<string, any>): ReactNode {
@@ -19,6 +19,11 @@ vi.mock('react-native', () => {
       if (props.testID === undefined) return undefined;
       ui.byId.set(props.testID, props);
       return () => { if (ui.byId.get(props.testID) === props) ui.byId.delete(props.testID); };
+    });
+    useLayoutEffect(() => {
+      if (props.onLayout === undefined) return undefined;
+      ui.layouts.add(props.onLayout);
+      return () => void ui.layouts.delete(props.onLayout);
     });
     return leaf ? null : props.children;
   };
@@ -68,7 +73,7 @@ const overlayState = (patch: Partial<OverlayState> = {}): OverlayState =>
   ({ phase: 'idle', kittenId: null, permissionRequired: false, notificationDenied: false, error: null, gridPreset: '4x6', ...patch }) as OverlayState;
 
 let root: { render(node: ReactNode): void; unmount(): void };
-const on = { onPet: vi.fn(), onPlay: vi.fn(), onReset: vi.fn(), onBowl: vi.fn(), onBowlButton: vi.fn(), onDoor: vi.fn(), onStart: vi.fn(), onStop: vi.fn(), onGridPreset: vi.fn(), onPreviewGrid: vi.fn(), onOpenSettings: vi.fn() };
+const on = { onPet: vi.fn(), onPlay: vi.fn(), onReset: vi.fn(), onBowl: vi.fn(), onBowlButton: vi.fn(), onLitterBox: vi.fn(), onLitterBoxButton: vi.fn(), onDoor: vi.fn(), onStart: vi.fn(), onStop: vi.fn(), onGridPreset: vi.fn(), onPreviewGrid: vi.fn(), onOpenSettings: vi.fn() };
 
 async function show(patch: Partial<Props> = {}, state: Partial<OverlayState> | null = {}): Promise<void> {
   const props = {
@@ -207,6 +212,81 @@ describe('貓碗選單', () => {
     expect([has('btn-bowl-confirm'), has('btn-bowl-close'), has('btn-bowl-empty')]).toEqual([true, true, false]);
     await press('btn-bowl-confirm');
     expect(on.onBowlButton.mock.calls).toEqual([['confirm']]);
+  });
+});
+
+describe('貓砂盆（#416）', () => {
+  const box = (level: HomeCareView['litterBox']['level'], overdue = false): HomeCareView => ({ ...care, litterBox: { level, overdue } });
+  const opened: HomeState = { ...idle, litterBoxOpen: true };
+  const levels = ['clean', 'pee', 'poop', 'both'] as const;
+  const shown = () => levels.filter((level) => ![get(`litter-box-${level}`).style].flat(3).some((s) => s && s.opacity === 0));
+
+  it('四張圖都先掛載，只顯示目前那張；睡覺時套夜色', async () => {
+    for (const level of levels) {
+      await show({ care: box(level) });
+      expect(shown()).toEqual([level]);
+      expect(has('litter-box-night')).toBe(false);
+    }
+    await show({ care: box('poop'), home: { ...idle, isSleeping: true } });
+    expect(get('litter-box-night').source).toContain('furn_litter_box__poop');
+    await show({ care: null });
+    expect(shown()).toEqual(['clean']);
+  });
+
+  it('太久沒清時盆上方出現提示，不擋點擊', async () => {
+    await show({ care: box('pee') });
+    expect(has('litter-box-cue')).toBe(false);
+    await show({ care: box('pee', true) });
+    expect(get('litter-box-cue').pointerEvents).toBe('none');
+  });
+
+  it('點貓砂盆開選單；貓在桌面時也能點', async () => {
+    await show();
+    expect(get('btn-litter-box')).toMatchObject({ accessibilityRole: 'button', accessibilityLabel: '貓砂盆' });
+    await press('btn-litter-box');
+    await show({}, { phase: 'running' });
+    await press('btn-litter-box');
+    expect(on.onLitterBox).toHaveBeenCalledTimes(2);
+    expect(on.onPet).not.toHaveBeenCalled();
+  });
+
+  it('貓擋住盆的一部分：點到貓算摸貓，點沒擋住的地方開選單', async () => {
+    await show();
+    await act(async () => ui.layouts.forEach((fn) => fn({ nativeEvent: { layout: { x: 0, y: 0, width: 360, height: 640 } } })));
+    const { width, height } = toStageRect(LITTER_BOX_TAP_RECT, 360);
+    const tap = (y: number) => get('btn-litter-box').onPress({ nativeEvent: { locationX: width / 2, locationY: height * y } });
+    tap(0.2);
+    expect([on.onLitterBox, on.onPet].map((f) => f.mock.calls.length)).toEqual([1, 0]);
+    tap(0.8);
+    expect([on.onLitterBox, on.onPet].map((f) => f.mock.calls.length)).toEqual([1, 1]);
+  });
+
+  it('沒有照護資料或存檔版本較新時不能點', async () => {
+    await show({ care: null, home: opened });
+    expect([has('btn-litter-box'), has('litter-box-panel')]).toEqual([false, false]);
+    expect(ui.back).toHaveLength(0);
+    await show({ futureLocked: true });
+    expect(has('btn-litter-box')).toBe(false);
+  });
+
+  it('髒了有狀態文字與「清理」；乾淨時只有狀態文字', async () => {
+    await show({ care: box('both', true), home: opened });
+    expect(get('litter-box-text').children).toBe('有尿尿和便便，該清了');
+    await press('btn-litter-box-clean');
+    expect(on.onLitterBoxButton.mock.calls).toEqual([['clean']]);
+    await show({ home: opened });
+    expect([get('litter-box-text').children, has('btn-litter-box-clean')]).toEqual(['貓砂盆很乾淨', false]);
+  });
+
+  it('點旁邊、按返回鍵或開設定都會關閉，不會清理', async () => {
+    await show({ care: box('pee'), home: opened });
+    await press('menu-backdrop');
+    await act(async () => expect(ui.back[0]!()).toBe(true));
+    await press('btn-home-settings');
+    expect(on.onLitterBoxButton.mock.calls).toEqual([['close'], ['close'], ['close']]);
+    expect(on.onBowlButton).not.toHaveBeenCalled();
+    await show({ care: box('pee') });
+    expect(has('litter-box-panel')).toBe(false);
   });
 });
 
