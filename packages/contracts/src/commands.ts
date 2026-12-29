@@ -23,6 +23,7 @@ export const GAME_COMMAND_TYPES = Object.freeze([
   'FillBowl',
   'EmptyBowl',
   'SetHomeDoor',
+  'CleanLitterBox',
 ] as const);
 export type GameCommandType = (typeof GAME_COMMAND_TYPES)[number];
 
@@ -98,7 +99,10 @@ export interface SetHomeDoorCommand extends CommandBase<'SetHomeDoor'> {
   readonly locked: boolean;
 }
 
-/** Phase A 完整 GameCommand 判別聯集（14 種）。 */
+/** 清理貓砂盆（PRD v2.1.41 §8.C.5）：不計玩家互動、不喚醒貓。 */
+export type CleanLitterBoxCommand = CommandBase<'CleanLitterBox'>;
+
+/** Phase A 完整 GameCommand 判別聯集（15 種）。 */
 export type GameCommand =
   | FeedPetCommand
   | DrinkWaterCommand
@@ -113,4 +117,5 @@ export type GameCommand =
   | BuyItemCommand
   | FillBowlCommand
   | EmptyBowlCommand
-  | SetHomeDoorCommand;
+  | SetHomeDoorCommand
+  | CleanLitterBoxCommand;

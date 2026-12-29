@@ -2,7 +2,7 @@
 import { CORE_ANIM_INDEX_MAP, touchRegion, type TouchBodyPose, type TouchRegion } from '@shinuan/cat-rive-bridge';
 import { isOnFluffyTail } from './cat-fluffy-tail';
 import { isOnCat } from './cat-silhouette';
-import type { BowlKind, HomeCareView } from './home-care';
+import { isBowlEmpty, type BowlKind, type HomeCareView, type LitterBoxView } from './home-care';
 import { ANIM_PET, ANIM_PLAY, type HomeState } from './home-controller';
 import type { HomePose } from './home-pose';
 import type { CatOffset } from './home-motion';
@@ -20,10 +20,25 @@ export function isHomeSleeping(home: HomeState): boolean {
 export function homeCueIcon(home: HomeState): HomePose['iconId'] {
   if (isHomeSleeping(home)) return 'sleep_zzz';
   if (home.hissing === true) return 'angry'; // 哈氣中的姿勢不帶圖示，與放養一致（#395）
-  if (playingToy(home) === 'wand') return null; // 畫面上已有逗貓棒，不再顯示毛線球圖示
+  if (playingToy(home) !== null) return 'heart'; // 肯過來玩就是開心；玩具本身已在畫面上
   if (home.coreAnimIndex === ANIM_PET) return home.region === 'tail' ? 'ball' : 'heart';
-  if (home.coreAnimIndex === ANIM_PLAY) return 'ball';
   return home.pose?.iconId ?? null;
+}
+
+/**
+ * 房間裡的提示：空碗與髒了的貓砂盆上方顯示驚嘆號，太久沒清改為生氣符號（`overdue`）。
+ * 開著它自己的選單時先收起來，不和按鈕疊在一起。
+ */
+export function homeAlerts(care: HomeCareView | null, home: HomeState | undefined): { readonly food: boolean; readonly water: boolean; readonly litterBox: 'alert' | 'overdue' | null } {
+  if (care === null) return { food: false, water: false, litterBox: null };
+  const bowl = (kind: BowlKind): boolean => isBowlEmpty(care, kind) && home?.bowlPanel?.bowl !== kind;
+  const { level, overdue } = care.litterBox;
+  return { food: bowl('food'), water: bowl('water'), litterBox: home?.litterBoxOpen === true || level === 'clean' ? null : overdue ? 'overdue' : 'alert' };
+}
+
+/** 畫面上的貓砂盆：還在鏟時維持清理前的樣子。 */
+export function shownLitterBox(care: HomeCareView | null, home: HomeState | undefined): LitterBoxView {
+  return home?.scooping ?? care?.litterBox ?? { level: 'clean', overdue: false };
 }
 
 /** 玩家正在用哪個玩具跟貓玩（含把貓叫醒後才開始玩）；沒在玩為 null。 */
@@ -32,9 +47,19 @@ export function playingToy(home: HomeState): HomeToyId | null {
   return playing ? (home.toy ?? DEFAULT_HOME_TOY) : null;
 }
 
+/** 正在動的玩具：貓在玩，或貓不想玩、玩具自己動；沒有為 null。 */
+export function movingToy(home: HomeState): HomeToyId | null {
+  return playingToy(home) ?? (home.toyCall?.coming === false ? home.toyCall.toy : null);
+}
+
+/** 玩具已經拿出來，這時不能換：貓在玩、正走過來，或玩具自己在動。 */
+export function isToyInUse(home: HomeState): boolean {
+  return playingToy(home) !== null || home.toyCall !== undefined;
+}
+
 /** 毛線球正在滾動。 */
 export function isBallRolling(home: HomeState): boolean {
-  return playingToy(home) === 'yarn';
+  return movingToy(home) === 'yarn';
 }
 
 /**

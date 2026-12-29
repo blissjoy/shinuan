@@ -6,6 +6,7 @@ import {
   HOME_STATUS_COLORS,
   HOME_STATUS_ICON_RECT,
   formatStreakLine,
+  formatTraitLine,
   homeStatus,
   homeStatusLabel,
   type HomeCareView,
@@ -65,7 +66,7 @@ function CatSection(props: { name: string; items: readonly HomeStatusItem[] }): 
 export function HomeStatusFrame(props: {
   name: string;
   needs: NeedsAndCoins | null;
-  streak: HomeCareView['streak'] | null;
+  care: HomeCareView | null;
   open: boolean;
   onToggle: () => void;
   /** 狀態列右邊的齒輪；沒有需求資料時仍顯示。 */
@@ -73,6 +74,7 @@ export function HomeStatusFrame(props: {
   children: React.ReactNode;
 }): React.JSX.Element {
   const status = props.needs === null ? null : homeStatus(props.needs);
+  const traits = props.care === null ? null : formatTraitLine(props.care);
   return (
     <View>
       <View style={s.top}>
@@ -102,9 +104,10 @@ export function HomeStatusFrame(props: {
             <Text style={s.name} maxFontSizeMultiplier={MAX_FONT_SCALE}>{HOME_COINS_NAME}</Text>
             <Text style={[s.value, s.coinsValue]} maxFontSizeMultiplier={MAX_FONT_SCALE}>{status.coins}</Text>
           </View>
-          {props.streak === null ? null : (
-            <Text style={s.streak} testID="home-streak" maxFontSizeMultiplier={MAX_FONT_SCALE}>{formatStreakLine(props.streak)}</Text>
+          {props.care === null ? null : (
+            <Text style={s.streak} testID="home-streak" maxFontSizeMultiplier={MAX_FONT_SCALE}>{formatStreakLine(props.care.streak)}</Text>
           )}
+          {traits === null ? null : <Text style={s.traits} testID="home-traits" maxFontSizeMultiplier={MAX_FONT_SCALE}>{traits}</Text>}
         </View>
       ) : null}
     </View>
@@ -139,5 +142,6 @@ const s = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   name: { color: COLORS.text, fontSize: 14, minWidth: 34 },
   value: { color: COLORS.text, fontSize: 14, fontWeight: '700', minWidth: 32, textAlign: 'right' },
+  traits: { color: COLORS.textSecondary, fontSize: 13, lineHeight: 20 },
   streak: { color: COLORS.textSecondary, fontSize: 13, lineHeight: 20, borderTopWidth: 1, borderTopColor: COLORS.disabledBg, paddingTop: 8 },
 });

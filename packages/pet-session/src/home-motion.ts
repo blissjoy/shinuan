@@ -5,7 +5,7 @@
  * 側走（#292）：能側走時，走路由移動物理分階段推進，播放規則用 `@shinuan/cat-rive-bridge` 的 `SideWalkPlayback`。
  */
 import { SideWalkPlayback, type SideWalkView } from '@shinuan/cat-rive-bridge';
-import { createSeededRandom } from '@shinuan/game-core';
+import { createSeededRandom, type RandomGenerator } from '@shinuan/game-core';
 import {
   createMotionState,
   MAX_DT_MS,
@@ -18,6 +18,7 @@ import {
   type MotionWorld,
   type Platform,
   type PointerInput,
+  WALK_ACCEL_CATS_PER_SEC2,
 } from '@shinuan/motion-physics';
 import { catRoomRect, HOME_CAT, HOME_ROOM_SIZE, HOME_ROOM_VIEW } from './home-room';
 
@@ -95,7 +96,7 @@ const HALF_BODY = HOME_CAT.roomBodyWidth / 2;
 export const HOME_PERCHES: readonly HomePerch[] = Object.freeze([
   Object.freeze({ id: 'home-floor' as const, left: HOME_WALK_RANGE.left - HALF_BODY, right: HOME_WALK_RANGE.right + HALF_BODY, footY: HOME_CAT.roomFeetY }),
   // 坐墊與跳台靠近房間右緣：和地板用同一條右界，側躺睡的尾巴才不會被切掉（#384）。
-  Object.freeze({ id: 'cushion' as const, left: HOME_WALK_RANGE.right - HALF_BODY, right: HOME_WALK_RANGE.right + HALF_BODY, footY: 1094 }),
+  Object.freeze({ id: 'cushion' as const, left: HOME_WALK_RANGE.right - HALF_BODY, right: HOME_WALK_RANGE.right + HALF_BODY, footY: 1200 }),
   Object.freeze({ id: 'sill' as const, left: 118, right: 298, footY: 842 }),
   Object.freeze({ id: 'shelf' as const, left: 425, right: HOME_WALK_RANGE.right + HALF_BODY, footY: 650 }),
 ]);
@@ -125,6 +126,10 @@ export const NO_AFFORDANCES: HomeAffordances = Object.freeze({ canWalk: false, c
 export type JumpPhase = Extract<MotionPhase, 'jump_prep' | 'jump_air' | 'landing_squash'>;
 const jumpPhaseOf = (phase: MotionPhase): JumpPhase | null =>
   phase === 'dragging' || phase === 'falling' ? 'jump_air' : phase === 'jump_prep' || phase === 'jump_air' || phase === 'landing_squash' ? phase : null;
+/** 離目標多近就算到了（房間座標），不再起步。 */
+const WALK_TO_NEAR = 10;
+/** 走路減速度（X norm/s²），用來算提早多少開始減速。 */
+const WALK_DECEL = (WALK_ACCEL_CATS_PER_SEC2 * HOME_CAT.roomBodyWidth) / HOME_ROOM_SIZE.width;
 const clamp = (n: number, lo: number, hi: number): number => Math.min(hi, Math.max(lo, n));
 
 export interface HomeMotionDeps {
@@ -145,13 +150,23 @@ export interface HomeMotionDeps {
   readonly mayJump?: () => boolean;
   /** 落地站穩，或這次沒有跳：Game Core 的跳躍決策可以結束了。站穩後才回報，下一個動作才會用新位置的條件決定。[afterDrag]：玩家拖曳放下的。 */
   readonly onLanded: (afterDrag: boolean) => void;
-  /** 走路或追逐已停下，貓站穩了。 */
+  /** 走路或追逐已停下，貓站穩了；`walkTo` 走到時也由這裡回報。 */
   readonly onStopped: () => void;
 }
 
 export interface HomeMotion {
   /** 切換地面移動方式；`hold` 停在原地，[gentle] 時先減速再停。跳躍途中會先跳完。 */
   setMode(mode: HomeMoveMode, gentle?: boolean): void;
+  /**
+   * 在地板上走到指定位置（房間座標），停穩後回報 `onStopped`；正在走動時先停穩再出發。
+   * `there`：已經在那裡，不移動；`blocked`：不在地板上、離地或看不到首頁，不移動。
+   * 之後呼叫 `setMode`、`jump`、`grab` 或離開首頁即取消。
+   */
+  walkTo(roomX: number): 'walking' | 'there' | 'blocked';
+  /** 從坐墊、窗台或跳台跳到地板的指定位置（房間座標），落地後回報 `onLanded`；不在這些地方或離地時回傳 false，不跳。 */
+  hopToFloor(roomX: number): boolean;
+  /** 貓中心目前的位置（房間座標）。 */
+  roomX(): number;
   /** 正在走路或追逐（含減速與轉回正面）。 */
   isWalking(): boolean;
   /** 跳到另一個可站立的位置，由移動物理挑選。 */
@@ -172,10 +187,10 @@ export interface HomeMotion {
 }
 
 export function createHomeMotion(deps: HomeMotionDeps): HomeMotion {
-  const rng = createSeededRandom(`home-motion-${Math.floor(deps.now())}`);
+  const random = createSeededRandom(`home-motion-${Math.floor(deps.now())}`);
   // 物理從落下開始；先走完著地，讓貓一出現就站在地板上。
   let state: MotionState = createMotionState(START_X, FLOOR_Y);
-  do state = stepMotion(state, { world: WORLD, dtMs: MAX_DT_MS, intent: { kind: 'hold' }, rng }).state;
+  do state = stepMotion(state, { world: WORLD, dtMs: MAX_DT_MS, intent: { kind: 'hold' }, rng: random }).state;
   while (state.phase !== 'grounded');
 
   let mode: HomeMoveMode = 'hold';
@@ -183,9 +198,13 @@ export function createHomeMotion(deps: HomeMotionDeps): HomeMotion {
   let gentleStop = false;
   let active = false;
   let jumpRequested = false;
+  /** `hopToFloor` 的落點（在地板可走範圍內的比例）；一般跳躍為 null。 */
+  let hopTo: number | null = null;
   let held = false;
   /** 玩家放手後正在落下；途中離開畫面就不算。 */
   let putDown = false;
+  /** `walkTo` 的目標（X norm）；`dir` 為出發方向，還沒出發為 null；`braking`：開始減速。 */
+  let goal: { readonly x: number; readonly dir: -1 | 1 | null; readonly braking: boolean } | null = null;
   let grabbedAt = { x: START_X, y: FLOOR_Y };
   let handle: unknown = null;
   let last = 0;
@@ -196,13 +215,13 @@ export function createHomeMotion(deps: HomeMotionDeps): HomeMotion {
   const canSideWalk = (): boolean => deps.sideWalk?.() === true;
 
   const standing = (): boolean => state.phase === 'grounded' || state.phase === 'walking';
-  const stepping = (): boolean => active && state.phase !== 'dragging' && (mode !== 'hold' || jumpRequested || !standing() || (gentleStop && state.phase === 'walking'));
+  const stepping = (): boolean => active && state.phase !== 'dragging' && (goal !== null || mode !== 'hold' || jumpRequested || !standing() || (gentleStop && state.phase === 'walking'));
   const schedule = (): void => {
     if (handle === null && stepping()) handle = deps.requestFrame(tick);
   };
 
   /** 推進一步並回報；[toStanding] 時一次算到站穩，只回報結果。 */
-  const advance = (dtMs: number, intent: MotionIntent, pointer?: PointerInput, toStanding = false): void => {
+  const advance = (dtMs: number, intent: MotionIntent, pointer?: PointerInput, toStanding = false, rng: RandomGenerator = random): void => {
     const { facing, phase } = state;
     const sideWalk = canSideWalk();
     let step = stepMotion(state, { world: WORLD, dtMs, intent, rng, sideWalk, ...(pointer && { pointer }) });
@@ -234,7 +253,37 @@ export function createHomeMotion(deps: HomeMotionDeps): HomeMotion {
       putDown = false;
       deps.onLanded(afterDrag);
     }
-    if (phase === 'walking' && state.phase !== 'walking') deps.onStopped();
+    if (phase === 'walking' && state.phase !== 'walking') {
+      if (goal !== null && goal.dir === null) return; // 出發前先停穩，不算走到
+      goal = null;
+      deps.onStopped();
+    }
+  };
+
+  const isNear = (x: number): boolean => Math.abs(x - state.centerXNorm) * HOME_ROOM_SIZE.width <= WALK_TO_NEAR;
+  /** 朝目標推進一格：站穩後朝目標起步，快到時減速。 */
+  const advanceToGoal = (dtMs: number): void => {
+    if (goal === null) return;
+    if (goal.dir === null && state.phase === 'grounded') {
+      if (isNear(goal.x)) {
+        goal = null;
+        deps.onStopped();
+        return;
+      }
+      goal = { ...goal, dir: goal.x > state.centerXNorm ? 1 : -1 };
+    }
+    const { dir } = goal;
+    if (dir === null) {
+      advance(dtMs, { kind: 'stop' });
+      return;
+    }
+    if (state.phase === 'walking' && !goal.braking) {
+      const speed = Math.abs(state.velocityXNormPerSec);
+      const left = (goal.x - state.centerXNorm) * dir - (speed * dtMs) / 1000;
+      if (left <= (speed * speed) / (2 * WALK_DECEL) || state.moveDir !== dir) goal = { ...goal, braking: true };
+    }
+    // 起步方向由移動物理抽籤，這裡固定抽到朝目標的那一邊。
+    advance(dtMs, { kind: goal.braking ? 'stop' : 'walk' }, undefined, false, { next: () => (dir === 1 ? 0 : 0.99) });
   };
 
   const tick = (): void => {
@@ -244,12 +293,21 @@ export function createHomeMotion(deps: HomeMotionDeps): HomeMotion {
     // 背景或卡頓後的第一格只算一小步，不會瞬間移動。
     const dt = Math.min(MAX_DT_MS, Math.max(0, Math.round(now - last)));
     last = now;
+    if (goal !== null) {
+      advanceToGoal(dt);
+      schedule();
+      return;
+    }
     const due = jumpRequested && standing() && state.side === null;
     if (due) jumpRequested = false;
     // 側走中要跳：先停穩並轉回正面。
     const turningBack = jumpRequested && state.side !== null;
     const kind = turningBack || (mode === 'hold' && gentleStop) ? 'stop' : mode;
-    advance(dt, due && deps.mayJump?.() !== false ? { kind: 'jump_to' } : { kind });
+    const hop = due ? hopTo : null;
+    if (due) hopTo = null;
+    if (!due || deps.mayJump?.() === false) advance(dt, { kind });
+    else if (hop === null) advance(dt, { kind: 'jump_to' });
+    else advance(dt, { kind: 'jump_to', platformId: 'home-floor' }, undefined, false, { next: () => hop });
     if (due && standing()) deps.onLanded(false);
     schedule();
   };
@@ -263,7 +321,9 @@ export function createHomeMotion(deps: HomeMotionDeps): HomeMotion {
     }
     if (handle === null) last = deps.now();
     // 側走從轉身開始；現在就起步，畫面不會先出現一格正面走路。
-    if (mode === 'walk' && state.phase === 'grounded' && !jumpRequested && canSideWalk()) advance(0, { kind: 'walk' });
+    if (goal !== null) {
+      if (state.phase === 'grounded' && canSideWalk()) advanceToGoal(0);
+    } else if (mode === 'walk' && state.phase === 'grounded' && !jumpRequested && canSideWalk()) advance(0, { kind: 'walk' });
     schedule();
   };
 
@@ -279,23 +339,48 @@ export function createHomeMotion(deps: HomeMotionDeps): HomeMotion {
   const setActive = (next: boolean): void => {
     if (next === active) return;
     active = next;
+    goal = null;
     if (!active) drop(true, false);
     refresh();
   };
 
   return {
     setMode(next, gentle = false) {
-      if (next === mode && gentle === gentleStop) return;
+      if (goal === null && next === mode && gentle === gentleStop) return;
+      goal = null;
       mode = next;
       gentleStop = gentle;
       refresh();
     },
+    walkTo(roomX) {
+      if (!active || held || jumpRequested || !standing() || state.platformId !== 'home-floor') return 'blocked';
+      const x = clamp(roomX, HOME_WALK_RANGE.left, HOME_WALK_RANGE.right) / HOME_ROOM_SIZE.width;
+      if (state.phase === 'grounded' && isNear(x)) return 'there';
+      mode = 'hold';
+      gentleStop = false;
+      goal = { x, dir: null, braking: false };
+      refresh();
+      return 'walking';
+    },
+    hopToFloor(roomX) {
+      if (!active || held || jumpRequested || !standing() || state.platformId === 'home-floor') return false;
+      const { left, right } = HOME_WALK_RANGE;
+      goal = null;
+      hopTo = (clamp(roomX, left, right) - left) / (right - left);
+      jumpRequested = true;
+      refresh();
+      return true;
+    },
+    roomX: () => state.centerXNorm * HOME_ROOM_SIZE.width,
     isWalking: () => state.phase === 'walking',
     jump() {
+      goal = null;
+      hopTo = null;
       jumpRequested = true;
       refresh();
     },
     grab() {
+      goal = null;
       jumpRequested = false;
       held = true;
       putDown = false;

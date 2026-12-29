@@ -295,6 +295,20 @@ describe('首頁控制器與走動', () => {
       return { f, at, log, onLanded, ctrl };
     };
 
+    it('走路中重新詢問到同樣的決策：之後換動作仍會先減速', async () => {
+      const r = await walking();
+      r.ctrl.setBasePose(pose('walk'));
+      const before = r.at();
+      r.ctrl.setBasePose(pose('hold', 'loaf'));
+      expect(r.ctrl.getState().pose?.key).toBe('walk');
+      r.f.run(100);
+      await flush();
+      expect(r.at()).not.toBe(before);
+      r.f.run(480);
+      await flush();
+      expect(r.log).toEqual(['pose:walk', 'pose:loaf']);
+    });
+
     it('減速中又換決策：停穩後直接套用最新的姿勢，中間的不出現', async () => {
       const r = await walking();
       r.ctrl.setBasePose(pose('hold', 'sit'));

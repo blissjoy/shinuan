@@ -20,6 +20,7 @@ import {
   HOME_RESET_LABEL,
   FUTURE_SAVE_NOTICE,
   createHomeController,
+  isToyInUse,
   NO_AFFORDANCES,
   createCatPosition,
   homeDragTarget,
@@ -30,7 +31,6 @@ import {
   type HomeState,
   type HomeToyId,
   type NeedsAndCoins,
-  playingToy,
 } from '@shinuan/pet-session';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { releaseComposeCaches } from './compositing/compose-service';
@@ -256,6 +256,9 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
       onLanded: petCare.finishJump,
       interact: petCare.interact,
       needsBowlConfirm: petCare.needsBowlConfirm,
+      litterBox: petCare.litterBox,
+      joinsPlay: petCare.joinsPlay,
+      reducedMotion: () => window.matchMedia('(prefers-reduced-motion: reduce)').matches,
       setTimer: (fn, ms) => window.setTimeout(fn, ms),
       clearTimer: (h) => window.clearTimeout(h as number),
       onChange: setHome,
@@ -290,7 +293,10 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
     if (!atHome) return undefined;
     const ctrl = homeRef.current;
     ctrl?.setVisible(true);
-    const stopIdle = petCare.playIdle((pose) => homeRef.current?.setBasePose(pose));
+    const stopIdle = petCare.playIdle((pose) => homeRef.current?.setBasePose(pose), {
+      visit: () => homeRef.current?.visitLitterBox() ?? false,
+      cancel: () => homeRef.current?.cancelLitterVisit(),
+    });
     return () => {
       stopIdle();
       ctrl?.setVisible(false);
@@ -550,6 +556,8 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
           care={care}
           onBowl={(bowl) => homeRef.current?.tapBowl(bowl)}
           onBowlButton={(button) => void homeRef.current?.pressBowl(button)}
+          onLitterBox={() => homeRef.current?.tapLitterBox()}
+          onLitterBoxButton={(button) => void homeRef.current?.pressLitterBox(button)}
           notice={futureLocked ? FUTURE_SAVE_NOTICE : notice}
           futureLocked={futureLocked}
           stageRef={stageRef}
@@ -561,7 +569,7 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
           onPet={(region) => void homeRef.current?.pet(region)}
           toy={toy}
           onPlay={(next) => {
-            if (playingToy(home) === null) setToy(next); // 玩耍中不換玩具，圖示也不換
+            if (!isToyInUse(home)) setToy(next); // 玩具還在用時不換，圖示也不換
             void homeRef.current?.play(next);
           }}
           onReset={() => setConfirm('reset')}

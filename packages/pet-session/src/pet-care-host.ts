@@ -9,7 +9,7 @@
  * - `externalSave` 只有網頁提供：另一個分頁改了存檔時載入最新進度（D-338-03 (5)）。
  */
 import type { KittenView } from '@shinuan/adoption-flow';
-import { createSeededRandom } from '@shinuan/game-core';
+import { createSeededRandom, rollToyJoin } from '@shinuan/game-core';
 import {
   ADOPTED_STORAGE_KEY,
   buildAdoptedGameState,
@@ -27,7 +27,8 @@ import { createDoubleTap } from './double-tap';
 import { createCriticalPusher, createForegroundTicker, createTickRunner, type TickerAppState } from './foreground-ticker';
 import { SAVE_FAILED_MESSAGE, createGameSession, type GameSession, type HomeReturnReason, type NeedsAndCoins } from './game-session';
 import { outcomeFromSession, type HeadTap, type InteractKind, type InteractOutcome } from './home-controller';
-import { bowlActionNeedsConfirm, homeCareView, type BowlAction, type BowlKind, type HomeCareView } from './home-care';
+import { createLitterWalks, type LitterWalkStage, type LitterWalks } from './litter-walks';
+import { bowlActionNeedsConfirm, homeCareView, type BowlAction, type BowlKind, type HomeCareView, type LitterBoxView } from './home-care';
 import { FUTURE_SAVE_NOTICE } from './home-lock';
 import { NO_AFFORDANCES, type HomeAffordances } from './home-motion';
 import { resolveHomePose, type HomePose } from './home-pose';
@@ -85,16 +86,20 @@ export interface PetCareHost {
   /** 離開領養（重置、換貓）：停用 session，等寫入結束才完成。 */
   release(): Promise<void>;
   /** 互動結算入口；失敗（儲存失敗／時鐘回撥／存檔版本較新）回 `ok:false` 與提示文字。 */
-  interact(kind: InteractKind, headTap?: HeadTap): Promise<InteractOutcome>;
+  interact(kind: InteractKind, headTap?: HeadTap, once?: boolean): Promise<InteractOutcome>;
   /** 此操作會不會倒掉還能吃的背包食物（須先確認）。 */
   needsBowlConfirm(bowl: BowlKind, action: BowlAction): boolean;
+  /** 目前的貓砂盆；還沒有照護資料為 null。 */
+  litterBox(): LitterBoxView | null;
+  /** 玩家拿出玩具時，貓這次要不要過來玩；不改狀態、不寫存檔。 */
+  joinsPlay(): Promise<boolean>;
   /** 立即補算到現在並寫回（回前景與冷啟動共用）。 */
   resume(): Promise<void>;
   /**
    * 首頁可見期間定時詢問 Game Core，把沒互動時的姿勢交給 `onPose`（不寫存檔）；在背景時停止、回前景立即詢問。
-   * 回傳停止函式。
+   * 回傳停止函式。[litter]：剛上完廁所或貓砂盆太久沒清時，讓貓走過去（#416）。
    */
-  playIdle(onPose: (pose: HomePose) => void): () => void;
+  playIdle(onPose: (pose: HomePose) => void, litter?: LitterWalkStage): () => void;
   /** 首頁跳躍已結束，或沒辦法跳：結束 Game Core 的跳躍決策並立即詢問下一個動作。[afterDrag]：玩家拖曳放下後站穩，貓先站再走。 */
   finishJump(afterDrag?: boolean): void;
   /** 「減少動態效果」改變時立即重新決定姿勢，走到一半也會停下。 */
@@ -126,6 +131,7 @@ export function createPetCareHost(deps: PetCareHostDeps): PetCareHost {
   let futureLocked = false;
   let care: HomeCareView | null = null;
   let idlePlayer: DecisionPlayer | null = null;
+  let litterWalks: LitterWalks | null = null;
   let openKittenId: string | null = null;
   /** 跳躍已結束但還沒讓 Game Core 知道；失敗時下次詢問再試。 */
   let jumpDone = false;
@@ -238,7 +244,14 @@ export function createPetCareHost(deps: PetCareHostDeps): PetCareHost {
     return !byHome;
   };
 
-  const interact = (kind: InteractKind, headTap?: HeadTap): Promise<InteractOutcome> => {
+  /** 同一種互動已結算，正等貓醒來或吃喝完才播。前面的動作時間已過、只是還沒重新詢問時不算。 */
+  const isQueued = (sess: GameSession, kind: 'pet' | 'play', now: number): boolean => {
+    const { activeEndsAt, queuedInteractions } = sess.getEngine().getBehaviorState();
+    const type = kind === 'pet' ? 'PetCat' : 'PlayWithPet';
+    return activeEndsAt !== null && now < activeEndsAt && queuedInteractions?.some((s) => s.type === type) === true;
+  };
+
+  const interact = (kind: InteractKind, headTap?: HeadTap, once = false): Promise<InteractOutcome> => {
     const tapped = headTap === undefined ? null : deps.sampleClock().then((s) => s.wallMs, () => null);
     return runSerial(async (): Promise<InteractOutcome> => {
       const sess = sessions.getSession();
@@ -259,6 +272,7 @@ export function createPetCareHost(deps: PetCareHostDeps): PetCareHost {
         return { ok: false, message: `無法取得裝置時鐘：${errorText(e)}` };
       }
       if (sessions.getSession() !== sess) return { ok: false, message: '' }; // 取樣途中已重置或換貓，不是存檔失敗
+      if (once && !second && (kind === 'pet' || kind === 'play') && isQueued(sess, kind, sample.wallMs)) return { ok: true, hiss: false, shown: true };
       const before = sess.getEngine().getBehaviorState();
       const r = await sess.applyInteraction(kind, sample, second ? 'double_tap' : undefined);
       if (tapAt !== null) headTaps.note(tapAt, r.ok && r.outcome?.status === 'executed');
@@ -348,18 +362,25 @@ export function createPetCareHost(deps: PetCareHostDeps): PetCareHost {
     runSerial(async () => {
       const sess = sessions.getSession();
       if (sess === null) return null;
+      const walks = litterWalks;
+      const epoch = walks?.epoch() ?? 0;
       const sample = await deps.sampleClock();
       const reduced = deps.reducedMotion?.() ?? false;
       const able = deps.affordances?.() ?? NO_AFFORDANCES;
       const caps = reduced ? { ...able, canJump: false } : able;
       let r = await sess.advanceInMemory(sample, caps);
+      const events = r.ok ? [...r.result.events] : [];
       const putDown = putDownIn === sess;
       if (r.ok && (putDown || (sess.getEngine().getLastDecision().locomotion === 'jump' && (jumpDone || !caps.canJump)))) {
         r = await sess.finishJump(sample, caps, putDown);
-        if (r.ok) jumpsDone++;
+        if (r.ok) {
+          jumpsDone++;
+          events.push(...r.result.events);
+        }
         if (r.ok && putDown) putDownIn = null;
       }
       if (!r.ok || sessions.getSession() !== sess) return null;
+      walks?.polled(epoch, sess, sample.wallMs, events, sess.getEngine().getViewModel().litterBox?.overdue === true);
       jumpDone = false;
       showNeeds(keepShownNeeds(shown, r.needsAndCoins));
       showCare(sess, sample);
@@ -370,7 +391,10 @@ export function createPetCareHost(deps: PetCareHostDeps): PetCareHost {
       const snapshot = { ...seen, display: { ...seen.display, isHealthCritical: deps.displayCritical?.(actual) ?? actual } };
       const { activeCategory, activeStartedAt } = sess.getEngine().getBehaviorState();
       if (!reduced) haltedWalkAt = null;
-      else if (wasReduced === false) haltedWalkAt = shownWalkAt;
+      else if (wasReduced === false) {
+        haltedWalkAt = shownWalkAt;
+        walks?.halt();
+      }
       wasReduced = reduced;
       const poseCaps = { canWalk: caps.canWalk && snapshot.startedAt !== haltedWalkAt, canJump: caps.canJump, walkOnly: reduced };
       const { pose, nextAt } = resolveHomePose(snapshot, activeCategory, now, previousCore, poseCaps, jumpsDone, activeStartedAt === playedAt);
@@ -382,10 +406,23 @@ export function createPetCareHost(deps: PetCareHostDeps): PetCareHost {
   return {
     interact,
     needsBowlConfirm: (bowl, action) => bowlActionNeedsConfirm(care, bowl, action),
-    playIdle: (onPose) => {
+    litterBox: () => care?.litterBox ?? null,
+    joinsPlay: () =>
+      runSerial(async () => {
+        const sess = sessions.getSession();
+        if (sess === null) return true;
+        const { wallMs } = await deps.sampleClock();
+        return isQueued(sess, 'play', wallMs) || rollToyJoin(sess.getEngine().getState().pet, wallMs); // 已經答應要玩就不再問
+      }),
+    playIdle: (onPose, litter) => {
+      const walks = litter === undefined ? null : createLitterWalks(litter);
+      litterWalks = walks;
       const player = createDecisionPlayer({
         poll: pollPose,
-        onPose,
+        onPose: (pose) => {
+          onPose(pose);
+          walks?.play();
+        },
         setTimer: deps.setTimer,
         clearTimer: deps.clearTimer,
         onError: (e) => log(`詢問動作失敗：${errorText(e)}`),
@@ -393,12 +430,16 @@ export function createPetCareHost(deps: PetCareHostDeps): PetCareHost {
       idlePlayer = player;
       if (deps.appState.currentState !== 'background') player.start();
       const sub = deps.appState.addEventListener('change', (state) => {
-        if (state === 'background') player.stop();
-        else player.start();
+        if (state === 'background') {
+          player.stop();
+          walks?.reset();
+        } else player.start();
       });
       return () => {
         if (idlePlayer === player) idlePlayer = null;
         player.stop();
+        if (litterWalks === walks) litterWalks = null;
+        walks?.reset();
         sub.remove();
       };
     },
@@ -435,6 +476,7 @@ export function createPetCareHost(deps: PetCareHostDeps): PetCareHost {
           if (sessions.getSession() !== sess) return null;
           // 放養時沒有姿勢輪詢，跨日後的「今天」進度由這裡更新。
           if (!disposed) showCare(sess, sample);
+          if (result.ok) litterWalks?.ticked(sess, sample.wallMs, result.result.events);
           return result;
         },
         onResult: (r) => {

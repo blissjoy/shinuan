@@ -7,7 +7,7 @@
 import type { BehaviorDecision } from './behavior';
 import type { FoodCategory, ItemId } from './catalog';
 import type { GameCommandType } from './commands';
-import type { BowlKind, PetNeeds, RecoveryState } from './pet';
+import type { BowlKind, LitterKind, PetNeeds, RecoveryState } from './pet';
 
 export const GAME_EVENT_TYPES = Object.freeze([
   'TimeSimulated',
@@ -27,6 +27,8 @@ export const GAME_EVENT_TYPES = Object.freeze([
   'BowlFilled',
   'BowlEmptied',
   'PetSelfFed',
+  'LitterBoxUsed',
+  'LitterBoxCleaned',
 ] as const);
 export type GameEventType = (typeof GAME_EVENT_TYPES)[number];
 
@@ -137,6 +139,19 @@ export interface PetSelfFedEvent extends EventBase<'PetSelfFed'> {
   readonly remainingServings: number;
 }
 
+/** 貓上了一次廁所（PRD v2.1.41 §8.C.5）；`timestamp` 為如廁時間。 */
+export interface LitterBoxUsedEvent extends EventBase<'LitterBoxUsed'> {
+  readonly kind: LitterKind;
+}
+
+/** `CleanLitterBox` 生效（PRD v2.1.41 §8.C.5）。 */
+export interface LitterBoxCleanedEvent extends EventBase<'LitterBoxCleaned'> {
+  /** 被清掉的尿團數。 */
+  readonly pee: number;
+  /** 被清掉的便便數。 */
+  readonly poop: number;
+}
+
 /** 引擎輸出之不可變事實事件判別聯集。 */
 export type GameEvent =
   | TimeSimulatedEvent
@@ -155,4 +170,6 @@ export type GameEvent =
   | BehaviorDecidedEvent
   | BowlFilledEvent
   | BowlEmptiedEvent
-  | PetSelfFedEvent;
+  | PetSelfFedEvent
+  | LitterBoxUsedEvent
+  | LitterBoxCleanedEvent;

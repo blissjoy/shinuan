@@ -82,9 +82,9 @@ describe('拖曳與落下', () => {
   it.each([
     ['層板', 560, 600, 650],
     ['窗台', 208, 600, 842],
-    ['坐墊（在層板下方放手）', 600, 700, 1094],
-    ['坐墊（剛好在上緣）', 600, 1094, 1094],
-    ['地板（在坐墊下方放手）', 600, 1150, FLOOR],
+    ['坐墊（在層板下方放手）', 600, 700, 1200],
+    ['坐墊（剛好在上緣）', 600, 1200, 1200],
+    ['地板（在坐墊下方放手）', 600, 1230, FLOOR],
     ['地板（左右都沒有家具）', 360, 600, FLOOR],
     ['地板（沒離地）', 300, FLOOR, FLOOR],
   ])('落到正下方最高的可站立位置：%s', async (_name, x, y, landing) => {
@@ -170,13 +170,13 @@ describe('拖曳與落下', () => {
     while (r.position.get().airborne && steps < 200) {
       await r.run(16);
       expect(r.at().y).toBeGreaterThanOrEqual(last);
-      expect(r.at().y).toBeLessThanOrEqual(1094);
+      expect(r.at().y).toBeLessThanOrEqual(1200);
       last = r.at().y;
       steps++;
     }
     expect(r.position.get().airborne).toBe(false);
     expect(steps).toBeGreaterThan(5);
-    expect(last).toBe(1094);
+    expect(last).toBe(1200);
   });
 
   it('怎麼拖都留在可視範圍內，腳不低於地板；位移不是有限數時不動', () => {
@@ -394,13 +394,13 @@ describe('不能拖的時機與安全放下', () => {
       await r.run(64);
     }
     r.ctrl.setVisible(false);
-    expect(r.at()).toEqual({ x: 560, y: 1094 });
+    expect(r.at()).toEqual({ x: 560, y: 1200 });
     expect(r.position.get().airborne).toBe(false);
     expect(r.pending()).toBe(false);
     expect(r.onLanded).toHaveBeenCalledTimes(1);
     r.ctrl.dragBy(0, -300);
     r.ctrl.endDrag();
-    expect(r.at()).toEqual({ x: 560, y: 1094 });
+    expect(r.at()).toEqual({ x: 560, y: 1200 });
   });
 
   it.each([['拖曳中', false], ['落下中', true]])('%s釋放（換貓）：放下且不再回報', async (_name, released) => {

@@ -1,6 +1,6 @@
 import { writeFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
-import { adoptToHome, birthAndWaitCards, litterPickCat, openParents, petByKeyboard, pickPairAndConfirm, readVm, selectSeed, startAtHour, waitStageSettled, passAdoptedCard } from './helpers';
+import { adoptToHome, birthAndWaitCards, callToPlay, litterPickCat, openParents, petByKeyboard, pickPairAndConfirm, readVm, selectSeed, setPlayful, startAtHour, waitStageSettled, passAdoptedCard } from './helpers';
 
 /** 時間與時區（`playwright.config.ts`）固定時，Game Core 的隨機種子與決策也固定：此刻的姿勢一定是站立。 */
 const STANDING_AT = new Date('2027-03-01T12:00:00+08:00');
@@ -35,6 +35,7 @@ test('room touch, food, water and sleep cues', async ({ page }, info) => {
   const id = (value: string) => page.getByTestId(value);
   await startAtHour(page, 12);
   await adoptToHome(page);
+  await setPlayful(page);
   const canvas = page.locator('.stage-canvas');
   const box = (await canvas.boundingBox())!;
   const read = () => readVm(page);
@@ -68,7 +69,7 @@ test('room touch, food, water and sleep cues', async ({ page }, info) => {
     await expect.poll(async () => (await read())['petTilt'], { timeout: 15_000 }).toBe(0);
     await expect.poll(async () => (await read())['tailStateIndex'], { timeout: 15_000 }).not.toBe(reaction['tailStateIndex']);
   }
-  // 玩耍：從工具列選毛線球或點房間的球，貓做玩耍動作、球滾動後回到原位。
+  // 玩耍：從工具列選毛線球或點房間的球，貓走到球旁做玩耍動作、冒愛心，球滾動後回到原位。
   const ballX = async () => (await id('home-prop-toy_ball_yarn').locator('img').boundingBox())!.x;
   await expect.poll(async () => (await read())['coreAnimIndex'], { timeout: 15_000 }).not.toBe(5);
   const ballHome = await ballX();
@@ -78,17 +79,16 @@ test('room touch, food, water and sleep cues', async ({ page }, info) => {
   };
   for (const [shot, press] of [['toy-menu-yarn', playYarn], ['room-yarn', () => id('btn-toy_ball_yarn').click()]] as const) {
     await page.emulateMedia({ reducedMotion: 'no-preference' }); // 測試設定預設「減少動態」，球不會滾
-    await press();
-    await expect.poll(async () => Math.abs((await ballX()) - ballHome), { intervals: [50] }).toBeGreaterThan(10);
+    await callToPlay(page, press);
+    await expect.poll(async () => Math.abs((await ballX()) - ballHome), { intervals: [50], timeout: 15_000 }).toBeGreaterThan(10);
     expect(await read()).toMatchObject({ coreAnimIndex: 7 });
-    await expect(page.locator('.home-cue')).toHaveAttribute('src', /icon_ball/);
+    await expect(page.locator('.home-cue')).toHaveAttribute('src', /icon_heart/);
     await page.screenshot({ path: info.outputPath(shot + '.png') });
     await expect.poll(ballX, { timeout: 15_000 }).toBeCloseTo(ballHome, 0);
     await page.emulateMedia({ reducedMotion: 'reduce' }); // 玩完就停在原地，不讓貓走到碗前面影響後續步驟
     await page.waitForTimeout(2200);
   }
-  await playYarn();
-  await expect.poll(async () => (await read())['coreAnimIndex']).toBe(7);
+  await callToPlay(page, playYarn);
   await page.waitForTimeout(500);
   expect(await ballX()).toBeCloseTo(ballHome, 0);
   // 房間內的碗：目前可見的圖只有一張，且就是該狀態的圖。
@@ -136,16 +136,17 @@ test('room touch, food, water and sleep cues', async ({ page }, info) => {
   await page.screenshot({ path: info.outputPath('status-panel.png') });
   await id('home-status').click();
   await expect(id('home-status-panel')).toHaveCount(0);
-  // 點碗：只顯示新鮮度；倒掉後變空碗、沒有倒掉按鈕。
+  // 點碗：只有圖示，新鮮度只給螢幕報讀；倒掉後立即補滿。
   await id('btn-food_bowl').click();
-  await expect(id('bowl-panel')).toHaveText('飼料・還很新鮮');
+  await expect(id('bowl-panel')).toHaveAccessibleName('飼料・還很新鮮');
+  await expect(id('bowl-panel')).toHaveText('');
   await page.screenshot({ path: info.outputPath('bowl-panel.png') });
   await id('btn-bowl-empty').click();
   await expect(id('bowl-panel')).toHaveCount(0);
-  await expectBowl('food_bowl', 'empty');
+  await expect(id('home-feedback')).toHaveText('飼料裝滿了 🐟');
+  await expectBowl('food_bowl', 'full');
+  await expect(id('alert-cue-food_bowl')).toHaveCount(0);
   await id('btn-food_bowl').click();
-  await expect(id('bowl-panel')).toContainText('飼料碗是空的');
-  await expect(id('btn-bowl-empty')).toHaveCount(0);
   await id('menu-backdrop').click({ position: { x: 5, y: 5 } });
   await expect(id('bowl-panel')).toHaveCount(0);
   for (const [width, height] of [[320, 680], [390, 844], [480, 900]] as const) {
@@ -283,17 +284,18 @@ test('貓跳上家具：腳踩在家具上、空中沒有陰影、在家具上�
     };
     step();
   });
-  await advanceUntil(page, async () => floorY - (await cat()).y > stage.height * 0.1);
+  // 坐墊離地約 5%；門檻要比它低，抓到的才會是從地板起跳的第一跳。
+  await advanceUntil(page, async () => floorY - (await cat()).y > stage.height * 0.04);
   await page.waitForTimeout(1500);
   const log = await page.evaluate(() => (window as unknown as { jumpLog: { local: number; shadow: string; y: number }[] }).jumpLog);
   const phases = log.map((x) => x.local).filter((v, i, all) => v >= 2 && v <= 4 && v !== all[i - 1]);
   expect(phases.slice(0, 3)).toEqual([2, 3, 4]);
   expect(log.some((x) => x.shadow === '0')).toBe(true);
   expect(log.at(-1)!.shadow).toBe('1');
-  // 落地高度必為其中一個家具（房間座標腳底 1094、842、650；地板 1255）。
+  // 落地高度必為其中一個家具（房間座標腳底 1200、842、650；地板 1255）。
   const at = await cat();
   const rise = ((floorY - at.y) / stage.height) * 1071;
-  expect([1255 - 1094, 1255 - 842, 1255 - 650].some((v) => Math.abs(v - rise) < 3)).toBe(true);
+  expect([1255 - 1200, 1255 - 842, 1255 - 650].some((v) => Math.abs(v - rise) < 3), `離地 ${rise}`).toBe(true);
   await page.screenshot({ path: info.outputPath('on-furniture.png') });
   await page.mouse.click(at.x + at.width / 2, at.y + at.height * 0.4);
   await expect.poll(async () => (await readVm(page))['coreAnimIndex']).toBe(5);

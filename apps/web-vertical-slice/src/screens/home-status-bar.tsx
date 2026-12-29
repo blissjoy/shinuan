@@ -6,6 +6,7 @@ import {
   HOME_STATUS_COLORS,
   HOME_STATUS_ICON_RECT,
   formatStreakLine,
+  formatTraitLine,
   homeStatus,
   homeStatusLabel,
   type HomeCareView,
@@ -62,14 +63,15 @@ export function HomeStatusBar(props: {
   readonly name: string;
   /** 尚無 GameState 時為 null，只留齒輪。 */
   readonly needs: NeedsAndCoins | null;
-  readonly streak: HomeCareView['streak'] | null;
+  readonly care: HomeCareView | null;
   readonly open: boolean;
   readonly onToggle: () => void;
   /** 狀態列右邊的齒輪。 */
   readonly settings: ReactNode;
 }): React.JSX.Element {
-  const { name, needs, streak, open, onToggle, settings } = props;
+  const { name, needs, care, open, onToggle, settings } = props;
   const status = needs === null ? null : homeStatus(needs);
+  const traits = care === null ? null : formatTraitLine(care);
   return (
     <div className="home-status" style={{ maxWidth: HOME_STAGE_MAX_WIDTH }}>
       <div className="home-status-top">
@@ -96,7 +98,8 @@ export function HomeStatusBar(props: {
             {HOME_COINS_NAME}
             <span className="home-status-value home-status-coins-value">{status.coins}</span>
           </div>
-          {streak !== null && <p className={`home-status-streak ${pairClass('card.textSecondary')}`} data-testid="home-streak">{formatStreakLine(streak)}</p>}
+          {care !== null && <p className={`home-status-streak ${pairClass('card.textSecondary')}`} data-testid="home-streak">{formatStreakLine(care.streak)}</p>}
+          {traits !== null && <p className={`home-status-traits ${pairClass('card.textSecondary')}`} data-testid="home-traits">{traits}</p>}
         </div>
       )}
     </div>

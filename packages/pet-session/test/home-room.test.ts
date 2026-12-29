@@ -25,6 +25,13 @@ import {
   BALL_TAP_RECT,
   ballRollDegrees,
   BOWL_TAP_RECTS,
+  LITTER_BOX_CUE_RECT,
+  ALERT_CUE_RECTS,
+  HOME_BOWLS,
+  LITTER_BOX_LEVELS,
+  LITTER_BOX_PATHS,
+  LITTER_BOX_SPRITE,
+  LITTER_BOX_TAP_RECT,
   homeStageSize,
   propImagePath,
   propShadowLayers,
@@ -81,7 +88,7 @@ describe('首頁舞台尺寸', () => {
 
 describe('首頁家具', () => {
   it('順序與檔案固定', () => {
-    expect(HOME_FURNITURE.map((f) => f.id)).toEqual(['curtain', 'shelf', 'plant', 'cushion', 'rug']);
+    expect(HOME_FURNITURE.map((f) => f.id)).toEqual(['curtain', 'shelf', 'plant', 'rug', 'cushion']);
   });
 
   it.each(HOME_FURNITURE)('$id：反推後不透明範圍落在目標矩形且等比例', (f) => {
@@ -129,6 +136,49 @@ describe('家門（#370）', () => {
     expect(target.top).toBeGreaterThanOrEqual(HOME_DOOR_RECT.top);
     expect(target.right).toBeLessThanOrEqual(HOME_DOOR_RECT.left + HOME_DOOR_RECT.width);
     expect(target.bottom).toBeLessThanOrEqual(HOME_DOOR_RECT.top + HOME_DOOR_RECT.height);
+  });
+});
+
+describe('貓砂盆（#416）', () => {
+  it('四張圖尺寸相同，不透明範圍與擺放資料相符', () => {
+    expect(LITTER_BOX_LEVELS).toEqual(['clean', 'pee', 'poop', 'both']);
+    for (const level of LITTER_BOX_LEVELS) {
+      const { image, opaque } = measure(LITTER_BOX_PATHS[level]);
+      expect(image, level).toEqual(LITTER_BOX_SPRITE.image);
+      // 乾淨那張的邊緣較淡，差 2～3 px，畫面上不到 1 房間 px。
+      for (const side of ['left', 'top', 'right', 'bottom'] as const) expect(Math.abs(opaque[side] - LITTER_BOX_SPRITE.opaque[side]), `${level} ${side}`).toBeLessThanOrEqual(3);
+    }
+  });
+
+  it('等比例；點擊範圍蓋住盆身，且不與食物碗、家門重疊；提示圖在盆正上方', () => {
+    const { opaque, target } = LITTER_BOX_SPRITE;
+    const k = (target.right - target.left) / (opaque.right - opaque.left);
+    expect(Math.abs((opaque.bottom - opaque.top) * k - (target.bottom - target.top))).toBeLessThanOrEqual(1);
+    const tap = LITTER_BOX_TAP_RECT;
+    const food = BOWL_TAP_RECTS.food_bowl;
+    expect(tap.left - (food.left + food.width), '離食物碗遠').toBeGreaterThan(300);
+    expect(tap.left).toBeGreaterThanOrEqual(HOME_DOOR_RECT.left + HOME_DOOR_RECT.width);
+    expect(tap.left + tap.width).toBeLessThanOrEqual(HOME_ROOM_SIZE.width);
+    expect(tap.top).toBeLessThanOrEqual(target.top);
+    expect(tap.top + tap.height).toBeGreaterThanOrEqual(target.bottom);
+    const cue = LITTER_BOX_CUE_RECT;
+    expect(cue.top + cue.height).toBeLessThanOrEqual(target.top);
+    expect(cue.left + cue.width / 2).toBe((target.left + target.right) / 2);
+  });
+});
+
+describe('空碗與髒貓砂盆的驚嘆號', () => {
+  it('在各自的正上方，互不相碰、不超出房間', () => {
+    const cues = [...HOME_BOWLS, { id: 'litter_box' as const, target: LITTER_BOX_SPRITE.target }].map((p) => {
+      const cue = ALERT_CUE_RECTS[p.id];
+      expect(cue.left + cue.width / 2).toBe((p.target.left + p.target.right) / 2);
+      expect(cue.top + cue.height).toBeLessThanOrEqual(p.target.top);
+      expect(cue.left).toBeGreaterThanOrEqual(0);
+      expect(cue.left + cue.width).toBeLessThanOrEqual(HOME_ROOM_SIZE.width);
+      return cue;
+    });
+    const lefts = cues.map((cue) => cue.left).sort((a, b) => a - b);
+    lefts.slice(1).forEach((left, i) => expect(left - lefts[i]!).toBeGreaterThan(cues[0]!.width));
   });
 });
 
@@ -191,7 +241,7 @@ describe('首頁道具', () => {
     expect(HOME_PROPS.map((p) => p.target)).toEqual([
       { left: 76, top: 1060, right: 153, bottom: 1121 },
       { left: 162, top: 1060, right: 239, bottom: 1121 },
-      { left: 562, top: 1238, right: 622, bottom: 1298 },
+      { left: 146, top: 1238, right: 206, bottom: 1298 },
     ]);
   });
 

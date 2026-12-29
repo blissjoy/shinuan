@@ -4,7 +4,7 @@ import { homeInteractionDisabled } from './home-lock';
 import { HOME_ROOM_SIZE, type RoomRect } from './home-room';
 
 export type HomeToyId = 'yarn' | 'wand';
-export type HomeIconId = 'water' | 'food' | HomeToyId | 'door' | 'house' | 'pour_water' | 'pour_food';
+export type HomeIconId = 'water' | 'food' | HomeToyId | 'door' | 'house' | 'pour_water' | 'pour_food' | 'scoop';
 
 /** 圖示對應的素材。手機與網頁的圖檔表須與此一致。 */
 export const HOME_ICON_PATHS: Readonly<Record<HomeIconId, string>> = Object.freeze({
@@ -16,6 +16,7 @@ export const HOME_ICON_PATHS: Readonly<Record<HomeIconId, string>> = Object.free
   house: 'assets/scene/props/prop_home_house.png',
   pour_water: 'assets/scene/props/prop_water_pour.png',
   pour_food: 'assets/scene/props/prop_kibble_pour.png',
+  scoop: 'assets/scene/props/prop_litter_scoop.png',
 });
 
 /** 換新補滿與倒掉的圖示。 */
@@ -103,6 +104,18 @@ export function homeWandPlacement(catX: number): { readonly rect: RoomRect; read
   if (WAND_LEFT_RECT.left + catX * HOME_ROOM_SIZE.width >= 0) return { rect: WAND_LEFT_RECT, mirrored: false };
   return { rect: { ...WAND_LEFT_RECT, left: HOME_ROOM_SIZE.width - WAND_LEFT_RECT.left - WAND_LEFT_RECT.width }, mirrored: true };
 }
+
+/** 清理貓砂盆時貓砂鏟擺動多久；減少動態時不擺。 */
+export const SCOOP_SWING_MS = 900;
+/** 貓砂鏟擺動的關鍵點：`at` 為 `SCOOP_SWING_MS` 的比例，`deg` 為以握柄末端為軸的旋轉角度。 */
+export const SCOOP_SWING: readonly { readonly at: number; readonly deg: number }[] = Object.freeze([
+  { at: 0, deg: 0 },
+  { at: 0.15, deg: 14 },
+  { at: 0.4, deg: -14 },
+  { at: 0.65, deg: 14 },
+  { at: 0.85, deg: -14 },
+  { at: 1, deg: 0 },
+]);
 
 /** 逗貓棒搖動的關鍵點：`at` 為玩耍全程（`PLAY_MS`）的比例，`deg` 為旋轉角度；減少動態時不搖。 */
 export const WAND_SWING: readonly { readonly at: number; readonly deg: number }[] = Object.freeze([

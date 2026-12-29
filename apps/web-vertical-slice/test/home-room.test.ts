@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { HOME_BACKGROUND_PATHS, HOME_FURNITURE, HOME_ICON_PATHS, HOME_PROPS, HOME_STATUS_COLORS, propImagePath } from '@shinuan/pet-session';
+import { HOME_BACKGROUND_PATHS, HOME_FURNITURE, HOME_ICON_PATHS, HOME_PROPS, HOME_STATUS_COLORS, LITTER_BOX_PATHS, propImagePath, type HomeCareView } from '@shinuan/pet-session';
 import { HomeStatusBar } from '../src/screens/home-status-bar';
 import { TopBar } from '../src/components/ui';
 import { SCREEN_TITLES } from '../src/view-model/flow';
@@ -22,6 +22,8 @@ describe('網頁首頁房間', () => {
       homeBgNightUrl: HOME_BACKGROUND_PATHS.night,
       ...Object.fromEntries(HOME_FURNITURE.map((f) => [f.id, f.path])),
       ...Object.fromEntries(HOME_PROPS.flatMap((p) => p.images.map((image) => [image, propImagePath(image)]))),
+      ...Object.fromEntries(Object.entries(LITTER_BOX_PATHS).map(([level, path]) => [`litter_box__${level}`, path])),
+      scoop: HOME_ICON_PATHS.scoop,
       feather_wand: HOME_ICON_PATHS.wand,
       kibble_pour: HOME_ICON_PATHS.pour_food,
       water_pour: HOME_ICON_PATHS.pour_water,
@@ -32,6 +34,15 @@ describe('網頁首頁房間', () => {
     expect(imported).toEqual(expected);
     for (const p of Object.values(expected)) expect(existsSync(join(repoRoot, p)), p).toBe(true);
     expect(uiSource).toContain('[homeBgDayUrl, homeBgNightUrl].map(');
+  });
+
+  it('貓砂盆畫在貓後面，四態都先載入，點擊沿用貓碗的判斷', () => {
+    const order = ['data-testid="home-litter-box"', 'data-testid="home-cat"', 'data-testid="btn-litter-box"'].map((s) => uiSource.indexOf(s));
+    expect(order).not.toContain(-1);
+    expect(order).toEqual([...order].sort((a, b) => a - b));
+    expect(uiSource).toContain('{LITTER_BOX_LEVELS.map((level) => (');
+    expect(uiSource).toContain('{sleeping && <NightTint rect={litterRect} url={LITTER_BOX_URLS[litterLevel]} />}');
+    expect(uiSource).toContain('onClick={(event) => tapProp(event, props.onLitterBox)}');
   });
 
   it('房間圖層的樣式不含寫死的位置', () => {
@@ -115,7 +126,7 @@ describe('狀態列（#380）', () => {
         createElement(HomeStatusBar, {
           name: '小黑糖',
           needs: { hunger: 39, hydration: 80, mood: 94, health: 25, coins: 225 },
-          streak: { days: 1, fed: true, watered: false, interacted: true },
+          care: { streak: { days: 1, fed: true, watered: false, interacted: true }, traits: { appetite: 'low', thirst: null } } as HomeCareView,
           open,
           onToggle: () => undefined,
           settings: null,
@@ -130,7 +141,7 @@ describe('狀態列（#380）', () => {
     }
     const opened = render(true);
     expect(opened).toContain('aria-expanded="true"');
-    expect(text(opened)).toMatch(/^225▲小黑糖飽食39水分80心情94健康25積分225連續照顧 1／3 天/);
+    expect(text(opened)).toMatch(/^225▲小黑糖飽食39水分80心情94健康25積分225連續照顧 1／3 天[^]*食慾：不愛吃$/);
   });
 });
 

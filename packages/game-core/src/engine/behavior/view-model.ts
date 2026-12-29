@@ -20,6 +20,7 @@ import {
 } from '@shinuan/contracts';
 import { projectFeedingView } from '../bowl/bowl-view';
 import { homeDoorOf } from '../home-door';
+import { projectLitterBoxView } from '../litter/litter-rules';
 import { assertPetState, isPlainObject } from '../time/pet-guard';
 import { BehaviorEngineError } from './errors';
 
@@ -91,6 +92,7 @@ export function projectPetViewModel(
     }),
     ...(catalogItems !== undefined ? projectFeedingView(pet, catalogItems, updatedAt) : {}),
     homeDoorLocked: homeDoorOf(pet).locked,
+    litterBox: projectLitterBoxView(pet, updatedAt),
     updatedAt,
   });
 }

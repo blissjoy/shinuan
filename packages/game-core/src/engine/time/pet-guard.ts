@@ -3,15 +3,17 @@
  *
  * 獨立成檔供 `time-engine.ts`、`recovery-state.ts`、`care-pause.ts` 共用，避免循環匯入。
  * S2-02 補檢：`recoveryState`（四態枚舉）、`recoveryBoostAccumulatedHours`（`0..2.0`）、`lowMoodDuration`（兩欄 `>= 0`）。
- * v2.1.35 補檢：`foodBowl`、`waterBowl`、`selfFeedingStats`（缺失合法，存在就須合法）。
+ * v2.1.35 補檢：`foodBowl`、`waterBowl`、`selfFeedingStats`；v2.1.41 補檢 `litterBox`（缺失合法，存在就須合法）。
  */
-import { RECOVERY_STATES, type PetState, type RecoveryState } from '@shinuan/contracts';
+import { LITTER_KINDS, RECOVERY_STATES, type PetState, type RecoveryState } from '@shinuan/contracts';
 import { BOWL_CAPACITY } from '../bowl/constants';
+import { LITTER_BOX_CONSTANTS } from '../litter/constants';
 import { NEED_MAX, NEED_MIN, TIME_ENGINE_CONSTANTS } from './constants';
 import { TimeEngineError } from './errors';
 import { assertFiniteTimestamp } from './local-time';
 
 const { HEALTH_MIN_FLOOR, HEALTH_MAX, RECOVERY_BOOST_MAX_HOURS } = TIME_ENGINE_CONSTANTS;
+const { MAX_COUNT, MAX_PENDING, PEE_THRESHOLD, POOP_THRESHOLD } = LITTER_BOX_CONSTANTS;
 
 export function isPlainObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -49,6 +51,41 @@ function assertBowl(value: unknown, capacity: number, field: string): void {
   }
   if (typeof value['placedAt'] !== 'number' || !Number.isFinite(value['placedAt'])) {
     failPet(`${field}.placedAt must be a finite number`);
+  }
+}
+
+/** 貓砂盆；數值限制與存檔驗證（`save/validate.ts`）相同。 */
+function assertLitterBox(value: unknown): void {
+  if (value === undefined) return;
+  if (!isPlainObject(value)) failPet('litterBox must be an object');
+  for (const key of ['pee', 'poop'] as const) {
+    const count = value[key];
+    if (typeof count !== 'number' || !Number.isInteger(count) || count < 0 || count > MAX_COUNT) {
+      failPet(`litterBox.${key} must be an integer within 0..${MAX_COUNT}`);
+    }
+  }
+  const isNonNegative = (n: unknown): n is number => typeof n === 'number' && Number.isFinite(n) && n >= 0;
+  for (const [key, threshold] of [['bladder', PEE_THRESHOLD], ['bowel', POOP_THRESHOLD]] as const) {
+    const amount = value[key];
+    if (!isNonNegative(amount) || amount >= threshold) {
+      failPet(`litterBox.${key} must be a finite non-negative number less than ${threshold}`);
+    }
+  }
+  const dirtySince = value['dirtySince'];
+  if (dirtySince !== null && !isNonNegative(dirtySince)) {
+    failPet('litterBox.dirtySince must be a finite non-negative timestamp or null');
+  }
+  if ((value['pee'] === 0 && value['poop'] === 0) !== (dirtySince === null)) {
+    failPet('litterBox.dirtySince must be null exactly when the litter box is clean');
+  }
+  const pending: unknown = value['pending'];
+  if (!Array.isArray(pending) || pending.length > MAX_PENDING) {
+    failPet(`litterBox.pending must be an array of at most ${MAX_PENDING} entries`);
+  }
+  for (const entry of pending as readonly unknown[]) {
+    if (!isPlainObject(entry) || !(LITTER_KINDS as readonly unknown[]).includes(entry['kind']) || !isNonNegative(entry['dueAt'])) {
+      failPet('litterBox.pending must only contain { kind, dueAt } entries');
+    }
   }
 }
 
@@ -100,4 +137,5 @@ export function assertPetState(pet: unknown): asserts pet is PetState {
   assertBowl(pet['foodBowl'], BOWL_CAPACITY.food, 'foodBowl');
   assertBowl(pet['waterBowl'], BOWL_CAPACITY.water, 'waterBowl');
   assertSelfFeedingStats(pet['selfFeedingStats']);
+  assertLitterBox(pet['litterBox']);
 }

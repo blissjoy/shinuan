@@ -19,7 +19,7 @@ import {
   createSessionHost,
   createSessionLifecycle,
   homeCueIcon,
-  isBallRolling,
+  isToyInUse,
   isHomeSleeping,
   type AsyncKeyValueStorage,
   type GameSession,
@@ -52,12 +52,17 @@ function stateAt(wallMs: number, of = cat) {
   if (!built.ok) throw new Error(built.reason);
   return { ...built.state, pet: { ...built.state.pet, needs: { ...built.state.pet.needs, mood: 20 } } };
 }
+/** 餓到會起來吃，但還不到生理求救。 */
+function hungryAt(wallMs: number, of = cat) {
+  const s = stateAt(wallMs, of);
+  return { ...s, pet: { ...s.pet, needs: { ...s.pet.needs, hunger: 50 } } };
+}
 const flush = async (): Promise<void> => {
   for (let i = 0; i < 8; i += 1) await new Promise<void>((r) => setImmediate(r));
 };
 
 /** 首頁：真實的 host 與 controller；裝置時鐘與計時器一起由 `advance` 推進，`clockShift` 模擬使用者改時間。 */
-async function home(start: number, opt: { kv?: Partial<AsyncKeyValueStorage>; withMotion?: boolean } = {}) {
+async function home(start: number, opt: { kv?: Partial<AsyncKeyValueStorage>; withMotion?: boolean; hungry?: boolean } = {}) {
   let elapsed = 0;
   const clock = { shift: 0 };
   const now = () => start + elapsed + clock.shift;
@@ -100,7 +105,7 @@ async function home(start: number, opt: { kv?: Partial<AsyncKeyValueStorage>; wi
   });
   const newSession = (of = cat) =>
     sessions.ensure(of.kitten.kitten.kittenId, () =>
-      createGameSession({ config, initialState: stateAt(start, of), kitten: of.kitten, kv, rng: createSeededRandom('home'), initialSample: { wallMs: start, timezoneOffsetMinutes: TZ } }),
+      createGameSession({ config, initialState: opt.hungry === true ? hungryAt(start, of) : stateAt(start, of), kitten: of.kitten, kv, rng: createSeededRandom('home'), initialSample: { wallMs: start, timezoneOffsetMinutes: TZ } }),
     ) as GameSession;
   newSession();
   /** 每次畫面更新時顯示的樣子。 */
@@ -344,18 +349,100 @@ describe('摸醒自己睡著的貓（E-2）', () => {
     expect(h.views).toEqual(['waking', 'pet*', 'belly', 'sleep']);
   });
 
-  it('玩耍叫醒：醒來後玩，毛線球一起滾；戳不叫醒', async () => {
+  it('戳與點玩具都不叫醒：不結算、玩具不動，只提示先叫醒（D-LT-09，PRD §8.D 睡覺時不玩）', async () => {
     const h = await home(NIGHT);
     await h.advance(60_000);
     h.views.length = 0;
     await h.tap('back');
     expect(h.shown()).toBe('sleep');
-    void h.controller.play();
+    const { coins, memories } = h.pet();
+    for (const toy of ['yarn', 'wand'] as const) {
+      await h.controller.play(toy);
+      await h.advance(2400);
+      expect(h.shown()).toBe('sleep');
+      expect(isToyInUse(h.controller.getState())).toBe(false);
+    }
+    await h.controller.play();
+    expect(h.controller.getState().feedback).toBe('睡覺中，先叫醒牠');
+    expect([h.pet().coins, h.pet().memories.totalPlays]).toEqual([coins, memories.totalPlays]);
+  });
+
+  it('醒來途中連點玩具：只結算一次，摸頭之後才玩；玩完睡回去，再摸醒後還能玩', async () => {
+    for (const toy of ['yarn', 'wand'] as const) {
+      const h = await home(NIGHT);
+      await h.advance(60_000);
+      h.views.length = 0;
+      await h.tap('head');
+      for (let round = 1; round <= 2; round++) {
+        const before = h.pet();
+        for (let i = 0; i < 6; i++) {
+          await h.advance(200);
+          void h.controller.play(toy);
+          await flush();
+          expect(await h.host.joinsPlay()).toBe(true); // 已經排了一次，不會改口說不玩
+        }
+        expect(h.pet().memories.totalPlays).toBe(before.memories.totalPlays + 1);
+        await h.advance(12_000);
+        expect(h.views).toEqual(['waking', 'pet*', 'play*', 'sleep']);
+        expect(h.pet().memories.totalPlays).toBe(before.memories.totalPlays + 1);
+        h.views.length = 0;
+        await h.tap('head');
+      }
+    }
+  });
+
+  it('早上自然醒來途中連點玩具、連點頭：各只結算一次', async () => {
+    const SEVEN = NIGHT + 7 * 3_600_000;
+    for (const kind of ['play', 'pet'] as const) {
+      const h = await home(SEVEN - 60_000);
+      await h.advance(60_200);
+      expect(h.shown()).toBe('waking');
+      const count = () => (kind === 'play' ? h.pet().memories.totalPlays : h.pet().memories.totalPets);
+      const before = count();
+      for (let i = 0; i < 3; i++) {
+        if (i > 0) await h.advance(300);
+        void (kind === 'play' ? h.controller.play('wand') : h.controller.pet());
+        await flush();
+      }
+      expect(count()).toBe(before + 1);
+    }
+  });
+
+  it('一段時間沒有詢問動作：前面的動作早已結束，再點照常結算', async () => {
+    const h = await home(NIGHT);
+    await h.advance(60_000);
+    await h.tap('head');
+    h.stopIdle();
+    const before = h.pet().memories.totalPlays;
+    const play = () => h.host.interact('play', undefined, true);
+    await play();
+    await h.advance(200);
+    await play();
+    expect(h.pet().memories.totalPlays).toBe(before + 1);
+    await h.advance(60_000);
+    await play();
+    expect(h.pet().memories.totalPlays).toBe(before + 2);
+  });
+
+  it('夜間起來吃喝途中連點玩具：只結算一次，吃完才玩', async () => {
+    const h = await home(NIGHT, { hungry: true });
+    await h.advance(60_000);
+    await h.host.interact('eat');
     await flush();
-    expect(h.shown()).toBe('waking');
-    await h.advance(2400);
-    expect(h.shown()).toBe('play*');
-    expect(isBallRolling(h.controller.getState())).toBe(true);
+    await h.advance(2500);
+    expect(isHomeSleeping(h.controller.getState())).toBe(false);
+    const before = h.pet().memories.totalPlays;
+    for (let i = 0; i < 4; i++) {
+      void h.controller.play('wand');
+      await flush();
+      await h.advance(200);
+    }
+    expect(h.pet().memories.totalPlays).toBe(before + 1);
+    expect(h.views).not.toContain('play*');
+    await h.advance(15_000);
+    expect(h.views).toContain('play*');
+    expect(h.shown()).toBe('sleep');
+    expect(h.pet().memories.totalPlays).toBe(before + 1);
   });
 
   it('玩家按「睡覺」時不變：摸頭只提示先叫醒，不結算', async () => {

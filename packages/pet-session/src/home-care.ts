@@ -1,9 +1,8 @@
 /**
- * 首頁的貓碗、食性與連續照顧（手機與網頁共用，#350；PRD v2.1.36 §3.2、§8.C.3、§8.C.4、§8.D）。
+ * 首頁的貓碗、貓砂盆、食性與連續照顧（手機與網頁共用，#350；PRD v2.1.36 §3.2、§8.C.3、§8.C.4、§8.D）。
  * 只把 Game Core 的狀態換成畫面內容；份數、新鮮度與天數都由 Game Core 計算。
  */
 import {
-  BOWL_CAPACITY,
   CARE_STREAK_REWARD_COINS,
   CARE_STREAK_REWARD_DAYS,
   ECONOMY_COIN_REASONS,
@@ -13,6 +12,7 @@ import {
 import type { CareStreakStatus, GameEngine } from '@shinuan/game-core';
 import type { AdoptedGameConfig } from './adopted-save';
 import { EAT_ITEM_ID, WATER_ITEM_ID, type GameSessionEngineResult } from './game-session';
+import type { LitterBoxLevel } from './home-room';
 import { BOWL_MENU_ICONS, type HomeIconId } from './home-toolbar';
 
 type ViewModel = ReturnType<GameEngine['getViewModel']>;
@@ -20,6 +20,13 @@ export type HomeBowls = NonNullable<ViewModel['bowls']>;
 export type BowlKind = keyof HomeBowls;
 export type BowlFreshness = NonNullable<HomeBowls['food']['freshness']>;
 type RevealedTraits = NonNullable<ViewModel['revealedFeedingTraits']>;
+
+/** 貓砂盆的內容（PRD §8.C.5、§8.D，#416）。 */
+export interface LitterBoxView {
+  readonly level: LitterBoxLevel;
+  /** 太久沒清。 */
+  readonly overdue: boolean;
+}
 
 export interface HomeCareView {
   readonly bowls: HomeBowls;
@@ -29,12 +36,14 @@ export interface HomeCareView {
   readonly valuable: Readonly<Record<BowlKind, boolean>>;
   /** 家門是否上鎖（#370）。 */
   readonly doorLocked: boolean;
+  readonly litterBox: LitterBoxView;
 }
 
 const FREE_ITEM: Readonly<Record<BowlKind, string>> = { food: EAT_ITEM_ID, water: WATER_ITEM_ID };
 
 export function homeCareView(engine: GameEngine, config: AdoptedGameConfig, now: number, timezoneOffsetMinutes: number): HomeCareView | null {
-  const { bowls, revealedFeedingTraits, homeDoorLocked } = engine.getViewModel();
+  // Game Core 未提供 litterBox 時視為乾淨。
+  const { bowls, revealedFeedingTraits, homeDoorLocked, litterBox } = engine.getViewModel();
   if (bowls === undefined || revealedFeedingTraits === undefined) return null;
   const { pet, dailyLimits } = engine.getState();
   const valuable = (kind: BowlKind): boolean => {
@@ -48,6 +57,7 @@ export function homeCareView(engine: GameEngine, config: AdoptedGameConfig, now:
     streak: careStreakStatus(dailyLimits.careStreak, now, timezoneOffsetMinutes, pet.isCarePaused),
     valuable: { food: valuable('food'), water: valuable('water') },
     doorLocked: homeDoorLocked ?? true,
+    litterBox: { level: litterBox?.level ?? 'clean', overdue: litterBox?.overdue ?? false },
   };
 }
 
@@ -59,23 +69,30 @@ export function bowlActionNeedsConfirm(care: HomeCareView | null, kind: BowlKind
   return action === 'empty' || care.bowls[kind].itemId !== FREE_ITEM[kind];
 }
 
-/** 放碗、倒碗的結果與獎勵（依 Game Core 事件）。 */
+/** 放碗、倒碗、清理貓砂盆的結果與獎勵（依 Game Core 事件）。 */
 export interface CareOutcome {
   readonly bowl: 'filled' | 'full' | 'emptied' | null;
   /** 本次發放的連續照顧獎勵積分；沒有為 0。 */
   readonly reward: number;
+  /** 清理貓砂盆的結果；不是清理時沒有這一欄。 */
+  readonly litterBox?: 'cleaned' | 'already_clean';
 }
+
+const LITTER_BOX_ALREADY_CLEAN = 'LITTER_BOX_ALREADY_CLEAN';
 
 export function careOutcome(result: GameSessionEngineResult): CareOutcome {
   let bowl: CareOutcome['bowl'] = null;
   let reward = 0;
+  let litterBox: CareOutcome['litterBox'];
   for (const e of result.events) {
     if (e.type === 'BowlFilled') bowl = 'filled';
     else if (e.type === 'BowlEmptied') bowl = 'emptied';
     else if (e.type === 'CommandRejected' && e.reason === ECONOMY_REJECTION_REASONS.BOWL_ALREADY_FULL) bowl = 'full';
+    else if (e.type === 'LitterBoxCleaned') litterBox = 'cleaned';
+    else if (e.type === 'CommandRejected' && e.reason === LITTER_BOX_ALREADY_CLEAN) litterBox = 'already_clean';
     else if (e.type === 'CoinsChanged' && e.reason === ECONOMY_COIN_REASONS.CARE_STREAK_REWARD) reward += e.delta;
   }
-  return { bowl, reward };
+  return { bowl, reward, ...(litterBox !== undefined && { litterBox }) };
 }
 
 const BOWL_NAME: Readonly<Record<BowlKind, string>> = { food: '飼料', water: '水' };
@@ -89,63 +106,66 @@ const TRAIT_KEY = { food: 'appetite', water: 'thirst' } as const;
 
 export type BowlButtonId = 'fill' | 'empty' | 'confirm' | 'close';
 
+/** 要倒掉仍新鮮的背包食物時的確認內容。 */
 export interface BowlPanel {
   readonly title: string;
-  /** 新鮮度圓點顏色；空碗為 null。 */
+  /** 新鮮度圓點顏色。 */
   readonly dot: string | null;
-  readonly detail: string | null;
+  readonly detail: string;
   readonly buttons: readonly { readonly id: BowlButtonId; readonly label: string }[];
 }
 
-const traitText = (care: HomeCareView, kind: BowlKind): string | null => {
-  const level = care.traits[TRAIT_KEY[kind]];
-  return level === null ? null : TRAIT_TEXT[kind][level];
-};
+/** 已揭露的食性，顯示在展開的狀態面板；都還沒揭露為 null。 */
+export function formatTraitLine({ traits }: Pick<HomeCareView, 'traits'>): string | null {
+  const known = (['food', 'water'] as const).flatMap((kind) => {
+    const level = traits[TRAIT_KEY[kind]];
+    return level === null ? [] : [TRAIT_TEXT[kind][level]];
+  });
+  return known.length === 0 ? null : known.join('　');
+}
+const BOWL_LABEL: Readonly<Record<BowlKind, string>> = { food: '飼料碗', water: '水碗' };
+
+/** 碗是空的。 */
+export function isBowlEmpty(care: HomeCareView, kind: BowlKind): boolean {
+  return care.bowls[kind].fill === 'empty';
+}
+
+/** 房間裡的碗給螢幕報讀的名稱；驚嘆號只有看得到的人知道，空碗在這裡講明。 */
+export function bowlA11yLabel(care: HomeCareView, kind: BowlKind): string {
+  return isBowlEmpty(care, kind) ? `${BOWL_LABEL[kind]}，空的` : BOWL_LABEL[kind];
+}
+
 const bowlTitle = (care: HomeCareView, kind: BowlKind): string => {
   const { freshness } = care.bowls[kind];
-  if (freshness === null) return `${kind === 'food' ? '飼料碗' : '水碗'}是空的`;
+  if (freshness === null) return BOWL_LABEL[kind];
   return `${care.valuable[kind] ? '背包食物' : BOWL_NAME[kind]}・${FRESHNESS_TEXT[freshness]}`;
 };
 
 export interface BowlMenu {
-  /** 新鮮度圓點顏色；空碗為 null。 */
-  readonly dot: string | null;
-  /** 圖示上方的一行文字：新鮮度，已揭露的食性接在後面。 */
-  readonly text: string;
+  /** 只給螢幕報讀的名稱，含新鮮度；畫面上不寫字。 */
+  readonly label: string;
   readonly items: readonly { readonly id: 'fill' | 'empty'; readonly icon: HomeIconId; readonly label: string }[];
 }
 
-/** 點房間裡的碗跳出的圖示選單（#395）；空碗沒有「倒掉」。等待確認時改用 `bowlPanel`。 */
+/** 點房間裡的碗跳出的圖示選單（#395）；空碗沒有「倒掉換新」。等待確認時改用 `bowlPanel`。 */
 export function bowlMenu(care: HomeCareView, kind: BowlKind): BowlMenu {
-  const { freshness } = care.bowls[kind];
-  const trait = traitText(care, kind);
-  const title = bowlTitle(care, kind);
   const icons = BOWL_MENU_ICONS[kind];
-  const fill = { id: 'fill', icon: icons.fill, label: '換新補滿' } as const;
+  const fill = { id: 'fill', icon: icons.fill, label: '補滿' } as const;
   return {
-    dot: freshness === null ? null : FRESHNESS_DOT[freshness],
-    text: trait === null ? title : `${title}　${trait}`,
-    items: freshness === null ? [fill] : [fill, { id: 'empty', icon: icons.empty, label: '倒掉' }],
+    label: bowlTitle(care, kind),
+    items: isBowlEmpty(care, kind) ? [fill] : [fill, { id: 'empty', icon: icons.empty, label: '倒掉換新' }],
   };
 }
 
-/** 點碗面板的內容；`confirm` 為等待確認的操作。 */
-export function bowlPanel(care: HomeCareView, kind: BowlKind, confirm: BowlAction | null): BowlPanel {
-  const b = care.bowls[kind];
-  const trait = traitText(care, kind);
-  const title = bowlTitle(care, kind);
-  const close = { id: 'close', label: '關閉' } as const;
-  if (b.freshness === null) return { title, dot: null, detail: trait, buttons: [close] };
-  const base = { title, dot: FRESHNESS_DOT[b.freshness] };
-  if (confirm !== null) {
-    return {
-      ...base,
-      detail: '碗裡是背包的食物，還可以吃，倒掉不會退回。',
-      buttons: [{ id: 'confirm', label: confirm === 'empty' ? '確定倒掉' : '換成免費的' }, { id: 'close', label: '先不要' }],
-    };
-  }
-  const left = `剩 ${b.servings}／${BOWL_CAPACITY[kind]} 份`;
-  return { ...base, detail: trait === null ? left : `${left}　${trait}`, buttons: [{ id: 'empty', label: '倒掉' }, close] };
+/** 等待玩家確認的操作。 */
+export function bowlPanel(care: HomeCareView, kind: BowlKind, confirm: BowlAction): BowlPanel {
+  const { freshness } = care.bowls[kind];
+  return {
+    title: bowlTitle(care, kind),
+    dot: freshness === null ? null : FRESHNESS_DOT[freshness],
+    detail: '碗裡是背包的食物，還可以吃，倒掉不會退回。',
+    buttons: [{ id: 'confirm', label: confirm === 'empty' ? '確定倒掉' : '換成免費的' }, { id: 'close', label: '先不要' }],
+  };
 }
 
 export function bowlFeedback(kind: BowlKind, outcome: CareOutcome): string | null {
@@ -154,11 +174,26 @@ export function bowlFeedback(kind: BowlKind, outcome: CareOutcome): string | nul
       return kind === 'food' ? '飼料裝滿了 🐟' : '水裝滿了 💧';
     case 'full':
       return kind === 'food' ? '飼料還是滿的，也很新鮮' : '水還是滿的，也很新鮮';
-    case 'emptied':
-      return kind === 'food' ? '飼料倒掉了' : '水倒掉了';
     default:
       return null;
   }
+}
+
+const LITTER_BOX_TEXT: Readonly<Record<LitterBoxLevel, string>> = { clean: '貓砂盆很乾淨', pee: '有尿尿', poop: '有便便', both: '有尿尿和便便' };
+
+export type LitterBoxButtonId = 'clean' | 'close';
+
+/** 點貓砂盆只跳出這顆貓砂鏟按鈕，乾淨時也一樣；不寫字，這是給螢幕報讀的名稱。 */
+export const LITTER_BOX_CLEAN_LABEL = '清理';
+
+/** 房間裡的貓砂盆給螢幕報讀的名稱；髒了講明內容。 */
+export function litterBoxA11yLabel({ litterBox: { level, overdue } }: HomeCareView): string {
+  return level === 'clean' ? '貓砂盆' : `貓砂盆，${LITTER_BOX_TEXT[level]}${overdue ? '，該清了' : ''}`;
+}
+
+export function litterBoxFeedback(outcome: CareOutcome): string | null {
+  if (outcome.litterBox === undefined) return null;
+  return outcome.litterBox === 'cleaned' ? '貓砂盆清乾淨了' : LITTER_BOX_TEXT.clean;
 }
 
 export const rewardFeedback = (coins: number): string => `連續照顧 ${CARE_STREAK_REWARD_DAYS} 天，得到 ${coins} 積分 🎉`;

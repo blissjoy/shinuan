@@ -49,6 +49,7 @@ import {
   HOME_RESET_LABEL,
   FUTURE_SAVE_NOTICE,
   createHomeController,
+  isToyInUse,
   NO_AFFORDANCES,
   createCatPosition,
   homeDragTarget,
@@ -61,7 +62,6 @@ import {
   type HomeState,
   type HomeToyId,
   type NeedsAndCoins,
-  playingToy,
 } from '@shinuan/pet-session';
 import { buildLiveSource, layerKeysFromFileNames } from './boot/live-source';
 import { COMPOSE_LOG, POOL_TIMINGS, releaseComposeCaches } from './compose/compose-service';
@@ -439,6 +439,9 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
       onLanded: petCare.finishJump,
       interact: petCare.interact,
       needsBowlConfirm: petCare.needsBowlConfirm,
+      litterBox: petCare.litterBox,
+      joinsPlay: petCare.joinsPlay,
+      reducedMotion: () => reduceMotionRef.current,
       setTimer: (fn, ms) => setTimeout(fn, ms),
       clearTimer: (h) => clearTimeout(h as ReturnType<typeof setTimeout>),
       onChange: setHome,
@@ -556,7 +559,10 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
     if (!atHome) return undefined;
     const ctrl = homeRef.current;
     ctrl?.setVisible(true);
-    const stopIdle = petCare.playIdle((pose) => homeRef.current?.setBasePose(pose));
+    const stopIdle = petCare.playIdle((pose) => homeRef.current?.setBasePose(pose), {
+      visit: () => homeRef.current?.visitLitterBox() ?? false,
+      cancel: () => homeRef.current?.cancelLitterVisit(),
+    });
     // #408：跳躍途中選了玩具又把 App 切到背景，回來不補玩（與離開貓家相同）。
     const sub = AppState.addEventListener('change', (st) => {
       if (st === 'background') homeRef.current?.cancelQueuedToy();
@@ -1070,7 +1076,7 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
           onPet={region => void homeRef.current?.pet(region)}
           toy={toy}
           onPlay={next => {
-            if (playingToy(home) === null) setToy(next); // 玩耍中不換玩具，圖示也不換
+            if (!isToyInUse(home)) setToy(next); // 玩具還在用時不換，圖示也不換
             void homeRef.current?.play(next);
           }}
           onDoor={locked => {
@@ -1094,6 +1100,8 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
           care={care}
           onBowl={(bowl) => homeRef.current?.tapBowl(bowl)}
           onBowlButton={(button) => void homeRef.current?.pressBowl(button)}
+          onLitterBox={() => homeRef.current?.tapLitterBox()}
+          onLitterBoxButton={(button) => void homeRef.current?.pressLitterBox(button)}
           onMenuLayout={revealMenu}
           onReset={onReset}
           menusClosed={resetAsking}

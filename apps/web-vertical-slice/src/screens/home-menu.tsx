@@ -15,13 +15,14 @@ interface HomeIconButtonProps {
   readonly pressed?: boolean;
   /** 會開啟選單的按鈕才提供。 */
   readonly expanded?: boolean | undefined;
+  readonly imageRef?: Ref<HTMLImageElement> | undefined;
 }
 
-export function HomeIconButton({ label, icon, onClick, testId, ref, disabled, accent, pressed, expanded }: HomeIconButtonProps): React.JSX.Element {
+export function HomeIconButton({ label, icon, onClick, testId, ref, disabled, accent, pressed, expanded, imageRef }: HomeIconButtonProps): React.JSX.Element {
   return (
     <button ref={ref} type="button" className={`home-icon-btn${accent === true ? ' accent' : ''}`} aria-label={label} aria-pressed={pressed}
       aria-haspopup={expanded === undefined ? undefined : 'dialog'} aria-expanded={expanded} disabled={disabled} onClick={onClick} data-testid={testId}>
-      <img src={icon} alt="" draggable={false} />
+      <img ref={imageRef} src={icon} alt="" draggable={false} />
     </button>
   );
 }
@@ -49,10 +50,14 @@ interface HomeMenuProps {
   readonly anchor: RefObject<HTMLElement | null>;
   readonly onClose: () => void;
   readonly testId: string;
+  /** 只有內容，沒有底框與箭頭。 */
+  readonly bare?: boolean;
+  /** 選單直接放在 `anchor` 上（下緣對齊），不在上方留間距。 */
+  readonly inPlace?: boolean;
   readonly children: ReactNode;
 }
 
-export function HomeMenu({ label, anchor, onClose, testId, children }: HomeMenuProps): React.JSX.Element {
+export function HomeMenu({ label, anchor, onClose, testId, bare = false, inPlace = false, children }: HomeMenuProps): React.JSX.Element {
   const box = useRef<HTMLDivElement>(null);
   const arrow = useRef<HTMLSpanElement>(null);
   const backdrop = useRef<HTMLButtonElement>(null);
@@ -68,9 +73,13 @@ export function HomeMenu({ label, anchor, onClose, testId, children }: HomeMenuP
       const from = target.getBoundingClientRect();
       const within = host.getBoundingClientRect();
       Object.assign(menu.style, { left: '0', width: '', maxHeight: '' });
-      const x = menuPlacement(from.left + from.width / 2 - within.left, menu.offsetWidth, within.width, EDGE);
+      const x = menuPlacement(from.left + from.width / 2 - within.left, menu.offsetWidth, within.width, inPlace ? 0 : EDGE);
       Object.assign(menu.style, { left: `${x.left}px`, width: `${x.width}px` });
       if (arrow.current !== null) arrow.current.style.left = `${x.arrowX}px`;
+      if (inPlace) {
+        menu.style.top = `${from.bottom - within.top - menu.offsetHeight}px`;
+        return;
+      }
       // 按鈕上方放得下就放上方；放不下時改放空間較大的一側。
       const view = window.innerHeight - EDGE * 2;
       const above = Math.min(view, from.top - ARROW_GAP - EDGE);
@@ -90,7 +99,7 @@ export function HomeMenu({ label, anchor, onClose, testId, children }: HomeMenuP
       watch.disconnect();
       window.removeEventListener('resize', place);
     };
-  }, [anchor]);
+  }, [anchor, inPlace]);
 
   // 開啟時把焦點移進選單，關閉後還給原本的按鈕。
   useLayoutEffect(() => {
@@ -114,9 +123,9 @@ export function HomeMenu({ label, anchor, onClose, testId, children }: HomeMenuP
 
   return (
     <>
-      <div ref={box} className={`home-menu ${pairClass('card.text')}`} role="dialog" tabIndex={-1} aria-label={label} data-testid={testId}>
+      <div ref={box} className={bare ? `home-menu bare${inPlace ? ' in-place' : ''}` : `home-menu ${pairClass('card.text')}`} role="dialog" tabIndex={-1} aria-label={label} data-testid={testId}>
         <div className="home-menu-body">{children}</div>
-        <span ref={arrow} className="home-menu-arrow" aria-hidden="true" />
+        {!bare && <span ref={arrow} className="home-menu-arrow" aria-hidden="true" />}
       </div>
       <button ref={backdrop} type="button" className="home-menu-backdrop" aria-label={HOME_A11Y_LABELS.closeMenu} onClick={onClose} data-testid="menu-backdrop" />
     </>

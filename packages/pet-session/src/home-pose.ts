@@ -22,6 +22,11 @@ export interface HomePose {
   readonly iconId: BridgeDecision['iconIds'][number] | null;
   /** 正在回應玩家：剛被叫醒，或照決策播放的互動。 */
   readonly reaction?: 'waking' | 'interaction' | undefined;
+  /**
+   * 貓閒著（PRD §8.B.1 的待機巡邏 `IDLE_AND_PATROL`）：`calm` 是站、坐、走、趴著；`lively` 是跳躍、追逐、打滾等其他待機動作。
+   * 不是閒著為 undefined：睡覺、吃喝、需求、回應玩家（含雙擊翻肚）。
+   */
+  readonly idle?: 'calm' | 'lively' | undefined;
 }
 
 export interface HomePoseResult {
@@ -33,6 +38,9 @@ export interface HomePoseResult {
 type Category = 'CRITICAL_NEEDS' | 'NEGATIVE_REACTION' | 'SLEEP_MODE' | 'MODERATE_NEEDS' | 'PLAYER_INTERACTION' | 'IDLE_AND_PATROL';
 
 const MOVING: ReadonlySet<BridgeDecision['animationId']> = new Set<BridgeDecision['animationId']>(['walk', 'run_chase', 'drag', 'drop', 'landing']);
+const CALM: ReadonlySet<BridgeDecision['animationId']> = new Set<BridgeDecision['animationId']>(['idle', 'walk', 'sit', 'cat_loaf']);
+/** 吃喝與聞碗：白天也歸在閒置類（§8.B.1），但不算閒著。 */
+const AT_BOWL: ReadonlySet<BridgeDecision['animationId']> = new Set<BridgeDecision['animationId']>(['eat', 'sniff_and_turn_away']);
 const STANDING: BridgeDecision = { animationId: 'idle', tailState: 'neutral', iconIds: [], soundId: null, durationMs: 0 };
 
 export function resolveHomePose(
@@ -59,6 +67,9 @@ export function resolveHomePose(
   let motion: HomePose['motion'] = 'hold';
   if (!standing && (motionIntent === 'walk' || motionIntent === 'run')) motion = motionIntent;
   else if (!byController && motionIntent === 'jump_to' && caps.canJump) motion = 'jump';
+  const { animationId } = snapshot.decision;
+  const idling = category === 'IDLE_AND_PATROL' && !AT_BOWL.has(animationId) && !snapshot.display.isSleeping;
+  const idle = !idling ? undefined : CALM.has(animationId) && motionIntent !== 'jump_to' ? 'calm' : 'lively';
   const ends = [snapshot.endsAt, riveFollowUp?.atMs ?? null, snapshot.iconChangesAt ?? null].filter((t): t is number => t !== null && t > now);
   return {
     pose: {
@@ -69,6 +80,7 @@ export function resolveHomePose(
       stopNow: standing || reaction !== undefined,
       iconId,
       reaction,
+      idle,
     },
     nextAt: ends.length > 0 ? Math.min(...ends) : null,
   };

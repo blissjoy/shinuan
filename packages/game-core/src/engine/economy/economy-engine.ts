@@ -22,6 +22,7 @@ import {
   type BowlKind,
   type BowlState,
   type ClaimDailyCheckInCommand,
+  type CleanLitterBoxCommand,
   type ClockRollbackDetectedEvent,
   type CoinsChangedEvent,
   type CommandExecutedEvent,
@@ -37,6 +38,7 @@ import {
   type GameEvent,
   type InspectProductCommand,
   type ItemId,
+  type LitterBoxCleanedEvent,
   type NeedsUpdatedEvent,
   type OpenShopCommand,
   type PetCatCommand,
@@ -47,6 +49,7 @@ import {
 } from '@shinuan/contracts';
 import { syncDailyLimitsForDate, toLocalDateString } from '../adoption-session';
 import { emptyBowl, resolveFill, settleBowl } from '../bowl/bowl-rules';
+import { cleanLitterBox, litterBoxOf, recordIntake } from '../litter/litter-rules';
 import {
   getBowl,
   settleBowlsAt,
@@ -121,7 +124,8 @@ export type EconomyCommand =
   | FeedPetCommand
   | DrinkWaterCommand
   | FillBowlCommand
-  | EmptyBowlCommand;
+  | EmptyBowlCommand
+  | CleanLitterBoxCommand;
 
 export interface EconomyResult<S extends EconomyState> {
   readonly state: S;
@@ -536,6 +540,9 @@ export function executeEconomyCommand<S extends EconomyState>(
     case 'EmptyBowl':
       outcome = clearBowl(pet, dailyLimits, command);
       break;
+    case 'CleanLitterBox':
+      outcome = clearLitterBox(pet, dailyLimits, command);
+      break;
   }
   return result(state, outcome.pet, outcome.dailyLimits, outcome.events);
 }
@@ -775,7 +782,9 @@ function consumeItem(
     hydration: clampNeed(pet.needs.hydration + gameEffect.hydration),
     mood: clampNeed(pet.needs.mood + gameEffect.mood),
   });
-  const consumed: PetState = Object.freeze({ ...pet, needs, inventory });
+  // 如廁累計：Care Pause 期間比照貓碗以暫停起點計時，解除時再一併順延（PRD v2.1.41 §8.C.5）。
+  const eatenAt = pet.isCarePaused ? pet.lastSimulatedAt : timestamp;
+  const consumed: PetState = Object.freeze({ ...recordIntake(pet, pet.needs, needs, eatenAt), needs, inventory });
   const settled = settleCommand(consumed, timestamp, items, true);
   return {
     pet: settled.pet,
@@ -864,6 +873,27 @@ function clearBowl(pet: PetState, dailyLimits: DailyLimits, command: EmptyBowlCo
     pet: withBowl(pet, kind, resolved.bowl),
     dailyLimits,
     events: [emptiedEvent, executed(command.type, timestamp)],
+  };
+}
+
+/** `CleanLitterBox`（PRD v2.1.41 §8.C.5）：清空貓砂盆，不給積分、不影響任何數值；盆已乾淨時不生效。 */
+function clearLitterBox(pet: PetState, dailyLimits: DailyLimits, command: CleanLitterBoxCommand): Outcome {
+  const { timestamp } = command;
+  const box = litterBoxOf(pet);
+  const cleaned = cleanLitterBox(box);
+  if (cleaned === null) {
+    return { pet, dailyLimits, events: [rejected(command.type, timestamp, ECONOMY_REJECTION_REASONS.LITTER_BOX_ALREADY_CLEAN)] };
+  }
+  const cleanedEvent: LitterBoxCleanedEvent = Object.freeze({
+    type: 'LitterBoxCleaned',
+    timestamp,
+    pee: box.pee,
+    poop: box.poop,
+  });
+  return {
+    pet: Object.freeze({ ...pet, litterBox: cleaned }),
+    dailyLimits,
+    events: [cleanedEvent, executed(command.type, timestamp)],
   };
 }
 

@@ -7,6 +7,7 @@ interface Pet {
   readonly health: number;
   readonly lastSimulatedAt: number;
   readonly needs: Readonly<Record<string, number>>;
+  readonly memories: { readonly totalPlays: number };
 }
 interface Snapshot {
   readonly state: { readonly pet: Pet };
@@ -138,12 +139,19 @@ test('健康危急：舞台旗標與表情跟著 Game Core；恢復後解除', a
   await expect.poll(async () => (await readVm(page))['isHealthCritical']).toBe(false);
 });
 
-test('深夜：貓自己睡著，畫面換成夜間；摸牠仍有反應', async ({ page }) => {
+test('深夜：貓自己睡著，畫面換成夜間；點玩具不玩也不吵醒，摸牠仍有反應', async ({ page }) => {
   await startAtHour(page, 2);
   await adoptToHome(page);
   await expect(page.getByTestId('home-bg')).toHaveAttribute('src', /cozy_night_empty/, { timeout: 90_000 });
   expect(await readVm(page)).toMatchObject({ coreAnimIndex: 3, isSleeping: true });
   await expect(page.locator('.home-cue')).toHaveAttribute('src', /sleep_zzz/);
+  const plays = async () => (await snapshot(page)).state.pet.memories.totalPlays;
+  const before = await plays();
+  await page.getByTestId('btn-toy_ball_yarn').click();
+  await expect(page.getByText('睡覺中，先叫醒牠')).toBeVisible();
+  await page.waitForTimeout(1500);
+  expect(await readVm(page)).toMatchObject({ coreAnimIndex: 3, isSleeping: true });
+  expect(await plays()).toBe(before);
   await petByKeyboard(page);
   await expect.poll(async () => (await readVm(page))['coreAnimIndex']).toBe(5);
 });

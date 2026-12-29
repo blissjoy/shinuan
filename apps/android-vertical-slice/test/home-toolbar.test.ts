@@ -7,11 +7,11 @@ import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { act, createElement, useLayoutEffect, type ComponentProps, type ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ANIM_PLAY, HOME_ICON_PATHS, createCatPosition, type HomeCareView, type HomeState } from '@shinuan/pet-session';
+import { ANIM_PLAY, HOME_CAT, HOME_ICON_PATHS, HOME_ROOM_SIZE, HOME_WALK_RANGE, LITTER_BOX_TAP_RECT, createCatPosition, toStageRect, type HomeCareView, type HomeState } from '@shinuan/pet-session';
 import type { OverlayState } from '../src/overlay/overlay-bridge';
 
-/** 目前掛載中、有 testID 的元件；`back` 為返回鍵的處理函式。 */
-const ui = vi.hoisted(() => ({ byId: new Map<string, Record<string, any>>(), back: [] as (() => boolean)[], cats: 0 }));
+/** 目前掛載中、有 testID 的元件；`back` 為返回鍵的處理函式；`texts` 為畫面上的文字元件。 */
+const ui = vi.hoisted(() => ({ byId: new Map<string, Record<string, any>>(), back: [] as (() => boolean)[], cats: 0, layouts: new Set<(e: unknown) => void>(), texts: new Set<Record<string, any>>() }));
 
 vi.mock('react-native', () => {
   const host = (leaf: boolean) => function Host(props: Record<string, any>): ReactNode {
@@ -20,8 +20,18 @@ vi.mock('react-native', () => {
       ui.byId.set(props.testID, props);
       return () => { if (ui.byId.get(props.testID) === props) ui.byId.delete(props.testID); };
     });
+    useLayoutEffect(() => {
+      if (props.onLayout === undefined) return undefined;
+      ui.layouts.add(props.onLayout);
+      return () => void ui.layouts.delete(props.onLayout);
+    });
     return leaf ? null : props.children;
   };
+  function Text(props: Record<string, any>): ReactNode {
+    useLayoutEffect(() => { ui.texts.add(props); return () => void ui.texts.delete(props); });
+    return createElement(TextHost, props);
+  }
+  const TextHost = host(true);
   class Value {
     setValue(): void {}
     interpolate(): number { return 0; }
@@ -29,7 +39,7 @@ vi.mock('react-native', () => {
   const run = () => ({ start() {}, stop() {} });
   const View = host(false);
   return {
-    View, ScrollView: View, Pressable: View, Text: host(true), Image: host(true), TextInput: host(true), ActivityIndicator: host(true),
+    View, ScrollView: View, Pressable: View, Text, Image: host(true), TextInput: host(true), ActivityIndicator: host(true),
     Animated: { View, Image: host(true), Value, timing: run, sequence: run },
     Easing: { inOut: () => 0, quad: 0 },
     PanResponder: { create: () => ({ panHandlers: {} }) },
@@ -61,13 +71,14 @@ const care: HomeCareView = {
   streak: { days: 0, fed: false, watered: false, interacted: false },
   valuable: { food: false, water: false },
   doorLocked: true,
+  litterBox: { level: 'clean', overdue: false },
 };
 const idle: HomeState = { coreAnimIndex: 0, isSleeping: false, feedback: null };
 const overlayState = (patch: Partial<OverlayState> = {}): OverlayState =>
   ({ phase: 'idle', kittenId: null, permissionRequired: false, notificationDenied: false, error: null, gridPreset: '4x6', ...patch }) as OverlayState;
 
 let root: { render(node: ReactNode): void; unmount(): void };
-const on = { onPet: vi.fn(), onPlay: vi.fn(), onReset: vi.fn(), onBowl: vi.fn(), onBowlButton: vi.fn(), onDoor: vi.fn(), onStart: vi.fn(), onStop: vi.fn(), onGridPreset: vi.fn(), onPreviewGrid: vi.fn(), onOpenSettings: vi.fn() };
+const on = { onPet: vi.fn(), onPlay: vi.fn(), onReset: vi.fn(), onBowl: vi.fn(), onBowlButton: vi.fn(), onLitterBox: vi.fn(), onLitterBoxButton: vi.fn(), onDoor: vi.fn(), onStart: vi.fn(), onStop: vi.fn(), onGridPreset: vi.fn(), onPreviewGrid: vi.fn(), onOpenSettings: vi.fn() };
 
 async function show(patch: Partial<Props> = {}, state: Partial<OverlayState> | null = {}): Promise<void> {
   const props = {
@@ -87,6 +98,13 @@ const get = (id: string): Record<string, any> => {
   return found;
 };
 const has = (id: string): boolean => ui.byId.has(id);
+/** 打開選單後畫面上多出來的文字。 */
+async function menuTexts(patch: Partial<Props>): Promise<unknown[]> {
+  await show({ ...patch, home: idle });
+  const before = [...ui.texts].map(({ children }) => children);
+  await show(patch);
+  return [...ui.texts].map(({ children }) => children).filter((text) => !before.includes(text));
+}
 const press = async (id: string): Promise<void> => act(async () => void get(id).onPress({ nativeEvent: {} }));
 const toolbar = () => ['water', 'food', 'toy', 'door'].filter((id) => has(`btn-home-${id}`)).map((id) => [get(`btn-home-${id}`).accessibilityLabel, get(`btn-home-${id}`).disabled]);
 
@@ -190,9 +208,11 @@ describe('玩具選單', () => {
 });
 
 describe('貓碗選單', () => {
-  it('有內容的碗有換新補滿與倒掉，空碗只有換新補滿；不寫剩餘份數', async () => {
+  it('有內容的碗有補滿與倒掉換新，空碗只有補滿；畫面上不寫字，新鮮度只給螢幕報讀', async () => {
     await show({ home: { ...idle, bowlPanel: { bowl: 'food', confirm: null } } });
-    expect([get('btn-bowl-fill').accessibilityLabel, get('btn-bowl-empty').accessibilityLabel]).toEqual(['換新補滿', '倒掉']);
+    expect([get('btn-bowl-fill').accessibilityLabel, get('btn-bowl-empty').accessibilityLabel]).toEqual(['補滿', '倒掉換新']);
+    expect(get('bowl-panel').accessibilityLabel).toBe('飼料・還很新鮮');
+    expect(await menuTexts({ home: { ...idle, bowlPanel: { bowl: 'food', confirm: null } } })).toEqual([]);
     await press('btn-bowl-fill');
     await press('btn-bowl-empty');
     await press('menu-backdrop');
@@ -206,6 +226,117 @@ describe('貓碗選單', () => {
     expect([has('btn-bowl-confirm'), has('btn-bowl-close'), has('btn-bowl-empty')]).toEqual([true, true, false]);
     await press('btn-bowl-confirm');
     expect(on.onBowlButton.mock.calls).toEqual([['confirm']]);
+  });
+});
+
+describe('空碗的驚嘆號', () => {
+  it('只在空碗上方出現、不擋點擊；選單只有補滿', async () => {
+    await show();
+    expect([has('alert-cue-water_bowl'), has('alert-cue-food_bowl')]).toEqual([true, false]);
+    expect(get('alert-cue-water_bowl').pointerEvents).toBe('none');
+    expect(get('btn-water_bowl').accessibilityLabel).toBe('水碗，空的');
+    await show({ home: { ...idle, bowlPanel: { bowl: 'water', confirm: null } } });
+    expect([has('btn-bowl-fill'), has('btn-bowl-empty'), has('alert-cue-water_bowl')]).toEqual([true, false, false]);
+    await show({ care: null });
+    expect(has('alert-cue-water_bowl')).toBe(false);
+  });
+});
+
+describe('貓砂盆（#416）', () => {
+  const box = (level: HomeCareView['litterBox']['level'], overdue = false): HomeCareView => ({ ...care, litterBox: { level, overdue } });
+  const opened: HomeState = { ...idle, litterBoxOpen: true };
+  const levels = ['clean', 'pee', 'poop', 'both'] as const;
+  const shown = () => levels.filter((level) => ![get(`litter-box-${level}`).style].flat(3).some((s) => s && s.opacity === 0));
+
+  it('四張圖都先掛載，只顯示目前那張；睡覺時套夜色', async () => {
+    for (const level of levels) {
+      await show({ care: box(level) });
+      expect(shown()).toEqual([level]);
+      expect(has('litter-box-night')).toBe(false);
+    }
+    await show({ care: box('poop'), home: { ...idle, isSleeping: true } });
+    expect(get('litter-box-night').source).toContain('furn_litter_box__poop');
+    await show({ care: null });
+    expect(shown()).toEqual(['clean']);
+  });
+
+  it('有尿或便便時盆上方出現驚嘆號；太久沒清換成生氣符號；乾淨時都沒有', async () => {
+    const cues = () => [has('alert-cue-litter_box'), has('litter-box-cue')];
+    for (const level of ['pee', 'poop', 'both'] as const) {
+      await show({ care: box(level) });
+      expect(cues()).toEqual([true, false]);
+      expect(get('btn-litter-box').accessibilityLabel).toMatch(/^貓砂盆，有/);
+      await show({ care: box(level, true) });
+      expect(cues()).toEqual([false, true]);
+      await show({ care: box(level, true), home: opened });
+      expect(cues()).toEqual([false, false]);
+    }
+    await show({ care: box('clean') });
+    expect(cues()).toEqual([false, false]);
+  });
+
+  it('太久沒清時盆上方出現提示，不擋點擊', async () => {
+    await show({ care: box('pee') });
+    expect(has('litter-box-cue')).toBe(false);
+    await show({ care: box('pee', true) });
+    expect(get('litter-box-cue').pointerEvents).toBe('none');
+  });
+
+  it('點貓砂盆開選單；貓在桌面時也能點', async () => {
+    await show();
+    expect(get('btn-litter-box')).toMatchObject({ accessibilityRole: 'button', accessibilityLabel: '貓砂盆' });
+    await press('btn-litter-box');
+    await show({}, { phase: 'running' });
+    await press('btn-litter-box');
+    expect(on.onLitterBox).toHaveBeenCalledTimes(2);
+    expect(on.onPet).not.toHaveBeenCalled();
+  });
+
+  it('貓擋住盆：點到貓算摸貓，點露出來的地方開選單；貓拖走後整個盆都點得到', async () => {
+    const catPosition = createCatPosition();
+    catPosition.set({ x: (HOME_WALK_RANGE.right - HOME_CAT.roomCenterX) / HOME_ROOM_SIZE.width, y: 0, airborne: false, side: null });
+    await show({ catPosition });
+    await act(async () => ui.layouts.forEach((fn) => fn({ nativeEvent: { layout: { x: 0, y: 0, width: 360, height: 640 } } })));
+    const { width, height } = toStageRect(LITTER_BOX_TAP_RECT, 360);
+    const tap = (x: number, y: number) => get('btn-litter-box').onPress({ nativeEvent: { locationX: width * x, locationY: height * y } });
+    const calls = () => [on.onLitterBox, on.onPet].map((f) => f.mock.calls.length);
+    tap(0.95, 0.3);
+    expect(calls()).toEqual([1, 0]);
+    tap(0.3, 0.8);
+    expect(calls()).toEqual([1, 1]);
+    catPosition.set({ x: 0, y: 0, airborne: false, side: null });
+    tap(0.3, 0.8);
+    expect(calls()).toEqual([2, 1]);
+  });
+
+  it('沒有照護資料或存檔版本較新時不能點', async () => {
+    await show({ care: null, home: opened });
+    expect([has('btn-litter-box'), has('litter-box-panel')]).toEqual([false, false]);
+    expect(ui.back).toHaveLength(0);
+    await show({ futureLocked: true });
+    expect(has('btn-litter-box')).toBe(false);
+  });
+
+  it('髒了或乾淨都只有貓砂鏟圖示，不寫字；鏟的時候維持髒的圖', async () => {
+    for (const level of ['both', 'clean'] as const) {
+      expect(await menuTexts({ care: box(level), home: opened })).toEqual([]);
+      expect(get('btn-litter-box-clean')).toMatchObject({ accessibilityRole: 'button', accessibilityLabel: '清理' });
+      await press('btn-litter-box-clean');
+    }
+    expect(on.onLitterBoxButton.mock.calls).toEqual([['clean'], ['clean']]);
+    await show({ care: box('clean'), home: { ...opened, scooping: { level: 'both', overdue: true } } });
+    expect(shown()).toEqual(['both']);
+  });
+
+  it('點旁邊、按返回鍵或開設定都會關閉，不會清理', async () => {
+    await show({ care: box('pee'), home: opened });
+    await press('menu-backdrop');
+    await act(async () => expect(ui.back[0]!()).toBe(true));
+    await press('btn-home-settings');
+    expect(on.onLitterBoxButton.mock.calls).toEqual([['close'], ['close'], ['close']]);
+    expect(on.onBowlButton).not.toHaveBeenCalled();
+    await show({ care: box('pee') });
+    expect(has('litter-box-panel')).toBe(false);
   });
 });
 

@@ -12,6 +12,8 @@
  *   4. 區段終點靜態評估（SPEC-02 §3.3 步驟 4）與本地跨日判定。
  * - 貓碗（PRD v2.1.35 §8.C.4）：起點與每個區段終點以 `settleBowlsAt` 結算自動吃喝；碗內有剩餘份數時才加入開始門檻與
  *   新鮮度交點。兩碗皆空時流程與結果不變。
+ * - 貓砂盆（PRD v2.1.41 §8.C.5）：每個區段終點以 `settleLitterAt` 將到期的如廁移入貓砂盆，事件時間為各自的 `dueAt`；
+ *   不新增交點，也不影響任何數值。
  * - 事件順序（PO 決策 S2-02 §2 #2）：`DayRolledOver`／`RecoveryStateChanged` 依時間順序在前，結尾固定 `TimeSimulated` → `NeedsUpdated`。
  */
 import type {
@@ -26,6 +28,7 @@ import type {
   TimeSimulatedEvent,
 } from '@shinuan/contracts';
 import { BOWL_STALE_FRESHNESS, bowlFreshness, effectiveFeedingLevel, feedingThresholds } from '../bowl/bowl-rules';
+import { settleLitterAt } from '../litter/litter-rules';
 import {
   assertBowlItems,
   bowlFreshnessCrossings,
@@ -419,9 +422,10 @@ export function advancePetStateTo(
   if (pet.isCarePaused) return unchanged(pet);
   // 零時間差。
   if (targetTimestamp - fromTimestamp <= TIME_EPSILON_MS) {
-    if (!hasBowlServings(pet)) return unchanged(pet);
-    const settled = settleBowlsAt(pet, fromTimestamp, foodCatalog);
-    return unchanged(settled.pet, settled.events);
+    const used = settleLitterAt(pet, fromTimestamp);
+    if (!hasBowlServings(used.pet)) return used.events.length > 0 ? unchanged(used.pet, Object.freeze([...used.events])) : unchanged(pet);
+    const settled = settleBowlsAt(used.pet, fromTimestamp, foodCatalog);
+    return unchanged(settled.pet, used.events.length > 0 ? Object.freeze([...used.events, ...settled.events]) : settled.events);
   }
 
   const s: SimState = {
@@ -443,7 +447,7 @@ export function advancePetStateTo(
   const iterationLimit =
     computeIterationLimit(targetTimestamp - fromTimestamp) + (hasBowlServings(pet) ? BOWL_EXTRA_ITERATIONS : 0);
   let iterations = 0;
-  // 兩碗與 `selfFeedingStats` 之目前值；其餘數值以 `s` 為準。
+  // 兩碗、`selfFeedingStats` 與 `litterBox` 之目前值；其餘數值以 `s` 為準。
   let bowlPet = pet;
 
   /** 於 `at` 結算自動吃喝；兩碗皆空時不做任何事。 */
@@ -531,6 +535,11 @@ export function advancePetStateTo(
     ) {
       s.health = Math.max(HEALTH_MOOD_SAFE_FLOOR, s.health);
     }
+
+    // 本區段內到期的如廁；吃喝只發生在區段起點，新排入的項目不會漏掉。
+    const used = settleLitterAt(bowlPet, tNext);
+    bowlPet = used.pet;
+    timeline.push(...used.events);
 
     // 跨日：以子區段起訖本地日期是否改變判定（PO 決策 S2-01 §4 Q2）。
     const nextLocalDate = getLocalDateForTimeEngine(tNext, timezoneOffsetMinutes);
