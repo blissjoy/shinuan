@@ -44,7 +44,7 @@ const FREE_ITEM: Readonly<Record<BowlKind, string>> = { food: EAT_ITEM_ID, water
 
 export function homeCareView(engine: GameEngine, config: AdoptedGameConfig, now: number, timezoneOffsetMinutes: number): HomeCareView | null {
   // Game Core 未提供 litterBox 時視為乾淨。
-  const { bowls, revealedFeedingTraits, homeDoorLocked, litterBox }: ViewModel & { readonly litterBox?: LitterBoxView } = engine.getViewModel();
+  const { bowls, revealedFeedingTraits, homeDoorLocked, litterBox } = engine.getViewModel();
   if (bowls === undefined || revealedFeedingTraits === undefined) return null;
   const { pet, dailyLimits } = engine.getState();
   const valuable = (kind: BowlKind): boolean => {
