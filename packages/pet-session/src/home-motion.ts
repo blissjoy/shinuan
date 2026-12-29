@@ -163,6 +163,8 @@ export interface HomeMotion {
    * 之後呼叫 `setMode`、`jump`、`grab` 或離開首頁即取消。
    */
   walkTo(roomX: number): 'walking' | 'there' | 'blocked';
+  /** 從坐墊、窗台或跳台跳到地板的指定位置（房間座標），落地後回報 `onLanded`；不在這些地方或離地時回傳 false，不跳。 */
+  hopToFloor(roomX: number): boolean;
   /** 貓中心目前的位置（房間座標）。 */
   roomX(): number;
   /** 正在走路或追逐（含減速與轉回正面）。 */
@@ -196,6 +198,8 @@ export function createHomeMotion(deps: HomeMotionDeps): HomeMotion {
   let gentleStop = false;
   let active = false;
   let jumpRequested = false;
+  /** `hopToFloor` 的落點（在地板可走範圍內的比例）；一般跳躍為 null。 */
+  let hopTo: number | null = null;
   let held = false;
   /** 玩家放手後正在落下；途中離開畫面就不算。 */
   let putDown = false;
@@ -299,7 +303,11 @@ export function createHomeMotion(deps: HomeMotionDeps): HomeMotion {
     // 側走中要跳：先停穩並轉回正面。
     const turningBack = jumpRequested && state.side !== null;
     const kind = turningBack || (mode === 'hold' && gentleStop) ? 'stop' : mode;
-    advance(dt, due && deps.mayJump?.() !== false ? { kind: 'jump_to' } : { kind });
+    const hop = due ? hopTo : null;
+    if (due) hopTo = null;
+    if (!due || deps.mayJump?.() === false) advance(dt, { kind });
+    else if (hop === null) advance(dt, { kind: 'jump_to' });
+    else advance(dt, { kind: 'jump_to', platformId: 'home-floor' }, undefined, false, { next: () => hop });
     if (due && standing()) deps.onLanded(false);
     schedule();
   };
@@ -354,10 +362,20 @@ export function createHomeMotion(deps: HomeMotionDeps): HomeMotion {
       refresh();
       return 'walking';
     },
+    hopToFloor(roomX) {
+      if (!active || held || jumpRequested || !standing() || state.platformId === 'home-floor') return false;
+      const { left, right } = HOME_WALK_RANGE;
+      goal = null;
+      hopTo = (clamp(roomX, left, right) - left) / (right - left);
+      jumpRequested = true;
+      refresh();
+      return true;
+    },
     roomX: () => state.centerXNorm * HOME_ROOM_SIZE.width,
     isWalking: () => state.phase === 'walking',
     jump() {
       goal = null;
+      hopTo = null;
       jumpRequested = true;
       refresh();
     },

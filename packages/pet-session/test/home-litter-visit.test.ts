@@ -215,7 +215,7 @@ describe('中止：停在原地、計時清掉，之後不補演', () => {
   const ways: readonly (readonly [string, (c: HomeController) => void])[] = [
     ['摸頭', (c) => void c.pet()],
     ['戳', (c) => void c.pet('tail')],
-    ['玩耍', (c) => void c.play()],
+    ['玩耍', (c) => void c.play('wand')],
     ['餵食', (c) => void c.eat()],
     ['喝水', (c) => void c.water()],
     ['玩家按睡覺', (c) => void c.sleep()],

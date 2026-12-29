@@ -24,8 +24,8 @@ import {
   ALERT_CUE_RECTS,
   type AlertCueId,
   bowlA11yLabel,
-  isBowlEmpty,
-  isLitterBoxAlert,
+  homeAlerts,
+  shownLitterBox,
   litterBoxA11yLabel,
   LITTER_BOX_LEVELS,
   LITTER_BOX_SPRITE,
@@ -48,10 +48,10 @@ import {
   homeStageTapDisabled,
   homeToolbarItems,
   isBallRolling,
+  movingToy,
   isHomeSleeping,
   isOnCat,
   onDragStart,
-  playingToy,
   propShadowLayers,
   toStageRect,
   visiblePropImage,
@@ -268,7 +268,8 @@ export function StageBox(props: {
     else other?.();
   };
   const bowlLevels = homeBowls(care);
-  const litterBox = care?.litterBox ?? { level: 'clean', overdue: false };
+  const alerts = homeAlerts(care, props.home);
+  const litterBox = shownLitterBox(care, props.home);
   const litterBoxRect = at(furnitureImageRect(LITTER_BOX_SPRITE));
   const shadow = ({ rect, color }: ShadowLayer, key: string) => {
     // 以正圓壓扁成橢圓（borderRadius 只能做出膠囊形）。
@@ -326,7 +327,7 @@ export function StageBox(props: {
               {sleeping ? (
                 <Image style={[...rect, s.nightTint]} resizeMethod="resize" fadeDuration={0} source={PROP_SOURCES[visible]} />
               ) : null}
-              {care !== null && isBowlEmpty(care, BOWL_KIND[p.id]) ? <AlertCue id={p.id} style={at(ALERT_CUE_RECTS[p.id])} /> : null}
+              {alerts[BOWL_KIND[p.id]] ? <AlertCue id={p.id} style={at(ALERT_CUE_RECTS[p.id])} /> : null}
             </React.Fragment>
           );
         })}
@@ -337,7 +338,7 @@ export function StageBox(props: {
         {sleeping ? (
           <Image testID="litter-box-night" style={[...litterBoxRect, s.nightTint]} resizeMethod="resize" fadeDuration={0} source={LITTER_BOX_SOURCES[litterBox.level]} />
         ) : null}
-        {care !== null && isLitterBoxAlert(care) ? <AlertCue id="litter_box" style={at(ALERT_CUE_RECTS.litter_box)} /> : null}
+        {alerts.litterBox === 'alert' ? <AlertCue id="litter_box" style={at(ALERT_CUE_RECTS.litter_box)} /> : null}
         {away ? null : (
           <>
             <CatLayer position={props.catPosition} stageWidth={stage.width} grounded>{HOME_SHADOW_LAYERS.map((layer, i) => shadow(layer, `cat-${i}`))}</CatLayer>
@@ -348,7 +349,7 @@ export function StageBox(props: {
                   <CatStage ref={props.stageRef} slots={slots} kittenKey={kittenKey} bodyShapeIndex={bodyShapeIndexOf(body)} onState={props.onState} onStageRect={props.onStageRect} onSideReady={props.onSideReady} />
                 </Pressable>
               </CatGrab>
-              {home !== undefined && playingToy(home) === 'wand' ? <FeatherWand position={props.catPosition} stageWidth={stage.width} /> : null}
+              {home !== undefined && movingToy(home) === 'wand' ? <FeatherWand position={props.catPosition} stageWidth={stage.width} /> : null}
             </CatLayer>
           </>
         )}
@@ -374,7 +375,7 @@ export function StageBox(props: {
           </CatGrab>
         ) : null}
         {props.onPlay ? <Pressable style={at(BALL_TAP_RECT)} onPress={props.onPlay} accessibilityRole="button" accessibilityLabel="毛線球" testID="btn-toy_ball_yarn" /> : null}
-        {litterBox.overdue ? (
+        {alerts.litterBox === 'overdue' ? (
           <View pointerEvents="none" style={at(LITTER_BOX_CUE_RECT)} testID="litter-box-cue">
             <Image source={ICON_SOURCES.angry} style={s.cueImage} resizeMode="contain" resizeMethod="resize" fadeDuration={0} />
           </View>
@@ -473,7 +474,7 @@ export function HomeScreen(props: {
     });
     return () => back.remove();
   }, [menuOpen]);
-  const status = { name: props.name, needs: props.needs ?? null, streak: props.care?.streak ?? null, open: statusOpen, onToggle: () => { closeMenus(); setStatusOpen(v => !v); },
+  const status = { name: props.name, needs: props.needs ?? null, care: props.care ?? null, open: statusOpen, onToggle: () => { closeMenus(); setStatusOpen(v => !v); },
     settings: <SettingsButton expanded={menu === 'settings'} onPress={() => { closeMenus(); setStatusOpen(false); setMenu(menu === 'settings' ? null : 'settings'); }} /> };
   // 拖起貓就收合，貓才不會被面板蓋住。
   const drag = onDragStart(props.drag, () => setStatusOpen(false));
@@ -548,7 +549,7 @@ export function HomeScreen(props: {
           </SettingsPanel>
         ) : null}
         {props.care !== null && openBowl !== undefined ? <BowlPopup onReveal={props.onMenuLayout} care={props.care} open={openBowl} anchor={bowlAnchor(openBowl.bowl)} containerWidth={contentWidth} onButton={props.onBowlButton} /> : null}
-        {props.care !== null && litterBoxOpen ? <LitterBoxPopup onReveal={props.onMenuLayout} care={props.care} anchor={roomAnchor(LITTER_BOX_TAP_RECT)} containerWidth={contentWidth} onButton={props.onLitterBoxButton} /> : null}
+        {props.care !== null && litterBoxOpen ? <LitterBoxPopup scooping={home.scooping !== undefined} onReveal={props.onMenuLayout} anchor={roomAnchor({ ...LITTER_BOX_CUE_RECT, top: LITTER_BOX_CUE_RECT.top + LITTER_BOX_CUE_RECT.height })} containerWidth={contentWidth} onButton={props.onLitterBoxButton} /> : null}
       </View>
     </HomeStatusFrame>
   );

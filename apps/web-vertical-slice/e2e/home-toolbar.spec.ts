@@ -1,6 +1,6 @@
 /** #395：圖示工具列、玩具選單、貓碗選單；橫式、小螢幕與放大字體都看得到、按得到。 */
 import { expect, test, type Page } from '@playwright/test';
-import { ADOPTED_STORAGE_KEY, ConsoleWatch, adoptToHome, evidencePath, petByKeyboard, readVm, startAtHour, waitStageSettled } from './helpers';
+import { ADOPTED_STORAGE_KEY, ConsoleWatch, adoptToHome, callToPlay, evidencePath, petByKeyboard, readVm, setPlayful, startAtHour, totalPlays, waitStageSettled } from './helpers';
 
 const MIN_TOUCH = 48;
 const core = async (page: Page) => (await readVm(page))['coreAnimIndex'];
@@ -39,6 +39,7 @@ test('工具列只有水、食物、玩具三個圖示；選逗貓棒就用它�
   const watch = new ConsoleWatch(page);
   await startAtHour(page, 12);
   await adoptToHome(page);
+  await setPlayful(page);
   const id = page.getByTestId.bind(page);
   const saved = () => page.evaluate((key) => localStorage.getItem(key)!, ADOPTED_STORAGE_KEY);
   const buttons = id('home-toolbar').locator('button');
@@ -60,13 +61,15 @@ test('工具列只有水、食物、玩具三個圖示；選逗貓棒就用它�
   await expect(id('toy-menu')).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(id('toy-menu')).toHaveCount(0);
-  expect(await core(page)).not.toBe(7);
+  expect(await totalPlays(page)).toBe(0);
 
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await id('btn-home-toy').click();
-  await id('btn-toy-wand').click();
-  await expect(id('toy-menu')).toHaveCount(0);
-  await expect.poll(() => core(page), { intervals: [50] }).toBe(7);
+  const playWand = async () => {
+    await id('btn-home-toy').click();
+    await id('btn-toy-wand').click();
+    await expect(id('toy-menu')).toHaveCount(0);
+  };
+  await callToPlay(page, playWand);
   await expect(id('home-wand')).toBeVisible();
   const swing = () => id('home-wand').locator('img').evaluate((el) => getComputedStyle(el).transform);
   const first = await swing();
@@ -78,8 +81,7 @@ test('工具列只有水、食物、玩具三個圖示；選逗貓棒就用它�
 
   // 減少動態：看得到逗貓棒但不搖；進出商店後仍記得選到的玩具；點房間的球改回毛線球。
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await id('btn-home-toy').click();
-  await id('btn-toy-wand').click();
+  await playWand();
   await expect(id('home-wand')).toBeVisible();
   expect(await id('home-wand').locator('img').evaluate((el) => el.getAnimations().length)).toBe(0);
   await expect(id('home-wand')).toHaveCount(0, { timeout: 15_000 });
@@ -87,20 +89,20 @@ test('工具列只有水、食物、玩具三個圖示；選逗貓棒就用它�
   await id('btn-back').click();
   expect(await waitStageSettled(page)).toBe('ready');
   await expect(id('btn-home-toy').locator('img')).toHaveAttribute('src', /prop_feather_wand/);
-  await id('btn-toy_ball_yarn').click();
+  await callToPlay(page, () => id('btn-toy_ball_yarn').click());
   await expect(id('btn-home-toy').locator('img')).toHaveAttribute('src', /furn_toy_ball_yarn/);
-  await expect.poll(() => core(page)).toBe(7);
   await expect(id('home-wand')).toHaveCount(0);
   watch.assertClean();
 });
 
-test('貓碗選單：換新補滿、倒掉；背包食物先確認', async ({ page }) => {
+test('貓碗選單：補滿、倒掉換新，不寫字；背包食物先確認', async ({ page }) => {
   await startAtHour(page, 12);
   await adoptToHome(page);
   const id = page.getByTestId.bind(page);
-  await id('btn-water_bowl').click();
   await expect(id('alert-cue-water_bowl')).toBeVisible();
+  await id('btn-water_bowl').click();
   await expect(id('bowl-panel')).toHaveText('');
+  await expect(id('alert-cue-water_bowl')).toHaveCount(0); // 選單開著時收起
   await expect(id('btn-bowl-empty')).toHaveCount(0);
   await id('btn-bowl-fill').click();
   await expect(id('home-prop-water_bowl')).toHaveAttribute('data-image', 'water_bowl__full');
@@ -109,9 +111,10 @@ test('貓碗選單：換新補滿、倒掉；背包食物先確認', async ({ pa
 
   await reloadWithCan(page);
   await id('btn-food_bowl').click();
-  await expect(id('bowl-panel')).toContainText('背包食物・還很新鮮');
-  await expect(id('btn-bowl-fill')).toHaveAccessibleName('換新補滿');
-  await expect(id('btn-bowl-empty')).toHaveAccessibleName('倒掉');
+  await expect(id('bowl-panel')).toHaveText('');
+  await expect(id('bowl-panel')).toHaveAccessibleName('背包食物・還很新鮮');
+  await expect(id('btn-bowl-fill')).toHaveAccessibleName('補滿');
+  await expect(id('btn-bowl-empty')).toHaveAccessibleName('倒掉換新');
   await expectUsable(page, 'bowl-panel');
   await page.screenshot({ path: evidencePath('toolbar', 'web-2-bowl-menu.png') });
   const placed = () => page.evaluate((key) => JSON.parse(localStorage.getItem(key)!).gameState.pet.foodBowl?.itemId as string | undefined, ADOPTED_STORAGE_KEY);
@@ -133,7 +136,8 @@ test('貓碗選單：換新補滿、倒掉；背包食物先確認', async ({ pa
   await id('btn-bowl-empty').click();
   await page.screenshot({ path: evidencePath('toolbar', 'web-5-confirm.png') });
   await id('btn-bowl-confirm').click();
-  await expect(id('home-prop-food_bowl')).toHaveAttribute('data-image', 'food_bowl__empty');
+  await expect(id('home-prop-food_bowl')).toHaveAttribute('data-image', 'food_bowl__full');
+  expect(await placed()).toBe('free_basic_kibble');
 });
 
 test('小螢幕、橫式與放大字體：工具列捲得到，選單不超出畫面', async ({ page }) => {

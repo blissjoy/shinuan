@@ -39,7 +39,7 @@ test('餓了放飼料：貓低頭吃、碗裡少一份；重新整理後碗還�
   await expect.poll(async () => (await readVm(page))['coreAnimIndex'], { intervals: [50] }).toBe(4);
   await page.screenshot({ path: info.outputPath('eating.png') });
   await page.getByTestId('btn-food_bowl').click();
-  await expect(page.getByTestId('bowl-panel')).toHaveText('飼料・還很新鮮'); // 只寫新鮮度，不寫剩餘份數
+  await expect(page.getByTestId('bowl-panel')).toHaveAccessibleName('飼料・還很新鮮');
   await expect(page.getByTestId('home-prop-food_bowl')).toHaveAttribute('data-image', 'food_bowl__half');
   await page.reload();
   expect(await waitStageSettled(page)).toBe('ready');
@@ -56,7 +56,7 @@ test('不新鮮：碗變暗、說明改變；太舊時貓聞一聞不吃', async
     await expect(bowl).toHaveAttribute('data-freshness', levels[i]!);
     await expect(bowl.locator('.home-shadow')).toHaveCount(1);
     await page.getByTestId('btn-food_bowl').click();
-    await expect(page.getByTestId('bowl-panel')).toContainText(i === 0 ? '不太新鮮了' : '該換新的了');
+    await expect(page.getByTestId('bowl-panel')).toHaveAccessibleName(i === 0 ? '飼料・不太新鮮了' : '飼料・該換新的了');
     await page.screenshot({ path: info.outputPath(levels[i] + '.png') });
   }
   await expect(page.getByTestId('home-feedback')).toHaveText('聞一聞，不想吃 💦', { timeout: 40_000 });
@@ -64,7 +64,7 @@ test('不新鮮：碗變暗、說明改變；太舊時貓聞一聞不吃', async
   await expect(bowl).toHaveAttribute('data-image', 'food_bowl__full');
 });
 
-test('貓砂盆：乾淨時只有狀態文字；髒了只有「清理」，過久的提示一併消失', async ({ page }, info) => {
+test('貓砂盆：髒了或乾淨都只有貓砂鏟；清完後過久的提示一併消失', async ({ page }, info) => {
   await startAtHour(page, 12);
   await adoptToHome(page);
   const box = page.getByTestId('home-litter-box');
@@ -78,8 +78,10 @@ test('貓砂盆：乾淨時只有狀態文字；髒了只有「清理」，過�
   // 用鍵盤開啟：貓擋在盆前面時，滑鼠會點到貓。
   await button.focus();
   await page.keyboard.press('Enter');
-  await expect(panel).toHaveText('貓砂盆很乾淨');
-  await expect(page.getByTestId('btn-litter-box-clean')).toHaveCount(0);
+  await expect(panel).toHaveText('');
+  await expect(panel.getByRole('button', { name: '清理' })).toHaveCount(1);
+  await page.getByTestId('btn-litter-box-clean').click();
+  await expect(page.getByTestId('home-feedback')).toHaveText('貓砂盆很乾淨');
 
   const cases = [
     { pee: 1, poop: 0, ageHours: 1, level: 'pee', overdue: false },
@@ -93,10 +95,32 @@ test('貓砂盆：乾淨時只有狀態文字；髒了只有「清理」，過�
     await expect(alert).toHaveCount(overdue ? 0 : 1);
     await button.focus();
     await page.keyboard.press('Enter');
-    await expect(panel).toHaveText('清理');
+    await expect(panel).toHaveText('');
+    await expect(panel.getByRole('button', { name: '清理' })).toHaveCount(1);
+    // 貓砂鏟取代提示符號，緊貼在盆的正上方。
+    await expect(cue).toHaveCount(0);
+    await expect(alert).toHaveCount(0);
+    const [clean, tray] = [(await panel.boundingBox())!, (await button.boundingBox())!];
+    expect(Math.abs(clean.x + clean.width / 2 - (tray.x + tray.width / 2))).toBeLessThan(tray.width / 4);
+    expect(Math.abs(clean.y + clean.height - tray.y)).toBeLessThan(tray.height / 2);
     await page.screenshot({ path: info.outputPath(`litter-${level}.png`) });
   }
-  await page.getByTestId('btn-litter-box-clean').click();
+  // 貓砂鏟左右擺動時盆還是髒的，擺完才變乾淨。
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  const during = await page.getByTestId('btn-litter-box-clean').evaluate(async (el) => {
+    (el as HTMLElement).click();
+    const angles = new Set<string>();
+    const levels = new Set<string | undefined>();
+    for (let i = 0; i < 40 && el.isConnected; i++) {
+      await new Promise(requestAnimationFrame);
+      if (!el.isConnected) break;
+      angles.add(getComputedStyle(el.querySelector('img')!).transform);
+      levels.add(document.querySelector<HTMLElement>('[data-testid="home-litter-box"]')!.dataset['level']);
+    }
+    return { angles: angles.size, levels: [...levels] };
+  });
+  expect(during.angles).toBeGreaterThan(3);
+  expect(during.levels).toEqual(['both']);
   await expect(panel).toHaveCount(0);
   await expect(page.getByTestId('home-feedback')).toHaveText('貓砂盆清乾淨了');
   await expect(box).toHaveAttribute('data-level', 'clean');

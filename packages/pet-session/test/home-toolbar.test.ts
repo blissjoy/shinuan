@@ -79,13 +79,13 @@ describe('用選到的玩具玩', () => {
     return { c, calls, timers };
   }
 
-  it('兩種玩具同一個互動與動作；逗貓棒時毛線球不滾、不顯示毛線球圖示', async () => {
+  it('兩種玩具同一個互動與動作；玩的時候冒愛心，逗貓棒時毛線球不滾', async () => {
     const { c, calls, timers } = setup();
     expect(playingToy(c.getState())).toBeNull();
     await c.play('wand');
     expect(playingToy(c.getState())).toBe('wand');
     expect(isBallRolling(c.getState())).toBe(false);
-    expect(homeCueIcon(c.getState())).toBeNull();
+    expect(homeCueIcon(c.getState())).toBe('heart');
     const anim = c.getState().coreAnimIndex;
     await c.play('yarn'); // 玩到一半不換玩具
     expect(playingToy(c.getState())).toBe('wand');
@@ -93,7 +93,7 @@ describe('用選到的玩具玩', () => {
     expect(playingToy(c.getState())).toBeNull();
     await c.play();
     expect(playingToy(c.getState())).toBe('yarn');
-    expect(homeCueIcon(c.getState())).toBe('ball');
+    expect(homeCueIcon(c.getState())).toBe('heart');
     expect(c.getState().coreAnimIndex).toBe(anim);
     expect(calls).toEqual(['play', 'play']);
   });
@@ -108,7 +108,7 @@ describe('用選到的玩具玩', () => {
       rive: { isSleeping: false, coreAnimIndex: 7, localMotionIndex: 0, tailStateIndex: 0, eyelidExprIndex: 0, mouthExprIndex: 0 },
     } as unknown as HomePose);
     expect(playingToy(c.getState())).toBe('wand');
-    expect(homeCueIcon(c.getState())).toBeNull();
+    expect(homeCueIcon(c.getState())).toBe('heart');
     finish({ ok: true, hiss: false, shown: true });
     await first;
     expect(calls).toEqual(['play']);

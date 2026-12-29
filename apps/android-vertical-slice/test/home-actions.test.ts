@@ -64,14 +64,14 @@ describe('home-actions', () => {
     expect(applied).toEqual([5, 0]);
   });
 
-  it('玩耍：貓播 7、球滾動並顯示球圖示；播放中重複按不重複結算；結束後回到站立', async () => {
+  it('玩耍：貓播 7、球滾動並冒愛心；播放中重複按不重複結算；結束後回到站立', async () => {
     const calls: InteractKind[] = [];
     const { c, advance, applied } = setup(async (k) => (calls.push(k), { ok: true, hiss: false }));
     await c.play();
     await c.play();
     expect(calls).toEqual(['play']);
     expect(isBallRolling(c.getState())).toBe(true);
-    expect(homeCueIcon(c.getState())).toBe('ball');
+    expect(homeCueIcon(c.getState())).toBe('heart');
     advance(PLAY_MS);
     expect(isBallRolling(c.getState())).toBe(false);
     expect(applied).toEqual([7, 0]);

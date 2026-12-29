@@ -310,13 +310,39 @@ export async function adoptToHome(page: Page, name = 'Mochi'): Promise<void> {
   expect(await waitStageSettled(page)).toBe('ready');
 }
 
-/** 讀回舞台 ViewModel 目前值（開發版）。 */
+/** 改寫個性與心情後重新整理，貓一定過來玩（機率 100%）。 */
+export async function setPlayful(page: Page): Promise<void> {
+  await page.evaluate((key) => {
+    const save = JSON.parse(localStorage.getItem(key)!);
+    Object.assign(save.gameState.pet.basePersonality, { curiosity: 100, laziness: 0 });
+    save.gameState.pet.needs.mood = 100;
+    localStorage.setItem(key, JSON.stringify(save));
+  }, ADOPTED_STORAGE_KEY);
+  await page.reload();
+  await expect(page.getByTestId('screen-home')).toBeVisible();
+  expect(await waitStageSettled(page)).toBe('ready');
+}
+
+/** 存檔裡已結算的玩耍次數。貓自己玩的姿勢也用動作 7，要看這個才知道是不是玩家叫來的。 */
+export const totalPlays = (page: Page): Promise<number> =>
+  page.evaluate((key) => JSON.parse(localStorage.getItem(key)!).gameState.pet.memories.totalPlays as number, ADOPTED_STORAGE_KEY);
+
+/** 拿出玩具直到貓肯玩；天性每次互動後會依歷史重算，貓可能不理，就等玩具停下再試。 */
+export async function callToPlay(page: Page, press: () => Promise<void>): Promise<void> {
+  const before = await totalPlays(page);
+  await expect(async () => {
+    await press();
+    await expect.poll(async () => (await totalPlays(page)) > before && (await readVm(page))['coreAnimIndex'], { intervals: [50], timeout: 7_000 }).toBe(7);
+  }).toPass({ timeout: 90_000, intervals: [0] });
+}
+
 /** 用鍵盤摸貓（不帶部位）；滑鼠點貓要點 `.stage-canvas`。 */
 export async function petByKeyboard(page: Page): Promise<void> {
   await page.getByTestId('btn-home-cat').focus();
   await page.keyboard.press('Enter');
 }
 
+/** 讀回舞台 ViewModel 目前值（開發版）。 */
 export function readVm(page: Page): Promise<Record<string, number | boolean | null>> {
   return page.locator('.stage-canvas').evaluate((el) =>
     (el as HTMLCanvasElement & { readVm(): Record<string, number | boolean | null> }).readVm());

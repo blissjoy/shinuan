@@ -21,6 +21,9 @@ import {
   HOME_ROOM_VIEW,
   HOME_SHADOW_LAYERS,
   HOME_TOYS,
+  SCOOP_SWING,
+  SCOOP_SWING_MS,
+  LITTER_BOX_CLEAN_LABEL,
   LITTER_BOX_CUE_RECT,
   ALERT_CUE_COLORS,
   ALERT_CUE_RECTS,
@@ -37,8 +40,8 @@ import {
   bowlFreshnessLayer,
   bowlA11yLabel,
   bowlMenu,
-  isBowlEmpty,
-  isLitterBoxAlert,
+  homeAlerts,
+  shownLitterBox,
   litterBoxA11yLabel,
   bowlPanel,
   catRegionAt,
@@ -53,10 +56,9 @@ import {
   homeToolbarItems,
   homeWandPlacement,
   isBallRolling,
+  movingToy,
   isHomeSleeping,
-  litterBoxMenu,
   onDragStart,
-  playingToy,
   propShadowLayers,
   toStagePercent,
   visiblePropImage,
@@ -98,6 +100,7 @@ import litter_box__poop from '../../../../assets/scene/furniture/furn_litter_box
 import litter_box__both from '../../../../assets/scene/furniture/furn_litter_box__both.png?url';
 import toy_ball_yarn from '../../../../assets/scene/furniture/furn_toy_ball_yarn.png?url';
 import feather_wand from '../../../../assets/scene/props/prop_feather_wand.png?url';
+import scoop from '../../../../assets/scene/props/prop_litter_scoop.png?url';
 import kibble_pour from '../../../../assets/scene/props/prop_kibble_pour.png?url';
 import water_pour from '../../../../assets/scene/props/prop_water_pour.png?url';
 import icon_angry from '../../../../assets/scene/status-icons/icon_angry.png?url';
@@ -151,7 +154,7 @@ const ICON_URLS: Readonly<Record<NonNullable<ReturnType<typeof homeCueIcon>>, st
 /** 工具列與選單的圖示；網頁沒有貓門與小房子。 */
 const HOME_ICON_URLS: Readonly<Partial<Record<HomeIconId, string>>> = {
   water: water_bowl__full, food: food_bowl__full, yarn: toy_ball_yarn, wand: feather_wand,
-  pour_water: water_pour, pour_food: kibble_pour,
+  pour_water: water_pour, pour_food: kibble_pour, scoop,
 };
 const ROOM_STYLE: CSSProperties = {
   maxWidth: HOME_STAGE_MAX_WIDTH,
@@ -265,21 +268,14 @@ interface HomeScreenProps {
 
 /** 點房間裡的碗，或工具列的水、食物跳出的選單；要倒掉仍新鮮的背包食物時改為文字確認。 */
 function BowlPopup({ care, open, anchor, onButton }: { care: HomeCareView; open: NonNullable<HomeState['bowlPanel']>; anchor: RefObject<HTMLElement | null>; onButton: (button: BowlButtonId) => void }): React.JSX.Element {
-  const title = (dot: string | null, text: string): React.JSX.Element => (
-    <p className="home-bowl-title">
-      {dot !== null && <span className="home-bowl-dot" aria-hidden="true" style={{ backgroundColor: dot }} />}
-      {text}
-    </p>
-  );
   const close = (): void => onButton('close');
   if (open.confirm === null) {
     const menu = bowlMenu(care, open.bowl);
     return (
-      <HomeMenu label="貓碗" anchor={anchor} onClose={close} testId="bowl-panel">
-        {menu.text !== null && title(menu.dot, menu.text)}
+      <HomeMenu label={menu.label} anchor={anchor} onClose={close} testId="bowl-panel" bare>
         <div className="home-menu-items">
           {menu.items.map((item) => (
-            <HomeIconButton key={item.id} label={item.label} icon={HOME_ICON_URLS[item.icon]} accent={item.id === 'fill'} onClick={() => onButton(item.id)} testId={`btn-bowl-${item.id}`} />
+            <HomeIconButton key={item.id} label={item.label} icon={HOME_ICON_URLS[item.icon]} accent onClick={() => onButton(item.id)} testId={`btn-bowl-${item.id}`} />
           ))}
         </div>
       </HomeMenu>
@@ -288,8 +284,11 @@ function BowlPopup({ care, open, anchor, onButton }: { care: HomeCareView; open:
   const panel = bowlPanel(care, open.bowl, open.confirm);
   return (
     <HomeMenu label="貓碗" anchor={anchor} onClose={close} testId="bowl-panel">
-      {title(panel.dot, panel.title)}
-      {panel.detail !== null && <p className={pairClass('card.textSecondary')}>{panel.detail}</p>}
+      <p className="home-bowl-title">
+        {panel.dot !== null && <span className="home-bowl-dot" aria-hidden="true" style={{ backgroundColor: panel.dot }} />}
+        {panel.title}
+      </p>
+      <p className={pairClass('card.textSecondary')}>{panel.detail}</p>
       <div className="nav-row">
         {panel.buttons.map((b) => (
           <Button key={b.id} kind="secondary" onClick={() => onButton(b.id)} testId={`btn-bowl-${b.id}`}>
@@ -312,19 +311,19 @@ function AlertCue({ id }: { id: AlertCueId }): React.JSX.Element {
   );
 }
 
-/** 點貓砂盆跳出的選單：一行狀態文字，髒了才有「清理」。 */
-function LitterBoxPopup({ care, anchor, onButton }: { care: HomeCareView; anchor: RefObject<HTMLElement | null>; onButton: (button: LitterBoxButtonId) => void }): React.JSX.Element {
-  const { text, cleanLabel } = litterBoxMenu(care);
+/** 點貓砂盆跳出的選單：只有清理用的貓砂鏟，取代盆上方的提示符號；清理時左右擺動。 */
+function LitterBoxPopup({ anchor, scooping, onButton }: { anchor: RefObject<HTMLElement | null>; scooping: boolean; onButton: (button: LitterBoxButtonId) => void }): React.JSX.Element {
+  const image = useRef<HTMLImageElement>(null);
+  useEffect(() => {
+    if (!scooping) return undefined;
+    const run = image.current?.animate(SCOOP_SWING.map(({ at: offset, deg }) => ({ offset, easing: 'ease-in-out', transform: `rotate(${deg}deg)` })), { duration: SCOOP_SWING_MS, easing: 'linear' });
+    return () => run?.cancel();
+  }, [scooping]);
   return (
-    <HomeMenu label="貓砂盆" anchor={anchor} onClose={() => onButton('close')} testId="litter-box-panel">
-      {text !== null && <p className="home-bowl-title">{text}</p>}
-      {cleanLabel !== null && (
-        <div className="home-menu-items">
-          <Button kind="secondary" onClick={() => onButton('clean')} testId="btn-litter-box-clean">
-            {cleanLabel}
-          </Button>
-        </div>
-      )}
+    <HomeMenu label="貓砂盆" anchor={anchor} onClose={() => onButton('close')} testId="litter-box-panel" bare inPlace>
+      <div className="home-menu-items">
+        <HomeIconButton imageRef={image} label={LITTER_BOX_CLEAN_LABEL} icon={HOME_ICON_URLS.scoop} accent onClick={() => onButton('clean')} testId="btn-litter-box-clean" />
+      </div>
     </HomeMenu>
   );
 }
@@ -335,10 +334,11 @@ export function HomeScreen(props: HomeScreenProps): React.JSX.Element {
   const cueId = homeCueIcon(home);
   const bowlLevels = homeBowls(care);
   const openBowl = home.bowlPanel;
-  const litterLevel = care?.litterBox.level ?? 'clean';
+  const alerts = homeAlerts(care, home);
+  const litterLevel = shownLitterBox(care, home).level;
   const litterRect = furnitureImageRect(LITTER_BOX_SPRITE);
   const locked = homeStageTapDisabled(props.futureLocked);
-  const wandPlaying = playingToy(home) === 'wand';
+  const wandMoving = movingToy(home) === 'wand';
   const [toyMenuOpen, setToyMenuOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   /** 從工具列打開的貓碗選單，放在工具列按鈕上方。 */
@@ -349,7 +349,8 @@ export function HomeScreen(props: HomeScreenProps): React.JSX.Element {
   const foodButton = useRef<HTMLButtonElement>(null);
   const waterBowl = useRef<HTMLButtonElement>(null);
   const foodBowl = useRef<HTMLButtonElement>(null);
-  const litterBox = useRef<HTMLButtonElement>(null);
+  /** 貓砂盆提示符號的位置；「清理」就放在這裡。 */
+  const litterCue = useRef<HTMLSpanElement>(null);
   const bowlRefs = { water: waterBowl, food: foodBowl };
   const toolbarRefs = { water: waterButton, food: foodButton, toy: toyButton, door: undefined };
   const toolbarBowl = (bowl: BowlKind) => (): void => {
@@ -390,7 +391,7 @@ export function HomeScreen(props: HomeScreenProps): React.JSX.Element {
   };
   return (
     <section className="screen home home-room" data-testid="screen-home">
-      <HomeStatusBar name={name} needs={needs} streak={care?.streak ?? null} open={statusOpen} onToggle={() => setStatusOpen((v) => !v)}
+      <HomeStatusBar name={name} needs={needs} care={care} open={statusOpen} onToggle={() => setStatusOpen((v) => !v)}
         settings={<HomeSettingsButton ref={settingsButton} expanded={settingsOpen} onClick={() => { setStatusOpen(false); setSettingsOpen(true); }} />} />
       <div ref={stageBox} className="home-stage" style={ROOM_STYLE} data-testid="home-stage">
         {/* 日夜兩張都先載入、只切換顯示，換圖時才不會閃一下空白。 */}
@@ -421,7 +422,7 @@ export function HomeScreen(props: HomeScreenProps): React.JSX.Element {
               ))}
               {stale !== null && <Shadow layer={stale} />}
               {sleeping && <NightTint rect={rect} url={PROP_URLS[visible]} />}
-              {care !== null && isBowlEmpty(care, BOWL_KIND[p.id]) && <AlertCue id={p.id} />}
+              {alerts[BOWL_KIND[p.id]] && <AlertCue id={p.id} />}
             </div>
           );
         })}
@@ -432,7 +433,7 @@ export function HomeScreen(props: HomeScreenProps): React.JSX.Element {
           ))}
           {sleeping && <NightTint rect={litterRect} url={LITTER_BOX_URLS[litterLevel]} />}
         </div>
-        {care !== null && isLitterBoxAlert(care) && <AlertCue id="litter_box" />}
+        {alerts.litterBox === 'alert' && <AlertCue id="litter_box" />}
         <CatLayer position={props.catPosition} grounded>
           {HOME_SHADOW_LAYERS.map((layer, i) => <Shadow key={i} layer={layer} />)}
         </CatLayer>
@@ -442,17 +443,18 @@ export function HomeScreen(props: HomeScreenProps): React.JSX.Element {
             {/* 給鍵盤與螢幕報讀摸貓；滑鼠與觸控仍直接點到貓。 */}
             <button type="button" className="home-cat-button" aria-label={HOME_A11Y_LABELS.cat} disabled={locked} onClick={() => props.onPet()} data-testid="btn-home-cat" />
           </div>
-          {wandPlaying && <FeatherWand position={props.catPosition} />}
+          {wandMoving && <FeatherWand position={props.catPosition} />}
         </CatLayer>
         {HOME_BALLS.map((p) => <YarnBall key={p.id} prop={p} rolling={isBallRolling(home)} sleeping={sleeping} />)}
         {care !== null && !locked && (Object.keys(BOWL_TAP_RECTS) as HomeBowlId[]).map((id) => (
           <button key={id} ref={bowlRefs[BOWL_KIND[id]]} type="button" className="home-prop-tap" style={at(BOWL_TAP_RECTS[id])} aria-label={bowlA11yLabel(care, BOWL_KIND[id])} aria-haspopup="dialog" aria-expanded={!bowlFromToolbar && openBowl?.bowl === BOWL_KIND[id]} onClick={(event) => tapProp(event, openRoomBowl(BOWL_KIND[id]))} data-testid={`btn-${id}`} />
         ))}
         {care !== null && !locked && (
-          <button ref={litterBox} type="button" className="home-prop-tap" style={at(LITTER_BOX_TAP_RECT)} aria-label={litterBoxA11yLabel(care)} aria-haspopup="dialog" aria-expanded={home.litterBoxOpen === true} onClick={(event) => tapProp(event, props.onLitterBox)} data-testid="btn-litter-box" />
+          <button type="button" className="home-prop-tap" style={at(LITTER_BOX_TAP_RECT)} aria-label={litterBoxA11yLabel(care)} aria-haspopup="dialog" aria-expanded={home.litterBoxOpen === true} onClick={(event) => tapProp(event, props.onLitterBox)} data-testid="btn-litter-box" />
         )}
         {!locked && <button type="button" className="home-prop-tap" style={at(BALL_TAP_RECT)} aria-label="毛線球" onClick={() => props.onPlay('yarn')} data-testid="btn-toy_ball_yarn" />}
-        {care?.litterBox.overdue === true && <img className="home-cue" style={at(LITTER_BOX_CUE_RECT)} alt="" aria-hidden="true" src={icon_angry} data-testid="litter-box-cue" />}
+        <span ref={litterCue} className="home-layer" style={at(LITTER_BOX_CUE_RECT)} aria-hidden="true" />
+        {alerts.litterBox === 'overdue' && <img className="home-cue" style={at(LITTER_BOX_CUE_RECT)} alt="" aria-hidden="true" src={icon_angry} data-testid="litter-box-cue" />}
         {cueId !== null && (
           <CatLayer position={props.catPosition} maxOffset={CUE_MAX_OFFSET} cueEars={kitten.kitten.genetics.appearance.ears}>
             <img className="home-cue" style={at(cueRoomRect(true))} alt="" aria-hidden="true" src={ICON_URLS[cueId]} />
@@ -480,7 +482,7 @@ export function HomeScreen(props: HomeScreenProps): React.JSX.Element {
       {care !== null && openBowl !== undefined && (
         <BowlPopup key={`${openBowl.bowl}-${openBowl.confirm}`} care={care} open={openBowl} anchor={(bowlFromToolbar ? toolbarRefs : bowlRefs)[openBowl.bowl]} onButton={props.onBowlButton} />
       )}
-      {care !== null && home.litterBoxOpen === true && <LitterBoxPopup care={care} anchor={litterBox} onButton={props.onLitterBoxButton} />}
+      {care !== null && home.litterBoxOpen === true && <LitterBoxPopup anchor={litterCue} scooping={home.scooping !== undefined} onButton={props.onLitterBoxButton} />}
       {settingsOpen && (
         <HomeMenu label={HOME_A11Y_LABELS.settings} anchor={settingsButton} onClose={() => setSettingsOpen(false)} testId="home-settings-panel">
           <div className="home-settings-items">

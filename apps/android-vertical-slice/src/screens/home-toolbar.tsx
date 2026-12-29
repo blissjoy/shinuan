@@ -1,16 +1,18 @@
 /** 首頁的圖示工具列、跳出選單、貓碗確認與逗貓棒（#395）；圖示、名稱與停用規則取自 @shinuan/pet-session，本檔只負責呈現。 */
 import React from 'react';
-import { Animated, Easing, Image, Pressable, ScrollView, StyleSheet, Text, View, type LayoutChangeEvent, type StyleProp, type ViewStyle } from 'react-native';
+import { Animated, Easing, Pressable, ScrollView, StyleSheet, Text, View, type LayoutChangeEvent, type StyleProp, type ViewStyle } from 'react-native';
 import {
   HOME_A11Y_LABELS,
   HOME_TOYS,
+  SCOOP_SWING,
+  SCOOP_SWING_MS,
+  LITTER_BOX_CLEAN_LABEL,
   MIN_TOUCH_SIZE,
   PLAY_MS,
   WAND_SWING,
   bowlMenu,
   bowlPanel,
   homeWandPlacement,
-  litterBoxMenu,
   menuPlacement,
   toStageRect,
   type BowlButtonId,
@@ -36,6 +38,7 @@ const HOME_ICONS: Record<HomeIconId, number> = {
   house: require('../../../../assets/scene/props/prop_home_house.png'),
   pour_water: require('../../../../assets/scene/props/prop_water_pour.png'),
   pour_food: require('../../../../assets/scene/props/prop_kibble_pour.png'),
+  scoop: require('../../../../assets/scene/props/prop_litter_scoop.png'),
 };
 /** 圖檔四周的透明留白不同，放大到看起來差不多大。 */
 const ICON_SCALE: Partial<Record<HomeIconId, number>> = { water: 1.25, food: 1.25, door: 1.6 };
@@ -56,11 +59,15 @@ export function IconButton(props: {
   disabled?: boolean;
   /** 珊瑚色圓底。 */
   accent?: boolean;
+  /** 直接放在房間上：不透明的珊瑚色圓底。 */
+  solid?: boolean;
   selected?: boolean;
   /** 會開啟選單的按鈕才提供。 */
   expanded?: boolean;
+  /** 圖示以握柄末端為軸擺動的角度。 */
+  rotate?: Animated.AnimatedInterpolation<string>;
 }): React.JSX.Element {
-  const { icon, disabled, accent, selected, expanded } = props;
+  const { icon, disabled, accent, solid, selected, expanded } = props;
   return (
     <Pressable
       testID={props.testID}
@@ -69,9 +76,9 @@ export function IconButton(props: {
       accessibilityState={{ disabled: disabled === true, ...(selected !== undefined && { selected }), ...(expanded !== undefined && { expanded }) }}
       disabled={disabled === true}
       onPress={props.onPress}
-      style={({ pressed }) => [s.icon, accent === true && s.accent, pressed && s.pressed]}
+      style={({ pressed }) => [s.icon, accent === true && s.accent, solid === true && s.solid, pressed && s.pressed]}
     >
-      <Image style={[s.iconImage, { transform: [{ scale: ICON_SCALE[icon] ?? 1 }] }, disabled === true && s.faded]} resizeMode="contain" resizeMethod="resize" fadeDuration={0} source={HOME_ICONS[icon]} />
+      <Animated.Image style={[s.iconImage, { transform: [{ scale: ICON_SCALE[icon] ?? 1 }, ...(props.rotate === undefined ? [] : [{ rotate: props.rotate }])] }, props.rotate !== undefined && s.scoop, disabled === true && s.faded]} resizeMode="contain" resizeMethod="resize" fadeDuration={0} source={HOME_ICONS[icon]} />
     </Pressable>
   );
 }
@@ -108,15 +115,15 @@ export interface MenuAnchor {
 /** 選單的原生元件，用來量位置。 */
 export type MenuView = React.ComponentRef<typeof View>;
 
-/** 按鈕上方的氣泡，箭頭朝下；左右不超出內容區，太高時在氣泡內捲動。 */
-function Bubble(props: { onReveal?: ((menu: MenuView) => void) | undefined; anchor: MenuAnchor; width: number; containerWidth: number; testID: string; children: React.ReactNode }): React.JSX.Element {
+/** 按鈕上方的氣泡，箭頭朝下；左右不超出內容區，太高時在氣泡內捲動。`bare` 只有內容，沒有底框與箭頭；`inPlace` 直接放在 `anchor` 上（`top` 為下緣），不留間距。 */
+function Bubble(props: { bare?: boolean; inPlace?: boolean; label?: string; onReveal?: ((menu: MenuView) => void) | undefined; anchor: MenuAnchor; width: number; containerWidth: number; testID: string; children: React.ReactNode }): React.JSX.Element {
   const ref = React.useRef<MenuView>(null);
-  const { left, width, arrowX } = menuPlacement(props.anchor.x, props.width, props.containerWidth);
+  const { left, width, arrowX } = menuPlacement(props.anchor.x, props.width, props.containerWidth, props.inPlace === true ? 0 : undefined);
   return (
-    <View pointerEvents="box-none" style={[s.bubbleArea, { left, width, height: Math.max(0, props.anchor.top - ARROW_GAP) }]}>
-      <View ref={ref} collapsable={false} onLayout={() => { if (ref.current) props.onReveal?.(ref.current); }} style={s.bubble} testID={props.testID} accessibilityViewIsModal>
-        <ScrollView style={s.bubbleScroll} contentContainerStyle={s.bubbleContent} nestedScrollEnabled>{props.children}</ScrollView>
-        <View pointerEvents="none" style={[s.arrow, { left: arrowX - ARROW_SIZE / 2 }]} />
+    <View pointerEvents="box-none" style={[s.bubbleArea, { left, width, height: Math.max(0, props.anchor.top - (props.inPlace === true ? 0 : ARROW_GAP)) }]}>
+      <View ref={ref} collapsable={false} onLayout={() => { if (ref.current) props.onReveal?.(ref.current); }} style={[s.bubble, props.bare !== true && s.bubbleFrame]} testID={props.testID} accessibilityLabel={props.label} accessibilityViewIsModal>
+        <ScrollView style={s.bubbleScroll} contentContainerStyle={props.inPlace === true ? undefined : s.bubbleContent} nestedScrollEnabled>{props.children}</ScrollView>
+        {props.bare === true ? null : <View pointerEvents="none" style={[s.arrow, { left: arrowX - ARROW_SIZE / 2 }]} />}
       </View>
     </View>
   );
@@ -140,23 +147,16 @@ export function ToyMenu(props: { onReveal?: ((menu: MenuView) => void) | undefin
   );
 }
 
-/** 貓碗選單；要換掉或倒掉仍新鮮的背包食物時，改為文字確認。 */
+/** 貓碗選單，只有圖示；要換掉或倒掉仍新鮮的背包食物時，改為文字確認。 */
 export function BowlPopup(props: { onReveal?: ((menu: MenuView) => void) | undefined; care: HomeCareView; open: NonNullable<HomeState['bowlPanel']>; anchor: MenuAnchor; containerWidth: number; onButton: (button: BowlButtonId) => void }): React.JSX.Element {
   const { care, open, onButton } = props;
-  const title = (dot: string | null, text: string) => (
-    <View style={s.titleRow}>
-      {dot === null ? null : <View style={[s.dot, { backgroundColor: dot }]} />}
-      <Text style={s.title} maxFontSizeMultiplier={MAX_FONT_SCALE}>{text}</Text>
-    </View>
-  );
   if (open.confirm === null) {
     const menu = bowlMenu(care, open.bowl);
     return (
-      <Bubble onReveal={props.onReveal} anchor={props.anchor} width={menu.text === null ? ICON_SIZE + PADDING * 4 : 250} containerWidth={props.containerWidth} testID="bowl-panel">
-        {menu.text === null ? null : title(menu.dot, menu.text)}
+      <Bubble onReveal={props.onReveal} anchor={props.anchor} width={menu.items.length * (ICON_SIZE + PADDING) + PADDING * 2} containerWidth={props.containerWidth} testID="bowl-panel" bare label={menu.label}>
         <View style={s.menuItems}>
           {menu.items.map(item => (
-            <IconButton key={item.id} icon={item.icon} label={item.label} testID={`btn-bowl-${item.id}`} accent={item.id === 'fill'} onPress={() => onButton(item.id)} />
+            <IconButton key={item.id} icon={item.icon} label={item.label} testID={`btn-bowl-${item.id}`} solid onPress={() => onButton(item.id)} />
           ))}
         </View>
       </Bubble>
@@ -165,8 +165,11 @@ export function BowlPopup(props: { onReveal?: ((menu: MenuView) => void) | undef
   const panel = bowlPanel(care, open.bowl, open.confirm);
   return (
     <Bubble onReveal={props.onReveal} anchor={props.anchor} width={320} containerWidth={props.containerWidth} testID="bowl-panel">
-      {title(panel.dot, panel.title)}
-      {panel.detail === null ? null : <Text style={ui.secondary} maxFontSizeMultiplier={MAX_FONT_SCALE}>{panel.detail}</Text>}
+      <View style={s.titleRow}>
+        {panel.dot === null ? null : <View style={[s.dot, { backgroundColor: panel.dot }]} />}
+        <Text style={s.title} maxFontSizeMultiplier={MAX_FONT_SCALE}>{panel.title}</Text>
+      </View>
+      <Text style={ui.secondary} maxFontSizeMultiplier={MAX_FONT_SCALE}>{panel.detail}</Text>
       <View style={s.panelButtons}>
         {panel.buttons.map(b => (
           <Button key={b.id} label={b.label} testID={`btn-bowl-${b.id}`} variant={b.id === 'close' ? 'secondary' : 'primary'} onPress={() => onButton(b.id)} />
@@ -176,21 +179,26 @@ export function BowlPopup(props: { onReveal?: ((menu: MenuView) => void) | undef
   );
 }
 
-/** 貓砂盆選單；乾淨時只有狀態文字，髒了只有「清理」。 */
-export function LitterBoxPopup(props: { onReveal?: ((menu: MenuView) => void) | undefined; care: HomeCareView; anchor: MenuAnchor; containerWidth: number; onButton: (button: LitterBoxButtonId) => void }): React.JSX.Element {
-  const { text, cleanLabel } = litterBoxMenu(props.care);
+/** 貓砂盆選單：只有清理用的貓砂鏟，取代盆上方的提示符號（`anchor.top` 為符號下緣）；清理時左右擺動。 */
+export function LitterBoxPopup(props: { scooping: boolean; onReveal?: ((menu: MenuView) => void) | undefined; anchor: MenuAnchor; containerWidth: number; onButton: (button: LitterBoxButtonId) => void }): React.JSX.Element {
+  const { scooping } = props;
+  const progress = React.useRef(new Animated.Value(0)).current;
+  React.useEffect(() => {
+    if (!scooping) return undefined;
+    const swing = Animated.sequence(SCOOP_SWING.slice(1).map(({ at }, i) =>
+      Animated.timing(progress, { toValue: at, duration: (at - SCOOP_SWING[i]!.at) * SCOOP_SWING_MS, easing: Easing.inOut(Easing.quad), useNativeDriver: true })));
+    swing.start();
+    return () => {
+      swing.stop();
+      progress.setValue(0);
+    };
+  }, [scooping, progress]);
+  const rotate = progress.interpolate({ inputRange: SCOOP_SWING.map(k => k.at), outputRange: SCOOP_SWING.map(k => `${k.deg}deg`) });
   return (
-    <Bubble onReveal={props.onReveal} anchor={props.anchor} width={text === null ? 140 : 250} containerWidth={props.containerWidth} testID="litter-box-panel">
-      {text === null ? null : (
-        <View style={s.titleRow}>
-          <Text style={s.title} maxFontSizeMultiplier={MAX_FONT_SCALE} testID="litter-box-text">{text}</Text>
-        </View>
-      )}
-      {cleanLabel === null ? null : (
-        <View style={s.menuItems}>
-          <Button label={cleanLabel} testID="btn-litter-box-clean" onPress={() => props.onButton('clean')} />
-        </View>
-      )}
+    <Bubble onReveal={props.onReveal} anchor={props.anchor} width={ICON_SIZE + PADDING * 3} containerWidth={props.containerWidth} testID="litter-box-panel" bare inPlace>
+      <View style={s.menuItems}>
+        <IconButton icon="scoop" label={LITTER_BOX_CLEAN_LABEL} testID="btn-litter-box-clean" solid rotate={rotate} onPress={() => props.onButton('clean')} />
+      </View>
     </Bubble>
   );
 }
@@ -248,12 +256,15 @@ const s = StyleSheet.create({
   cell: { flex: 1, alignItems: 'center' },
   icon: { width: ICON_SIZE, height: ICON_SIZE, minWidth: MIN_TOUCH_SIZE, minHeight: MIN_TOUCH_SIZE, flexShrink: 1, borderRadius: ICON_SIZE / 2, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', backgroundColor: `${COLORS.coral}38` },
   accent: { backgroundColor: `${COLORS.coral}BF` },
+  solid: { backgroundColor: COLORS.coral },
   pressed: { backgroundColor: COLORS.coralPressed },
   iconImage: { width: 42, height: 42 },
+  scoop: { transformOrigin: '86% 14%' },
   faded: { opacity: 0.35 },
   backdrop: { position: 'absolute', top: 0, left: -1000, right: -1000, bottom: -1000 },
   bubbleArea: { position: 'absolute', top: 0, justifyContent: 'flex-end' },
-  bubble: { maxHeight: '100%', borderRadius: 20, backgroundColor: COLORS.card, ...softBorder },
+  bubble: { maxHeight: '100%' },
+  bubbleFrame: { borderRadius: 20, backgroundColor: COLORS.card, ...softBorder },
   bubbleScroll: { flexGrow: 0, flexShrink: 1 },
   bubbleContent: { padding: PADDING },
   arrow: { position: 'absolute', bottom: -ARROW_SIZE / 2 - 1, width: ARROW_SIZE, height: ARROW_SIZE, backgroundColor: COLORS.card, borderRightWidth: 1, borderBottomWidth: 1, borderColor: `${COLORS.textSecondary}59`, transform: [{ rotate: '45deg' }] },

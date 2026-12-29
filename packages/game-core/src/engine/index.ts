@@ -22,6 +22,7 @@ export * from './litter/index';
 export * from './care-streak';
 // Issue #370 家門、自己出門（PRD v2.1.37 §8.B.4）
 export * from './home-door';
+export * from './toy-interest';
 // S4-01 30 日人格記憶、QuirkModifiers、BehaviorEngine 與 PetViewModel 投影
 export * from './personality/index';
 export * from './behavior/index';

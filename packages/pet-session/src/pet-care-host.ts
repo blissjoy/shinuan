@@ -9,7 +9,7 @@
  * - `externalSave` 只有網頁提供：另一個分頁改了存檔時載入最新進度（D-338-03 (5)）。
  */
 import type { KittenView } from '@shinuan/adoption-flow';
-import { createSeededRandom } from '@shinuan/game-core';
+import { createSeededRandom, rollToyJoin } from '@shinuan/game-core';
 import {
   ADOPTED_STORAGE_KEY,
   buildAdoptedGameState,
@@ -28,7 +28,7 @@ import { createCriticalPusher, createForegroundTicker, createTickRunner, type Ti
 import { SAVE_FAILED_MESSAGE, createGameSession, type GameSession, type HomeReturnReason, type NeedsAndCoins } from './game-session';
 import { outcomeFromSession, type HeadTap, type InteractKind, type InteractOutcome } from './home-controller';
 import { createLitterWalks, type LitterWalkStage, type LitterWalks } from './litter-walks';
-import { bowlActionNeedsConfirm, homeCareView, type BowlAction, type BowlKind, type HomeCareView } from './home-care';
+import { bowlActionNeedsConfirm, homeCareView, type BowlAction, type BowlKind, type HomeCareView, type LitterBoxView } from './home-care';
 import { FUTURE_SAVE_NOTICE } from './home-lock';
 import { NO_AFFORDANCES, type HomeAffordances } from './home-motion';
 import { resolveHomePose, type HomePose } from './home-pose';
@@ -89,6 +89,10 @@ export interface PetCareHost {
   interact(kind: InteractKind, headTap?: HeadTap): Promise<InteractOutcome>;
   /** 此操作會不會倒掉還能吃的背包食物（須先確認）。 */
   needsBowlConfirm(bowl: BowlKind, action: BowlAction): boolean;
+  /** 目前的貓砂盆；還沒有照護資料為 null。 */
+  litterBox(): LitterBoxView | null;
+  /** 玩家拿出玩具時，貓這次要不要過來玩；不改狀態、不寫存檔。 */
+  joinsPlay(): Promise<boolean>;
   /** 立即補算到現在並寫回（回前景與冷啟動共用）。 */
   resume(): Promise<void>;
   /**
@@ -394,6 +398,12 @@ export function createPetCareHost(deps: PetCareHostDeps): PetCareHost {
   return {
     interact,
     needsBowlConfirm: (bowl, action) => bowlActionNeedsConfirm(care, bowl, action),
+    litterBox: () => care?.litterBox ?? null,
+    joinsPlay: () =>
+      runSerial(async () => {
+        const pet = sessions.getSession()?.getEngine().getState().pet;
+        return pet === undefined || rollToyJoin(pet, (await deps.sampleClock()).wallMs);
+      }),
     playIdle: (onPose, litter) => {
       const walks = litter === undefined ? null : createLitterWalks(litter);
       litterWalks = walks;
