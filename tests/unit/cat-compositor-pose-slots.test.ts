@@ -7,6 +7,8 @@ import { resolve, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { PetAppearance } from '../../packages/contracts/src/index';
+import type { BodyTrait } from '../../packages/contracts/src/genetics';
+import { BODY_LEVEL_SLOTS, fitBodyLevel } from '../../packages/cat-compositor/src/body-level';
 import type { CatAssetPool } from '../../packages/cat-compositor/src/asset-pool';
 import { buildTintPlan, createCatCompositor } from '../../packages/cat-compositor/src/compositor';
 import { faceLineSlotColor, recolorFaceLine } from '../../packages/cat-compositor/src/display-colors';
@@ -19,9 +21,10 @@ import {
   slotUniqueName,
 } from '../../packages/cat-compositor/src/constants';
 import { decodePng, loadCatAssetPoolFromDirectories, loadCatAssetPoolFromDirectory, loadCatSideAssetPoolFromDirectory } from '../../packages/cat-compositor/src/node';
-import { resampleToResolution } from '../../packages/cat-compositor/src/raster';
+import { resampleToResolution, type RgbaImage } from '../../packages/cat-compositor/src/raster';
 import { composeStaticWidgetSnapshot } from '../../packages/cat-compositor/src/widget-snapshot';
 import { composeCardSnapshot, composeKitten } from '../../apps/android-vertical-slice/src/compose/kitten-compositor';
+import { buildCardSnapshotLayout as buildAppCardLayout } from '../../apps/android-vertical-slice/src/view-model/snapshot-layout';
 import { buildCardSnapshotLayout } from '../../apps/web-vertical-slice/src/view-model/snapshot-layout';
 
 const ROOT = resolve(fileURLToPath(new URL('../..', import.meta.url)));
@@ -609,4 +612,49 @@ describe('short_bobtail length (#391)', () => {
     const output = process.env['SHINUAN_STAGE_LINE_REFERENCE'];
     if (output) writeFileSync(join(output, 'stage_lines.txt'), lines.join('\n'));
   }, 120_000);
+
+  // D-HL-24：體型等級。圖多且大，只交付像素雜湊；案例與 PosePointTest.kt 一致。
+  it('writes body level hashes for the Kotlin comparison', () => {
+    const output = process.env['SHINUAN_BODY_LEVEL_REFERENCE'];
+    if (!output) return;
+    const digest = ({ width, height, data }: RgbaImage) => `${width}x${height} ${createHash('sha256').update(data).digest('hex')}`;
+    const levels = [0, 1, 2] as const;
+    // 末項為未知體型，須回退成一般體型。
+    const bodies = ['normal', 'chubby', 'short_legs', 'large_fluffy', 'giant_fluffy', 'mystery'];
+    const lines: string[] = [];
+
+    // 只驗變形：不經合成，涵蓋縮小解析度與除不盡的邊長。
+    for (const width of [1024, 512, 256, 300]) {
+      const image = { width, height: width, data: Uint8Array.from({ length: width * width * 4 }, (_, i) => (i * 31) % 251) };
+      for (const body of bodies) {
+        for (const slot of [...BODY_LEVEL_SLOTS, 'slot_head'] as const) {
+          for (const level of levels) lines.push(`fit ${width} ${body} ${slot} ${level} ${digest(fitBodyLevel(image, slot, level, body))}`);
+        }
+      }
+    }
+
+    // 完整合成：正面與姿勢 1024、側面 512、卡片 256。
+    const full = loadCatAssetPoolFromDirectories([EXOTIC_DIR, SHARED_DIR, POSES_DIR], { resolution: 1024 });
+    const layers = new Map([...full.layers].map(([name, image]) => [name, resampleToResolution(image, 256)] as const));
+    const stage = createCatCompositor(full, {
+      cacheCapacity: 0, onWarning: () => undefined,
+      sidePool: loadCatSideAssetPoolFromDirectory(join(ROOT, 'assets/cats/side_rig'), { resolution: 512 }),
+    });
+    for (const body of bodies) {
+      const card = createCatCompositor({ resolution: 256 as unknown as CatAssetPool['resolution'], layers }, {
+        cacheCapacity: 0, onWarning: () => undefined,
+        widgetSnapshotLayout: buildAppCardLayout(256, 256, 'flat_face', body === 'mystery' ? 'normal' : (body as BodyTrait)),
+      });
+      const cat = { ...appearance('tabby_mackerel'), body } as PetAppearance;
+      for (const coatLength of ['short', 'long'] as const) {
+        for (const bodyLevel of levels) {
+          const id = `${body} ${coatLength} ${bodyLevel}`;
+          const { slots } = stage.composeCatParts(cat, { coatLength, bodyLevel, includePoseSlots: true, includeSideSlots: true });
+          for (const slot of BODY_LEVEL_SLOTS) lines.push(`stage ${id} ${slot} ${digest((slots as Record<string, RgbaImage>)[slot]!)}`);
+          lines.push(`card ${id} ${digest(card.composeCatParts(cat, { coatLength, bodyLevel }).widgetSnapshot!)}`);
+        }
+      }
+    }
+    writeFileSync(join(output, 'body_level.txt'), lines.join('\n'));
+  }, 900_000);
 });

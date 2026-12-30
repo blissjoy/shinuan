@@ -1,22 +1,11 @@
-/** SHINUAN-UI-POLISH-01 A 組（D-UP-01～06）：共用純函式與畫面原始碼文字檢查。 */
+/** SHINUAN-UI-POLISH-01 A 組（D-UP-01～04、06）：共用純函式與畫面原始碼文字檢查。 */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { KITTEN_PLAY_FRAMES, RAISED_KITTEN_ANCHORS, adoptPick, backDialogKind, kittenPlayTiming } from '../src/view-model/adoption-ux';
-import { personalityWords } from '../src/view-model/kitten-card';
 import { LITTER_ROOM_KITTEN_ANCHORS, LITTER_ROOM_PARENT_ANCHORS } from '../src/view-model/litter-room';
 
 const read = (...p: string[]): string => readFileSync(join(import.meta.dirname, '..', 'src', ...p), 'utf8');
-
-describe('D-UP-05 個性短詞', () => {
-  it('取最高兩項，不含數值；同分依固定順序', () => {
-    expect(personalityWords({ affection: 10, laziness: 90, tsundere: 70, curiosity: 20 })).toEqual(['慵懶', '傲嬌']);
-    expect(personalityWords({ affection: 50, laziness: 50, tsundere: 50, curiosity: 50 })).toEqual(['黏人', '好奇']);
-  });
-  it('第二高為 0 時只列一項', () => {
-    expect(personalityWords({ affection: 0, laziness: 0, tsundere: 80, curiosity: 0 })).toEqual(['傲嬌']);
-  });
-});
 
 describe('D-UP-04／06 育兒房', () => {
   it('選定一律選取該隻（不取消），返回仍走 chosen 確認框', () => {

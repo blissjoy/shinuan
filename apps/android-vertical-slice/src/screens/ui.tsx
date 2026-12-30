@@ -30,12 +30,17 @@ export function Button(props: {
   variant?: 'primary' | 'secondary';
   testID?: string;
   style?: StyleProp<ViewStyle>;
+  /** 有給值時是開關：報讀角色與開關狀態。 */
+  checked?: boolean;
+  accessibilityLabel?: string;
 }): React.JSX.Element {
-  const { label, onPress, disabled, variant = 'primary', testID, style } = props;
+  const { label, onPress, disabled, variant = 'primary', testID, style, checked, accessibilityLabel } = props;
   return (
     <Pressable
       testID={testID}
-      accessibilityRole="button"
+      accessibilityRole={checked === undefined ? 'button' : 'switch'}
+      {...(checked !== undefined && { accessibilityState: { checked } })}
+      {...(accessibilityLabel !== undefined && { accessibilityLabel })}
       disabled={disabled}
       onPress={onPress}
       style={({ pressed }) => [

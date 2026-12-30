@@ -1,7 +1,8 @@
-import { expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { CORE_ANIM_INDEX_MAP, LOCAL_MOTION_INDEX_MAP } from '../../packages/cat-rive-bridge/src/constants';
 import { touchRegion, TOUCH_REACTIONS } from '../../packages/cat-rive-bridge/src/touch';
 import { isOnCat } from '../../packages/pet-session/src/cat-silhouette';
+import { catRegionAt, catRoomRect } from '../../packages/pet-session/src/index';
 
 it.each([[320, 320], [390, 320], [160, 260], [1024, 1024]])('maps a contained cat at %i x %i', (w, h) => {
   const size = Math.min(w, h);
@@ -83,4 +84,92 @@ it('朝向不影響正面與睡姿', () => {
     for (let x = 16; x < 1024; x += 64)
       for (let y = 16; y < 1024; y += 64) expect(touchRegion(x, y, 1024, 1024, { ...pose, facing: -1 })).toBe(touchRegion(x, y, 1024, 1024, pose));
   }
+});
+
+describe('體型等級加寬身體範圍（SHINUAN-HOME-LIFE-01 F3b）', () => {
+  const at = (x: number, y: number, bodyLevel: 0 | 1 | 2 | undefined, pose: object = {}) =>
+    touchRegion(x, y, 1000, 1000, { offsets: { otherDy: 0, torsoDy: 0 }, bodyLevel, ...pose });
+
+  const NORMAL = { otherDy: 0, torsoDy: 0 };
+  const POSES = [NORMAL, { otherDy: 95, torsoDy: 35 }].flatMap((offsets) => [
+    ...Object.values(CORE_ANIM_INDEX_MAP).map((coreAnimIndex) => ({ offsets, coreAnimIndex })),
+    ...Object.values(LOCAL_MOTION_INDEX_MAP).map((localMotionIndex) => ({ offsets, localMotionIndex })),
+  ]);
+
+  it('正面：變胖後多出來的身體側邊算背，等級 0 不算', () => {
+    expect([undefined, 0, 1, 2].map((level) => at(185, 660, level as 0))).toEqual([null, null, 'back', 'back']);
+    expect([0, 1, 2].map((level) => at(155, 660, level as 0))).toEqual([null, null, 'back']);
+  });
+
+  it.each([
+    ['側面', { localMotionIndex: LOCAL_MOTION_INDEX_MAP.side_stand, facing: 1 }, 835, 640],
+    ['蜷睡', { coreAnimIndex: CORE_ANIM_INDEX_MAP.sleep }, 618, 579],
+  ])('%s：身體也加寬', (_n, pose, x, y) => {
+    expect([at(x, y, 0, pose), at(x, y, 2, pose)]).toEqual([null, 'back']);
+  });
+
+  it('原本命中的部位在任何等級都不變', () => {
+    const poses = [{}, { coreAnimIndex: CORE_ANIM_INDEX_MAP.sleep }, { coreAnimIndex: CORE_ANIM_INDEX_MAP.side_sleep }, { localMotionIndex: LOCAL_MOTION_INDEX_MAP.side_walk, facing: -1 }];
+    const changed: string[] = [];
+    for (const pose of poses)
+      for (let x = 0; x <= 1000; x += 20)
+        for (let y = 0; y <= 1000; y += 20) {
+          const base = at(x, y, 0, pose);
+          for (const level of [1, 2] as const) {
+            const got = at(x, y, level, pose);
+            if (got !== base && !(base === null && got === 'back')) changed.push(`${x},${y},${level}`);
+          }
+        }
+    expect(changed).toEqual([]);
+  });
+
+  it('等級未提供或不合法時，輪廓與部位都與等級 0 逐點相同', () => {
+    const changed: string[] = [];
+    for (const pose of POSES)
+      for (let x = 4; x < 1024; x += 24)
+        for (let y = 4; y < 1024; y += 24)
+          for (const bodyLevel of [undefined, -1, 1.5, 3, Number.NaN] as unknown as Array<0>) {
+            const zero = { ...pose, bodyLevel: 0 as const };
+            const p = { ...pose, bodyLevel };
+            if (isOnCat(x / 1024, y / 1024, p) !== isOnCat(x / 1024, y / 1024, zero) || touchRegion(x, y, 1024, 1024, p) !== touchRegion(x, y, 1024, 1024, zero))
+              changed.push(`${x},${y},${bodyLevel}`);
+          }
+    expect(changed).toEqual([]);
+  });
+
+  it('首頁：等級只會加大貓的範圍，多出來的都算背；原有部位與兩耳之間不變', () => {
+    const cat = catRoomRect();
+    const wrong: string[] = [];
+    let grown = 0;
+    for (const pose of POSES)
+      for (let x = 4; x < 1024; x += 16)
+        for (let y = 4; y < 1024; y += 16) {
+          const of = (bodyLevel: 0 | 1 | 2) =>
+            catRegionAt({ x: cat.left + (x / 1024) * cat.width, y: cat.top + (y / 1024) * cat.height }, { x: 0, y: 0, airborne: false, side: null }, { ...pose, bodyLevel });
+          const base = of(0);
+          for (const level of [1, 2] as const) {
+            const got = of(level);
+            if (got === base) continue;
+            // 原本在輪廓內卻不屬於任何部位的邊緣（首頁算頭），落在變胖的身體上時改算背
+            const loose = touchRegion(x, y, 1024, 1024, { ...pose, bodyLevel: 0 }) === null;
+            if ((base === null || loose) && got === 'back') grown++;
+            else wrong.push(`${x},${y},${level}`);
+          }
+        }
+    expect(wrong).toEqual([]);
+    expect(grown).toBeGreaterThan(0);
+    for (const bodyLevel of [0, 1, 2] as const) expect(isOnCat(0.5, 0.15, { offsets: NORMAL, bodyLevel }), `等級 ${bodyLevel}`).toBe(false);
+  });
+
+  /** 舞台畫面（1024×1024）量得：等級 2 才蓋到的身體，與同一姿勢旁邊的空白。 */
+  it.each([
+    ['站', {}, [217, 491], [100, 491]],
+    ['坐', { coreAnimIndex: CORE_ANIM_INDEX_MAP.sit }, [795, 575], [100, 575]],
+    ['趴', { coreAnimIndex: CORE_ANIM_INDEX_MAP.cat_loaf }, [641, 609], [641, 520]],
+    ['蜷睡', { coreAnimIndex: CORE_ANIM_INDEX_MAP.sleep }, [633, 593], [633, 500]],
+    ['側睡', { coreAnimIndex: CORE_ANIM_INDEX_MAP.side_sleep }, [551, 583], [551, 500]],
+  ] as const)('首頁 %s：胖出的身體點得到，旁邊空白點不到', (_n, pose, fat, blank) => {
+    const on = ([x, y]: readonly [number, number], bodyLevel: 0 | 2) => isOnCat(x / 1024, y / 1024, { offsets: NORMAL, ...pose, bodyLevel });
+    expect([on(fat, 0), on(fat, 2), on(blank, 2)]).toEqual([false, true, false]);
+  });
 });

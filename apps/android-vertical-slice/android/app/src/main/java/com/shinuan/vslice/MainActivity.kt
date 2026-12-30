@@ -65,6 +65,17 @@ class MainActivity : ReactActivity() {
     }
   }
 
+  override fun onStart() {
+    super.onStart()
+    CatOverlayService.setAppInForeground(true)
+  }
+
+  /** 用 onStop 而非 onPause：權限對話框等蓋在上面時 App 仍看得到，貓維持收起。 */
+  override fun onStop() {
+    CatOverlayService.setAppInForeground(false)
+    super.onStop()
+  }
+
   override fun onResume() {
     super.onResume()
     CatOverlayService.restoreForeground()

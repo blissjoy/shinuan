@@ -13,6 +13,7 @@ import type {
   PetState,
 } from '@shinuan/contracts';
 import { BOWL_FULL_EFFECT_FRESHNESS, BOWL_STALE_FRESHNESS, freshHoursOf, settleBowl } from '../bowl/bowl-rules';
+import { bodyLevelEvents } from '../body/body-rules';
 import { TIME_ENGINE_CONSTANTS } from './constants';
 import { TimeEngineError } from './errors';
 import { assertFiniteTimestamp } from './local-time';
@@ -27,7 +28,7 @@ const MAX_SETTLEMENT_PASSES = 16;
 export interface SettleBowlsResult {
   /** 毫無變化時為原物件。 */
   readonly pet: PetState;
-  /** 依發生順序之 `PetSelfFed`／`RecoveryStateChanged`；有吃喝時結尾附 1 筆 `NeedsUpdated`。 */
+  /** 依發生順序之 `PetSelfFed`／`RecoveryStateChanged`；有吃喝時接著 `BodyLevelChanged`（體型有變才發）與結尾 1 筆 `NeedsUpdated`。 */
   readonly events: readonly GameEvent[];
 }
 
@@ -144,7 +145,7 @@ export function settleBowlsAt(
       needs: current.needs,
       health: current.health,
     });
-    events.push(needsUpdated);
+    events.push(...bodyLevelEvents(pet, current, timestamp), needsUpdated);
   }
   return Object.freeze({ pet: current, events: Object.freeze(events) });
 }

@@ -159,12 +159,14 @@ describe('TC-BOWL-05：食性', () => {
     }
   });
 
-  it('吃滿 3 次才揭露食慾、喝滿 3 次才揭露口渴；舊存檔缺少統計時皆不揭露', () => {
+  it('3 個不同日期吃才揭露食慾、3 個不同日期喝才揭露口渴；缺少 traitDays 時皆不揭露', () => {
     const traits = deriveFeedingTraits('s');
+    const two = ['2026-12-01', '2026-12-02'];
+    const three = [...two, '2026-12-04'];
     expect(revealFeedingTraits('s', undefined)).toEqual({ appetite: null, thirst: null });
-    expect(revealFeedingTraits('s', { meals: 2, drinks: 2 })).toEqual({ appetite: null, thirst: null });
-    expect(revealFeedingTraits('s', { meals: 3, drinks: 0 })).toEqual({ appetite: traits.appetite, thirst: null });
-    expect(revealFeedingTraits('s', { meals: 0, drinks: 3 })).toEqual({ appetite: null, thirst: traits.thirst });
+    expect(revealFeedingTraits('s', { appetite: two, thirst: two })).toEqual({ appetite: null, thirst: null });
+    expect(revealFeedingTraits('s', { appetite: three })).toEqual({ appetite: traits.appetite, thirst: null });
+    expect(revealFeedingTraits('s', { thirst: three })).toEqual({ appetite: null, thirst: traits.thirst });
   });
 });
 

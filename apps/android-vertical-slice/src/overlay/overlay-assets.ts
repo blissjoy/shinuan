@@ -11,6 +11,7 @@ import type { KittenView } from '@shinuan/adoption-flow';
 import { SIDE_WALK_LOAD_OPTIONS, runWithSideFallback, type SideLoadOptions } from '@shinuan/cat-compositor';
 import { RIVE_ARTBOARD_SIZE, bodyShapeIndexOf } from '@shinuan/cat-rive-bridge';
 import { bytesToBase64 } from '../compose/base64';
+import type { BodyLevel } from '../compose/compose-service';
 import { selectStageSlots, slotUniqueName } from '../rive-stage/contract';
 import { BODY_LAYOUT_OFFSETS, resolveBodyVariant } from '../view-model/snapshot-layout';
 import type { OverlayAssetPayload, OverlayBody, OverlayLook } from './overlay-bridge';
@@ -55,10 +56,10 @@ export function overlayBodyOf(appearance: { readonly body?: unknown } | null | u
   return { shapeIndex: bodyShapeIndexOf(body), otherDy: o.otherDy / RIVE_ARTBOARD_SIZE.height, torsoDy: o.torsoDy / RIVE_ARTBOARD_SIZE.height };
 }
 
-/** 懸浮窗貼齊貓身所需的外觀名稱。 */
-export function overlayLookOf(appearance: { readonly body?: unknown; readonly head?: unknown; readonly tail?: unknown } | null | undefined): OverlayLook {
+/** 懸浮窗貼齊貓身所需的外觀名稱與體型等級。 */
+export function overlayLookOf(appearance: { readonly body?: unknown; readonly head?: unknown; readonly tail?: unknown } | null | undefined, level: BodyLevel = 0): OverlayLook {
   const text = (v: unknown): string => (typeof v === 'string' ? v : '');
-  return { body: text(appearance?.body), head: text(appearance?.head), tail: text(appearance?.tail) };
+  return { body: text(appearance?.body), head: text(appearance?.head), tail: text(appearance?.tail), ...(level !== 0 && { bodyLevel: level }) };
 }
 
 export interface OverlayAssetSources {
@@ -84,14 +85,14 @@ export async function buildOverlayAssets(view: KittenView, src: OverlayAssetSour
   return { rivSource: bytesToBase64(riv), slotFileUris };
 }
 
-/** RN 端預設：真實 loadRivBytes＋getStageImages（兩者皆已含驗證與快取）；選項與首頁相同，才會沿用首頁結果。 */
-export function prepareOverlayAssetsFor(view: KittenView): Promise<OverlayAssetPayload> {
+/** RN 端預設：真實 loadRivBytes＋getStageImages（兩者皆已含驗證與快取）；選項與首頁相同，才會沿用首頁結果。`level` 為開始放養時的體型等級，放養途中不換圖。 */
+export function prepareOverlayAssetsFor(view: KittenView, level: BodyLevel = 0): Promise<OverlayAssetPayload> {
   const { loadRivBytes } = require('../rive-stage/rive-assets') as typeof import('../rive-stage/rive-assets');
   const { getStageImages, isComposeCancelled } = require('../compose/compose-service') as typeof import('../compose/compose-service');
   return buildOverlayAssets(view, {
     loadRivBytes,
     getStageSlots: async (v, side) => {
-      const images = await getStageImages(v, undefined, side);
+      const images = await getStageImages(v, undefined, side, level);
       return [...images.slots, ...images.sideSlots];
     },
     isCancelled: isComposeCancelled,

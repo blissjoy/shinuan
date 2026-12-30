@@ -10,6 +10,7 @@
 
 import type { PetAppearance } from '../../contracts/src/index';
 import { layerKey, type CatAssetPool, type CompositorResolution } from './asset-pool';
+import { BODY_LEVEL_SLOTS, fitBodyLevel } from './body-level';
 import { canonicalJson } from './canonical-json';
 import {
   BASELINE_VARIANTS,
@@ -805,6 +806,14 @@ function buildCatCompositor(
       );
     }
 
+    // 最後才變形，讓花紋與線稿跟著身體一起變寬；等級 0 不進入。
+    if (resolved.bodyLevel !== 0) {
+      for (const slot of BODY_LEVEL_SLOTS) {
+        const image = outSlots[slot];
+        if (image) outSlots[slot] = fitBodyLevel(image, slot, resolved.bodyLevel, variants.body);
+      }
+    }
+
     for (const w of warnings) onWarning(w);
 
     const frozenSlots = Object.freeze(slots) as ComposedCatParts['slots'];
@@ -816,7 +825,7 @@ function buildCatCompositor(
       variants: Object.freeze(variants),
       slots: frozenSlots,
       warnings: Object.freeze(warnings),
-      widgetSnapshot: layout ? composeStaticWidgetSnapshot(frozenSlots, layout) : null,
+      widgetSnapshot: layout ? composeStaticWidgetSnapshot(frozenSlots, centerEnlarged(layout, frozenSlots, pool.resolution)) : null,
     });
   };
 
@@ -854,6 +863,17 @@ function buildCatCompositor(
     },
   };
   return { compositor, steps };
+}
+
+/** 版面以原畫布左上角定位；四邊加寬過的圖要往左上移，貓才會留在原位。 */
+function centerEnlarged(layout: WidgetSnapshotLayout, slots: ComposedCatParts['slots'], resolution: number): WidgetSnapshotLayout {
+  return {
+    ...layout,
+    layers: layout.layers.map((layer) => {
+      const pad = Math.max(0, ((slots[layer.slot]?.width ?? 0) - resolution) / 2);
+      return pad === 0 ? layer : { ...layer, dx: layer.dx - pad * layer.scale, dy: layer.dy - pad * layer.scale };
+    }),
+  };
 }
 
 /**

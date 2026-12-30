@@ -9,7 +9,6 @@ import {
   ALL_STAGE_SLOT_NAMES,
   FACE_LINE_SLOT_NAMES,
   SIDE_SLOT_NAMES,
-  SLOT_NAMES,
   composeStaticWidgetSnapshot,
   createCatAssetPool,
   createCatCompositor,
@@ -201,18 +200,24 @@ export function createKittenCompositor(pool: CatAssetPool, sidePool?: CatSideAss
   }
 }
 
-/** 以 `appearance` 合成（預設 17 槽；`includePoseSlots` 加 7 張姿勢槽，`includeSideSlots` 加 20 張側面槽）。 */
+/** 體型等級（PRD §8.C.6）：只改變畫面，由 `PetViewModel.bodyLevel` 決定。 */
+export type BodyLevel = NonNullable<ExtendedVisualOptions['bodyLevel']>;
+
+/**
+ * 以 `appearance` 合成（預設 17 槽；`includePoseSlots` 加 7 張姿勢槽，`includeSideSlots` 加 20 張側面槽）。
+ * `bodyLevel` 1、2 時身體變胖，軀幹、胸毛與左右後腿的圖比其他槽大（四邊等量加寬）。
+ */
 export function composeKitten(
   compositor: CatCompositor,
   appearance: Appearance,
   now: () => number,
   includePoseSlots = false,
   includeSideSlots = false,
-  colors: Pick<ExtendedVisualOptions, 'noseColor' | 'pawPadColor'> = {},
+  visual: Pick<ExtendedVisualOptions, 'noseColor' | 'pawPadColor' | 'bodyLevel'> = {},
 ): ComposedKitten {
   const t0 = now();
   try {
-    const parts = compositor.composeCatParts(appearance, { ...colors, includePoseSlots, includeSideSlots });
+    const parts = compositor.composeCatParts(appearance, { ...visual, includePoseSlots, includeSideSlots });
     return {
       cacheKey: parts.cacheKey,
       slots: parts.slots,
@@ -262,8 +267,8 @@ export function composeCardSnapshot(
   overlays?: FaceOverlays,
 ): RgbaImage {
   try {
-    const first = kitten.slots[SLOT_NAMES[0]];
-    const layout = buildCardSnapshotLayout(outputSize, first.width, headVariant, kitten.bodyVariant);
+    // 頭不隨體型等級變大，以它的邊長為準。
+    const layout = buildCardSnapshotLayout(outputSize, kitten.slots.slot_head.width, headVariant, kitten.bodyVariant, (slot) => kitten.slots[slot].width);
     if (!overlays) return composeStaticWidgetSnapshot(kitten.slots, layout);
     // 疊加層以偽槽位鍵（`__overlay_*`）併入版面；composeStaticWidgetSnapshot 不驗證槽位名稱，只依鍵取圖。
     const ext: Record<string, RgbaImage> = { ...kitten.slots };

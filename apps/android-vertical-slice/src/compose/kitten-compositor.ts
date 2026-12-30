@@ -227,7 +227,15 @@ export function composeCardSnapshot(
 ): RgbaImage {
   try {
     const first = kitten.slots[SLOT_NAMES[0]];
-    const layout = buildCardSnapshotLayout(outputSize, first.width, headVariant, kitten.bodyVariant);
+    const base = buildCardSnapshotLayout(outputSize, first.width, headVariant, kitten.bodyVariant);
+    // 體型等級 1、2 的部分圖層四邊加大（body-level.ts），往左上移回同一個中心
+    const layout = {
+      ...base,
+      layers: base.layers.map((l) => {
+        const pad = Math.max(0, (kitten.slots[l.slot].width - first.width) / 2);
+        return pad === 0 ? l : { ...l, dx: l.dx - pad * l.scale, dy: l.dy - pad * l.scale };
+      }),
+    };
     if (!overlays) return composeStaticWidgetSnapshot(kitten.slots, layout);
     // 疊加層以偽槽位鍵（`__overlay_*`）併入版面；composeStaticWidgetSnapshot 不驗證槽位名稱，只依鍵取圖。
     const ext: Record<string, RgbaImage> = { ...kitten.slots };

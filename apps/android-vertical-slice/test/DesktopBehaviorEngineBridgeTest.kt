@@ -194,6 +194,22 @@ class DesktopBehaviorEngineBridgeTest {
     assertTrue(r.e.shouldGoHome(pressed = false))
   }
 
+  /** App 在前景、貓收起時每秒輪詢一次（#421）。 */
+  @Test fun pollWhileHiddenKeepsPositionAndStillReturnsHome() {
+    val r = Rig().grounded().show(FakeBridge.SIT)
+    val x = r.e.centerX
+    val sent = r.app.sent.size
+    r.app.answer = FakeBridge.SIT.copy(returnHome = "now")
+    repeat(5) {
+      r.app.advance(1f)
+      r.e.pollWhileHidden()
+      r.app.deliver(r.e)
+    }
+    assertTrue(r.app.sent.size > sent)
+    assertEquals(x, r.e.centerX, 0f)
+    assertTrue(r.e.shouldGoHome(pressed = false))
+  }
+
   // ---- 狀態圖示（#405） ----
 
   @Test fun cueIconFollowsLatestReply() {

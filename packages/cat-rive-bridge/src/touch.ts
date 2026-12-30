@@ -20,6 +20,8 @@ export interface TouchBodyPose {
   readonly tail?: string | undefined;
   /** 舞台目前寫入的 `tailStateIndex`；未提供時不比對尾巴範圍。 */
   readonly tailStateIndex?: number | undefined;
+  /** 體型等級（PRD §8.C.6）；未提供視為 0。變胖時身體範圍變大，等級 0（及不合法的值）不變。 */
+  readonly bodyLevel?: 0 | 1 | 2 | undefined;
 }
 
 /** 以整隻姿勢圖顯示之動作：骨架不套用體型位移，判定範圍維持原樣。 */
@@ -103,6 +105,69 @@ const SIDE_GROUPS: ReadonlyMap<number, SideGroup> = new Map([
   [LOCAL_MOTION_INDEX_MAP.turn_to_front, 'turn_to_front'],
 ]);
 
+type FatEllipse = readonly [cx: number, cy: number, rx: number, ry: number];
+/**
+ * 變胖後多出來的身體，依序為 [等級 1, 等級 2]，由舞台畫面量得；短腿側面另存。只在原範圍全部落空時才比對，命中算背。
+ * 頭、耳與尾巴在畫面上不隨等級改變。跳起與翻肚的原範圍已涵蓋變胖的身體，不另列。
+ */
+const FAT_BODY = {
+  front: [
+    [[0.5, 0.614, 0.32, 0.267], [0.5, 0.674, 0.343, 0.192]],
+    [[0.5, 0.608, 0.358, 0.272], [0.5, 0.666, 0.368, 0.178]],
+  ],
+  sit: [
+    [[0.5, 0.65, 0.32, 0.148], [0.5, 0.794, 0.229, 0.095]],
+    [[0.5, 0.671, 0.341, 0.22], [0.5, 0.85, 0.204, 0.04]],
+  ],
+  sleep: [
+    [[0.57, 0.747, 0.183, 0.164], [0.774, 0.789, 0.179, 0.088]],
+    [[0.42, 0.633, 0.069, 0.145], [0.548, 0.7, 0.197, 0.147]],
+  ],
+  side_sleep: [
+    [[0.534, 0.689, 0.337, 0.112], [0.213, 0.832, 0.146, 0.045]],
+    [[0.554, 0.707, 0.247, 0.146], [0.3, 0.853, 0.228, 0.043]],
+  ],
+  loaf: [
+    [[0.69, 0.833, 0.061, 0.062], [0.324, 0.702, 0.072, 0.185]],
+    [[0.694, 0.751, 0.146, 0.144], [0.347, 0.673, 0.112, 0.226]],
+  ],
+  play: [
+    [[0.686, 0.749, 0.06, 0.141], [0.288, 0.62, 0.086, 0.251]],
+    [[0.693, 0.769, 0.057, 0.115], [0.282, 0.598, 0.091, 0.286]],
+  ],
+  turn: [
+    [[0.287, 0.665, 0.132, 0.229], [0.782, 0.611, 0.055, 0.257]],
+    [[0.272, 0.74, 0.118, 0.16], [0.784, 0.67, 0.068, 0.206]],
+  ],
+  side_crouch: [
+    [[0.547, 0.589, 0.306, 0.186], [0.707, 0.598, 0.087, 0.104]],
+    [[0.309, 0.689, 0.117, 0.188], [0.554, 0.594, 0.315, 0.2]],
+  ],
+  side_stand: [
+    [[0.393, 0.616, 0.274, 0.232], [0.489, 0.609, 0.366, 0.216]],
+    [[0.297, 0.625, 0.157, 0.24], [0.481, 0.613, 0.378, 0.244]],
+  ],
+  turn_short: [
+    [[0.28, 0.731, 0.104, 0.166], [0.777, 0.706, 0.06, 0.162]],
+    [[0.78, 0.712, 0.072, 0.164], [0.273, 0.701, 0.135, 0.199]],
+  ],
+  side_crouch_short: [
+    [[0.498, 0.667, 0.262, 0.198], [0.764, 0.587, 0.095, 0.147]],
+    [[0.554, 0.631, 0.313, 0.174], [0.522, 0.679, 0.322, 0.189]],
+  ],
+  side_stand_short: [
+    [[0.332, 0.662, 0.164, 0.149], [0.406, 0.623, 0.228, 0.155]],
+    [[0.491, 0.673, 0.351, 0.174], [0.411, 0.569, 0.198, 0.109]],
+  ],
+} as const satisfies Record<string, readonly [readonly FatEllipse[], readonly FatEllipse[]]>;
+const FAT_BY_CORE: ReadonlyMap<number, keyof typeof FAT_BODY> = new Map<number, keyof typeof FAT_BODY>([
+  [CORE_ANIM_INDEX_MAP.sit, 'sit'],
+  [CORE_ANIM_INDEX_MAP.sleep, 'sleep'],
+  [CORE_ANIM_INDEX_MAP.side_sleep, 'side_sleep'],
+  [CORE_ANIM_INDEX_MAP.cat_loaf, 'loaf'],
+  [CORE_ANIM_INDEX_MAP.play, 'play'],
+]);
+
 /** 頭、背、尾判定範圍之 cy 位移（畫布比例）。坐姿尾巴在骨架另有修正，淨位移與軀幹相同。 */
 function regionOffsets(pose: TouchBodyPose | undefined): { head: number; back: number; tail: number } {
   const local = pose?.localMotionIndex ?? LOCAL_MOTION_INDEX_MAP.none;
@@ -121,21 +186,29 @@ export function touchRegion(x: number, y: number, width: number, height: number,
   const v = (y - height / 2) / size + 0.5;
   const hit = (px: number, cx: number, cy: number, rx: number, ry: number) =>
     ((px - cx) / rx) ** 2 + ((v - cy) / ry) ** 2 <= 1;
-  const firstHit = (px: number, regions: readonly Ellipse[]) =>
-    regions.find(([, cx, cy, rx, ry]) => hit(px, cx, cy, rx, ry))?.[0] ?? null;
+  const level = pose?.bodyLevel;
+  // 先照原範圍判定，全部落空才比變胖的身體：頭與尾巴的範圍不會被身體蓋掉。
+  const firstHit = (px: number, regions: readonly Ellipse[], fat: keyof typeof FAT_BODY | null, dy = 0) =>
+    regions.find(([, cx, cy, rx, ry]) => hit(px, cx, cy, rx, ry))?.[0] ??
+    (fat !== null && (level === 1 || level === 2) && FAT_BODY[fat][level - 1]!.some(([cx, cy, rx, ry]) => hit(px, cx, cy + dy, rx, ry)) ? 'back' : null);
   const local = pose?.localMotionIndex ?? LOCAL_MOTION_INDEX_MAP.none;
+  const core = pose?.coreAnimIndex ?? CORE_ANIM_INDEX_MAP.idle;
   const side = SIDE_GROUPS.get(local);
   if (pose && side) {
-    const table = pose.offsets.otherDy === 0 ? SIDE_REGIONS : SIDE_REGIONS_SHORT;
-    return firstHit(pose.facing === -1 ? 1 - u : u, table[side]);
+    const short = pose.offsets.otherDy !== 0;
+    const fat = side === 'turn_to_side' || side === 'turn_to_front' ? 'turn' : side;
+    return firstHit(pose.facing === -1 ? 1 - u : u, (short ? SIDE_REGIONS_SHORT : SIDE_REGIONS)[side], short ? `${fat}_short` : fat);
   }
-  const sleeping = local === LOCAL_MOTION_INDEX_MAP.none ? SLEEP_REGIONS.get(pose?.coreAnimIndex ?? CORE_ANIM_INDEX_MAP.idle) : undefined;
-  if (sleeping) return firstHit(u, sleeping);
+  const isLocal = local !== LOCAL_MOTION_INDEX_MAP.none;
+  const sleeping = isLocal ? undefined : SLEEP_REGIONS.get(core);
+  const fat = isLocal ? (POSE_LOCAL.has(local) ? null : 'front') : (FAT_BY_CORE.get(core) ?? 'front');
+  if (sleeping) return firstHit(u, sleeping, fat);
   const dy = regionOffsets(pose);
-  if (hit(u, 0.5, 0.36 + dy.head, 0.29, 0.24)) return 'head';
-  if (hit(u, 0.5, 0.66 + dy.back, 0.29, 0.23)) return 'back';
-  if (hit(u, 0.83, 0.68 + dy.tail, 0.12, 0.2)) return 'tail';
-  return null;
+  return firstHit(u, [
+    ['head', 0.5, 0.36 + dy.head, 0.29, 0.24],
+    ['back', 0.5, 0.66 + dy.back, 0.29, 0.23],
+    ['tail', 0.83, 0.68 + dy.tail, 0.12, 0.2],
+  ], fat, dy.back);
 }
 
 export const TOUCH_REACTIONS = {

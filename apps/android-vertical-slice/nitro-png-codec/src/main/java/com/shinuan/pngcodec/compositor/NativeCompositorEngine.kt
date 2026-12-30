@@ -84,8 +84,10 @@ class NativeCompositorEngine(
     val acc = SnapshotAccumulator(layout.width, layout.height)
     for (layer in layout.layers) {
       token.throwIfCancelled()
-      val img = c.composeSlot(prepared, layer.slot, token)
-      acc.blend(img, layer.scale, layer.dx, layer.dy)
+      val img = BodyLevel.fit(c.composeSlot(prepared, layer.slot, token), layer.slot, appearance.bodyLevel, prepared.variants.body)
+      // 體型等級會加大部分圖層的畫布，往左上移讓圖片中心不變。
+      val pad = Math.max(0.0, (img.width - CARD_RESOLUTION) / 2.0)
+      acc.blend(img, layer.scale, layer.dx - pad * layer.scale, layer.dy - pad * layer.scale)
     }
     // 最上層疊加嘴（下）與鬍鬚（上）；兩者皆缺（舊母片集）則略過，部分缺漏視為資產錯誤。
     val pool = c.pool
@@ -156,7 +158,7 @@ class NativeCompositorEngine(
           // 失敗或取消時也要釋放：另有並發合成時池不會整池移除，計畫會殘留。
           c.pool.releaseFurPlans()
         }
-        onSlot(slot, image)
+        onSlot(slot, BodyLevel.fit(image, slot, appearance.bodyLevel, prepared.variants.body))
       }
       if (side != null) {
         val composer = SideCompositor(side, prepared, token)
@@ -168,7 +170,7 @@ class NativeCompositorEngine(
             token.throwIfCancelled()
             throw e
           }
-          onSlot(slot, image)
+          onSlot(slot, BodyLevel.fit(image, slot, appearance.bodyLevel, prepared.variants.body))
         }
         token.throwIfCancelled()
       }

@@ -446,6 +446,13 @@ class DesktopBehaviorEngine internal constructor(
     if (lifeOn) life.tick(rawDt * 1000.0)
   }
 
+  /** 貓收起時取代 [tick]：只維持與 App 的詢問，不推進物理與動畫，位置不變（#421）。 */
+  fun pollWhileHidden() {
+    client.checkTimeouts()
+    syncSimpleMode()
+    client.dueReason()?.let { request(it) }
+  }
+
   // ---- 橋接請求 ----
 
   private fun request(

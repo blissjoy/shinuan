@@ -197,12 +197,33 @@ abstract class CopyStatusIcons extends DefaultTask {
     }
 }
 
+// 背景音樂與道具音效（D-HL-23）：建置時從 assets/audio 收進 APK 的 audio/；音檔尚未入庫時為空，不影響建置
+abstract class CopyAudio extends DefaultTask {
+    @InputFiles
+    abstract ConfigurableFileCollection getAudio()
+
+    @OutputDirectory
+    abstract DirectoryProperty getOutputDir()
+
+    @TaskAction
+    void copy() {
+        def dir = new File(outputDir.get().asFile, "audio")
+        dir.deleteDir()
+        dir.mkdirs()
+        audio.files.each { new File(dir, it.name).bytes = it.bytes }
+    }
+}
+
 androidComponents {
     onVariants(selector().all()) { variant ->
         def copyIcons = tasks.register("copy${variant.name.capitalize()}StatusIcons", CopyStatusIcons) {
             images.from(fileTree(layout.projectDirectory.dir("../../../../assets/scene/status-icons")) { include "*.png" })
         }
         variant.sources.assets.addGeneratedSourceDirectory(copyIcons, { it.outputDir })
+        def copyAudio = tasks.register("copy${variant.name.capitalize()}Audio", CopyAudio) {
+            audio.from(fileTree(layout.projectDirectory.dir("../../../../assets/audio")) { include "*.ogg", "*.wav" })
+        }
+        variant.sources.assets.addGeneratedSourceDirectory(copyAudio, { it.outputDir })
         def copyHouse = tasks.register("copy${variant.name.capitalize()}HomeHouse", CopyHomeHouse) {
             image.set(layout.projectDirectory.file("../../../../assets/scene/props/prop_home_house.png"))
         }

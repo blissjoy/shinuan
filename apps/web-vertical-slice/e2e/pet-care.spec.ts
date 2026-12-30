@@ -139,7 +139,7 @@ test('健康危急：舞台旗標與表情跟著 Game Core；恢復後解除', a
   await expect.poll(async () => (await readVm(page))['isHealthCritical']).toBe(false);
 });
 
-test('深夜：貓自己睡著，畫面換成夜間；點玩具不玩也不吵醒，摸牠仍有反應', async ({ page }) => {
+test('深夜：貓自己睡著，畫面換成夜間；點玩具球會滾、不擋下也不馬上玩，摸牠仍有反應', async ({ page }) => {
   await startAtHour(page, 2);
   await adoptToHome(page);
   await expect(page.getByTestId('home-bg')).toHaveAttribute('src', /cozy_night_empty/, { timeout: 90_000 });
@@ -147,10 +147,13 @@ test('深夜：貓自己睡著，畫面換成夜間；點玩具不玩也不吵�
   await expect(page.locator('.home-cue')).toHaveAttribute('src', /sleep_zzz/);
   const plays = async () => (await snapshot(page)).state.pet.memories.totalPlays;
   const before = await plays();
+  // 會不會醒來由機率決定；不論結果，球都會滾、不提示先叫醒，也不會還沒醒就先玩。
+  await page.emulateMedia({ reducedMotion: 'no-preference' }); // 測試設定預設「減少動態」，球不會滾
+  const ballX = async () => (await page.getByTestId('home-prop-toy_ball_yarn').locator('img').first().boundingBox())!.x;
+  const ballHome = await ballX();
   await page.getByTestId('btn-toy_ball_yarn').click();
-  await expect(page.getByText('睡覺中，先叫醒牠')).toBeVisible();
-  await page.waitForTimeout(1500);
-  expect(await readVm(page)).toMatchObject({ coreAnimIndex: 3, isSleeping: true });
+  await expect.poll(async () => Math.abs((await ballX()) - ballHome), { intervals: [50] }).toBeGreaterThan(10);
+  await expect(page.getByText('睡覺中，先叫醒牠')).toHaveCount(0);
   expect(await plays()).toBe(before);
   await petByKeyboard(page);
   await expect.poll(async () => (await readVm(page))['coreAnimIndex']).toBe(5);

@@ -12,12 +12,17 @@ type Stage = ReturnType<typeof fakeStage>;
 
 const io = vi.hoisted(() => ({
   names: [] as string[],
+  still: null as string | null,
   mount: (async () => undefined) as (names: string[]) => Promise<unknown>,
+  /** 等級 1、2 的取圖結果；null＝沿用預設。 */
+  fat: null as null | ((level: number) => Promise<unknown>),
   motionError: (() => undefined) as (message: string) => void,
 }));
 
 vi.mock('../src/compositing/compose-service', () => ({
-  getStageImages: async () => ({ slots: io.names.map((slot) => ({ slot })), faceSlots: [], sideSlots: [], sideReady: false }),
+  peekCardImageUrl: () => io.still,
+  getStageImages: async (_kitten: unknown, _side: unknown, level = 0) =>
+    level > 0 && io.fat ? io.fat(level) : { slots: io.names.map((slot) => ({ slot })), faceSlots: [], sideSlots: [], sideReady: false },
 }));
 vi.mock('../src/rive-stage/stage-controller', () => ({
   StageError: class extends Error {},
@@ -52,6 +57,7 @@ function fakeStage() {
     idleCheck: () => ({ coreAnimIndex: 0, isIdle: true }),
     dispose: vi.fn(),
     setSideWalk: vi.fn((_view: SideWalkView | null) => undefined),
+    replaceSlots: vi.fn(async (_slots: readonly { slot: string; level: number }[], _isCurrent: () => boolean) => true),
   };
 }
 
@@ -156,6 +162,7 @@ describe('RiveStage 回報', () => {
   let root: { render(node: unknown): void; unmount(): void };
   let ready: boolean;
   let reports: boolean[];
+  let fakeDoc: unknown;
   let ref: { current: { setSideWalk(view: SideWalkView | null): Promise<true | null> } | null };
   const onSideReady = (value: boolean): void => {
     ready = value;
@@ -171,6 +178,7 @@ describe('RiveStage 回報', () => {
     doc.createElement = (tag: string) => new FakeNode(tag, doc);
     doc.createTextNode = (text: string) => Object.assign(new FakeNode('#text', doc), { nodeType: 3, nodeValue: text });
     vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+    fakeDoc = doc;
     vi.stubGlobal('document', doc);
     vi.stubGlobal('window', { HTMLIFrameElement: class {}, document: doc, addEventListener() {}, removeEventListener() {}, dispatchEvent() {} });
     root = createRoot(new FakeNode('div', doc));
@@ -178,10 +186,31 @@ describe('RiveStage 回報', () => {
     reports = [];
     ref = createRef() as typeof ref;
     io.mount = async () => fakeStage();
+    io.still = null;
+    io.fat = null;
   });
   afterEach(async () => {
     await act(async () => root.unmount());
     vi.unstubAllGlobals();
+  });
+
+  it.each([['有', 'blob:still'], ['沒有', null]])('%s靜態圖：就緒前藏住畫布、不顯示文字，就緒時一起換', async (_n, still) => {
+    const pending = deferred<ReturnType<typeof fakeStage>>();
+    io.mount = () => pending.promise;
+    io.still = still;
+    io.names = ALL;
+    const host = new FakeNode('div', fakeDoc);
+    const own = createRoot(host);
+    await act(async () => own.render(createElement(RiveStage, { kitten: cat('a') })));
+    const nodes = (): FakeNode[] => host.childNodes[0]!.childNodes;
+    const tags = (): string[] => nodes().map((n) => n.tagName);
+    const opacity = (): unknown => (nodes()[0]!.style as { opacity?: unknown }).opacity;
+    expect(tags()).toEqual(still === null ? ['CANVAS'] : ['CANVAS', 'IMG']);
+    expect(String(opacity())).toBe('0');
+    await act(async () => pending.resolve(fakeStage()));
+    expect(tags()).toEqual(['CANVAS']);
+    expect(opacity()).toBe('');
+    await act(async () => own.unmount());
   });
 
   it('有完整側面圖：先回報 true，才通知舞台就緒', async () => {
@@ -267,6 +296,61 @@ describe('RiveStage 回報', () => {
   it('通知就緒的途中出錯：回到 false', async () => {
     await render(ALL, cat('a'), { onReady: () => { throw new Error('ready handler'); } });
     expect(reports).toEqual([false, true, false]);
+  });
+
+  describe('執行中體型等級改變', () => {
+    const A = cat('a');
+    const images = (level: number, sideReady = true) => ({
+      slots: ['slot_body_torso', 'slot_head'].map((slot) => ({ slot, level })),
+      faceSlots: [],
+      sideSlots: [{ slot: 'slot_side_torso', level }],
+      sideReady,
+    });
+    const open = async () => {
+      const stage = fakeStage();
+      const mounts = vi.fn(async () => stage);
+      io.mount = mounts;
+      await render(ALL, A, { bodyLevel: 0 });
+      return { stage, mounts };
+    };
+    const levels = (stage: Stage) => stage.replaceSlots.mock.calls.map(([slots]) => slots.map((s) => `${s.slot}:${s.level}`));
+
+    it('只換會隨等級改變的圖，舞台不重建', async () => {
+      const { stage, mounts } = await open();
+      io.fat = async (level) => images(level);
+      await render(ALL, A, { bodyLevel: 1 });
+      expect(levels(stage)).toEqual([['slot_body_torso:1', 'slot_side_torso:1']]);
+      await render(ALL, A, { bodyLevel: 1 });
+      expect(stage.replaceSlots).toHaveBeenCalledTimes(1);
+      expect([mounts.mock.calls.length, stage.dispose.mock.calls.length]).toEqual([1, 0]);
+    });
+
+    it('做圖途中等級又變：只採用最後一次', async () => {
+      const { stage } = await open();
+      const jobs = { 1: deferred<unknown>(), 2: deferred<unknown>() } as Record<number, ReturnType<typeof deferred<unknown>>>;
+      io.fat = (level) => jobs[level]!.promise;
+      await render(ALL, A, { bodyLevel: 1 });
+      await render(ALL, A, { bodyLevel: 2 });
+      await act(async () => jobs[2]!.resolve(images(2)));
+      await act(async () => jobs[1]!.resolve(images(1)));
+      expect(levels(stage)).toEqual([['slot_body_torso:2', 'slot_side_torso:2']]);
+    });
+
+    it.each([
+      ['取圖失敗', async () => Promise.reject(new Error('compose'))],
+      ['缺側面圖', async (level: number) => images(level, false)],
+    ])('%s：續用舊圖、不報錯，等級再變時再試', async (_n, fail) => {
+      const { stage, mounts } = await open();
+      io.fat = fail;
+      await render(ALL, A, { bodyLevel: 1 });
+      await render(ALL, A, { bodyLevel: 1 });
+      expect(stage.replaceSlots).not.toHaveBeenCalled();
+      expect(ready).toBe(true);
+      io.fat = async (level) => images(level);
+      await render(ALL, A, { bodyLevel: 2 });
+      expect(levels(stage)).toEqual([['slot_body_torso:2', 'slot_side_torso:2']]);
+      expect(mounts).toHaveBeenCalledTimes(1);
+    });
   });
 
   it('掛好後動畫出錯：回到 false', async () => {

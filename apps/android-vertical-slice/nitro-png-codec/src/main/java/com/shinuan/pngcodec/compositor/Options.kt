@@ -25,6 +25,8 @@ data class CatAppearance(
   val coatLength: String? = null,
   val noseColor: FeatureColor? = null,
   val pawPadColor: FeatureColor? = null,
+  /** 體型等級 0～2；1、2 時身體圖層會變形，部分圖層的輸出尺寸變大（見 [BodyLevel]）。 */
+  val bodyLevel: Int = 0,
 )
 
 /** 警告碼（對應 TS `CompositorWarningCode`）。 */
