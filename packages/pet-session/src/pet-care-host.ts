@@ -26,7 +26,7 @@ import type { CatDiary } from './cat-diary';
 import { createDecisionPlayer, type DecisionPlayer, type PolledPose } from './decision-player';
 import { createDoubleTap } from './double-tap';
 import { createCriticalPusher, createForegroundTicker, createTickRunner, type TickerAppState } from './foreground-ticker';
-import { SAVE_FAILED_MESSAGE, createGameSession, type GameSession, type GameSessionEvents, type HomeReturnReason, type NeedsAndCoins, type ToyLocation, type ToySituation } from './game-session';
+import { SAVE_FAILED_MESSAGE, createGameSession, type GameSession, type GameSessionEvents, type HomeReturnReason, type HomeStay, type NeedsAndCoins, type ToyLocation, type ToySituation } from './game-session';
 import { outcomeFromSession, type HeadTap, type InteractKind, type InteractOutcome } from './home-controller';
 import { createLitterWalks, type LitterWalkStage, type LitterWalks } from './litter-walks';
 import { bowlActionNeedsConfirm, homeCareView, type BowlAction, type BowlKind, type HomeCareView, type LitterBoxView } from './home-care';
@@ -81,9 +81,9 @@ export interface OpenAdoptedInput {
   readonly sample: SaveClockSample;
 }
 
-/** 丟玩具的結果。`hiss`：貓正在生氣（例如睡覺一直被吵），與 `InteractOutcome` 同義。 */
+/** 丟玩具的結果。`hiss`：貓正在生氣（例如睡覺一直被吵），與 `InteractOutcome` 同義。`stay`：從外面答應回家時才有。 */
 export type ToyThrowOutcome =
-  | { readonly ok: true; readonly joined: boolean; readonly situation: ToySituation; readonly hiss: boolean }
+  | { readonly ok: true; readonly joined: boolean; readonly situation: ToySituation; readonly hiss: boolean; readonly stay?: HomeStay }
   | { readonly ok: false; readonly message: string };
 
 export interface PetCareHost {
@@ -123,8 +123,8 @@ export interface PetCareHost {
   canGoOutAgain(kittenId: string, overlayPermitted: boolean): Promise<boolean>;
   /** 放養即將開始（平台啟動懸浮窗前等它完成）；之後的自己吃喝才算「該回家」。 */
   beginOuting(): Promise<void>;
-  /** 放養中的貓已回家；以呼叫當下的時間記錄，不是目前這隻貓就忽略。 */
-  recordHomeReturn(kittenId: string, how: HomeReturnReason): Promise<void>;
+  /** 放養中的貓已回家；以呼叫當下的時間記錄，不是目前這隻貓就忽略。回傳回家時刻與停留時間，沒有記錄為 null；不拋錯。 */
+  recordHomeReturn(kittenId: string, how: HomeReturnReason): Promise<HomeStay | null>;
   /** 貓真的到了桌面（自動出門、再出門、玩家手動放養）：記入日記；不是目前這隻貓就忽略。 */
   recordWentOut(kittenId: string): Promise<void>;
   syncCritical(): void;
@@ -324,7 +324,7 @@ export function createPetCareHost(deps: PetCareHostDeps): PetCareHost {
       if (location === 'home' && isQueued(sess, 'play', sample.wallMs)) return { ok: true, joined: true, situation: 'awake', hiss: false };
       const r = await sess.throwToy(sample, location);
       const base = outcomeFromSession(r);
-      const outcome: ToyThrowOutcome = r.ok ? { ok: true, joined: r.joined, situation: r.situation, hiss: base.ok && base.hiss } : { ok: false, message: r.message };
+      const outcome: ToyThrowOutcome = r.ok ? { ok: true, joined: r.joined, situation: r.situation, hiss: base.ok && base.hiss, ...(r.stay !== undefined && { stay: r.stay }) } : { ok: false, message: r.message };
       if (sessions.getSession() !== sess) return outcome; // 結算途中已重置或換貓，不顯示舊數值
       showNeeds(r.needsAndCoins);
       showCare(sess, sample);
@@ -373,12 +373,13 @@ export function createPetCareHost(deps: PetCareHostDeps): PetCareHost {
       log(`出門判定失敗：${errorText(e)}`);
       return false;
     });
-  const recordHomeReturn = async (kittenId: string, how: HomeReturnReason): Promise<void> => {
+  const recordHomeReturn = async (kittenId: string, how: HomeReturnReason): Promise<HomeStay | null> => {
     try {
       const sample = await deps.sampleClock();
-      await runSerial(async () => (await sessionOf(kittenId))?.recordHomeReturn(sample, how));
+      return await runSerial(async () => (await (await sessionOf(kittenId))?.recordHomeReturn(sample, how)) ?? null);
     } catch (e) {
       log(`記錄回家失敗：${errorText(e)}`);
+      return null;
     }
   };
 

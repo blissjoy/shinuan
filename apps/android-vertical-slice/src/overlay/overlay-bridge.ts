@@ -9,7 +9,7 @@
  * - 純視覺開關：不呼叫 GameEngine.dispatch、不寫存檔；自己出門的判定與回家的記錄由呼叫端注入（#370）。
  */
 
-import type { DiaryReturn, HomeReturnReason } from '@shinuan/pet-session';
+import type { DiaryReturn, HomeReturnReason, HomeStay } from '@shinuan/pet-session';
 import type { KeyValueStorage } from '../platform/session-store';
 
 // tsconfig 為 `types: []`，自行宣告 Metro 的 require（僅用於延遲載入 react-native，使 Node 測試可載入本檔）。
@@ -22,7 +22,7 @@ export const ERR_OVERLAY_PERMISSION = 'E_OVERLAY_PERMISSION';
 export const BEHAVIOR_REQUEST_EVENT = 'ShinuanBehaviorRequest';
 /** #370：App 在背景時進入新的出門判定時段。 */
 export const OUTING_SLOT_EVENT = 'ShinuanOutingSlot';
-/** #405：貓自己回家吃喝，離開畫面滿 60 秒。 */
+/** #405：貓回家後的停留時間到（由 `scheduleOutAgain` 排定）。 */
 export const OUT_AGAIN_EVENT = 'ShinuanOutAgain';
 /** 原生自行停止且算貓回家的原因（CatOverlayService.kt）：通知上的「叫牠回家」、拖進小房子、自己回家吃喝。 */
 export const RETURN_REASONS: Readonly<Record<string, HomeReturnReason | undefined>> = {
@@ -62,6 +62,8 @@ export interface OverlayNative {
   submitBehaviorDecision?(replyJson: string): void;
   /** 放養通知內文（#380）。舊版 APK 可能不存在。 */
   updateStatusText?(text: string): void;
+  /** 指定毫秒後以 `OUT_AGAIN_EVENT` 通知一次；重新排定會取代前一次，開始放養即取消。舊版 APK 可能不存在。 */
+  scheduleOutAgain?(delayMs: number): void;
   /** 取走原生暫存的回家紀錄（#421）。舊版 APK 可能不存在。 */
   takePendingReturns?(): Promise<readonly { readonly kittenId: string; readonly reason: string; readonly at: number }[]>;
 }
@@ -113,10 +115,15 @@ export interface OverlayDeps {
   readonly subscribe: (listener: (e: OverlayStateEvent) => void) => () => void;
   /** 即將啟動放養；完成後才啟動。 */
   readonly onDeparting?: (() => Promise<void>) | undefined;
-  /** 貓回家了：玩家叫回（App 按鈕或通知按鈕）或自己回來吃喝；重置、換貓、系統造成的停止不通知。 */
-  readonly onReturnedHome?: ((kittenId: string, how: HomeReturnReason) => void) | undefined;
+  /**
+   * 貓回家了：玩家叫回（App 按鈕或通知按鈕）或自己回來吃喝；重置、換貓、系統造成的停止不通知。
+   * 回傳回家時刻與停留時間，自己回來吃喝時據以再出門；`null` 為沒有記錄成功，留在家照時段判定。
+   */
+  readonly onReturnedHome?: ((kittenId: string, how: HomeReturnReason) => Promise<HomeStay | null>) | undefined;
   /** 懸浮窗實際開啟後呼叫；自動出門、再出門與玩家手動放養都經過這裡。 */
   readonly onWentOut?: ((kittenId: string) => void) | undefined;
+  /** 現在的 unix 毫秒，須與回家時刻同一時鐘；預設裝置時間。 */
+  readonly now?: (() => number) | undefined;
   /** 記住玩家選的格線；未提供時只在本次執行有效。 */
   readonly gridPresetStore?: GridPresetStore | undefined;
 }
@@ -154,7 +161,7 @@ export interface OverlayState {
 
 export type StartResult = { readonly ok: true } | { readonly ok: false; readonly reason: 'permission' | 'busy' | 'stopped' | 'error'; readonly error?: string };
 
-/** 觸發出門判定的時機：進入背景、進入新時段、回家吃喝滿 60 秒。 */
+/** 觸發出門判定的時機：進入背景、進入新時段、回家後停留時間到。 */
 export type OutingTrigger = 'background' | 'slot' | 'out_again';
 
 export interface OutingChecks {
@@ -177,12 +184,17 @@ export interface OverlayController {
    */
   startOuting(kitten: OverlayKitten, decide: (permitted: boolean) => Promise<boolean>): Promise<boolean>;
   /**
-   * 判定貓要不要自己出門並啟動，經 `startOuting`。自己回家吃喝後先等滿 60 秒再檢查一次（#405），等待期間不做一般時段判定；
+   * 判定貓要不要自己出門並啟動，經 `startOuting`。自己回家吃喝或回家玩後，先等停留時間到再檢查一次（#405），等待期間不做一般時段判定；
    * 到時 App 在前景就留到下次進入背景。
    */
   tryOuting(trigger: OutingTrigger, kitten: OverlayKitten | null, checks: OutingChecks): Promise<boolean>;
   /** 玩家叫牠回家。啟動途中呼叫會等啟動收尾後停下。 */
   stop(): Promise<void>;
+  /**
+   * 貓答應回家玩（`throwToy('away')` 的結果）：結束桌面顯示，並自回家時刻起算 `stay`，到時可再出門。
+   * Game Core 已記錄回家，這裡不呼叫 `onReturnedHome`。回傳貓是否已在家；停止失敗時回 false（原因在 `error`），不排再出門。
+   */
+  returnToPlay(kittenId: string, stay: HomeStay): Promise<boolean>;
   openPermissionSettings(): Promise<void>;
   /** 重設／清除紀錄前呼叫：放養中才停止；回傳是否有執行停止。 */
   stopIfRunning(): Promise<boolean>;
@@ -257,8 +269,24 @@ export function createOverlayController(deps: OverlayDeps): OverlayController {
     return result;
   };
 
-  /** 自己回家吃喝後等著再出門；`due` 為已滿 60 秒。只存在記憶體。 */
-  let again: { readonly kittenId: string; due: boolean } | null = null;
+  const now = deps.now ?? Date.now;
+  /** 回家後等著再出門；`dueAt` 為停留結束的時刻（取得停留時間前為無限大），`due` 為已到時。只存在記憶體。 */
+  let again: { readonly kittenId: string; dueAt: number; due: boolean } | null = null;
+
+  /** 開始等待；取得停留時間後由原生計時。期間已取消或重新等待就不排定。 */
+  const waitAtHome = async (kittenId: string, staying: Promise<HomeStay | null> | HomeStay | undefined): Promise<void> => {
+    const wait = { kittenId, dueAt: Infinity, due: false };
+    again = wait;
+    const stay = await Promise.resolve(staying).catch(() => null);
+    if (again !== wait) return;
+    if (!stay) {
+      again = null;
+      return;
+    }
+    wait.dueAt = stay.returnedAt + stay.stayMs;
+    // 裝置時間往回調時，最多等一次完整的停留時間。
+    deps.native.scheduleOutAgain?.(Math.min(Math.max(0, wait.dueAt - now()), stay.stayMs));
+  };
 
   /** 準備資產並啟動；途中被停止則回到在家並回 false。只能在 `runLaunch` 內呼叫。 */
   const sendOut = async (kitten: OverlayKitten): Promise<boolean> => {
@@ -292,8 +320,9 @@ export function createOverlayController(deps: OverlayDeps): OverlayController {
     if (disposed) return;
     const how = RETURN_REASONS[e.reason];
     if (!e.running && how !== undefined && state.phase !== 'stopping' && e.kittenId !== null) {
-      again = how === 'self_feeding' ? { kittenId: e.kittenId, due: false } : null;
-      deps.onReturnedHome?.(e.kittenId, how);
+      again = null;
+      const stay = deps.onReturnedHome?.(e.kittenId, how);
+      if (how === 'self_feeding') void waitAtHome(e.kittenId, stay);
     }
     if (launch !== null) launch.ended = !e.running;
     if (state.phase === 'stopping' && !e.running) {
@@ -413,7 +442,7 @@ export function createOverlayController(deps: OverlayDeps): OverlayController {
       if (kitten === null) return false;
       const wait = again;
       if (wait === null) return trigger === 'out_again' ? false : startOuting(kitten, checkSlot);
-      if (trigger === 'out_again') wait.due = true;
+      if (trigger === 'out_again' || now() >= wait.dueAt) wait.due = true; // 休眠時原生計時會停，另以時刻判斷
       if (!wait.due || !inBackground() || state.phase !== 'idle') return false;
       let keep = false;
       try {
@@ -434,6 +463,13 @@ export function createOverlayController(deps: OverlayDeps): OverlayController {
       // 還沒出門就取消不算叫回，不能用掉之後的出門時段。
       const kittenId = state.phase === 'running' ? state.kittenId : null;
       if ((await halt()) && kittenId !== null) deps.onReturnedHome?.(kittenId, 'called');
+    },
+
+    async returnToPlay(kittenId, stay) {
+      again = null;
+      const home = await halt();
+      if (home && !disposed) void waitAtHome(kittenId, stay);
+      return home;
     },
 
     async openPermissionSettings() {
@@ -550,7 +586,7 @@ export const rnSubscribeBehaviorRequest = (listener: (payload: unknown) => void)
 /** #370：訂閱「背景中進入新的出門判定時段」。 */
 export const rnSubscribeOutingSlot = (listener: () => void): (() => void) => rnSubscribeEvent(OUTING_SLOT_EVENT, listener);
 
-/** #405：訂閱「回家吃喝滿 60 秒」。 */
+/** #405：訂閱「回家後停留時間到」。 */
 export const rnSubscribeOutAgain = (listener: () => void): (() => void) => rnSubscribeEvent(OUT_AGAIN_EVENT, listener);
 
 async function rnRequestNotificationPermission(): Promise<boolean> {
