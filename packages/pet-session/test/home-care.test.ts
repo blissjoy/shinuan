@@ -17,6 +17,7 @@ import {
   homeBowls,
   homeFeedbackText,
   litterBoxFeedback,
+  namingPersonalityText,
   type BowlAction,
   type BowlFreshness,
   type HomeCareView,
@@ -32,6 +33,8 @@ const view = (freshness: BowlFreshness | null, patch: Partial<HomeCareView> = {}
     water: { itemId: null, servings: 0, fill: 'empty', freshness: null },
   },
   traits: { appetite: null, thirst: null },
+  revealed: [],
+  quirks: [],
   streak: { days: 0, fed: false, watered: false, interacted: false },
   valuable: { food: false, water: false },
   doorLocked: true,
@@ -48,9 +51,19 @@ describe('點碗面板', () => {
     expect([labels('empty'), labels('fill')]).toEqual([['確定倒掉', '先不要'], ['換成免費的', '先不要']]);
   });
 
-  it('食性揭露後才顯示在狀態面板', () => {
-    const line = (appetite: 'low' | null, thirst: 'high' | null) => formatTraitLine(view('fresh', { traits: { appetite, thirst } }));
-    expect([line(null, null), line('low', null), line(null, 'high'), line('low', 'high')]).toEqual([null, '食慾：不愛吃', '喝水：很愛喝', '食慾：不愛吃　喝水：很愛喝']);
+  it('狀態面板：未知的特徵是「？？？」，知道的個性寫在前面', () => {
+    expect(formatTraitLine(view('fresh', { revealed: ['laziness'] }))).toBe('個性：慵懶・？？？・？？？・？？？\n食慾：？？？　喝水：？？？　體質：？？？');
+    const all = view('fresh', {
+      traits: { appetite: 'low', thirst: 'high' },
+      revealed: ['affection', 'curiosity', 'laziness', 'tsundere', 'appetite', 'thirst', 'easy_gain'],
+      quirks: ['sun_bather'],
+    });
+    expect(formatTraitLine(all)).toBe('個性：黏人・好奇・慵懶・傲嬌\n食慾：不愛吃　喝水：很愛喝　體質：容易胖\n小怪癖：曬太陽愛好者');
+  });
+
+  it('命名畫面只顯示最高的一項；同分依黏人、好奇、慵懶、傲嬌', () => {
+    expect(namingPersonalityText({ affection: 10, laziness: 90, tsundere: 70, curiosity: 20 })).toBe('慵懶・？？？・？？？・？？？');
+    expect(namingPersonalityText({ affection: 50, laziness: 50, tsundere: 50, curiosity: 50 })).toBe('黏人・？？？・？？？・？？？');
   });
 
   it('圖示選單：新鮮度只給螢幕報讀；空碗只有補滿（#395、#416）', () => {

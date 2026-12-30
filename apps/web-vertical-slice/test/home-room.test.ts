@@ -127,7 +127,7 @@ describe('狀態列（#380）', () => {
         createElement(HomeStatusBar, {
           name: '小黑糖',
           needs: { hunger: 39, hydration: 80, mood: 94, health: 25, coins: 225 },
-          care: { streak: { days: 1, fed: true, watered: false, interacted: true }, traits: { appetite: 'low', thirst: null } } as HomeCareView,
+          care: { streak: { days: 1, fed: true, watered: false, interacted: true }, traits: { appetite: 'low', thirst: null }, revealed: ['affection'], quirks: [] } as unknown as HomeCareView,
           diary: createElement('i', { 'data-testid': 'diary-slot' }),
           open,
           onToggle: () => undefined,
@@ -143,7 +143,7 @@ describe('狀態列（#380）', () => {
     }
     const opened = render(true);
     expect(opened).toContain('aria-expanded="true"');
-    expect(text(opened)).toMatch(/^225▲小黑糖飽食39水分80心情94健康25積分225連續照顧 1／3 天[^]*食慾：不愛吃$/);
+    expect(text(opened)).toMatch(/^225▲小黑糖飽食39水分80心情94健康25積分225連續照顧 1／3 天[^]*個性：黏人・？？？・？？？・？？？\n食慾：不愛吃　喝水：？？？　體質：？？？$/);
   });
 });
 

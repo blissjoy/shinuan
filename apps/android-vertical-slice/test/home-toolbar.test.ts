@@ -69,6 +69,8 @@ type Props = ComponentProps<typeof HomeScreen>;
 const care: HomeCareView = {
   bowls: { food: { itemId: 'free_basic_kibble', servings: 2, fill: 'half', freshness: 'fresh' }, water: { itemId: null, servings: 0, fill: 'empty', freshness: null } },
   traits: { appetite: null, thirst: null },
+  revealed: [],
+  quirks: [],
   streak: { days: 0, fed: false, watered: false, interacted: false },
   valuable: { food: false, water: false },
   doorLocked: true,

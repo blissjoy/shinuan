@@ -7,7 +7,10 @@ import {
   CARE_STREAK_REWARD_DAYS,
   ECONOMY_COIN_REASONS,
   ECONOMY_REJECTION_REASONS,
+  MVP_QUIRK_DEFINITIONS,
+  PERSONALITY_TRAIT_IDS,
   careStreakStatus,
+  initialKnownTrait,
 } from '@shinuan/game-core';
 import type { CareStreakStatus, GameEngine } from '@shinuan/game-core';
 import type { AdoptedGameConfig } from './adopted-save';
@@ -19,7 +22,9 @@ type ViewModel = ReturnType<GameEngine['getViewModel']>;
 export type HomeBowls = NonNullable<ViewModel['bowls']>;
 export type BowlKind = keyof HomeBowls;
 export type BowlFreshness = NonNullable<HomeBowls['food']['freshness']>;
-type RevealedTraits = NonNullable<ViewModel['revealedFeedingTraits']>;
+type FeedingTraits = NonNullable<ViewModel['revealedFeedingTraits']>;
+type TraitId = NonNullable<ViewModel['revealedTraits']>[number];
+type QuirkId = keyof typeof MVP_QUIRK_DEFINITIONS;
 
 /** 貓砂盆的內容（PRD §8.C.5、§8.D，#416）。 */
 export interface LitterBoxView {
@@ -30,7 +35,11 @@ export interface LitterBoxView {
 
 export interface HomeCareView {
   readonly bowls: HomeBowls;
-  readonly traits: RevealedTraits;
+  readonly traits: FeedingTraits;
+  /** 已知的特徵（剛領養就知道的個性與之後發掘者）。 */
+  readonly revealed: readonly TraitId[];
+  /** 已發現的小怪癖。 */
+  readonly quirks: readonly QuirkId[];
   readonly streak: CareStreakStatus;
   /** 碗裡是還能吃的背包食物：倒掉或換掉前要先確認（§8.C.4 第 1 點）。 */
   readonly valuable: Readonly<Record<BowlKind, boolean>>;
@@ -43,7 +52,7 @@ const FREE_ITEM: Readonly<Record<BowlKind, string>> = { food: EAT_ITEM_ID, water
 
 export function homeCareView(engine: GameEngine, config: AdoptedGameConfig, now: number, timezoneOffsetMinutes: number): HomeCareView | null {
   // Game Core 未提供 litterBox 時視為乾淨。
-  const { bowls, revealedFeedingTraits, homeDoorLocked, litterBox } = engine.getViewModel();
+  const { bowls, revealedFeedingTraits, revealedTraits, homeDoorLocked, litterBox } = engine.getViewModel();
   if (bowls === undefined || revealedFeedingTraits === undefined) return null;
   const { pet, dailyLimits } = engine.getState();
   const valuable = (kind: BowlKind): boolean => {
@@ -54,6 +63,8 @@ export function homeCareView(engine: GameEngine, config: AdoptedGameConfig, now:
   return {
     bowls,
     traits: revealedFeedingTraits,
+    revealed: revealedTraits ?? [],
+    quirks: pet.discoveredQuirks ?? [],
     streak: careStreakStatus(dailyLimits.careStreak, now, timezoneOffsetMinutes, pet.isCarePaused),
     valuable: { food: valuable('food'), water: valuable('water') },
     doorLocked: homeDoorLocked ?? true,
@@ -102,6 +113,14 @@ const TRAIT_TEXT: Readonly<Record<BowlKind, Readonly<Record<'low' | 'normal' | '
   food: { low: '食慾：不愛吃', normal: '食慾：普通', high: '食慾：很愛吃' },
   water: { low: '喝水：不愛喝', normal: '喝水：普通', high: '喝水：很愛喝' },
 };
+const UNKNOWN_TRAIT = '？？？';
+const UNKNOWN_FEEDING: Readonly<Record<BowlKind, string>> = { food: `食慾：${UNKNOWN_TRAIT}`, water: `喝水：${UNKNOWN_TRAIT}` };
+const PERSONALITY_WORDS: Readonly<Record<(typeof PERSONALITY_TRAIT_IDS)[number], string>> = {
+  affection: '黏人',
+  curiosity: '好奇',
+  laziness: '慵懶',
+  tsundere: '傲嬌',
+};
 const TRAIT_KEY = { food: 'appetite', water: 'thirst' } as const;
 
 export type BowlButtonId = 'fill' | 'empty' | 'confirm' | 'close';
@@ -115,13 +134,32 @@ export interface BowlPanel {
   readonly buttons: readonly { readonly id: BowlButtonId; readonly label: string }[];
 }
 
-/** 已揭露的食性，顯示在展開的狀態面板；都還沒揭露為 null。 */
-export function formatTraitLine({ traits }: Pick<HomeCareView, 'traits'>): string | null {
-  const known = (['food', 'water'] as const).flatMap((kind) => {
+/** 知道的個性寫在前面，其餘各一個「？？？」；不透露未知的是哪一項。 */
+function personalityText(revealed: readonly TraitId[]): string {
+  const known = PERSONALITY_TRAIT_IDS.filter((trait) => revealed.includes(trait));
+  return PERSONALITY_TRAIT_IDS.map((_, i) => {
+    const trait = known[i];
+    return trait === undefined ? UNKNOWN_TRAIT : PERSONALITY_WORDS[trait];
+  }).join('・');
+}
+
+/** 命名畫面的個性（PRD §3.3）：只顯示最高的一項。 */
+export function namingPersonalityText(personality: Parameters<typeof initialKnownTrait>[0]): string {
+  return personalityText([initialKnownTrait(personality)]);
+}
+
+/** 展開的狀態面板裡的特徵（PRD §3.3、§8.D）；小怪癖發現了才列出。 */
+export function formatTraitLine({ traits, revealed, quirks }: Pick<HomeCareView, 'traits' | 'revealed' | 'quirks'>): string {
+  const feeding = (['food', 'water'] as const).map((kind) => {
     const level = traits[TRAIT_KEY[kind]];
-    return level === null ? [] : [TRAIT_TEXT[kind][level]];
+    return level === null ? UNKNOWN_FEEDING[kind] : TRAIT_TEXT[kind][level];
   });
-  return known.length === 0 ? null : known.join('　');
+  const lines = [
+    `個性：${personalityText(revealed)}`,
+    [...feeding, `體質：${revealed.includes('easy_gain') ? '容易胖' : UNKNOWN_TRAIT}`].join('　'),
+  ];
+  if (quirks.length > 0) lines.push(`小怪癖：${quirks.map((id) => MVP_QUIRK_DEFINITIONS[id].name).join('・')}`);
+  return lines.join('\n');
 }
 const BOWL_LABEL: Readonly<Record<BowlKind, string>> = { food: '飼料碗', water: '水碗' };
 
