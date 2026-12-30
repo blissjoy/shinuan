@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { AUDIO_FILES, createAudioController, type BgmTrackId, type SfxId } from '@shinuan/pet-session';
 import { describe, expect, it } from 'vitest';
@@ -90,7 +90,7 @@ describe('手機播放器橋接（D-HL-23）', () => {
     const stop = audio.start();
     await new Promise((resolve) => setTimeout(resolve, 0));
     const plays = () => calls.filter((c) => c.startsWith('playBgm'));
-    expect(plays()).toEqual(['playBgm bgm_home_warm_day.ogg']);
+    expect(plays()).toEqual(['playBgm bgm_home_warm_day__v01__r001.ogg']);
     emit({ lost: true });
     expect(calls.at(-1)).toBe('pauseBgm');
     fail = true;
@@ -119,6 +119,10 @@ describe('原生接線（D-HL-23）', () => {
     const gradle = readFileSync(join(android, 'build.gradle'), 'utf8');
     expect(gradle).toContain('fileTree(layout.projectDirectory.dir("../../../../assets/audio")) { include "*.ogg", "*.wav" }');
     const safe = new RegExp(/SAFE_FILE = Regex\("(.+)"\)/.exec(module)![1]!.replaceAll('\\\\', '\\'));
-    for (const file of Object.values(AUDIO_FILES)) expect(file).toMatch(safe);
+    for (const [id, file] of Object.entries(AUDIO_FILES)) {
+      expect(file).toMatch(safe);
+      expect(file.startsWith(`${id}__`), file).toBe(true);
+      expect(existsSync(join(import.meta.dirname, '../../../assets/audio', file)), file).toBe(true);
+    }
   });
 });

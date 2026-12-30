@@ -45,7 +45,7 @@ function fakes(): { readonly elements: FakeElement[]; readonly create: () => Fak
   };
 }
 
-const URLS = { 'bgm_home_warm_day.ogg': '/day.ogg', 'bgm_home_warm_night.ogg': '/night.ogg', 'sfx_pour_water.ogg': '/water.ogg', 'sfx_pour_kibble.ogg': '/kibble.ogg' };
+const URLS = { 'bgm_home_warm_day__v01__r001.ogg': '/day.ogg', 'bgm_home_warm_night__v01__r001.ogg': '/night.ogg', 'sfx_pour_water__v01__r001.ogg': '/water.ogg', 'sfx_pour_kibble__v01__r001.ogg': '/kibble.ogg' };
 
 describe('配樂播放器', () => {
   it('一個元素循環播放；同一首接著播，換首換來源', async () => {
@@ -74,11 +74,11 @@ describe('配樂播放器', () => {
 
   it('缺檔回傳失敗，不建立元素；換到缺檔的曲子時停掉前一首', async () => {
     const { elements, create } = fakes();
-    await expect(createWebBgmPlayer({}, create).play('bgm_home_warm_day')).rejects.toThrow('bgm_home_warm_day.ogg');
+    await expect(createWebBgmPlayer({}, create).play('bgm_home_warm_day')).rejects.toThrow('bgm_home_warm_day__v01__r001.ogg');
     expect(elements).toEqual([]);
-    const player = createWebBgmPlayer({ 'bgm_home_warm_day.ogg': '/day.ogg' }, create);
+    const player = createWebBgmPlayer({ 'bgm_home_warm_day__v01__r001.ogg': '/day.ogg' }, create);
     await player.play('bgm_home_warm_day');
-    await expect(player.play('bgm_home_warm_night')).rejects.toThrow('bgm_home_warm_night.ogg');
+    await expect(player.play('bgm_home_warm_night')).rejects.toThrow('bgm_home_warm_night__v01__r001.ogg');
     expect(elements[0]!.playing).toBe(false);
   });
 });
@@ -102,7 +102,7 @@ describe('音效播放器', () => {
   });
 
   it('缺檔回傳失敗', async () => {
-    await expect(createWebSfxPlayer({}, fakes().create).play('sfx_ball_toss', 0.4)).rejects.toThrow('sfx_ball_toss.ogg');
+    await expect(createWebSfxPlayer({}, fakes().create).play('sfx_ball_toss', 0.4)).rejects.toThrow('sfx_ball_toss__v01__r001.ogg');
   });
 });
 
@@ -155,7 +155,7 @@ describe('點擊接線', () => {
     });
     expect(elements).toEqual([]);
     target.listeners.get('pointerdown')!();
-    await vi.waitFor(() => expect(logs.join()).toContain('沒有音檔 bgm_home_warm_day.ogg'));
+    await vi.waitFor(() => expect(logs.join()).toContain('沒有音檔 bgm_home_warm_day__v01__r001.ogg'));
     await audio.setEnabled('bgm', false);
     expect(stored.get(AUDIO_SETTINGS_KEY)).toBe('{"bgm":false,"sfx":true}');
     dispose();

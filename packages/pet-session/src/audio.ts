@@ -12,15 +12,15 @@ import type { TickerAppState } from './foreground-ticker';
 export type BgmTrackId = 'bgm_home_warm_day' | 'bgm_home_warm_night';
 export type SfxId = 'sfx_pour_kibble' | 'sfx_pour_water' | 'sfx_ball_toss' | 'sfx_feather_wand' | 'sfx_cat_door_open';
 
-/** `assets/audio/` 底下的檔名。 */
+/** `assets/audio/` 底下的檔名；換版時改這裡（事件、變體與版本見 `assets/registry/audio.registry.json`）。 */
 export const AUDIO_FILES: Readonly<Record<BgmTrackId | SfxId, string>> = Object.freeze({
-  bgm_home_warm_day: 'bgm_home_warm_day.ogg',
-  bgm_home_warm_night: 'bgm_home_warm_night.ogg',
-  sfx_pour_kibble: 'sfx_pour_kibble.ogg',
-  sfx_pour_water: 'sfx_pour_water.ogg',
-  sfx_ball_toss: 'sfx_ball_toss.ogg',
-  sfx_feather_wand: 'sfx_feather_wand.ogg',
-  sfx_cat_door_open: 'sfx_cat_door_open.wav',
+  bgm_home_warm_day: 'bgm_home_warm_day__v01__r001.ogg',
+  bgm_home_warm_night: 'bgm_home_warm_night__v01__r001.ogg',
+  sfx_pour_kibble: 'sfx_pour_kibble__v01__r001.ogg',
+  sfx_pour_water: 'sfx_pour_water__v01__r001.ogg',
+  sfx_ball_toss: 'sfx_ball_toss__v01__r001.ogg',
+  sfx_feather_wand: 'sfx_feather_wand__v01__r001.ogg',
+  sfx_cat_door_open: 'sfx_cat_door_open__v01__r001.wav',
 });
 
 /** 音量依 PO 試聽接受的試聽頁（D-HL-23）。 */
