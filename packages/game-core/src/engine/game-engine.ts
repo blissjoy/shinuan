@@ -71,6 +71,7 @@ import { ECONOMY_COIN_REASONS, ECONOMY_CONSTANTS, ECONOMY_REJECTION_REASONS } fr
 import { evaluateDailyHighHealthReward, executeEconomyCommand, type EconomyCommand } from './economy/economy-engine';
 import { GeneticsEngine } from './genetics-engine';
 import { generateKittenFromParents } from './individual-genetics';
+import { createInitialBody } from './body/constants';
 import { createInitialLitterBox } from './litter/constants';
 import { createSeededRandom } from './prng';
 import {
@@ -524,6 +525,7 @@ function buildNewPet(
     selfFeedingStats: Object.freeze(createInitialSelfFeedingStats()),
     homeDoor: homeDoorOf({}),
     litterBox: createInitialLitterBox(),
+    body: createInitialBody(),
     lastSimulatedAt: timestamp,
   });
 }

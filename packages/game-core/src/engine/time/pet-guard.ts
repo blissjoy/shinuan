@@ -3,9 +3,10 @@
  *
  * 獨立成檔供 `time-engine.ts`、`recovery-state.ts`、`care-pause.ts` 共用，避免循環匯入。
  * S2-02 補檢：`recoveryState`（四態枚舉）、`recoveryBoostAccumulatedHours`（`0..2.0`）、`lowMoodDuration`（兩欄 `>= 0`）。
- * v2.1.35 補檢：`foodBowl`、`waterBowl`、`selfFeedingStats`；v2.1.41 補檢 `litterBox`（缺失合法，存在就須合法）。
+ * v2.1.35 補檢：`foodBowl`、`waterBowl`、`selfFeedingStats`；v2.1.41 補檢 `litterBox`；Issue #421 補檢 `body`（缺失合法，存在就須合法）。
  */
-import { LITTER_KINDS, RECOVERY_STATES, type PetState, type RecoveryState } from '@shinuan/contracts';
+import { BODY_LEVELS, LITTER_KINDS, RECOVERY_STATES, type PetState, type RecoveryState } from '@shinuan/contracts';
+import { BODY_CONSTANTS } from '../body/constants';
 import { BOWL_CAPACITY } from '../bowl/constants';
 import { LITTER_BOX_CONSTANTS } from '../litter/constants';
 import { NEED_MAX, NEED_MIN, TIME_ENGINE_CONSTANTS } from './constants';
@@ -89,6 +90,26 @@ function assertLitterBox(value: unknown): void {
   }
 }
 
+const LOCAL_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+
+/** 體型；數值限制與存檔驗證（`save/validate.ts`）相同。 */
+function assertBody(value: unknown): void {
+  if (value === undefined) return;
+  if (!isPlainObject(value)) failPet('body must be an object');
+  const { FAT_KCAL_MAX, PLAY_MAX_PER_DAY } = BODY_CONSTANTS;
+  const { fatKcal, level, playDate, playCount } = value;
+  if (typeof fatKcal !== 'number' || !Number.isFinite(fatKcal) || fatKcal < 0 || fatKcal > FAT_KCAL_MAX) {
+    failPet(`body.fatKcal must be a finite number within 0..${FAT_KCAL_MAX}`);
+  }
+  if (!(BODY_LEVELS as readonly unknown[]).includes(level)) failPet(`body.level must be one of ${BODY_LEVELS.join(', ')}`);
+  if (typeof playCount !== 'number' || !Number.isInteger(playCount) || playCount < 0 || playCount > PLAY_MAX_PER_DAY) {
+    failPet(`body.playCount must be an integer within 0..${PLAY_MAX_PER_DAY}`);
+  }
+  if (playDate === null ? playCount !== 0 : typeof playDate !== 'string' || !LOCAL_DATE_PATTERN.test(playDate)) {
+    failPet('body.playDate must be a YYYY-MM-DD date, or null when playCount is 0');
+  }
+}
+
 function assertSelfFeedingStats(value: unknown): void {
   if (value === undefined) return;
   if (!isPlainObject(value)) failPet('selfFeedingStats must be an object');
@@ -138,4 +159,5 @@ export function assertPetState(pet: unknown): asserts pet is PetState {
   assertBowl(pet['waterBowl'], BOWL_CAPACITY.water, 'waterBowl');
   assertSelfFeedingStats(pet['selfFeedingStats']);
   assertLitterBox(pet['litterBox']);
+  assertBody(pet['body']);
 }

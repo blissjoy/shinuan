@@ -5,7 +5,7 @@
  * - 欄位白名單：頂層、`pet`、`genetics`、`dailyLimits`、`accountMeta`、`activePendingLitter` 及其子結構僅接受
  *   `@shinuan/contracts` 定義之欄位；未知欄位一律拒絕（Fail-Closed）。
  * - 契約選填欄位（`discoveredQuirks`、`littersGeneratedToday`、`lastLitterGeneratedAt`、`activePendingLitter`、
- *   v2.1.35 之 `foodBowl`、`waterBowl`、`selfFeedingStats`、`careStreak`、`processedWidgetCommandIds`、v2.1.41 之 `litterBox` 及 genetics v2.1.30 增量）缺失視為合法；若存在則必須合法。
+ *   v2.1.35 之 `foodBowl`、`waterBowl`、`selfFeedingStats`、`careStreak`、`processedWidgetCommandIds`、v2.1.41 之 `litterBox`、Issue #421 之 `body` 及 genetics v2.1.30 增量）缺失視為合法；若存在則必須合法。
  * - `accountMeta` 依設計 §3.1 為必填，且活躍 `pet.id` 必須列於 `ownedPetIds`。
  * - Q5-A：不加 `recoveryState === 'CRITICAL' && recoveryBoostAccumulatedHours >= 2.0` 跨欄位拒絕，僅驗單欄位範圍 `[0, 2.0]`。
  * - Q2-A：`processedWidgetCommandIds` 缺失合法；若存在須為無重複非空字串陣列，原樣保留（不寫入、不改寫）。
@@ -23,6 +23,7 @@ import {
   GENETICS_EASTER_EGG_IDS,
   GROWTH_STAGES,
   IRIS_PIGMENT_LEVELS,
+  BODY_LEVELS,
   LITTER_KINDS,
   LITTER_SIZES,
   MVP_QUIRK_IDS,
@@ -32,6 +33,7 @@ import {
   type GameState,
 } from '@shinuan/contracts';
 import { BOWL_CAPACITY, CARE_STREAK_REWARD_DAYS } from '../engine/bowl/constants';
+import { BODY_CONSTANTS } from '../engine/body/constants';
 import { LITTER_BOX_CONSTANTS } from '../engine/litter/constants';
 import { NEED_MAX, NEED_MIN, TIME_ENGINE_CONSTANTS } from '../engine/time/constants';
 import { isValidPetName, PET_NAME_MAX_LENGTH, PET_NAME_MIN_LENGTH } from '../engine/pet-name';
@@ -84,7 +86,10 @@ const PET_STATE_KEYS = Object.freeze([
   'selfFeedingStats',
   'homeDoor',
   'litterBox',
+  'body',
 ] as const);
+
+const BODY_KEYS = Object.freeze(['fatKcal', 'level', 'playDate', 'playCount'] as const);
 
 const LITTER_BOX_KEYS = Object.freeze(['pee', 'poop', 'dirtySince', 'bladder', 'bowel', 'pending'] as const);
 const PENDING_LITTER_KEYS = Object.freeze(['kind', 'dueAt'] as const);
@@ -417,6 +422,7 @@ function validatePetState(value: unknown, path: string): Obj {
   if (pet['selfFeedingStats'] !== undefined) validateSelfFeedingStats(pet['selfFeedingStats'], `${path}.selfFeedingStats`);
   if (pet['homeDoor'] !== undefined) validateHomeDoor(pet['homeDoor'], `${path}.homeDoor`);
   if (pet['litterBox'] !== undefined) validateLitterBox(pet['litterBox'], `${path}.litterBox`);
+  if (pet['body'] !== undefined) validateBody(pet['body'], `${path}.body`);
   return pet;
 }
 
@@ -447,6 +453,19 @@ function validateLitterBox(value: unknown, path: string): void {
     requireEnum(entry['kind'], LITTER_KINDS, `${path}.pending[${i}].kind`);
     requireNonNegative(entry['dueAt'], `${path}.pending[${i}].dueAt`);
   });
+}
+
+/** 體型（SHINUAN-HOME-LIFE-01 §2）。 */
+function validateBody(value: unknown, path: string): void {
+  const { FAT_KCAL_MAX, PLAY_MAX_PER_DAY } = BODY_CONSTANTS;
+  const body = requireObj(value, path);
+  requireKnownKeys(body, BODY_KEYS, path);
+  if (requireNonNegative(body['fatKcal'], `${path}.fatKcal`) > FAT_KCAL_MAX) fail(`${path}.fatKcal`, `must be within 0..${FAT_KCAL_MAX}`);
+  if (!(BODY_LEVELS as readonly unknown[]).includes(body['level'])) fail(`${path}.level`, `must be one of ${BODY_LEVELS.join(', ')}`);
+  const playCount = requireNonNegativeInteger(body['playCount'], `${path}.playCount`);
+  if (playCount > PLAY_MAX_PER_DAY) fail(`${path}.playCount`, `must be an integer within 0..${PLAY_MAX_PER_DAY}`);
+  if (body['playDate'] !== null) requireLocalDate(body['playDate'], `${path}.playDate`);
+  else if (playCount !== 0) fail(`${path}.playDate`, 'must not be null when playCount is greater than 0');
 }
 
 function validateHomeDoor(value: unknown, path: string): void {

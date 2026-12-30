@@ -39,7 +39,7 @@ function item(
 ): FoodCatalogItem {
   return {
     itemId,
-    vendorInfo: { productType: free ? 'free' : 'regular' },
+    vendorInfo: { productType: free ? 'free' : 'regular', nutrition: { crudeProteinPercent: 28, crudeFatPercent: 12, moisturePercent: 10 } },
     gameBalance: { category, price: free ? 0 : 10, gameEffect, status },
   } as unknown as FoodCatalogItem;
 }
@@ -139,7 +139,7 @@ describe('TC-BOWL-02：每份效果', () => {
 });
 
 describe('食性門檻與自己吃喝', () => {
-  const LEVELS = [['low', 60, 80], ['normal', 70, 85], ['high', 80, 95]] as const;
+  const LEVELS = [['low', 60, 80], ['normal', 70, 85], ['high', 75, 95]] as const;
   // 每份 +5，便於觀察精確停止點
   const SMALL_FOOD = item('small_food', 'kibble', false, { hunger: 5, hydration: 0, mood: 0 });
   const SMALL_WATER = item('small_water', 'water', false, { hunger: 0, hydration: 5, mood: 0 });
@@ -214,7 +214,7 @@ describe('放入當下的吃喝', () => {
     expect(r.pet.selfFeedingStats?.meals).toBe(1);
   });
 
-  it.each([['low', 60], ['normal', 70], ['high', 80]] as const)('%s：恰為開始門檻 %d 才吃，略高不吃', (level, start) => {
+  it.each([['low', 60], ['normal', 70], ['high', 75]] as const)('%s：恰為開始門檻 %d 才吃，略高不吃', (level, start) => {
     expect(fill(level, start).servings).toHaveLength(1);
     expect(fill(level, start + 0.001).servings).toHaveLength(0);
   });

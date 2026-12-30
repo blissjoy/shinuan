@@ -638,7 +638,7 @@ describe('貓碗與連續照顧', () => {
     return p;
   };
 
-  it('餵食＝裝滿免費飼料：餓了會立刻吃 1 份並播吃的姿勢；喝水同理', async () => {
+  it('餵食＝裝滿免費飼料：餓了會立刻吃到飽（2 份）並播吃的姿勢；喝水同理', async () => {
     const p = await bootWith(HUNGRY);
     const stop = p.host.playIdle((pose) => p.seen.poses.push(pose));
     await settle();
@@ -646,7 +646,7 @@ describe('貓碗與連續照顧', () => {
     const r = await p.host.interact('eat');
     await settle();
     expect(r).toMatchObject({ ok: true, care: { bowl: 'filled', reward: 0 } });
-    expect(p.seen.care!.bowls.food).toMatchObject({ itemId: 'free_basic_kibble', servings: 2, freshness: 'fresh' });
+    expect(p.seen.care!.bowls.food).toMatchObject({ itemId: 'free_basic_kibble', servings: 1, freshness: 'fresh' });
     expect(p.seen.poses.at(-1)!.rive.coreAnimIndex).toBe(4);
     await p.host.interact('water');
     expect(p.seen.care!.bowls.water).toMatchObject({ itemId: 'free_fresh_water', servings: 4, fill: 'full' });

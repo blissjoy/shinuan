@@ -18,6 +18,7 @@ import {
   type PetState,
   type PetViewModel,
 } from '@shinuan/contracts';
+import { bodyOf } from '../body/body-rules';
 import { projectFeedingView } from '../bowl/bowl-view';
 import { homeDoorOf } from '../home-door';
 import { projectLitterBoxView } from '../litter/litter-rules';
@@ -93,6 +94,7 @@ export function projectPetViewModel(
     ...(catalogItems !== undefined ? projectFeedingView(pet, catalogItems, updatedAt) : {}),
     homeDoorLocked: homeDoorOf(pet).locked,
     litterBox: projectLitterBoxView(pet, updatedAt),
+    bodyLevel: bodyOf(pet).level,
     updatedAt,
   });
 }
