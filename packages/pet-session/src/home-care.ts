@@ -116,7 +116,7 @@ const TRAIT_TEXT: Readonly<Record<BowlKind, Readonly<Record<'low' | 'normal' | '
 const UNKNOWN_TRAIT = '？？？';
 const UNKNOWN_FEEDING: Readonly<Record<BowlKind, string>> = { food: `食慾：${UNKNOWN_TRAIT}`, water: `喝水：${UNKNOWN_TRAIT}` };
 const PERSONALITY_WORDS: Readonly<Record<(typeof PERSONALITY_TRAIT_IDS)[number], string>> = {
-  affection: '黏人',
+  affection: '親人',
   curiosity: '好奇',
   laziness: '慵懶',
   tsundere: '傲嬌',
@@ -156,7 +156,8 @@ export function formatTraitLine({ traits, revealed, quirks }: Pick<HomeCareView,
   });
   const lines = [
     `個性：${personalityText(revealed)}`,
-    [...feeding, `體質：${revealed.includes('easy_gain') ? '容易胖' : UNKNOWN_TRAIT}`].join('　'),
+    // 不易胖的貓永遠不會揭露體質，所以未揭露時整項不顯示。
+    [...feeding, ...(revealed.includes('easy_gain') ? ['體質：容易胖'] : [])].join('　'),
   ];
   if (quirks.length > 0) lines.push(`小怪癖：${quirks.map((id) => MVP_QUIRK_DEFINITIONS[id].name).join('・')}`);
   return lines.join('\n');

@@ -52,18 +52,18 @@ describe('點碗面板', () => {
   });
 
   it('狀態面板：未知的特徵是「？？？」，知道的個性寫在前面', () => {
-    expect(formatTraitLine(view('fresh', { revealed: ['laziness'] }))).toBe('個性：慵懶・？？？・？？？・？？？\n食慾：？？？　喝水：？？？　體質：？？？');
+    expect(formatTraitLine(view('fresh', { revealed: ['laziness'] }))).toBe('個性：慵懶・？？？・？？？・？？？\n食慾：？？？　喝水：？？？');
     const all = view('fresh', {
       traits: { appetite: 'low', thirst: 'high' },
       revealed: ['affection', 'curiosity', 'laziness', 'tsundere', 'appetite', 'thirst', 'easy_gain'],
       quirks: ['sun_bather'],
     });
-    expect(formatTraitLine(all)).toBe('個性：黏人・好奇・慵懶・傲嬌\n食慾：不愛吃　喝水：很愛喝　體質：容易胖\n小怪癖：曬太陽愛好者');
+    expect(formatTraitLine(all)).toBe('個性：親人・好奇・慵懶・傲嬌\n食慾：不愛吃　喝水：很愛喝　體質：容易胖\n小怪癖：曬太陽愛好者');
   });
 
-  it('命名畫面只顯示最高的一項；同分依黏人、好奇、慵懶、傲嬌', () => {
+  it('命名畫面只顯示最高的一項；同分依親人、好奇、慵懶、傲嬌', () => {
     expect(namingPersonalityText({ affection: 10, laziness: 90, tsundere: 70, curiosity: 20 })).toBe('慵懶・？？？・？？？・？？？');
-    expect(namingPersonalityText({ affection: 50, laziness: 50, tsundere: 50, curiosity: 50 })).toBe('黏人・？？？・？？？・？？？');
+    expect(namingPersonalityText({ affection: 50, laziness: 50, tsundere: 50, curiosity: 50 })).toBe('親人・？？？・？？？・？？？');
   });
 
   it('圖示選單：新鮮度只給螢幕報讀；空碗只有補滿（#395、#416）', () => {
