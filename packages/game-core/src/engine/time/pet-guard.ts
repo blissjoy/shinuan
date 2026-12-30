@@ -3,12 +3,13 @@
  *
  * 獨立成檔供 `time-engine.ts`、`recovery-state.ts`、`care-pause.ts` 共用，避免循環匯入。
  * S2-02 補檢：`recoveryState`（四態枚舉）、`recoveryBoostAccumulatedHours`（`0..2.0`）、`lowMoodDuration`（兩欄 `>= 0`）。
- * v2.1.35 補檢：`foodBowl`、`waterBowl`、`selfFeedingStats`；v2.1.41 補檢 `litterBox`；Issue #421 補檢 `body`（缺失合法，存在就須合法）。
+ * v2.1.35 補檢：`foodBowl`、`waterBowl`、`selfFeedingStats`；v2.1.41 補檢 `litterBox`；Issue #421 補檢 `body`、`traitDays`（缺失合法，存在就須合法）。
  */
-import { BODY_LEVELS, LITTER_KINDS, RECOVERY_STATES, type PetState, type RecoveryState } from '@shinuan/contracts';
+import { BODY_LEVELS, LITTER_KINDS, RECOVERY_STATES, TRAIT_IDS, type PetState, type RecoveryState } from '@shinuan/contracts';
 import { BODY_CONSTANTS } from '../body/constants';
 import { BOWL_CAPACITY } from '../bowl/constants';
 import { LITTER_BOX_CONSTANTS } from '../litter/constants';
+import { TRAIT_REVEAL_DAYS } from '../traits/constants';
 import { NEED_MAX, NEED_MIN, TIME_ENGINE_CONSTANTS } from './constants';
 import { TimeEngineError } from './errors';
 import { assertFiniteTimestamp } from './local-time';
@@ -110,6 +111,22 @@ function assertBody(value: unknown): void {
   }
 }
 
+function assertTraitDays(value: unknown): void {
+  if (value === undefined) return;
+  if (!isPlainObject(value)) failPet('traitDays must be an object');
+  for (const [trait, dates] of Object.entries(value)) {
+    if (!(TRAIT_IDS as readonly string[]).includes(trait)) failPet(`traitDays.${trait} is not a known trait`);
+    if (
+      !Array.isArray(dates) ||
+      dates.length > TRAIT_REVEAL_DAYS ||
+      new Set(dates).size !== dates.length ||
+      !dates.every((date) => typeof date === 'string' && LOCAL_DATE_PATTERN.test(date))
+    ) {
+      failPet(`traitDays.${trait} must have at most ${TRAIT_REVEAL_DAYS} different YYYY-MM-DD dates`);
+    }
+  }
+}
+
 function assertSelfFeedingStats(value: unknown): void {
   if (value === undefined) return;
   if (!isPlainObject(value)) failPet('selfFeedingStats must be an object');
@@ -160,4 +177,5 @@ export function assertPetState(pet: unknown): asserts pet is PetState {
   assertSelfFeedingStats(pet['selfFeedingStats']);
   assertLitterBox(pet['litterBox']);
   assertBody(pet['body']);
+  assertTraitDays(pet['traitDays']);
 }
