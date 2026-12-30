@@ -143,7 +143,7 @@ describe('狀態列（#380）', () => {
     }
     const opened = render(true);
     expect(opened).toContain('aria-expanded="true"');
-    expect(text(opened)).toMatch(/^225▲小黑糖飽食39水分80心情94健康25積分225連續照顧 1／3 天[^]*個性：黏人・？？？・？？？・？？？\n食慾：不愛吃　喝水：？？？　體質：？？？$/);
+    expect(text(opened)).toMatch(/^225▲小黑糖飽食39水分80心情94健康25積分225連續照顧 1／3 天[^]*個性：親人・？？？・？？？・？？？\n食慾：不愛吃　喝水：？？？$/);
   });
 });
 
