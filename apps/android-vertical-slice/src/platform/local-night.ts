@@ -3,7 +3,8 @@ import { useEffect, useState } from 'react';
 import { AppState } from 'react-native';
 import { dayNightAt, watchDayNight, type DayNightInput } from '@shinuan/pet-session';
 
-const readNow = (): DayNightInput => {
+/** 現在時間、時差與時區；背景音樂選日夜曲目也用這一份。 */
+export const readNow = (): DayNightInput => {
   const d = new Date();
   return { epochMs: d.getTime(), offsetMinutes: -d.getTimezoneOffset(), timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone };
 };

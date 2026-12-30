@@ -7,7 +7,7 @@ import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { act, createElement, useLayoutEffect, type ComponentProps, type ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ANIM_PLAY, HOME_CAT, HOME_ICON_PATHS, HOME_ROOM_SIZE, HOME_WALK_RANGE, LITTER_BOX_TAP_RECT, TOY_AWAY_FEEDBACK, createCatPosition, toStageRect, type HomeCareView, type HomeState } from '@shinuan/pet-session';
+import { ANIM_PLAY, HOME_CAT, HOME_ICON_PATHS, HOME_ROOM_SIZE, HOME_WALK_RANGE, LITTER_BOX_TAP_RECT, TOY_AWAY_FEEDBACK, createCatPosition, createAudioController, toStageRect, type HomeCareView, type HomeState } from '@shinuan/pet-session';
 import type { OverlayState } from '../src/overlay/overlay-bridge';
 
 /** 目前掛載中、有 testID 的元件；`back` 為返回鍵的處理函式；`texts` 為畫面上的文字元件。 */
@@ -63,6 +63,7 @@ const require = createRequire(import.meta.url);
 (require('node:module') as { _extensions: Record<string, (m: { exports: unknown }, file: string) => void> })._extensions['.png'] = (m, file) => { m.exports = file; };
 
 const { HomeScreen } = await import('../src/screens/screens');
+const { HomeAudioSwitches } = await import('../src/screens/home-audio');
 const { createRoot } = createRequire(new URL('../../web-vertical-slice/package.json', import.meta.url))('react-dom/client');
 type Props = ComponentProps<typeof HomeScreen>;
 
@@ -548,5 +549,34 @@ describe('第一次放養的泡泡（PRD §8.D.2）', () => {
     await withHint();
     await press('btn-home-toy');
     expect(has('roam-bubble')).toBe(false);
+  });
+});
+
+describe('聲音開關（D-HL-23）', () => {
+  /** 實際的共用控制器；播放器與儲存用替身。 */
+  const controller = () => createAudioController({
+    bgm: { play() {}, setVolume() {}, pause() {} }, sfx: { play() {}, stop() {} },
+    kv: { getItem: async () => null, setItem: async () => {}, removeItem: async () => {} },
+    appState: { currentState: 'active', addEventListener: () => ({ remove() {} }) },
+    readNow: () => ({ epochMs: 0, offsetMinutes: 0, timeZone: 'Asia/Taipei' }),
+    setTimer: () => 0, clearTimer() {},
+  });
+
+  it('在齒輪選單最上方，背景音樂在前、預設開，有開關角色與狀態，切換立即更新', async () => {
+    const audio = controller();
+    const audioSwitches = createElement(HomeAudioSwitches, { audio });
+    await show({ audioSwitches });
+    await press('btn-home-settings');
+    expect(get('home-settings-panel').children.props.children[0]).toBe(audioSwitches);
+    const labels = (): unknown[] => [...ui.texts].map(({ children }) => children).filter((text) => /^(背景音樂|音效)：/.test(String(text)));
+    expect(labels()).toEqual(['背景音樂：開', '音效：開']);
+    expect(get('switch-audio-bgm')).toMatchObject({ accessibilityRole: 'switch', accessibilityLabel: '背景音樂', accessibilityState: { checked: true } });
+    await press('switch-audio-bgm');
+    expect(audio.getSettings()).toEqual({ bgm: false, sfx: true });
+    expect(get('switch-audio-bgm').accessibilityState).toEqual({ checked: false });
+    expect(get('switch-audio-sfx').accessibilityState).toEqual({ checked: true });
+    expect(labels().sort()).toEqual(['背景音樂：關', '音效：開'].sort());
+    await press('switch-audio-sfx');
+    expect(audio.getSettings()).toEqual({ bgm: false, sfx: false });
   });
 });

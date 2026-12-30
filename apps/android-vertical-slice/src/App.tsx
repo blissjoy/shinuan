@@ -83,6 +83,7 @@ import { buildReadPayload } from './perf/read-payload';
 import { CARDS_SHOWN } from './perf/card-shown-tracker';
 import { handleDeepLink, type ActionOutcome, type DeepLinkActions } from './debug/deeplink-handler';
 import { subscribeDeepLinks } from './debug/deeplink-listener';
+import { createAppAudio } from './platform/app-audio';
 import { createClockSampler } from './platform/clock';
 import { seedButtonsEnabled, selectDiagnosticSeed } from './platform/diagnostic-seed';
 import { createAsyncStorageSessionStore, createUxKeyValueStorage, instrumentSessionStore } from './platform/session-store';
@@ -115,6 +116,7 @@ import {
 } from './screens/r1-ui';
 import { AdoptedCard } from './screens/adopted-card';
 import { AdoptHubScreen } from './screens/hub-ui';
+import { HomeAudioSwitches } from './screens/home-audio';
 import { HomeDiary } from './screens/home-diary';
 import { HomeGuide } from './screens/home-guide';
 import { RoamCard } from './screens/roam-card';
@@ -303,6 +305,9 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
   // D1：移除開始領養過渡頁，啟動即進流程（依 startupRoute 已決定 flow.step）
   const [route, setRoute] = useState<UiRoute>('FLOW');
   const kv = useMemo(() => createUxKeyValueStorage(), []);
+  // D-HL-23：領養流程與貓家共用一份，換畫面時配樂不中斷。
+  const { audio, start: startAudio } = useMemo(() => createAppAudio({ kv, appState: AppState, log: (message) => logEvent('AUDIO', { message }) }), [kv]);
+  useEffect(() => startAudio(), [startAudio]);
   /** 最後一次選定的父母（D2）；僅在使用者換爸媽或按誕生時更新。 */
   const lastParentsRef = useRef<LastParents | null>(boot.persisted.lastParents);
   const [flow, setFlowState] = useState<FlowState>(boot.flow);
@@ -477,6 +482,7 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
       setTimer: (fn, ms) => setTimeout(fn, ms),
       clearTimer: (h) => clearTimeout(h as ReturnType<typeof setTimeout>),
       onChange: setHome,
+      onSfx: audio.playSfx,
     });
     homeRef.current = ctrl;
     setHome(ctrl.getState());
@@ -544,8 +550,15 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
         homeRef.current?.cancelQueuedToy(); // 自己出門也算；只檢查、沒有出門時不取消
         return petCare.beginOuting();
       },
-      onReturnedHome: (kittenId, how) => petCare.recordHomeReturn(kittenId, how),
-      onWentOut: (kittenId) => void petCare.recordWentOut(kittenId),
+      onReturnedHome: (kittenId, how) => {
+        if (how === 'called') audio.playSfx('sfx_cat_door_open');
+        return petCare.recordHomeReturn(kittenId, how);
+      },
+      onWentOut: (kittenId) => {
+        // 手動放養時這裡還在前景，接著才回桌面；自動出門時 App 在背景，控制器不會出聲。
+        audio.playSfx('sfx_cat_door_open');
+        void petCare.recordWentOut(kittenId);
+      },
       gridPresetStore: createGridPresetStore(kv),
     });
     if (!deps) return undefined; // 非 Android 或 APK 未含模組：不顯示放養入口
@@ -1143,6 +1156,7 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
           name={flow.adopted.name}
           kitten={flow.adopted.kitten}
           diary={<HomeDiary diary={diary} kittenId={flow.adopted.kitten.kitten.kittenId} />}
+          audioSwitches={<HomeAudioSwitches audio={audio} />}
           home={home}
           stageRef={stageRef}
           catPosition={catPosition}
