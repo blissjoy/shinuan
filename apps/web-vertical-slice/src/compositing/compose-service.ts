@@ -241,13 +241,15 @@ export interface StageImages {
   readonly sideReady: boolean;
 }
 
-let stageCache: { cacheId: string; catId: string; images: Promise<StageImages> } | null = null;
+let stageCache: { cacheId: string; catId: string; images: Promise<StageImages>; job: StageJob } | null = null;
 
 interface StageJob {
   readonly catId: string;
   /** 換貓、改設定或重置時是否中止；只開正面的製作照常做完，行為與側面功能加入前相同。 */
   readonly stopWhenReplaced: boolean;
   readonly controller: AbortController;
+  /** Worker 失敗時不改在主執行緒做；貓家也來取同一份圖後改為 false。 */
+  workerOnly: boolean;
 }
 /** 進行中的舞台製圖。 */
 const stageJobs = new Set<StageJob>();
@@ -275,8 +277,9 @@ async function tryStageWorker(view: KittenView, side: SideLoadOptions, signal: A
   }
 }
 
-async function prepareStage(view: KittenView, side: SideLoadOptions, signal: AbortSignal, level: BodyLevel): Promise<StageImages> {
+async function prepareStage(view: KittenView, side: SideLoadOptions, job: StageJob, level: BodyLevel): Promise<StageImages> {
   const { kittenId } = view.kitten;
+  const { signal } = job.controller;
   const checkCancelled = (): void => {
     if (signal.aborted) throw new CompositingError('cancelled', `已換貓、重置或釋放，停止準備舞台圖：${kittenId}`);
   };
@@ -288,6 +291,7 @@ async function prepareStage(view: KittenView, side: SideLoadOptions, signal: Abo
     COMPOSE_LOG.push({ kittenId, purpose: 'stage', composeMs, snapshotOrEncodeMs: encodeMs, runtimeWarnings: warnings, comparison, runner: { kind: 'worker' } });
     return { slots, faceSlots, sideSlots, sideReady };
   }
+  if (job.workerOnly) throw new Error(`Worker 製作失敗，留到進貓家再做：${reason}`);
   const [{ composed, comparison }, faceSlots] = await Promise.all([composeFor(view, 'stage', side, checkCancelled, level), faceLineSlotsFor(view, checkCancelled)]);
   checkCancelled();
   const e0 = now();
@@ -359,18 +363,22 @@ async function makeStageStill(view: KittenView, level: BodyLevel, images: StageI
 
 /**
  * 舞台用圖；只保留最近 1 隻的 1 個體型等級。側面預設關閉，關閉時不下載任何側面檔（#292）。
+ * `workerOnly`：Worker 不能用或失敗時直接失敗，不在主執行緒做；製作途中有人不帶此選項取同一份圖，就改回可用主執行緒。
  * 啟用側面時，載入、合成或編碼途中若換貓、改設定或重置，舊的呼叫會以 `cancelled` 階段的 {@link CompositingError} 結束。
  */
-export function getStageImages(view: KittenView, sideOptions?: Partial<SideLoadOptions>, level: BodyLevel = 0): Promise<StageImages> {
+export function getStageImages(view: KittenView, sideOptions?: Partial<SideLoadOptions>, level: BodyLevel = 0, workerOnly = false): Promise<StageImages> {
   const side = resolveSideLoadOptions(sideOptions);
   const catId = stageCatId(view);
   const cacheId = sideCacheId(bodyLevelCacheId(catId, level), side);
-  if (stageCache?.cacheId === cacheId) return stageCache.images;
+  if (stageCache?.cacheId === cacheId) {
+    if (!workerOnly) stageCache.job.workerOnly = false;
+    return stageCache.images;
+  }
   abortStageJobs((job) => job.stopWhenReplaced);
-  const job: StageJob = { catId, stopWhenReplaced: side.enabled, controller: new AbortController() };
+  const job: StageJob = { catId, stopWhenReplaced: side.enabled, controller: new AbortController(), workerOnly };
   stageJobs.add(job);
-  const images = prepareStage(view, side, job.controller.signal, level);
-  stageCache = { cacheId, catId, images };
+  const images = prepareStage(view, side, job, level);
+  stageCache = { cacheId, catId, images, job };
   images.then(
     (made) => {
       stageJobs.delete(job);

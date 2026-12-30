@@ -122,6 +122,19 @@ describe('存取', () => {
     expect(await t.lines()).toHaveLength(1);
   });
 
+  it('時間帶小數（離線補算推得）也留得住，之後再寫入不影響先前內容', async () => {
+    const t = setup();
+    await t.diary.record('a', [ate(T0 - 30 * MIN + 0.5)]);
+    await t.diary.recordWentOut('a');
+    expect(await t.lines()).toHaveLength(2);
+    expect(parseDiary(t.store.get(CAT_DIARY_STORAGE_KEY)!)!.entries.every((e) => Number.isInteger(e.at))).toBe(true);
+  });
+
+  it('單筆不合法只略過那一筆；已存的小數時間照樣讀得到', () => {
+    const entries = [{ at: T0 + 0.25, kind: 'ate' }, null, { at: 'x', kind: 'ate' }, { at: -1, kind: 'ate' }, { at: T0, kind: 'nope' }, { at: T0 + 1, kind: 'out' }];
+    expect(parseDiary(JSON.stringify({ petId: 'a', entries }))).toEqual({ petId: 'a', entries: [{ at: T0, kind: 'ate' }, { at: T0 + 1, kind: 'out' }] });
+  });
+
   it('讀寫失敗只留記錄、不拋錯，恢復後可再用', async () => {
     const t = setup();
     t.io.fail = true;
@@ -153,6 +166,16 @@ describe('補記 App 沒收到的回家（PRD §8.D.1）', () => {
     await t.diary.recordReturns('a', [{ kittenId: 'a', how: 'called', at }]);
     await t.diary.recordReturns('a', [{ kittenId: 'a', how: 'called', at }]);
     expect(await t.lines()).toHaveLength(1);
+  });
+
+  it('回報有沒有寫入成功，失敗時由呼叫端保留', async () => {
+    const t = setup();
+    const back = [{ kittenId: 'a', how: 'called', at }] as const;
+    t.io.fail = true;
+    expect(await t.diary.recordReturns('a', back)).toBe(false);
+    t.io.fail = false;
+    expect(await t.diary.recordReturns('a', back)).toBe(true);
+    expect(await t.diary.recordReturns('a', [])).toBe(true);
   });
 
   it('沒有這隻貓的紀錄時不動既有日記', async () => {

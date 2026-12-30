@@ -12,6 +12,7 @@ class BgmPlaybackTest {
   private var grant = true
   private var missingFile = false
   private var others = false
+  private var sfx = false
   private val checks = ArrayDeque<() -> Unit>()
 
   private inner class FakeDeck(val file: String) : BgmPlayback.Deck {
@@ -44,6 +45,7 @@ class BgmPlaybackTest {
 
       override fun abandon() { log += "abandon" }
       override fun othersPlaying() = others
+      override fun ownSfxPlaying() = sfx
     },
     onInterrupted = { log += "interrupted $it" },
     onYield = { log += "yield $it" },
@@ -203,6 +205,62 @@ class BgmPlaybackTest {
     others = false
     check(3)
     assertEquals("yield false", log.last())
+  }
+
+  @Test
+  fun `自己的音效還在響時不當成別人在播：晚點再看，沒有別人就開始`() {
+    others = true
+    sfx = true
+    play("day")
+    decks[0].ready()
+    play("day")
+    assertEquals(listOf("prepare day"), log)
+    assertEquals(1, checks.size)
+    others = false
+    sfx = false
+    check()
+    assertEquals(listOf("prepare day", "request", "start day"), log)
+  }
+
+  @Test
+  fun `音效結束後仍有聲音才是別的 App，這時才讓位`() {
+    others = true
+    sfx = true
+    play("day")
+    decks[0].ready()
+    sfx = false
+    check()
+    assertEquals(listOf("prepare day", "yield true"), log)
+  }
+
+  @Test
+  fun `等音效結束時被暫停或離開前景，之後不播`() {
+    others = true
+    sfx = true
+    play("day")
+    decks[0].ready()
+    bgm.pause()
+    others = false
+    sfx = false
+    check()
+    assertEquals(listOf("prepare day"), log)
+  }
+
+  @Test
+  fun `讓位中響起自己的音效，不打斷對方已停的判斷`() {
+    others = true
+    play("day")
+    decks[0].ready()
+    others = false
+    check(2)
+    others = true
+    sfx = true
+    check()
+    others = false
+    sfx = false
+    log.clear()
+    check()
+    assertEquals(listOf("yield false"), log)
   }
 
   @Test

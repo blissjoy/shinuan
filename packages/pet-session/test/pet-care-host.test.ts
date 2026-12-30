@@ -1135,16 +1135,27 @@ describe('貓咪日記（PRD §8.D.1）', () => {
   it('出門只認目前這隻貓', async () => {
     const p = withDiary();
     await p.boot();
-    await p.host.recordWentOut(kittenB.kitten.kittenId);
+    await p.host.recordWentOut(kittenB.kitten.kittenId, true);
     expect(await p.texts()).toEqual([]);
-    await p.host.recordWentOut(idA);
+    await p.host.recordWentOut(idA, false);
     expect(await p.texts()).toEqual(['出門玩']);
+  });
+
+  it('自己出門才算好奇，並寫進存檔；玩家手動放養不算', async () => {
+    const store = new Map([[ADOPTED_STORAGE_KEY, saved(catA)]]);
+    const days = (): unknown => JSON.parse(store.get(ADOPTED_STORAGE_KEY)!).gameState.pet.traitDays?.curiosity;
+    const p = withDiary(store);
+    await p.boot();
+    await p.host.recordWentOut(idA, false);
+    expect(days()).toBeUndefined();
+    await p.host.recordWentOut(idA, true);
+    expect(days()).toHaveLength(1);
   });
 
   it('離開領養才清空日記；單純停用不清', async () => {
     const p = withDiary();
     await p.boot();
-    await p.host.recordWentOut(idA);
+    await p.host.recordWentOut(idA, false);
     await p.host.release();
     expect(await p.texts()).toEqual(['出門玩']);
     await p.host.forget();

@@ -391,6 +391,31 @@ describe('命名時提前製作（TC-HOME-06）', () => {
     await settle(home);
   });
 
+  it('Worker 失敗就放棄，不在主執行緒做；進貓家時再做', async () => {
+    const early = createWebEarlyStage();
+    early.update(naming(A));
+    workers[0]!.onmessage!({ data: { ok: false, error: '不行' } });
+    await flush();
+    expect(COMPOSE_LOG).toEqual([]);
+    expect(io.fetched).toEqual([]);
+    early.update(adopted(A));
+    const home = settle(getStageImages(A, SIDE_WALK_LOAD_OPTIONS));
+    expect(workers).toHaveLength(2);
+    releaseStageImages(A);
+    await home;
+  });
+
+  it('製作途中已進貓家，Worker 才失敗：照樣退回主執行緒做完', async () => {
+    const early = createWebEarlyStage();
+    early.update(naming(A));
+    early.update(adopted(A));
+    const home = getStageImages(A, SIDE_WALK_LOAD_OPTIONS);
+    workers[0]!.onmessage!({ data: { ok: false, error: '不行' } });
+    expect((await home).slots).toHaveLength(24);
+    expect(workers).toHaveLength(1);
+    expect(COMPOSE_LOG).toMatchObject([{ runner: { kind: 'main', reason: '不行' } }]);
+  }, 120_000);
+
   it('返回與改選別隻會結束 Worker，再選回來才重新製作', async () => {
     mode = 'hold';
     const early = createWebEarlyStage();

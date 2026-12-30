@@ -73,6 +73,7 @@ describe('PlayToy', () => {
     const { events, outcomes } = engine.dispatch(toy(NOON - 1));
     expect(outcomes[0]).toMatchObject({ status: 'rejected', reason: 'CLOCK_OR_DATE_ROLLBACK' });
     expect(events.some((e) => e.type === 'ToyThrown')).toBe(false);
+    expect(events.filter((e) => e.type === 'CommandRejected')).toMatchObject([{ commandType: 'PlayToy' }]);
     expect(engine.getState().pet.needs).toEqual(before);
   });
 

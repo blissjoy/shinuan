@@ -106,7 +106,7 @@ describe('App 接線', () => {
     expect(app).toContain('useEffect(() => startAudio(), [startAudio]);');
     expect(app).toContain('onSfx: audio.playSfx,');
     expect(app).toContain("if (how === 'called') audio.playSfx('sfx_cat_door_open');");
-    expect(app).toMatch(/onWentOut: \(kittenId\) => \{[^}]*audio\.playSfx\('sfx_cat_door_open'\);\s+void petCare\.recordWentOut\(kittenId\);/);
+    expect(app).toMatch(/onWentOut: \(kittenId, byItself\) => \{[^}]*audio\.playSfx\('sfx_cat_door_open'\);\s+void petCare\.recordWentOut\(kittenId, byItself\);/);
     expect(app).toContain('audioSwitches={<HomeAudioSwitches audio={audio} />}');
   });
 });

@@ -134,6 +134,17 @@ describe('日出日落（公開值：美國海軍天文台 aa.usno.navy.mil/api/
     }
   });
 
+  it('永晝時相鄰兩天相接，沒有一瞬間變晚上', () => {
+    // 交接在太陽子夜，約當地 00:58
+    for (let day = 0; day < 40; day++) {
+      const start = epoch('2026-06-01', '00:50', 2) + day * 24 * 60 * MINUTE;
+      const nights = Array.from({ length: 200 }, (_, i) => start + i * 5_000).filter(
+        (epochMs) => dayNightAt({ epochMs, offsetMinutes: 120, timeZone: 'Arctic/Longyearbyen' }).night,
+      );
+      expect(nights).toEqual([]);
+    }
+  });
+
   it('舊名稱查得到，且不因同時制合併而跑到別的地方', () => {
     expect(zoneLocation('Asia/Calcutta')).toEqual(zoneLocation('Asia/Kolkata'));
     expect(zoneLocation('US/Pacific')).toEqual(zoneLocation('America/Los_Angeles'));

@@ -310,6 +310,11 @@ export interface GameEngine {
   /** 同 `checkOutingAgain`，只回傳能不能再出門。 */
   canGoOutAgain(timestamp: number, overlayPermitted: boolean): boolean;
   /**
+   * 貓自己出門且真的到了桌面：累計「好奇」（§3.3），只回傳揭露事件。判定要出門但平台沒開成時不呼叫。
+   * 不推進時間；時鐘回撥時狀態不變。
+   */
+  recordWentOut(timestamp: number): GameEngineResult;
+  /**
    * 貓回到家：用掉對應的出門時段（§8.B.4 第 7 點）並回傳 1 筆 `PetReturnedHome`。不推進時間。
    * 時鐘回撥時狀態不變，也沒有事件。
    */
@@ -954,7 +959,11 @@ export function createGameEngine(deps: GameEngineDependencies): GameEngine {
       const executed = executeEconomyCommand({ pet, dailyLimits }, config.foodCatalog, economyCommand, tz, { inNegativeCooldown });
       pet = executed.state.pet;
       dailyLimits = executed.state.dailyLimits;
-      events.push(...executed.events);
+      events.push(
+        ...(command.type === 'PlayToy'
+          ? executed.events.map((e) => (e.type === 'CommandRejected' ? Object.freeze({ ...e, commandType: command.type }) : e))
+          : executed.events),
+      );
       // 冷卻中只回 `CommandExecuted`、沒有效果，不算陪玩
       if (command.type === 'PlayWithPet' && !inNegativeCooldown && executed.events.some((e) => e.type === 'CommandExecuted')) {
         events.push(Object.freeze({ type: 'PetPlayed', timestamp: ts }));
@@ -1084,17 +1093,7 @@ export function createGameEngine(deps: GameEngineDependencies): GameEngine {
   const isBlocked = (timestamp: number, overlayPermitted: boolean): boolean =>
     isOutingBlocked(state.pet, overlayPermitted, (kind) => bowlCondition(state.pet, kind, config, timestamp) === 'edible');
 
-  /** 出門事件；揭露好奇時，揭露事件排在出門之前。 */
-  const goOut = (timestamp: number): readonly GameEvent[] => {
-    const wentOut: GameEvent = Object.freeze({ type: 'PetWentOut', timestamp });
-    const seen = sightingsOf([wentOut], state.pet.genetics.seed);
-    const recorded = recordSightings(state.pet, seen, readTimezone(clock), knownTraitOf(state.pet));
-    if (recorded.pet !== state.pet) {
-      state = Object.freeze({ ...state, pet: recorded.pet });
-      viewModel = project(state.pet, lastDecision, viewModel.updatedAt);
-    }
-    return [...recorded.events, wentOut];
-  };
+  const wentOutAt = (timestamp: number): GameEvent => Object.freeze({ type: 'PetWentOut', timestamp });
 
   const checkOuting = (timestamp: number, overlayPermitted: boolean): OutingCheck => {
     assertTimestamp(timestamp, 'timestamp');
@@ -1111,7 +1110,7 @@ export function createGameEngine(deps: GameEngineDependencies): GameEngine {
       kind = rollOuting(state.pet, slot) ? 'go' : 'stay';
       spendHomeDoorSlot(slot);
     }
-    return Object.freeze({ kind, result: result(kind === 'go' ? [...events, ...goOut(timestamp)] : events, []) });
+    return Object.freeze({ kind, result: result(kind === 'go' ? [...events, wentOutAt(timestamp)] : events, []) });
   };
 
   const checkOutingAgain = (timestamp: number, overlayPermitted: boolean): OutingAgainCheck => {
@@ -1119,13 +1118,24 @@ export function createGameEngine(deps: GameEngineDependencies): GameEngine {
     if (isClockRollback(timestamp)) return Object.freeze({ kind: 'clock_rollback', result: result([], []) });
     const { events } = runTick(timestamp, []);
     if (isBlocked(timestamp, overlayPermitted)) return Object.freeze({ kind: 'blocked', result: result(events, []) });
-    return Object.freeze({ kind: 'go', result: result([...events, ...goOut(timestamp)], []) });
+    return Object.freeze({ kind: 'go', result: result([...events, wentOutAt(timestamp)], []) });
   };
 
   return Object.freeze({
     checkOuting,
     checkOutingAgain,
     canGoOutAgain: (timestamp: number, overlayPermitted: boolean) => checkOutingAgain(timestamp, overlayPermitted).kind === 'go',
+    recordWentOut: (timestamp: number): GameEngineResult => {
+      assertTimestamp(timestamp, 'timestamp');
+      if (isClockRollback(timestamp)) return result([], []);
+      const seen = sightingsOf([wentOutAt(timestamp)], state.pet.genetics.seed);
+      const recorded = recordSightings(state.pet, seen, readTimezone(clock), knownTraitOf(state.pet));
+      if (recorded.pet !== state.pet) {
+        state = Object.freeze({ ...state, pet: recorded.pet });
+        viewModel = project(state.pet, lastDecision, viewModel.updatedAt);
+      }
+      return result(recorded.events, []);
+    },
     recordHomeReturn: (timestamp: number, how: HomeReturn): GameEngineResult => {
       assertTimestamp(timestamp, 'timestamp');
       if (isClockRollback(timestamp)) return result([], []);

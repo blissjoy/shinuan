@@ -27,8 +27,10 @@ class BgmPlayback(
   interface Focus {
     fun request(): Boolean
     fun abandon()
-    /** 別的 App 正在播音樂。 */
+    /** 有聲音在播。系統不分是哪個 App，[ownSfxPlaying] 為真時不可據此判斷是別人。 */
     fun othersPlaying(): Boolean
+    /** 自己的音效可能還在響。 */
+    fun ownSfxPlaying(): Boolean
   }
 
   enum class FocusChange { LOST, LOST_TRANSIENT, GAINED }
@@ -48,6 +50,9 @@ class BgmPlayback(
 
   /** 正在讓位的那一輪；null 為沒有讓位。換一輪後，先前排定的檢查就作廢。 */
   private var watch: Watch? = null
+
+  /** 已排定等自己的音效結束後再開始。 */
+  private var startLater = false
 
   private class Watch(var heard: Boolean) {
     var quiet = 0
@@ -151,6 +156,10 @@ class BgmPlayback(
     if (!started) {
       if (!focusHeld) {
         if (focus.othersPlaying()) {
+          if (focus.ownSfxPlaying()) {
+            startAfterSfx()
+            return
+          }
           yieldToOthers(heard = true)
           return
         }
@@ -174,6 +183,17 @@ class BgmPlayback(
     finish(null)
   }
 
+  /** 分不出是自己的音效還是別的 App：晚一點再看，不當成讓位。 */
+  private fun startAfterSfx() {
+    finish(null)
+    if (startLater) return
+    startLater = true
+    later {
+      startLater = false
+      startIfReady()
+    }
+  }
+
   private fun yieldToOthers(heard: Boolean) {
     halt()
     finish(null)
@@ -190,8 +210,10 @@ class BgmPlayback(
   private fun checkLater(mine: Watch): Unit = later {
     if (watch === mine) {
       if (focus.othersPlaying()) {
-        mine.heard = true
-        mine.quiet = 0
+        if (!focus.ownSfxPlaying()) {
+          mine.heard = true
+          mine.quiet = 0
+        }
       } else if (mine.heard) {
         mine.quiet++
       }

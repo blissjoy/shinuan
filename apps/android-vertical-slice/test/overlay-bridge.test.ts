@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { HomeStay } from '@shinuan/pet-session';
 import {
   GRID_PRESET_STORAGE_KEY,
@@ -70,13 +70,18 @@ function setup(opts: { canDraw?: boolean; notif?: boolean | 'throw'; status?: { 
   const called: string[] = [];
   const fed: string[] = [];
   const wentOut: string[] = [];
+  /** 每次出門是不是自己出去的。 */
+  const byItself: boolean[] = [];
   /** 每次通知「即將放養」時已發生的呼叫。 */
   const departing: string[][] = [];
   const deps: OverlayDeps = {
     native,
     gridPresetStore: opts.gridPresetStore,
     onDeparting: async () => void departing.push([...calls]),
-    onWentOut: (id) => void wentOut.push(id),
+    onWentOut: (id, self) => {
+      wentOut.push(id);
+      byItself.push(self);
+    },
     onReturnedHome: (id, how) => {
       (how === 'called' ? called : fed).push(id);
       return home.stay();
@@ -109,6 +114,7 @@ function setup(opts: { canDraw?: boolean; notif?: boolean | 'throw'; status?: { 
     time,
     home,
     wentOut,
+    byItself,
     departing,
     setCanDraw: (v: boolean) => void (canDraw = v),
     setStatus: (s: { running: boolean; kittenId: string | null }) => void (status = s),
@@ -150,6 +156,7 @@ describe('overlay-bridge 狀態機（#248）', () => {
     t.setStartError(null);
     await t.ctrl.start(KITTEN);
     expect(t.wentOut).toEqual(['k-1']);
+    expect(t.byItself).toEqual([false]);
   });
 
   it('啟動成功：順序為通知權限 → 資產 → prepare → start → 退到手機桌面（#395）', async () => {
@@ -633,6 +640,7 @@ describe('TC-DOOR-07 吃完再出門（#405）', () => {
     expect(t.app).toMatchObject({ slot: 0, again: 1 });
     expect(t.ctrl.getState().phase).toBe('running');
     expect(t.calls).not.toContain('background');
+    expect(t.byItself).toEqual([false, true]);
   });
 
   it('到時在前景：不出門，下次進入背景才檢查一次', async () => {
@@ -861,17 +869,34 @@ describe('首頁丟玩具時貓在哪裡（#421）', () => {
 });
 
 describe('取走暫存的回家紀錄（#421）', () => {
-  it('原生原因轉成回家原因，不認得的丟棄', async () => {
-    const stored = ['self-feeding', 'drag-home', 'notification-stop', 'js-stop'].map((reason, at) => ({ kittenId: 'k-1', reason, at }));
-    expect(await takePendingReturns({ takePendingReturns: async () => stored })).toEqual([
+  const stored = ['self-feeding', 'drag-home', 'notification-stop', 'js-stop'].map((reason, at) => ({ kittenId: 'k-1', reason, at }));
+
+  it('原生原因轉成回家原因，不認得的丟棄；寫進日記後才清除', async () => {
+    const cleared: number[] = [];
+    const save = vi.fn(async () => {
+      expect(cleared).toEqual([]);
+      return true;
+    });
+    await takePendingReturns({ getPendingReturns: async () => stored, clearPendingReturns: async (through) => void cleared.push(through) }, save);
+    expect(save).toHaveBeenCalledWith([
       { kittenId: 'k-1', how: 'self_feeding', at: 0 },
       { kittenId: 'k-1', how: 'called', at: 1 },
       { kittenId: 'k-1', how: 'called', at: 2 },
     ]);
+    expect(cleared).toEqual([3]);
   });
 
-  it('沒有原生模組或舊版 APK 時為空', async () => {
-    expect(await takePendingReturns(null)).toEqual([]);
-    expect(await takePendingReturns({})).toEqual([]);
+  it('日記寫入失敗就留著，下次再補', async () => {
+    const clearPendingReturns = vi.fn(async () => undefined);
+    await takePendingReturns({ getPendingReturns: async () => stored, clearPendingReturns }, async () => false);
+    expect(clearPendingReturns).not.toHaveBeenCalled();
+  });
+
+  it('沒有原生模組、舊版 APK 或沒有紀錄時不動日記', async () => {
+    const save = vi.fn(async () => true);
+    await takePendingReturns(null, save);
+    await takePendingReturns({}, save);
+    await takePendingReturns({ getPendingReturns: async () => [] }, save);
+    expect(save).not.toHaveBeenCalled();
   });
 });

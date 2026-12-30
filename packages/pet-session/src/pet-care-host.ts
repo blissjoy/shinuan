@@ -125,8 +125,8 @@ export interface PetCareHost {
   beginOuting(): Promise<void>;
   /** 放養中的貓已回家；以呼叫當下的時間記錄，不是目前這隻貓就忽略。回傳回家時刻與停留時間，沒有記錄為 null；不拋錯。 */
   recordHomeReturn(kittenId: string, how: HomeReturnReason): Promise<HomeStay | null>;
-  /** 貓真的到了桌面（自動出門、再出門、玩家手動放養）：記入日記；不是目前這隻貓就忽略。 */
-  recordWentOut(kittenId: string): Promise<void>;
+  /** 貓真的到了桌面：記入日記；`byItself`（自動出門、再出門）才算好奇。不是目前這隻貓就忽略。 */
+  recordWentOut(kittenId: string, byItself: boolean): Promise<void>;
   syncCritical(): void;
   /** 舞台重建後清除已送達記錄並重送危急旗標。 */
   resyncCritical(): void;
@@ -494,9 +494,12 @@ export function createPetCareHost(deps: PetCareHostDeps): PetCareHost {
     canGoOutAgain: (kittenId, overlayPermitted) => judgeOuting(kittenId, (sess, sample) => sess.canGoOutAgain(sample, overlayPermitted)),
     beginOuting: async () => sessions.getSession()?.beginOuting(),
     recordHomeReturn,
-    recordWentOut: (kittenId) =>
+    recordWentOut: (kittenId, byItself) =>
       runSerial(async () => {
-        if ((await sessionOf(kittenId)) !== null) await deps.diary?.recordWentOut(kittenId);
+        const sess = await sessionOf(kittenId);
+        if (sess === null) return;
+        await deps.diary?.recordWentOut(kittenId);
+        if (byItself) await sess.recordWentOut(await deps.sampleClock());
       }).catch((e: unknown) => log(`記錄出門失敗：${errorText(e)}`)),
     syncCritical,
     resyncCritical: () => {

@@ -64,17 +64,24 @@ export interface OverlayNative {
   updateStatusText?(text: string): void;
   /** 指定毫秒後以 `OUT_AGAIN_EVENT` 通知一次；重新排定會取代前一次，開始放養即取消。舊版 APK 可能不存在。 */
   scheduleOutAgain?(delayMs: number): void;
-  /** 取走原生暫存的回家紀錄（#421）。舊版 APK 可能不存在。 */
-  takePendingReturns?(): Promise<readonly { readonly kittenId: string; readonly reason: string; readonly at: number }[]>;
+  /** 讀取原生暫存的回家紀錄（#421），不刪除。舊版 APK 可能不存在。 */
+  getPendingReturns?(): Promise<readonly { readonly kittenId: string; readonly reason: string; readonly at: number }[]>;
+  /** 刪除時間不晚於 `through` 的暫存回家紀錄；之後才發生的留著。 */
+  clearPendingReturns?(through: number): Promise<void>;
 }
 
-/** 取走 App 可能沒收到的回家紀錄（原生取出即刪除），供日記用實際時間補記；不影響需求結算與停留。 */
-export async function takePendingReturns(native: Pick<OverlayNative, 'takePendingReturns'> | null): Promise<readonly DiaryReturn[]> {
-  const stored = (await native?.takePendingReturns?.()) ?? [];
-  return stored.flatMap(({ kittenId, reason, at }) => {
+/** 把 App 可能沒收到的回家紀錄交給 `save`（日記用實際時間補記），成功才刪除，失敗留到下次再補；不影響需求結算與停留。 */
+export async function takePendingReturns(
+  native: Pick<OverlayNative, 'getPendingReturns' | 'clearPendingReturns'> | null,
+  save: (returns: readonly DiaryReturn[]) => Promise<boolean>,
+): Promise<void> {
+  const stored = (await native?.getPendingReturns?.()) ?? [];
+  if (stored.length === 0) return;
+  const returns = stored.flatMap(({ kittenId, reason, at }): DiaryReturn[] => {
     const how = RETURN_REASONS[reason];
     return how === undefined ? [] : [{ kittenId, how, at }];
   });
+  if (await save(returns)) await native?.clearPendingReturns?.(Math.max(...stored.map((r) => r.at)));
 }
 
 export interface OverlayAssetPayload {
@@ -122,8 +129,8 @@ export interface OverlayDeps {
    * 回傳回家時刻與停留時間，自己回來吃喝時據以再出門；`null` 為沒有記錄成功，留在家照時段判定。
    */
   readonly onReturnedHome?: ((kittenId: string, how: HomeReturnReason) => Promise<HomeStay | null>) | undefined;
-  /** 懸浮窗實際開啟後呼叫；自動出門、再出門與玩家手動放養都經過這裡。 */
-  readonly onWentOut?: ((kittenId: string) => void) | undefined;
+  /** 懸浮窗實際開啟後呼叫；`byItself` 為自動出門或再出門，否則是玩家手動放養。 */
+  readonly onWentOut?: ((kittenId: string, byItself: boolean) => void) | undefined;
   /** 現在的 unix 毫秒，須與回家時刻同一時鐘；預設裝置時間。 */
   readonly now?: (() => number) | undefined;
   /** 記住玩家選的格線；未提供時只在本次執行有效。 */
@@ -297,7 +304,7 @@ export function createOverlayController(deps: OverlayDeps): OverlayController {
   };
 
   /** 準備資產並啟動；途中被停止則回到在家並回 false。只能在 `runLaunch` 內呼叫。 */
-  const sendOut = async (kitten: OverlayKitten): Promise<boolean> => {
+  const sendOut = async (kitten: OverlayKitten, byItself: boolean): Promise<boolean> => {
     const run = launch!;
     again = null;
     if (gridLoaded) await gridLoaded;
@@ -314,7 +321,7 @@ export function createOverlayController(deps: OverlayDeps): OverlayController {
       out = !run.ended || (await deps.native.getOverlayStatus()).running;
     }
     set(out ? { phase: 'running', kittenId: kitten.kittenId } : { phase: 'idle', kittenId: null });
-    if (out) deps.onWentOut?.(kitten.kittenId);
+    if (out) deps.onWentOut?.(kitten.kittenId, byItself);
     return out;
   };
 
@@ -385,7 +392,7 @@ export function createOverlayController(deps: OverlayDeps): OverlayController {
           set({ phase: 'running', kittenId: st.kittenId }); // 畫面尚未同步：貓本來就在外面
           return false;
         }
-        if (await decide(can)) return await sendOut(kitten);
+        if (await decide(can)) return await sendOut(kitten, true);
         set({ phase: 'idle' });
         return false;
       } catch (e) {
@@ -423,7 +430,7 @@ export function createOverlayController(deps: OverlayDeps): OverlayController {
             granted = false;
           }
           set({ notificationDenied: !granted });
-          if (!(await sendOut(kitten))) return { ok: false, reason: 'stopped' };
+          if (!(await sendOut(kitten, false))) return { ok: false, reason: 'stopped' };
           if (launch?.cancelled) return { ok: true }; // 啟動途中已被叫回，留在 App
           try {
             await deps.native.moveAppToBackground();

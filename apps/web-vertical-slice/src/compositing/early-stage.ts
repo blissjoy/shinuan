@@ -8,8 +8,8 @@ import { getStageImages, releaseStageImages } from './compose-service';
  */
 export function createWebEarlyStage(): EarlyStage {
   return createEarlyStage({
-    // 沒有 Worker 時只能在主執行緒合成，會卡住命名輸入：留到進貓家再做。
-    start: (view) => (typeof Worker === 'undefined' ? Promise.resolve() : getStageImages(view, SIDE_WALK_LOAD_OPTIONS)),
+    // 沒有 Worker 或 Worker 失敗時只能在主執行緒合成，會卡住命名輸入：留到進貓家再做。
+    start: (view) => (typeof Worker === 'undefined' ? Promise.resolve() : getStageImages(view, SIDE_WALK_LOAD_OPTIONS, 0, true)),
     cancel: (view) => {
       releaseStageImages(view);
     },

@@ -513,19 +513,17 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
     const previousId = prevAdoptedIdRef.current;
     prevAdoptedIdRef.current = adoptedId;
     const adopted = flowRef.current.adopted;
-    // #421：App 沒收到的回家紀錄只補日記；重置、換貓時取出後丟棄（別隻貓的由日記濾掉）。
+    // #421：App 沒收到的回家紀錄只補日記；重置、換貓時直接丟棄（別隻貓的由日記濾掉）。
     const pendingFailed = (e: unknown): void => logEvent('GAME_SESSION', { message: `補記回家失敗：${e instanceof Error ? e.message : String(e)}` });
     if (adoptedId === null || adopted === null) {
       // 本次掛載中離開領養（重置、換貓）才清除；剛掛載即無領養貓時保留持有者的 session。
       if (previousId !== null) {
-        void takePendingReturns(getRnOverlayNative()).catch(pendingFailed);
+        void takePendingReturns(getRnOverlayNative(), async () => true).catch(pendingFailed);
         void petCare.forget();
       }
       return undefined;
     }
-    void takePendingReturns(getRnOverlayNative())
-      .then((returns) => diary.recordReturns(adoptedId, returns))
-      .catch(pendingFailed);
+    void takePendingReturns(getRnOverlayNative(), (returns) => diary.recordReturns(adoptedId, returns)).catch(pendingFailed);
     const bootSave = bootSaveRef.current;
     bootSaveRef.current = null;
     return petCare.openAdopted({ adopted, bootSave, sample: clockRef.current });
@@ -564,10 +562,10 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
         if (how === 'called') audio.playSfx('sfx_cat_door_open');
         return petCare.recordHomeReturn(kittenId, how);
       },
-      onWentOut: (kittenId) => {
+      onWentOut: (kittenId, byItself) => {
         // 手動放養時這裡還在前景，接著才回桌面；自動出門時 App 在背景，控制器不會出聲。
         audio.playSfx('sfx_cat_door_open');
-        void petCare.recordWentOut(kittenId);
+        void petCare.recordWentOut(kittenId, byItself);
       },
       gridPresetStore: createGridPresetStore(kv),
     });

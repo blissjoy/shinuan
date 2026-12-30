@@ -166,6 +166,8 @@ export interface HomeStageHandle {
   setHealthCritical(value: boolean): Promise<true | null>;
   /** 舞台目前顯示的尾巴狀態（#292）；舞台未就緒為 undefined。 */
   readonly tailStateIndex: number | undefined;
+  /** 舞台目前顯示的體型等級；舞台未就緒為 undefined。換圖期間與換圖失敗時仍是舊等級。 */
+  readonly bodyLevel: BodyLevel | undefined;
 }
 
 interface StageViewProps {
@@ -232,6 +234,7 @@ function StageView({ kitten, bodyLevel = 0, messageHost, stageRef: handleRef, on
   onSettledRef.current = onSettled;
   const onSideReadyRef = useRef(onSideReady);
   onSideReadyRef.current = onSideReady;
+  const shownLevelRef = useRef<BodyLevel | undefined>(undefined);
   /** 載入時讀當下的等級；等級改變不重建舞台。 */
   const bodyLevelRef = useRef(bodyLevel);
   bodyLevelRef.current = bodyLevel;
@@ -292,6 +295,9 @@ function StageView({ kitten, bodyLevel = 0, messageHost, stageRef: handleRef, on
       setHealthCritical: (value) => write((stage) => stage.setHealthCritical(value)),
       get tailStateIndex() {
         return stageRef.current?.tailStateIndex;
+      },
+      get bodyLevel() {
+        return shownLevelRef.current;
       },
     };
   }, []);
@@ -410,6 +416,7 @@ function StageView({ kitten, bodyLevel = 0, messageHost, stageRef: handleRef, on
 
   // 執行中體型等級改變：背景做好新圖才一次換上，期間續顯示舊圖；失敗沿用舊圖，等級再變或下次載入時再試。
   const shownLevel = info.phase === 'ready' && info.kittenId === kitten.kitten.kittenId ? info.bodyLevel : null;
+  shownLevelRef.current = (shownLevel ?? undefined) as BodyLevel | undefined;
   useEffect(() => {
     const stage = stageRef.current;
     if (stage === null || shownLevel === null || shownLevel === bodyLevel) return undefined;

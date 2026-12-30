@@ -329,10 +329,10 @@ class OverlayModule(private val ctx: ReactApplicationContext) : ReactContextBase
 
   /** 取走暫存的回家紀錄 `[{ kittenId, reason, at }]`；取出即刪除。 */
   @ReactMethod
-  fun takePendingReturns(promise: Promise) {
+  fun getPendingReturns(promise: Promise) {
     try {
       val list = Arguments.createArray()
-      for (e in PendingReturns.take(ctx)) {
+      for (e in PendingReturns.read(ctx)) {
         val m = Arguments.createMap()
         m.putString("kittenId", e.kittenId)
         m.putString("reason", e.reason)
@@ -341,7 +341,17 @@ class OverlayModule(private val ctx: ReactApplicationContext) : ReactContextBase
       }
       promise.resolve(list)
     } catch (e: Exception) {
-      promise.reject("E_OVERLAY", "takePendingReturns 失敗：${e.message}", e)
+      promise.reject("E_OVERLAY", "getPendingReturns 失敗：${e.message}", e)
+    }
+  }
+
+  @ReactMethod
+  fun clearPendingReturns(through: Double, promise: Promise) {
+    try {
+      PendingReturns.clear(ctx, through.toLong())
+      promise.resolve(null)
+    } catch (e: Exception) {
+      promise.reject("E_OVERLAY", "clearPendingReturns 失敗：${e.message}", e)
     }
   }
 

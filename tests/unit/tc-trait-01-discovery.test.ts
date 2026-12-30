@@ -131,11 +131,14 @@ describe('各項行為（GameEngine）', () => {
     expectRevealed(engine, engine.dispatch({ type: 'PetCat', timestamp: NOON }).events, 'affection');
   });
 
-  it('好奇：出門；揭露事件排在出門之前', () => {
+  it('好奇：自己出門且真的到了桌面；只判定要出門不算', () => {
     const engine = engineOf({ ...near('curiosity'), homeDoor: { locked: false, lastCheckedSlot: null } });
     const { result } = engine.checkOutingAgain(NOON, true);
-    expectRevealed(engine, result.events, 'curiosity');
     expect(result.events.at(-1)?.type).toBe('PetWentOut');
+    expect(reveals(result.events)).toEqual([]);
+    expect(daysOf(engine).curiosity).toEqual(TWO);
+    expectRevealed(engine, engine.recordWentOut(NOON).events, 'curiosity');
+    expect(engine.recordWentOut(NOON - 1).events).toEqual([]);
   });
 
   /** 連續戳到生氣，進入 15 秒撫摸／玩耍冷卻。 */

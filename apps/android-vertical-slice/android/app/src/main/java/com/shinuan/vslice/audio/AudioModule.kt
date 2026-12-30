@@ -9,6 +9,7 @@ import android.media.SoundPool
 import android.os.Build
 import android.os.Handler
 import android.os.HandlerThread
+import android.os.SystemClock
 import android.util.Log
 import com.facebook.react.BaseReactPackage
 import com.facebook.react.bridge.Arguments
@@ -33,17 +34,22 @@ class AudioModule(private val ctx: ReactApplicationContext) : ReactContextBaseJa
 
   private val bgm: BgmPlayback = BgmPlayback(
     { MediaDeck(ctx, it) },
-    AndroidFocus(ctx, handler, ::focusChanged),
+    AndroidFocus(ctx, handler, { SystemClock.elapsedRealtime() < sfxUntil }, ::focusChanged),
     onInterrupted = { emit("lost", it) },
     onYield = { emit("otherMusic", it) },
     later = { handler.postDelayed(it, BgmPlayback.CHECK_MS) },
     log = ::warn,
   )
+  /** 最近一次音效最晚響到何時（開機後毫秒）；SoundPool 不通知播完。 */
+  private var sfxUntil = 0L
   /** 用到才建立；建立與載入都在專用執行緒。 */
   private var pool: SoundPool? = null
   private val sfx = SfxPlayback(object : SfxPlayback.Pool {
     override fun load(file: String): Int = ctx.assets.openFd(assetPath(file)).use { openPool().load(it, 1) }
-    override fun play(sampleId: Int, volume: Float): Int = openPool().play(sampleId, volume, volume, 1, 0, 1f)
+    override fun play(sampleId: Int, volume: Float): Int {
+      sfxUntil = SystemClock.elapsedRealtime() + SFX_MAX_MS
+      return openPool().play(sampleId, volume, volume, 1, 0, 1f)
+    }
     override fun stop(streamId: Int) = openPool().stop(streamId)
   }, ::warn)
 
@@ -131,6 +137,8 @@ class AudioModule(private val ctx: ReactApplicationContext) : ReactContextBaseJa
     const val NAME = "ShinuanAudio"
     const val EVENT_AUDIO_FOCUS = "ShinuanAudioFocus"
     private const val TAG = "ShinuanAudio"
+    /** 比最長的音效（倒水 1.7 秒）多留一點播出延遲。 */
+    private const val SFX_MAX_MS = 2_500L
   }
 }
 
@@ -180,6 +188,7 @@ private class MediaDeck(context: Context, file: String) : BgmPlayback.Deck {
 private class AndroidFocus(
   context: Context,
   private val handler: Handler,
+  private val sfxPlaying: () -> Boolean,
   private val onChange: (BgmPlayback.FocusChange) -> Unit,
 ) : BgmPlayback.Focus {
   private val manager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
@@ -216,6 +225,8 @@ private class AndroidFocus(
   }
 
   override fun othersPlaying(): Boolean = manager.isMusicActive
+
+  override fun ownSfxPlaying(): Boolean = sfxPlaying()
 
   @Suppress("DEPRECATION")
   override fun abandon() {

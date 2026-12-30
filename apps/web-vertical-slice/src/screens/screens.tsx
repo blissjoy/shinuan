@@ -394,7 +394,10 @@ export function HomeScreen(props: HomeScreenProps): React.JSX.Element {
     coreAnimIndex: home.pose?.rive.coreAnimIndex ?? home.coreAnimIndex,
     localMotionIndex: home.pose?.rive.localMotionIndex,
     tail: kitten.kitten.genetics.appearance.tail,
-    bodyLevel: props.bodyLevel,
+    /** 以畫面上實際的體型為準：換圖期間與換圖失敗時仍是舊等級。 */
+    get bodyLevel() {
+      return props.stageRef.current?.bodyLevel ?? props.bodyLevel;
+    },
     /** 按下當下才讀：生命動畫甩尾不經過 React 狀態。 */
     get tailStateIndex() {
       return props.stageRef.current?.tailStateIndex;

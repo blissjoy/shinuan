@@ -99,7 +99,7 @@ function sunAt(epochMs: number): { readonly declination: number; readonly equati
 
 /**
  * 某一天的白晝區間 [日出, 日落)，單位為 epoch 毫秒。`localNoon` 是那天當地正午。
- * 永晝回傳以太陽正午為中心的一整天，永夜回傳 null。
+ * 永晝回傳以太陽正午為中心的一整天，前後各多 1 分鐘（太陽正午每天會差幾十秒，相鄰兩天才接得上）；永夜回傳 null。
  */
 export function daylightAround(location: ZoneLocation, localNoon: number): { readonly sunrise: number; readonly sunset: number } | null {
   const noonOn = (at: number): number => {
@@ -117,7 +117,7 @@ export function daylightAround(location: ZoneLocation, localNoon: number): { rea
   const noon = noonOn(localNoon);
   const rough = halfDay(noon);
   if (rough === 0) return null;
-  if (rough >= DAY_MS / 2) return { sunrise: noon - DAY_MS / 2, sunset: noon + DAY_MS / 2 };
+  if (rough >= DAY_MS / 2) return { sunrise: noon - DAY_MS / 2 - MINUTE_MS, sunset: noon + DAY_MS / 2 + MINUTE_MS };
   // 用事件當下的太陽位置再算一次
   const refine = (side: -1 | 1): number => {
     const at = noon + side * rough;

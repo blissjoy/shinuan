@@ -35,4 +35,12 @@ class PendingReturnsTest {
     for (i in 1..201) stored = PendingReturns.append(stored, "k", "self-feeding", i.toLong())
     assertEquals((2L..201L).toList(), PendingReturns.parse(stored).map { it.at })
   }
+
+  @Test
+  fun `寫進日記後只清到讀取的那筆，之後才回家的留著`() {
+    var stored = ""
+    for (i in 1..3) stored = PendingReturns.append(stored, "k", "self-feeding", i.toLong())
+    assertEquals(listOf(3L), PendingReturns.parse(PendingReturns.dropThrough(stored, 2L)).map { it.at })
+    assertEquals("", PendingReturns.dropThrough(stored, 3L))
+  }
 }

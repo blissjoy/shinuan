@@ -133,6 +133,8 @@ export interface GameSession {
   checkOuting(sample: SaveClockSample, overlayPermitted: boolean): Promise<boolean>;
   /** 吃完後能不能再出門（§8.B.4 第 6 點）：補算到現在，不擲機率也不用掉時段；存檔失敗即還原並回 false。 */
   canGoOutAgain(sample: SaveClockSample, overlayPermitted: boolean): Promise<boolean>;
+  /** 貓自己出門且真的到了桌面：累計「好奇」。存檔失敗時保留在記憶體，由下一次存檔補上。 */
+  recordWentOut(sample: SaveClockSample): Promise<void>;
   /** 放養開始：清掉上一次的「該回家」。 */
   beginOuting(): Promise<void>;
   /** 放養開始後已有自己吃喝，貓該回家（§8.B.4 第 6 點）；維持到下次放養開始。 */
@@ -375,6 +377,22 @@ export function createGameSession(opts: GameSessionOptions): GameSession {
         returnHome = false;
       }),
     needsReturnHome: () => returnHome,
+
+    recordWentOut: (raw) =>
+      enqueue(async () => {
+        const sample = clampSample(raw);
+        last = sample;
+        const prev = engine.getState();
+        const { events } = engine.recordWentOut(sample.wallMs);
+        if (engine.getState() === prev) return;
+        opts.onEvents?.(events);
+        if (closed) return;
+        try {
+          await persist(engine.getState());
+        } catch (e) {
+          log(`game-session: 記錄出門存檔失敗，下次再存（${e instanceof Error ? e.message : String(e)}）`);
+        }
+      }),
 
     recordHomeReturn: (raw, how) =>
       enqueue(async () => {

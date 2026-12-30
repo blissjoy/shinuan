@@ -156,15 +156,15 @@ interface Book {
   readonly entries: readonly DiaryEntry[];
 }
 
-/** 內容不完整或不認得時回 null，視為空日記。 */
+/** 整體不認得時回 null，視為空日記；個別紀錄不合法時只略過那一筆。 */
 export function parseDiary(text: string | null): Book | null {
   if (text === null) return null;
   try {
     const raw = JSON.parse(text) as { petId?: unknown; entries?: unknown } | null;
     if (typeof raw?.petId !== 'string' || !Array.isArray(raw.entries)) return null;
-    const entries = (raw.entries as (Partial<DiaryEntry> | null)[]).map((e): DiaryEntry => {
-      if (!Number.isSafeInteger(e?.at) || e!.at! < 0 || !Object.hasOwn(DIARY_TEXT, String(e!.kind))) throw new Error('bad entry');
-      return { at: e!.at!, kind: e!.kind! };
+    const entries = (raw.entries as (Partial<DiaryEntry> | null)[]).flatMap((e): DiaryEntry[] => {
+      const at = typeof e?.at === 'number' ? Math.floor(e.at) : NaN;
+      return Number.isSafeInteger(at) && at >= 0 && Object.hasOwn(DIARY_TEXT, String(e!.kind)) ? [{ at, kind: e!.kind! }] : [];
     });
     return { petId: raw.petId, entries };
   } catch {
@@ -178,7 +178,7 @@ export interface CatDiary {
   /** 貓真的出門了（自動、再出門與玩家手動放養）。 */
   recordWentOut(petId: string): Promise<void>;
   /** 補記回家；別隻貓的丟棄，當下已記過的由同類合併去除。 */
-  recordReturns(petId: string, returns: readonly DiaryReturn[]): Promise<void>;
+  recordReturns(petId: string, returns: readonly DiaryReturn[]): Promise<boolean>;
   read(petId: string): Promise<DiaryView>;
   setKeepDays(days: DiaryKeepDays): Promise<void>;
   /** 換貓或重置。 */
@@ -225,26 +225,29 @@ export function createCatDiary({ kv, sampleClock, log }: CatDiaryDeps): CatDiary
     }
     return entries;
   };
-  const add = (petId: string, added: (nowMs: number) => readonly DiaryEntry[]): Promise<void> =>
-    enqueue('寫入', undefined, async () => {
+  /** 回傳是否寫入成功。 */
+  const add = (petId: string, added: (nowMs: number) => readonly DiaryEntry[]): Promise<boolean> =>
+    enqueue('寫入', false, async () => {
       const { wallMs } = await sampleClock();
       await update(petId, added(wallMs), wallMs, await readKeepDays());
+      return true;
     });
 
   return {
     record: async (petId, events) => {
+      // 離線補算推得的時間可能帶小數
       const added = events.flatMap((e): DiaryEntry[] => {
         const kind = diaryKindOf(e);
-        return kind === null ? [] : [{ at: e.timestamp, kind }];
+        return kind === null ? [] : [{ at: Math.floor(e.timestamp), kind }];
       });
       if (added.length > 0) await add(petId, () => added);
     },
-    recordWentOut: (petId) => add(petId, (at) => [{ at, kind: 'out' }]),
+    recordWentOut: async (petId) => void (await add(petId, (at) => [{ at, kind: 'out' }])),
     recordReturns: async (petId, returns) => {
       const added = returns.flatMap((r): DiaryEntry[] =>
         r.kittenId === petId && Number.isSafeInteger(r.at) && r.at >= 0 ? [{ at: r.at, kind: `home_${r.how}` }] : [],
       );
-      if (added.length > 0) await add(petId, () => added);
+      return added.length === 0 || add(petId, () => added);
     },
     read: (petId) =>
       enqueue<DiaryView>('讀取', { keepDays: DEFAULT_KEEP_DAYS, days: [] }, async () => {
