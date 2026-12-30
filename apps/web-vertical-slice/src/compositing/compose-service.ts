@@ -3,6 +3,7 @@
  *
  * - 合成輸入為 `kitten.genetics` 的 `appearance`、`noseColor`、`pawPadColor`（#391）；每次合成之執行期暫代警告與夾具 `placeholderWarnings` 比對結果記入 {@link COMPOSE_LOG}。
  * - 不快取 17 槽 RGBA（每隻約 68 MB）；卡片只保留靜態圖 Object URL，舞台只保留最近 1 隻之 PNG 位元組。
+ * - 舞台用圖在 Web Worker 製作（`stage-worker.ts`）；不支援或失敗時退回主執行緒，結果相同。
  * - 重置（{@link releaseComposeCaches}）時撤銷全部 Object URL 並清空快取；資產池保留重用。
  */
 import type { KittenView } from '@shinuan/adoption-flow';
@@ -46,6 +47,7 @@ import {
   type FaceOverlays,
   type LoadedPool,
 } from './kitten-compositor';
+import { renderStageInWorker } from './stage-worker-client';
 
 /** 卡片靜態圖輸出邊長（像素）。 */
 export const CARD_SNAPSHOT_SIZE = 256;
@@ -57,6 +59,8 @@ export interface ComposeLogEntry {
   readonly snapshotOrEncodeMs: number;
   readonly runtimeWarnings: readonly CompositorWarning[];
   readonly comparison: WarningComparison;
+  /** 只有舞台有值：在哪裡製作；退回主執行緒時附原因。 */
+  readonly runner?: { readonly kind: 'worker' } | { readonly kind: 'main'; readonly reason: string };
 }
 
 export const COMPOSE_LOG: ComposeLogEntry[] = [];
@@ -153,6 +157,7 @@ async function composeFor(
   throwIfCancelled: () => void = () => undefined,
 ) {
   const { pool } = await getPool();
+  throwIfCancelled();
   if (activeFault() === 'compose') throw new CompositingError('compose', '合成失敗：診斷用故障注入（vsFault=compose）');
   const { appearance } = view.kitten.genetics;
   const sidePool = await loadSideFor(appearance, pool, side, throwIfCancelled);
@@ -232,17 +237,54 @@ export interface StageImages {
   readonly sideReady: boolean;
 }
 
-let stageCache: { cacheId: string; images: Promise<StageImages> } | null = null;
-/** 每次開始新的舞台載入或重置時加一；較早的啟用側面呼叫據此停止。 */
-let stageGeneration = 0;
+let stageCache: { cacheId: string; catId: string; images: Promise<StageImages> } | null = null;
 
-async function prepareStage(view: KittenView, side: SideLoadOptions, generation: number): Promise<StageImages> {
-  const throwIfCancelled = (): void => {
-    if (generation !== stageGeneration) throw new CompositingError('cancelled', `已換貓或重置，停止準備舞台圖：${view.kitten.kittenId}`);
+interface StageJob {
+  readonly catId: string;
+  /** 換貓、改設定或重置時是否中止；只開正面的製作照常做完，行為與側面功能加入前相同。 */
+  readonly stopWhenReplaced: boolean;
+  readonly controller: AbortController;
+}
+/** 進行中的舞台製圖。 */
+const stageJobs = new Set<StageJob>();
+
+function abortStageJobs(match: (job: StageJob) => boolean): boolean {
+  const jobs = [...stageJobs].filter(match);
+  for (const job of jobs) {
+    stageJobs.delete(job);
+    job.controller.abort();
+  }
+  return jobs.length > 0;
+}
+
+const stageCatId = (view: KittenView): string => geneticCacheId(view.kitten.kittenId, view.kitten.genetics);
+
+/** 先試 Worker；不能用或失敗時回傳原因，由呼叫端改在主執行緒製作。 */
+async function tryStageWorker(view: KittenView, side: SideLoadOptions, signal: AbortSignal) {
+  const fault = activeFault();
+  // 這兩種故障注入要驗證主執行緒做法的錯誤畫面。
+  if (fault === 'part-missing' || fault === 'compose') return { reason: `診斷用故障注入（vsFault=${fault}）` };
+  try {
+    return { rendered: await renderStageInWorker({ genetics: view.kitten.genetics, side, partFiles: PART_FILE_URLS, sideFiles: SIDE_FILE_URLS }, signal) };
+  } catch (e) {
+    return { reason: e instanceof Error ? e.message : String(e) };
+  }
+}
+
+async function prepareStage(view: KittenView, side: SideLoadOptions, signal: AbortSignal): Promise<StageImages> {
+  const { kittenId } = view.kitten;
+  const checkCancelled = (): void => {
+    if (signal.aborted) throw new CompositingError('cancelled', `已換貓、重置或釋放，停止準備舞台圖：${kittenId}`);
   };
-  // 只開正面時不中止舊呼叫，行為與側面功能加入前相同。
-  const checkCancelled = side.enabled ? throwIfCancelled : (): void => undefined;
-  const [{ composed, comparison }, faceSlots] = await Promise.all([composeFor(view, 'stage', side, throwIfCancelled), faceLineSlotsFor(view, checkCancelled)]);
+  const { rendered, reason } = await tryStageWorker(view, side, signal);
+  checkCancelled();
+  if (rendered !== undefined) {
+    const { slots, faceSlots, sideSlots, sideReady, warnings, composeMs, encodeMs } = rendered;
+    const comparison = compareWarnings(warnings, view.placeholderWarnings);
+    COMPOSE_LOG.push({ kittenId, purpose: 'stage', composeMs, snapshotOrEncodeMs: encodeMs, runtimeWarnings: warnings, comparison, runner: { kind: 'worker' } });
+    return { slots, faceSlots, sideSlots, sideReady };
+  }
+  const [{ composed, comparison }, faceSlots] = await Promise.all([composeFor(view, 'stage', side, checkCancelled), faceLineSlotsFor(view, checkCancelled)]);
   checkCancelled();
   const e0 = now();
   const encode: typeof encodePng = async (img) => {
@@ -263,7 +305,15 @@ async function prepareStage(view: KittenView, side: SideLoadOptions, generation:
     throw e;
   }
   checkCancelled();
-  COMPOSE_LOG.push({ kittenId: view.kitten.kittenId, purpose: 'stage', composeMs: composed.composeMs, snapshotOrEncodeMs: now() - e0, runtimeWarnings: composed.warnings, comparison });
+  COMPOSE_LOG.push({
+    kittenId,
+    purpose: 'stage',
+    composeMs: composed.composeMs,
+    snapshotOrEncodeMs: now() - e0,
+    runtimeWarnings: composed.warnings,
+    comparison,
+    runner: { kind: 'main', reason },
+  });
   return { slots, faceSlots, sideSlots, sideReady };
 }
 
@@ -273,14 +323,34 @@ async function prepareStage(view: KittenView, side: SideLoadOptions, generation:
  */
 export function getStageImages(view: KittenView, sideOptions?: Partial<SideLoadOptions>): Promise<StageImages> {
   const side = resolveSideLoadOptions(sideOptions);
-  const cacheId = sideCacheId(geneticCacheId(view.kitten.kittenId, view.kitten.genetics), side);
+  const catId = stageCatId(view);
+  const cacheId = sideCacheId(catId, side);
   if (stageCache?.cacheId === cacheId) return stageCache.images;
-  const images = prepareStage(view, side, ++stageGeneration);
-  stageCache = { cacheId, images };
-  images.catch(() => {
-    if (stageCache?.images === images) stageCache = null;
-  });
+  abortStageJobs((job) => job.stopWhenReplaced);
+  const job: StageJob = { catId, stopWhenReplaced: side.enabled, controller: new AbortController() };
+  stageJobs.add(job);
+  const images = prepareStage(view, side, job.controller.signal);
+  stageCache = { cacheId, catId, images };
+  images.then(
+    () => stageJobs.delete(job),
+    () => {
+      stageJobs.delete(job);
+      if (stageCache?.images === images) stageCache = null;
+    },
+  );
   return images;
+}
+
+/**
+ * 取消這隻貓所有進行中的舞台製圖（含只開正面的），並丟棄牠已做好的舞台用圖；回傳是否真的有東西可釋放。
+ * 進行中的呼叫以 `cancelled` 階段的 {@link CompositingError} 結束。不影響其他貓、卡片圖與資產池。
+ */
+export function releaseStageImages(view: KittenView): boolean {
+  const catId = stageCatId(view);
+  const stopped = abortStageJobs((job) => job.catId === catId);
+  if (stageCache?.catId !== catId) return stopped;
+  stageCache = null;
+  return true;
 }
 
 /** Rive 注入用正面、姿勢槽與臉部線稿 PNG（1024，共 33 張），不含側面。 */
@@ -297,6 +367,6 @@ export function releaseComposeCaches(): void {
   readyCardUrls.clear();
   appearanceUrls.clear();
   stageCache = null;
-  stageGeneration += 1;
+  abortStageJobs((job) => job.stopWhenReplaced);
   COMPOSE_LOG.length = 0;
 }
