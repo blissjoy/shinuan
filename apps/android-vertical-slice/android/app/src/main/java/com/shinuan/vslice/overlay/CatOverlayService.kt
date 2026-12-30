@@ -495,7 +495,11 @@ class CatOverlayService : Service() {
       cfg.optJSONObject("body")?.let {
         body = OverlayBody.of(it.optDouble("shapeIndex"), it.optDouble("otherDy"), it.optDouble("torsoDy"))
       }
-      cfg.optJSONObject("look")?.let { look = CatLook(it.optString("body"), it.optString("head"), it.optString("tail"), it.optInt("bodyLevel") > 0) }
+      cfg.optJSONObject("look")?.let {
+        val level = OverlayBody.levelOf(it.optDouble("bodyLevel"))
+        look = CatLook(it.optString("body"), it.optString("head"), it.optString("tail"), level > 0)
+        body = body.copy(level = level) // 點擊範圍跟著變胖
+      }
     } catch (e: Exception) {
       Log.w(TAG, "config 解析失敗，使用預設值：${e.message}")
     }

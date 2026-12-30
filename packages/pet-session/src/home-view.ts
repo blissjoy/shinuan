@@ -1,7 +1,7 @@
 /** 首頁畫面狀態的共用推導（手機與網頁顯示一致，#338）。 */
 import { CORE_ANIM_INDEX_MAP, touchRegion, type TouchBodyPose, type TouchRegion } from '@shinuan/cat-rive-bridge';
 import { isOnFluffyTail } from './cat-fluffy-tail';
-import { isOnCat } from './cat-silhouette';
+import { isOnCat, isOnFatBody } from './cat-silhouette';
 import { isBowlEmpty, type BowlKind, type HomeCareView, type LitterBoxView } from './home-care';
 import { ANIM_PET, ANIM_PLAY, type HomeState } from './home-controller';
 import type { HomePose } from './home-pose';
@@ -75,8 +75,11 @@ export function catRegionAt(point: { readonly x: number; readonly y: number }, c
     ? { ...pose, coreAnimIndex: CORE_ANIM_INDEX_MAP.idle, localMotionIndex: side.localMotionIndex, facing: side.facing }
     : pose;
   if (!isOnCat(x / cat.width, y / cat.height, shown)) return null;
-  return touchRegion(x, y, cat.width, cat.height, shown)
-    ?? (isOnFluffyTail(x / cat.width, y / cat.height, shown) ? 'tail' : 'head'); // 其餘為耳朵尖等在輪廓內、但不在頭背尾範圍的地方
+  const onTail = isOnFluffyTail(x / cat.width, y / cat.height, shown);
+  if (!onTail && isOnFatBody(x / cat.width, y / cat.height, shown)) return 'back'; // 變胖才多出來的身體；先於粗略的頭、尾範圍
+  const region = touchRegion(x, y, cat.width, cat.height, shown);
+  if (region !== null) return region;
+  return onTail ? 'tail' : 'head'; // 其餘為耳朵尖等在輪廓內、但不在頭背尾範圍的地方
 }
 
 export const BOWL_KIND: Readonly<Record<HomeBowlId, BowlKind>> = { food_bowl: 'food', water_bowl: 'water' };
