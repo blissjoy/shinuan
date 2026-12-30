@@ -7,12 +7,18 @@ import type { StageRenderInput, StageRenderResult } from './stage-render';
 
 export type StageWorkerReply = { readonly ok: true; readonly result: StageRenderResult } | { readonly ok: false; readonly error: string };
 
+/** 送出後多久沒有收到結果就放棄 Worker（毫秒）。Worker 只在做完時回覆一次，沒有中途進度可判斷。 */
+export const STAGE_WORKER_TIMEOUT_MS = 30_000;
+
 /** 開發伺服器與正式 build 的素材網址相對於網站根目錄；Worker 的基準網址不同，先轉成絕對網址。 */
 function absoluteUrls(files: Readonly<Record<string, string>>): Record<string, string> {
   return Object.fromEntries(Object.entries(files).map(([file, url]) => [file, new URL(url, location.href).href]));
 }
 
-/** 在 Worker 製作舞台用圖。`signal` 中止時結束 Worker，並以 `cancelled` 階段的 {@link CompositingError} 失敗。 */
+/**
+ * 在 Worker 製作舞台用圖。`signal` 中止時結束 Worker，並以 `cancelled` 階段的 {@link CompositingError} 失敗；
+ * 超過 {@link STAGE_WORKER_TIMEOUT_MS} 沒有結果時也會結束 Worker，並以一般錯誤失敗。
+ */
 export function renderStageInWorker(input: StageRenderInput, signal: AbortSignal): Promise<StageRenderResult> {
   return new Promise((resolve, reject) => {
     if (typeof Worker === 'undefined') throw new Error('不支援 Web Worker');
@@ -20,6 +26,7 @@ export function renderStageInWorker(input: StageRenderInput, signal: AbortSignal
     // Vite 只認得這種寫法；網址與選項都不可抽成變數。
     const worker = new Worker(new URL('./stage-worker.ts', import.meta.url), { type: 'module' });
     const finish = (): void => {
+      clearTimeout(timer);
       signal.removeEventListener('abort', onAbort);
       worker.terminate();
     };
@@ -28,6 +35,7 @@ export function renderStageInWorker(input: StageRenderInput, signal: AbortSignal
       reject(error);
     };
     const onAbort = (): void => fail(new CompositingError('cancelled', '已取消製作舞台圖'));
+    const timer = setTimeout(() => fail(new Error(`Worker 超過 ${STAGE_WORKER_TIMEOUT_MS / 1000} 秒沒有回應`)), STAGE_WORKER_TIMEOUT_MS);
     signal.addEventListener('abort', onAbort);
     worker.onmessage = ({ data }: MessageEvent<StageWorkerReply>) => {
       if (!data.ok) return fail(new Error(data.error));

@@ -8,7 +8,7 @@ import { basename, join } from 'node:path';
 import type { KittenView } from '@shinuan/adoption-flow';
 import type { RgbaImage } from '@shinuan/cat-compositor';
 import pngjs from 'pngjs';
-import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const CATS = join(import.meta.dirname, '..', '..', '..', 'assets', 'cats');
 const PATHS = new Map(
@@ -274,6 +274,37 @@ describe('退回主執行緒', () => {
     // 已攔下未處理錯誤，瀏覽器不會再印一次。
     expect(prevented).toBe(name === '載入或執行失敗' ? 1 : 0);
   }, 120_000);
+
+  describe('30 秒沒有回應', () => {
+    // 只替換計時器；`setImmediate` 與素材讀取照常執行。
+    beforeEach(() => void vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] }));
+    afterEach(() => void vi.useRealTimers());
+
+    it('滿 30 秒才結束 Worker，退回後仍得到完整結果並記下原因', async () => {
+      const images = getStageImages(A);
+      vi.advanceTimersByTime(29_999);
+      expect(workers[0]!.terminated).toBe(0);
+      vi.advanceTimersByTime(1);
+      expect(workers[0]!.terminated).toBe(1);
+      // 結束後才送達的結果不得採用。
+      workers[0]!.onmessage!({ data: { ok: true, result: { slots: [], faceSlots: [], sideSlots: [], sideReady: false, warnings: [], composeMs: 1, encodeMs: 2 } } });
+      expect((await images).slots).toHaveLength(24);
+      expect(workers).toHaveLength(1);
+      expect(COMPOSE_LOG).toMatchObject([{ runner: { kind: 'main', reason: 'Worker 超過 30 秒沒有回應' } }]);
+    }, 120_000);
+
+    it.each<[string, (w: FakeWorker) => void]>([
+      ['完成', (w) => w.onmessage!({ data: { ok: true, result: { slots: [], faceSlots: [], sideSlots: [], sideReady: false, warnings: [], composeMs: 1, encodeMs: 2 } } })],
+      ['取消', () => void releaseStageImages(A)],
+    ])('%s後不留下計時器', async (_name, act) => {
+      const images = settle(getStageImages(A));
+      expect(vi.getTimerCount()).toBe(1);
+      act(workers[0]!);
+      expect(vi.getTimerCount()).toBe(0);
+      await images;
+      expect(workers[0]!.terminated).toBe(1);
+    });
+  });
 
   it('Worker 內下載失敗會主動回報，不會一直等', async () => {
     mode = 'real';
