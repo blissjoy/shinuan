@@ -1,5 +1,5 @@
 /**
- * `PlayToy` 登錄與「在家醒著」的判定（SHINUAN-HOME-LIFE-01 §3 既有規則；在外與睡著的規則不在本檔）。
+ * `PlayToy` 登錄與「在家醒著」的判定（SHINUAN-HOME-LIFE-01 §3 既有規則；在外與睡著的規則見 `tc-ball-toy-rules.test.ts`）。
  */
 import { describe, expect, it } from 'vitest';
 import type { GameCommand, GameEvent } from '../../packages/contracts/src/index';
