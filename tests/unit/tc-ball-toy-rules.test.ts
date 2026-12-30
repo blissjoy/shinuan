@@ -95,18 +95,17 @@ describe('TC-BALL-01 機率', () => {
 describe('TC-BALL-01 在外面', () => {
   const pet = who(50, 50);
 
-  it('答應：先回家再玩，出門時段不變', () => {
+  it('答應：只回家、不套用陪玩，出門時段不變', () => {
     const t = find(NOON, true, (at) => rollToyAway(pet, at));
     const engine = engineOf(NOON, pet);
-    const played = engineOf(NOON, pet);
+    const idle = engineOf(NOON, pet);
     const r = engine.dispatch(toy(t, 'away'));
-    played.dispatch({ type: 'PlayWithPet', timestamp: t });
+    idle.advanceTo(t);
     expect(r.events.filter((e) => ['ToyThrown', 'PetReturnedHome', 'CommandExecuted'].includes(e.type))).toMatchObject([
       { type: 'ToyThrown', situation: 'away', joined: true },
       { type: 'PetReturnedHome', timestamp: t, reason: 'toy' },
-      { type: 'CommandExecuted', commandType: 'PlayWithPet' },
     ]);
-    expect(engine.getState()).toEqual(played.getState()); // 含 homeDoor
+    expect(engine.getState()).toEqual(idle.getState()); // 含 homeDoor
   });
 
   it('不答應：不回家，數值不變；夜間也不計打擾', () => {
@@ -126,16 +125,22 @@ describe('TC-BALL-01 在外面', () => {
 });
 
 describe('TC-BALL-02 睡覺', () => {
-  it('答應：醒來玩，玩完回去睡', () => {
+  it('答應：醒來等著，PlayWithPet 才玩，玩完回去睡', () => {
     const pet = who(100, 0);
     const t = asleep(NIGHT + 1, true, pet);
     const engine = engineOf(NIGHT, pet);
     expect(engine.getViewModel().display.isSleeping).toBe(true);
     const r = engine.dispatch(toy(t));
     expect(only(r, 'ToyThrown')).toMatchObject([{ situation: 'asleep', joined: true }]);
-    expect(engine.getState().pet.needs.mood).toBeGreaterThan(60);
+    expect(engine.getState().pet.needs.mood).toBeCloseTo(60, 2);
     expect(engine.getLastDecision().animationId).toBe('waking');
-    engine.advanceTo(t + 60_000);
+    engine.advanceTo(t + 5_000); // 走到球旁期間保持清醒
+    expect(engine.getViewModel().display.isSleeping).toBe(false);
+    const played = engine.dispatch({ type: 'PlayWithPet', timestamp: t + 6_000 });
+    expect(only(played, 'PetPlayed')).toHaveLength(1);
+    expect(engine.getLastDecision().animationId).toBe('play');
+    expect(engine.getState().pet.needs.mood).toBeGreaterThan(60);
+    engine.advanceTo(t + 8_000);
     expect(engine.getViewModel().display.isSleeping).toBe(true);
   });
 
@@ -233,5 +238,61 @@ describe('TC-BALL-02 睡覺', () => {
     const engine = engineOf(local(22));
     const t = asleep(local(24), false, LAZY);
     expect(only(engine.dispatch(toy(t)), 'ToyThrown')).toMatchObject([{ situation: 'asleep' }]);
+  });
+});
+
+describe('丙1b PlayToy 之後的 PlayWithPet', () => {
+  const EAGER = who(100, 0);
+  const wake = () => {
+    const t = asleep(NIGHT + 1, true, EAGER);
+    const engine = engineOf(NIGHT, EAGER);
+    engine.dispatch(toy(t));
+    return { engine, t };
+  };
+
+  it('waking 播放中就送：排在 waking 之後播放，數值立即套用', () => {
+    const { engine, t } = wake();
+    const r = engine.dispatch({ type: 'PlayWithPet', timestamp: t + 500 });
+    expect(only(r, 'PetPlayed')).toHaveLength(1);
+    expect(engine.getLastDecision().animationId).toBe('waking');
+    engine.advanceTo(t + 2_300);
+    expect(engine.getLastDecision().animationId).toBe('play');
+    engine.advanceTo(t + 60_000);
+    expect(engine.getViewModel().display.isSleeping).toBe(true);
+  });
+
+  it('等待中再丟球：依醒著判定，不計打擾', () => {
+    const { engine, t } = wake();
+    const rs = [0, 1, 2, 3, 4].map((i) => engine.dispatch(toy(t + i * 500)));
+    expect(rs.flatMap((r) => only(r, 'ToyThrown')).map((e) => (e as { situation: string }).situation)).toEqual(Array(5).fill('awake'));
+    expect(rs.flatMap((r) => only(r, 'SleepDisturbed'))).toEqual([]);
+  });
+
+  it('一直沒送：30 秒後回去睡，心情不變', () => {
+    const { engine, t } = wake();
+    engine.advanceTo(t + 29_999);
+    expect(engine.getViewModel().display.isSleeping).toBe(false);
+    engine.advanceTo(t + 30_000);
+    expect(engine.getViewModel().display.isSleeping).toBe(true);
+    expect(engine.getState().pet.needs.mood).toBeCloseTo(60, 1);
+  });
+
+  it('夜間在外被叫回：不當成睡著，隨後的 PlayWithPet 有效', () => {
+    const t = find(NIGHT + 1, true, (at) => rollToyAway(EAGER, at));
+    const engine = engineOf(NIGHT, EAGER);
+    engine.dispatch(toy(t, 'away'));
+    engine.advanceTo(t + 3_000);
+    expect(engine.getViewModel().display.isSleeping).toBe(false);
+    const r = engine.dispatch({ type: 'PlayWithPet', timestamp: t + 4_000 });
+    expect(only(r, 'PetPlayed')).toHaveLength(1);
+    expect(engine.getLastDecision().animationId).toBe('play');
+  });
+
+  it('沒答應或冷卻中不發 PetPlayed', () => {
+    const engine = engineOf(NIGHT);
+    expect(disturb(engine, NIGHT + 1_000, 4).flatMap((r) => only(r, 'PetPlayed'))).toEqual([]);
+    const r = engine.dispatch({ type: 'PlayWithPet', timestamp: NIGHT + 6_000 });
+    expect(only(r, 'CommandExecuted')).toHaveLength(1);
+    expect(only(r, 'PetPlayed')).toEqual([]);
   });
 });

@@ -773,6 +773,8 @@ export function createGameEngine(deps: GameEngineDependencies): GameEngine {
     let nextSleepDisturb = sleepDisturb;
     /** 本 Tick 睡覺被打擾到生氣。 */
     let sleepDisturbed = false;
+    /** 本 Tick 貓答應玩球。 */
+    let toyAccepted = false;
     let nextDecision = lastDecision;
     let nextViewModelAt = viewModel.updatedAt;
     const events: GameEvent[] = [];
@@ -844,7 +846,7 @@ export function createGameEngine(deps: GameEngineDependencies): GameEngine {
     let predicted = false;
     /** 貓此刻是否睡著（丟棄型試算；含本 Tick 稍早的指令，剛被叫醒或生氣者不算睡著）。 */
     const isAsleepNow = (): boolean =>
-      evaluateBehavior({ state: nextRuntime, pet, now: ts, timezoneOffsetMinutes: tz, rng: DRY_RUN_RANDOM, stimuli, affordances, sleepDisturbed })
+      evaluateBehavior({ state: nextRuntime, pet, now: ts, timezoneOffsetMinutes: tz, rng: DRY_RUN_RANDOM, stimuli, affordances, sleepDisturbed, toyAccepted })
         .decision.animationId === 'sleep';
 
     for (const command of commands) {
@@ -888,7 +890,7 @@ export function createGameEngine(deps: GameEngineDependencies): GameEngine {
         continue;
       }
 
-      // 丟玩具：答應時以 `PlayWithPet` 執行（在外面者先回家，不動出門時段），不答應只發 `ToyThrown`；
+      // 丟玩具：只判定是否答應（在外面者回家，不動出門時段），不套用陪玩——平台於貓開始玩時另送 `PlayWithPet`；
       // 回撥 Tick 不判定，交由 EconomyEngine 拒絕。
       if (command.type === 'PlayToy' && !rollbackTick) {
         const situation = command.location === 'away' ? 'away' : isAsleepNow() ? 'asleep' : 'awake';
@@ -900,7 +902,9 @@ export function createGameEngine(deps: GameEngineDependencies): GameEngine {
               : (nextSleepDisturb.refusesUntil === null || ts >= nextSleepDisturb.refusesUntil) && rollToySleep(pet, ts, tz);
         events.push(Object.freeze({ type: 'ToyThrown', timestamp: ts, situation, joined }));
         if (joined && situation === 'away') events.push(Object.freeze({ type: 'PetReturnedHome', timestamp: ts, reason: 'toy' }));
-        if (!joined) {
+        if (joined) {
+          toyAccepted = true;
+        } else {
           if (situation === 'asleep' && !isSick(pet)) {
             const disturb = recordSleepDisturb(nextSleepDisturb, ts, tz);
             nextSleepDisturb = disturb.state;
@@ -913,9 +917,9 @@ export function createGameEngine(deps: GameEngineDependencies): GameEngine {
               inNegativeCooldown = true;
             }
           }
-          outcomes.push(outcomeOf(command, [], { inNegativeCooldown, recordedToMemory: false, rollbackTick, ignored: false }));
-          continue;
         }
+        outcomes.push(outcomeOf(command, [], { inNegativeCooldown, recordedToMemory: false, rollbackTick, ignored: false }));
+        continue;
       }
 
       // 第 3、4 層：EconomyEngine（P1-4 evaluateRecoveryState 於指令內即時執行）
@@ -924,6 +928,10 @@ export function createGameEngine(deps: GameEngineDependencies): GameEngine {
       pet = executed.state.pet;
       dailyLimits = executed.state.dailyLimits;
       events.push(...executed.events);
+      // 冷卻中只回 `CommandExecuted`、沒有效果，不算陪玩
+      if (command.type === 'PlayWithPet' && !inNegativeCooldown && executed.events.some((e) => e.type === 'CommandExecuted')) {
+        events.push(Object.freeze({ type: 'PetPlayed', timestamp: ts }));
+      }
       const bowlItem =
         command.type === 'FillBowl' ? config.foodCatalog.items.find((item) => item.itemId === command.itemId) : undefined;
       const memory = deriveMemoryInteraction(economyCommand, executed.events, {
@@ -977,6 +985,7 @@ export function createGameEngine(deps: GameEngineDependencies): GameEngine {
         ...(selfFeeding !== undefined ? { selfFeeding } : {}),
         staleBowl: !pet.isCarePaused && hasUnwantedStaleBowl(pet, config, ts),
         sleepDisturbed,
+        toyAccepted,
       });
       nextRuntime = evaluation.state;
       nextDecision = evaluation.decision;
