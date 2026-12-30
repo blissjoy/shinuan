@@ -1,6 +1,6 @@
 /** #338：手機與網頁共用養成流程（建立、結算、補算、兩分頁、清除還原、危急旗標、沒互動姿勢）。開發自測不等於獨立 QA 驗收。 */
 import type { KittenView } from '@shinuan/adoption-flow';
-import { HOME_DOOR_SLOT_MS, createInitialDailyLimits, homeDoorSlot, moodHeartSlot, requestDailyLitter, rollMoodHeart, rollOuting, rollToyAway, rollToyJoin, rollToySleep } from '@shinuan/game-core';
+import { HOME_DOOR_SLOT_MS, createInitialDailyLimits, homeDoorSlot, homeStayMs, moodHeartSlot, requestDailyLitter, rollMoodHeart, rollOuting, rollToyAway, rollToyJoin, rollToySleep } from '@shinuan/game-core';
 import { describe, expect, it, vi } from 'vitest';
 import { BUILT_IN_DEFAULT_CONFIG } from '../../config-loader/src/defaults';
 import { BUILT_IN_DEFAULT_PRESET_PARENTS } from '../../config-loader/src/defaults-preset-parents';
@@ -993,7 +993,7 @@ describe('自己出門與叫回家（#370）', () => {
     const at = slotTime(true);
     const p = await away(at);
     expect(await p.host.checkOuting(kittenB.kitten.kittenId, true)).toBe(false);
-    await p.host.recordHomeReturn(kittenB.kitten.kittenId, 'called');
+    expect(await p.host.recordHomeReturn(kittenB.kitten.kittenId, 'called')).toBeNull();
     expect(p.io.sets).toBe(0);
     const text = JSON.stringify({ ...JSON.parse(saved(catA)), adoptedSaveVersion: 99 });
     const locked = await away(at, new Map([[ADOPTED_STORAGE_KEY, text]]));
@@ -1013,7 +1013,7 @@ describe('自己出門與叫回家（#370）', () => {
     expect(slotOf(p.store)).toBe(homeDoorSlot(at) + 1);
   });
 
-  it('TC-DOOR-04 自己回家吃喝：只用掉離開當下的時段，60 秒後可再出門，下一個時段重新判定；上鎖則留在家', async () => {
+  it('TC-DOOR-04 自己回家吃喝：只用掉離開當下的時段，停留後可再出門，下一個時段重新判定；上鎖則留在家', async () => {
     const at = slotTime(true) - HOME_DOOR_SLOT_MS;
     const p = await away(at);
     await p.host.recordHomeReturn(idA, 'self_feeding');
@@ -1070,6 +1070,18 @@ describe('自己出門與叫回家（#370）', () => {
     p.io.now = at + HOME_DOOR_SLOT_MS;
     await Promise.all([outing, recorded]);
     expect(slotOf(p.store)).toBe(homeDoorSlot(at));
+  });
+
+  it('回家回報回家時刻與停留時間；存檔失敗仍回報，時鐘回撥則沒有', async () => {
+    const at = slotTime(true);
+    const p = await away(at);
+    expect(await p.host.recordHomeReturn(idA, 'self_feeding')).toEqual({ returnedAt: at, stayMs: homeStayMs(p.pet()!, at) });
+    p.io.now = at + 1_000;
+    p.io.fail = true;
+    expect(await p.host.recordHomeReturn(idA, 'self_feeding')).toEqual({ returnedAt: at + 1_000, stayMs: homeStayMs(p.pet()!, at + 1_000) });
+    p.io.fail = false;
+    p.io.now = T0 - HOUR;
+    expect(await p.host.recordHomeReturn(idA, 'self_feeding')).toBeNull();
   });
 
   it('等待回家途中叫回：以叫回為準，之後的紀錄不往回改', async () => {
@@ -1230,10 +1242,11 @@ describe('丟玩具（PRD §8.D；SHINUAN-HOME-LIFE-01 球 A）', () => {
     const p = await bootAt(state);
     const door = p.pet()!.homeDoor;
     p.io.now = find(state.pet, rollToyAway, T0 + 1, false);
-    expect(await p.host.throwToy('away')).toMatchObject({ ok: true, joined: false, situation: 'away' });
+    expect(await p.host.throwToy('away')).toEqual({ ok: true, joined: false, situation: 'away', hiss: false });
     expect(p.count('PetReturnedHome')).toBe(0);
     p.io.now = find(state.pet, rollToyAway, p.io.now + 1, true);
-    expect(await p.host.throwToy('away')).toMatchObject({ ok: true, joined: true, situation: 'away' });
+    const stay = { returnedAt: p.io.now, stayMs: homeStayMs(state.pet, p.io.now) };
+    expect(await p.host.throwToy('away')).toMatchObject({ ok: true, joined: true, situation: 'away', stay });
     expect(p.count('PetReturnedHome')).toBe(1);
     expect(p.pet()!.homeDoor).toEqual(door);
   });

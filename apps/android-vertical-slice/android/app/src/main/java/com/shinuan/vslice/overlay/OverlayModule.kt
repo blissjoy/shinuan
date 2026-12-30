@@ -26,7 +26,7 @@ import java.lang.ref.WeakReference
 /**
  * 桌面懸浮窗 JS 橋（#248 Stage 1）。模組名稱 `ShinuanOverlay`；事件 `ShinuanOverlayStateChanged`、
  * `ShinuanBehaviorRequest`（#325 PR-2c，由 `submitBehaviorDecision` 回覆）、`ShinuanOutingSlot`（#370，背景中進入新時段）、
- * `ShinuanOutAgain`（#405，自己回家吃喝滿 60 秒）。
+ * `ShinuanOutAgain`（#405，在家停留時間到；由 `scheduleOutAgain` 排定）。
  *
  * 錯誤碼：E_OVERLAY_PERMISSION（未授權 SYSTEM_ALERT_WINDOW）、E_OVERLAY_ASSETS（資產準備失敗）、
  * E_OVERLAY_RUNNING（放養中不可重新準備資產）、E_OVERLAY（其他）。
@@ -357,6 +357,13 @@ class OverlayModule(private val ctx: ReactApplicationContext) : ReactContextBase
     Handler(Looper.getMainLooper()).post { CatOverlayService.updateStatusText(text) }
   }
 
+  /** 貓回家後，[delayMs] 毫秒後以 `ShinuanOutAgain` 通知 JS；重新排定會取代前一次，開始放養即取消。不喚醒裝置，休眠期間順延。 */
+  @ReactMethod
+  fun scheduleOutAgain(delayMs: Double) {
+    outAgainHandler.removeCallbacks(outAgain)
+    outAgainHandler.postDelayed(outAgain, delayMs.toLong().coerceAtLeast(0L))
+  }
+
   // NativeEventEmitter 需要
   @ReactMethod
   fun addListener(eventName: String) {}
@@ -413,8 +420,8 @@ class OverlayModule(private val ctx: ReactApplicationContext) : ReactContextBase
     fun emitState(running: Boolean, kittenId: String?, reason: String) {
       val rc = reactContextRef?.get() ?: return
       if (!rc.hasActiveReactInstance()) return
-      outAgainHandler.removeCallbacks(outAgain)
-      if (!running && reason == "self-feeding") outAgainHandler.postDelayed(outAgain, OutingSlot.OUT_AGAIN_DELAY_MS)
+      // 停止事件可能晚於 stopOverlay 完成，不得取消 JS 剛排好的計時。
+      if (running) outAgainHandler.removeCallbacks(outAgain)
       try {
         val m = Arguments.createMap()
         m.putBoolean("running", running)

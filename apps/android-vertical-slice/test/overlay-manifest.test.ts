@@ -26,13 +26,15 @@ describe('行為橋接原生接線（#325 PR-2c 批 6）', () => {
     for (const reason of Object.keys(RETURN_REASONS)) expect(service).toContain(`pendingStopReason = "${reason}"`);
   });
 
-  it('TC-DOOR-07 吃完再出門：事件名稱、60 秒與排程、取消的接線（#405）', () => {
+  it('TC-DOOR-07 吃完再出門：事件名稱，由 JS 指定停留時間排程與取消的接線（#405）', () => {
     expect(moduleSrc).toContain(`EVENT_OUT_AGAIN = "${OUT_AGAIN_EVENT}"`);
-    const slot = readFileSync(join(overlayDir, 'OutingSlot.kt'), 'utf8');
-    expect(Number(/OUT_AGAIN_DELAY_MS = ([\d_]+)L/.exec(slot)![1]!.replaceAll('_', ''))).toBe(60_000);
-    expect(moduleSrc).toContain('if (!running && reason == "self-feeding") outAgainHandler.postDelayed(outAgain, OutingSlot.OUT_AGAIN_DELAY_MS)');
-    // 新的放養狀態、Activity 銷毀、模組銷毀各取消一次。
-    expect(moduleSrc.match(/outAgainHandler\.removeCallbacks\(outAgain\)/g)).toHaveLength(3);
+    expect(moduleSrc).toMatch(/@ReactMethod\s+fun scheduleOutAgain\(delayMs: Double\)/);
+    // 時間只由 JS 傳入，原生沒有自己的固定秒數。
+    expect(moduleSrc.match(/outAgainHandler\.postDelayed\(.*/g)).toEqual(['outAgainHandler.postDelayed(outAgain, delayMs.toLong().coerceAtLeast(0L))']);
+    // 停止事件可能晚到，只有開始放養才取消。
+    expect(moduleSrc).toContain('if (running) outAgainHandler.removeCallbacks(outAgain)');
+    // 重新排定、開始放養、Activity 銷毀、模組銷毀各取消一次。
+    expect(moduleSrc.match(/outAgainHandler\.removeCallbacks\(outAgain\)/g)).toHaveLength(4);
   });
 
   it('Service 以 send 接上 React 端，鎖屏期間不送也不收觸碰', () => {

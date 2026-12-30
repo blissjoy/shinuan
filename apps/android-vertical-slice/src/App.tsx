@@ -529,7 +529,7 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
         return prepareOverlayAssetsFor(v);
       },
       onDeparting: () => petCare.beginOuting(),
-      onReturnedHome: (kittenId, how) => void petCare.recordHomeReturn(kittenId, how),
+      onReturnedHome: (kittenId, how) => petCare.recordHomeReturn(kittenId, how),
       onWentOut: (kittenId) => void petCare.recordWentOut(kittenId),
       gridPresetStore: createGridPresetStore(kv),
     });
@@ -540,7 +540,7 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
     ctrl.setStatusText(awayTextRef.current);
     const unsub = ctrl.subscribe(setOverlayState);
     void ctrl.refresh();
-    // #370：進入背景時、以及背景中每進入新的時段，判定貓要不要自己出門；#405：自己回家吃喝滿 60 秒後再出門。
+    // #370：進入背景時、以及背景中每進入新的時段，判定貓要不要自己出門；#405：回家後停留時間到再出門。
     const tryOuting = (trigger: OutingTrigger): void => {
       const kitten = overlayKittenOf(flowRef.current);
       const kittenId = kitten?.kittenId ?? '';

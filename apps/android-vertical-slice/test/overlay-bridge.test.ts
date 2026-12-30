@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { HomeStay } from '@shinuan/pet-session';
 import {
   GRID_PRESET_STORAGE_KEY,
   createGridPresetStore,
@@ -13,6 +14,12 @@ import {
 } from '../src/overlay/overlay-bridge';
 
 const KITTEN = { kittenId: 'k-1', kittenName: '小花', body: { shapeIndex: 1, otherDy: 0.09, torsoDy: 0.03 }, look: { body: 'short_legs', head: 'flat_face', tail: 'kinked_kirin' } };
+
+const RETURNED_AT = 1_000_000;
+const STAY: HomeStay = { returnedAt: RETURNED_AT, stayMs: 300_000 };
+
+/** 讓已排入的 promise 都跑完。 */
+const flush = () => new Promise<void>((r) => setTimeout(r, 0));
 
 function setup(opts: { canDraw?: boolean; notif?: boolean | 'throw'; status?: { running: boolean; kittenId: string | null }; gridPresetStore?: GridPresetStore } = {}) {
   const calls: string[] = [];
@@ -39,6 +46,7 @@ function setup(opts: { canDraw?: boolean; notif?: boolean | 'throw'; status?: { 
     },
     stopOverlay: async () => {
       calls.push('stop');
+      if (home.stopError) throw home.stopError;
       status = { running: false, kittenId: null };
     },
     getOverlayStatus: async () => status,
@@ -51,6 +59,11 @@ function setup(opts: { canDraw?: boolean; notif?: boolean | 'throw'; status?: { 
       if (previewError) throw previewError;
     },
   };
+  /** 原生排定再出門的毫秒數；`home.stay` 為回家記錄的結果。 */
+  const delays: number[] = [];
+  const time = { now: RETURNED_AT };
+  const home: { stay: () => Promise<HomeStay | null>; stopError: unknown } = { stay: async () => STAY, stopError: null };
+  native.scheduleOutAgain = (ms) => void delays.push(ms);
   const called: string[] = [];
   const fed: string[] = [];
   const wentOut: string[] = [];
@@ -61,7 +74,11 @@ function setup(opts: { canDraw?: boolean; notif?: boolean | 'throw'; status?: { 
     gridPresetStore: opts.gridPresetStore,
     onDeparting: async () => void departing.push([...calls]),
     onWentOut: (id) => void wentOut.push(id),
-    onReturnedHome: (id, how) => (how === 'called' ? called : fed).push(id),
+    onReturnedHome: (id, how) => {
+      (how === 'called' ? called : fed).push(id);
+      return home.stay();
+    },
+    now: () => time.now,
     prepareAssets: async () => {
       calls.push('assets');
       return { rivSource: 'RIV', slotFileUris: { a: 'file:///a.png', b: 'file:///b.png' } };
@@ -85,6 +102,9 @@ function setup(opts: { canDraw?: boolean; notif?: boolean | 'throw'; status?: { 
     calls,
     called,
     fed,
+    delays,
+    time,
+    home,
     wentOut,
     departing,
     setCanDraw: (v: boolean) => void (canDraw = v),
@@ -601,7 +621,7 @@ describe('TC-DOOR-07 吃完再出門（#405）', () => {
     return { ...t, app, attempt, leave };
   };
 
-  it('等滿 60 秒才檢查並出門；等待期間不做一般時段判定', async () => {
+  it('停留時間到才檢查並出門；等待期間不做一般時段判定', async () => {
     const t = await ate();
     expect(await t.attempt('background')).toBe(false);
     expect(await t.attempt('slot')).toBe(false);
@@ -635,7 +655,7 @@ describe('TC-DOOR-07 吃完再出門（#405）', () => {
     expect(t.app).toMatchObject({ slot: 0, again: 2 });
   });
 
-  it('同時收到新時段與滿 60 秒：只檢查、只啟動一次', async () => {
+  it('同時收到新時段與停留時間到：只檢查、只啟動一次', async () => {
     const t = await ate();
     expect(await Promise.all([t.attempt('out_again'), t.attempt('slot'), t.attempt('background')])).toEqual([true, false, false]);
     expect(t.app).toMatchObject({ slot: 0, again: 1 });
@@ -694,6 +714,115 @@ describe('TC-DOOR-07 吃完再出門（#405）', () => {
     expect(await t.attempt('background')).toBe(false);
     expect(await t.attempt('out_again')).toBe(true);
     expect(t.app).toMatchObject({ slot: 0, again: 2 });
+  });
+
+  it('停留時間自回家時刻起算：扣掉已過的時間，最少 0、最多一次完整停留', async () => {
+    const t = await ate();
+    await flush();
+    expect(t.delays).toEqual([300_000]);
+    for (const [passed, delay] of [[20_000, 280_000], [400_000, 0], [-50_000, 300_000]] as const) {
+      t.time.now = RETURNED_AT;
+      expect(await t.attempt('out_again')).toBe(true);
+      t.time.now = RETURNED_AT + passed;
+      t.leave('self-feeding');
+      await flush();
+      expect(t.delays.at(-1)).toBe(delay);
+    }
+  });
+
+  it('休眠讓原生計時順延：進入背景時停留時間已過就檢查', async () => {
+    const t = await ate();
+    await flush();
+    t.time.now = RETURNED_AT + 299_999;
+    expect(await t.attempt('background')).toBe(false);
+    t.time.now = RETURNED_AT + 300_000;
+    expect(await t.attempt('background')).toBe(true);
+    expect(t.app).toMatchObject({ slot: 0, again: 1 });
+  });
+
+  it.each<[string, () => Promise<HomeStay | null>]>([
+    ['沒有記錄成功', async () => null],
+    ['記錄拋錯', async () => Promise.reject(new Error('boom'))],
+  ])('%s：不排再出門，恢復一般時段判定', async (_label, stay) => {
+    const t = await ate();
+    expect(await t.attempt('out_again')).toBe(true);
+    t.delays.length = 0;
+    t.home.stay = stay;
+    t.leave('self-feeding');
+    await flush();
+    expect(t.delays).toEqual([]);
+    expect(await t.attempt('out_again')).toBe(false);
+    expect(await t.attempt('slot')).toBe(true);
+    expect(t.app).toMatchObject({ slot: 1, again: 1 });
+  });
+
+  it('等待記錄結果時不做時段判定；途中重置就不排定', async () => {
+    const t = await ate();
+    expect(await t.attempt('out_again')).toBe(true);
+    t.delays.length = 0;
+    let done: (s: HomeStay) => void = () => {};
+    t.home.stay = () => new Promise((r) => (done = r));
+    t.leave('self-feeding');
+    expect(await t.attempt('slot')).toBe(false);
+    expect(t.app.slot).toBe(0);
+    await t.ctrl.stopIfRunning();
+    done(STAY);
+    await flush();
+    expect(t.delays).toEqual([]);
+  });
+
+  it('玩家叫回：不排再出門', async () => {
+    const t = setup();
+    await t.ctrl.start(KITTEN);
+    await t.ctrl.stop();
+    await flush();
+    expect(t.called).toEqual(['k-1']);
+    expect(t.delays).toEqual([]);
+  });
+
+  it('舊版 APK 沒有排程方法：不拋錯，仍可由原生事件再出門', async () => {
+    const t = await ate();
+    expect(await t.attempt('out_again')).toBe(true);
+    delete t.native.scheduleOutAgain;
+    t.leave('self-feeding');
+    await flush();
+    expect(await t.attempt('out_again')).toBe(true);
+  });
+});
+
+describe('答應回家玩：returnToPlay（#421）', () => {
+  const outside = async () => {
+    const t = setup();
+    await t.ctrl.start(KITTEN);
+    t.calls.length = 0;
+    let again = 0;
+    const attempt = (trigger: OutingTrigger) =>
+      t.ctrl.tryOuting(trigger, KITTEN, { inBackground: () => true, checkSlot: async () => false, checkAgain: async () => (again++, true) });
+    return { ...t, attempt, again: () => again };
+  };
+
+  it('結束桌面顯示、不重複記錄回家，停留時間到再出門；晚到的停止事件不影響', async () => {
+    const t = await outside();
+    t.time.now = RETURNED_AT + 1_000;
+    expect(await t.ctrl.returnToPlay('k-1', STAY)).toBe(true);
+    await flush();
+    t.emit({ running: false, kittenId: 'k-1', reason: 'js' });
+    expect(t.calls).toEqual(['stop']);
+    expect(t.ctrl.getState().phase).toBe('idle');
+    expect([t.called, t.fed]).toEqual([[], []]);
+    expect(t.delays).toEqual([299_000]);
+    expect(await t.attempt('slot')).toBe(false);
+    expect(t.again()).toBe(0);
+    expect(await t.attempt('out_again')).toBe(true);
+  });
+
+  it('停止失敗：回報 false，不排再出門', async () => {
+    const t = await outside();
+    t.home.stopError = new Error('boom');
+    expect(await t.ctrl.returnToPlay('k-1', STAY)).toBe(false);
+    await flush();
+    expect(t.delays).toEqual([]);
+    expect(t.ctrl.getState()).toMatchObject({ phase: 'running', error: '叫回失敗：boom' });
   });
 });
 

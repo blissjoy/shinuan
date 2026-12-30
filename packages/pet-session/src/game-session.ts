@@ -9,7 +9,7 @@
  *   回前景 `advanceTo` 一次補算並寫回（不設上限、不限制時間調快，D-263-37）。
  * - 懸浮窗橋接（#325 PR-2c）：`runBridge` 把「讀時鐘狀態→夾值／重建→結算」整段排進同一佇列，不與畫面端互動交錯。
  */
-import { createGameEngine, shouldReturnHome } from '@shinuan/game-core';
+import { createGameEngine, homeStayMs, shouldReturnHome } from '@shinuan/game-core';
 import type { Clock, GameEngine, RandomGenerator } from '@shinuan/game-core';
 import {
   ADOPTED_STORAGE_KEY,
@@ -72,7 +72,7 @@ type ToyThrown = Extract<GameSessionEvents[number], { readonly type: 'ToyThrown'
 export type ToySituation = ToyThrown['situation'];
 
 export type ToyThrowResult =
-  | (Extract<SessionActionResult, { readonly ok: true }> & Pick<ToyThrown, 'joined' | 'situation'>)
+  | (Extract<SessionActionResult, { readonly ok: true }> & Pick<ToyThrown, 'joined' | 'situation'> & { readonly stay?: HomeStay })
   | Extract<SessionActionResult, { readonly ok: false }>;
 
 export interface GameSessionOptions {
@@ -96,6 +96,12 @@ export type SessionAffordances = NonNullable<Parameters<GameEngine['setAffordanc
 /** `called`：玩家叫回；`self_feeding`：回家吃喝。型別由 game-core 推導（D-263-38）。 */
 export type HomeReturnReason = Parameters<GameEngine['recordHomeReturn']>[1];
 
+/** 貓回家的時刻與在家停留的毫秒數（§8.B.4 第 6 點）；停留自 `returnedAt` 起算。 */
+export interface HomeStay {
+  readonly returnedAt: number;
+  readonly stayMs: number;
+}
+
 /** 懸浮窗橋接在佇列內可用的操作；只在 `runBridge` 的工作執行期間有效。橋接只開放 `pet`／`poke`（D-263-17）。 */
 export interface BridgeOps {
   /** 觸碰結算：與 `applyInteraction` 同一路徑（需求、積分、每日上限、存檔、失敗回滾）。 */
@@ -111,7 +117,7 @@ export interface BridgeOps {
 export interface GameSession {
   /** `gesture` 只用於摸頭。 */
   applyInteraction(kind: InteractionKind, sample: SaveClockSample, gesture?: 'double_tap'): Promise<SessionActionResult>;
-  /** 丟玩具（PRD §8.D）：只判定貓答不答應並存檔，不套用陪玩；貓開始玩時另以 `applyInteraction('play')` 套用一次。 */
+  /** 丟玩具（PRD §8.D）：只判定貓答不答應並存檔，不套用陪玩；貓開始玩時另以 `applyInteraction('play')` 套用一次。從外面答應回家時附 `stay`。 */
   throwToy(sample: SaveClockSample, location: ToyLocation): Promise<ToyThrowResult>;
   advanceToForeground(sample: SaveClockSample): Promise<SessionActionResult>;
   /** 前景定時推進（P-7 T1）：只推進記憶體狀態，不寫存檔；經同一佇列並更新時鐘樣本。 */
@@ -131,8 +137,8 @@ export interface GameSession {
   beginOuting(): Promise<void>;
   /** 放養開始後已有自己吃喝，貓該回家（§8.B.4 第 6 點）；維持到下次放養開始。 */
   needsReturnHome(): boolean;
-  /** 記錄貓已回家，用掉的時段依原因而定（§8.B.4 第 7 點）。存檔失敗時保留在記憶體，由下一次存檔補上。 */
-  recordHomeReturn(sample: SaveClockSample, how: HomeReturnReason): Promise<void>;
+  /** 記錄貓已回家，用掉的時段依原因而定（§8.B.4 第 7 點）。存檔失敗時保留在記憶體，由下一次存檔補上，仍回傳停留時間；時鐘回撥或已停用為 null。 */
+  recordHomeReturn(sample: SaveClockSample, how: HomeReturnReason): Promise<HomeStay | null>;
   /** 換成其他分頁已存檔的同一隻貓狀態（只有網頁使用）；不寫存檔，行為決策狀態重新建立。 */
   replaceFromSave(state: AdoptedGameState): Promise<void>;
   /**
@@ -236,6 +242,12 @@ export function createGameSession(opts: GameSessionOptions): GameSession {
   const clampSample = (sample: SaveClockSample): SaveClockSample => {
     const known = Math.max(engine.getState().pet.lastSimulatedAt, engine.getBehaviorState().lastEvaluatedAt ?? -Infinity);
     return known > sample.wallMs && known - sample.wallMs <= CLOCK_CLAMP_MS ? { ...sample, wallMs: known } : sample;
+  };
+
+  /** 事件中的回家時刻與停留時間；沒有回家為 null。 */
+  const stayOf = (events: GameSessionEvents): HomeStay | null => {
+    const back = events.find((ev) => ev.type === 'PetReturnedHome');
+    return back === undefined ? null : { returnedAt: back.timestamp, stayMs: homeStayMs(engine.getState().pet, back.timestamp) };
   };
 
   /** 互動結算本體；只能在佇列內呼叫。 */
@@ -368,8 +380,16 @@ export function createGameSession(opts: GameSessionOptions): GameSession {
       enqueue(async () => {
         const sample = clampSample(raw);
         last = sample;
-        opts.onEvents?.(engine.recordHomeReturn(sample.wallMs, how).events);
-        await persist(engine.getState());
+        const { events } = engine.recordHomeReturn(sample.wallMs, how);
+        opts.onEvents?.(events);
+        const stay = stayOf(events);
+        if (closed) return null;
+        try {
+          await persist(engine.getState());
+        } catch (e) {
+          log(`game-session: 記錄回家寫回失敗（${e instanceof Error ? e.message : String(e)}）`);
+        }
+        return stay;
       }),
 
     replaceFromSave: (state) =>
@@ -396,7 +416,8 @@ export function createGameSession(opts: GameSessionOptions): GameSession {
         if (!r.ok) return r;
         const thrown = r.result.events.find((ev): ev is ToyThrown => ev.type === 'ToyThrown');
         if (thrown === undefined) throw new Error('game-session: PlayToy 沒有判定結果');
-        return { ...r, joined: thrown.joined, situation: thrown.situation };
+        const stay = stayOf(r.result.events);
+        return { ...r, joined: thrown.joined, situation: thrown.situation, ...(stay !== null && { stay }) };
       }),
 
     advanceToForeground: (raw) =>
