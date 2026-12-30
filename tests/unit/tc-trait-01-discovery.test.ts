@@ -12,7 +12,9 @@ import {
   initialKnownTrait,
   recordSightings,
   revealedTraits,
+  rollToyAway,
   rollToyJoin,
+  rollToySleep,
   sightingsOf,
   type GameEngine,
 } from '../../packages/game-core/src/index';
@@ -29,7 +31,7 @@ const TODAY = '2026-12-03';
 type Setup = Partial<PetState> & { seed?: string };
 function engineOf({ seed, ...pet }: Setup = {}, roll?: number): GameEngine {
   const base = makeGameState();
-  const genetics = { ...base.pet.genetics, ...(seed === undefined ? {} : { seed }) };
+  const genetics = { ...(pet.genetics ?? base.pet.genetics), ...(seed === undefined ? {} : { seed }) };
   const initialState: GameState = {
     ...base,
     pet: { ...base.pet, quirks: [], traitDays: {}, lastSimulatedAt: NOON, needs: { hunger: 90, hydration: 90, mood: 60 }, ...pet, genetics },
@@ -186,6 +188,149 @@ describe('各項行為（GameEngine）', () => {
     expect(sightingsOf([{ type: 'SleepDisturbed', ...at }] as unknown as GameEvent[], 's')).toEqual([{ trait: 'tsundere', ...at }]);
     const thrown = { type: 'ToyThrown', ...at, situation: 'asleep', joined: false };
     expect(sightingsOf([thrown] as unknown as GameEvent[], 's')).toEqual([]);
+  });
+});
+
+describe('丙3 經由 GameEngine 實際流程', () => {
+  /** 本地 2026-12-03 01:00（睡眠時段）。 */
+  const NIGHT = NOON - DAY / 24 * 11;
+  const personality = (over: Partial<BasePersonality>): BasePersonality => ({ ...makeGameState().pet.basePersonality, ...over });
+  const find = (from: number, ok: (t: number) => boolean): number => {
+    for (let t = from; ; t += 1) if (ok(t)) return t;
+  };
+  const toy = (engine: GameEngine, timestamp: number, location: 'home' | 'away' = 'home') =>
+    engine.dispatch({ type: 'PlayToy', timestamp, location });
+  /** 好奇低、慵懶高：睡覺時幾乎不答應；最高個性為慵懶。 */
+  const sleeper = (traitDays: TraitDays) =>
+    engineOf({
+      traitDays,
+      lastSimulatedAt: NIGHT,
+      basePersonality: personality({ affection: 50, curiosity: 0, laziness: 100, tsundere: 10 }),
+    });
+  /** 睡著時丟 4 次都不答應，第 4 次生氣。 */
+  const disturb = (engine: GameEngine) =>
+    Array.from({ length: 4 }, (_, i) => {
+      const { pet } = engine.getState();
+      return toy(engine, find(NIGHT + 1_000 * (i + 1), (t) => !rollToySleep(pet, t, TZ)));
+    });
+
+  it('睡覺被吵到生氣：計傲嬌 1 天，同晚再生氣不重複，睡著的不答應不計慵懶', () => {
+    const engine = sleeper({});
+    const results = disturb(engine);
+    expect(results.map((r) => r.events.filter((e) => e.type === 'SleepDisturbed').length)).toEqual([0, 0, 0, 1]);
+    expect(daysOf(engine)).toEqual({ tsundere: [TODAY] });
+    disturb(engine);
+    expect(daysOf(engine).tsundere).toEqual([TODAY]);
+  });
+
+  it('睡覺被吵到生氣：第 3 個日期揭露傲嬌', () => {
+    const engine = sleeper({ tsundere: TWO });
+    const events = disturb(engine).flatMap((r) => r.events);
+    expect(daysOf(engine).tsundere).toEqual([...TWO, TODAY]);
+    expect(reveals(events)).toEqual(['tsundere']);
+    expect(engine.getViewModel().revealedTraits).toContain('tsundere');
+  });
+
+  /** 餵食當下會依品種天性重算個性：英短傲嬌 75（可先嫌棄），米克斯 66（直接吃）；兩者剛領養知道的都不是傲嬌。 */
+  const fed = (breed: 'british_shorthair' | 'domestic') => {
+    const engine = engineOf(
+      {
+        traitDays: { tsundere: TWO },
+        needs: { hunger: 50, hydration: 90, mood: 60 },
+        genetics: { ...makeGameState().pet.genetics, fatherBreed: breed, motherBreed: breed },
+      },
+      0,
+    );
+    const { events } = engine.dispatch({ type: 'FeedPet', timestamp: NOON, itemId: 'free_basic_kibble' });
+    return { engine, events };
+  };
+
+  it('餵食時先嫌棄再吃：計傲嬌 1 天', () => {
+    const { engine, events } = fed('british_shorthair');
+    expect(engine.getLastDecision().animationId).toBe('sniff_and_turn_away');
+    expect(reveals(events)).toEqual(['tsundere']);
+    expect(reveals(engine.advanceTo(NOON + 2_000).events)).toEqual([]);
+    expect(engine.getLastDecision().animationId).toBe('eat');
+    expect(daysOf(engine).tsundere).toEqual([...TWO, TODAY]);
+  });
+
+  it('餵食時直接吃：不計傲嬌', () => {
+    const { engine } = fed('domestic');
+    expect(engine.getLastDecision().animationId).toBe('eat');
+    expect(daysOf(engine).tsundere).toEqual(TWO);
+  });
+
+  /** 傲嬌且餓了的貓，碗裡有 1 份免費乾糧；`roll` 0 嫌棄、0.99 直接吃。 */
+  const selfFed = (at: number, roll = 0) =>
+    engineOf(
+      {
+        traitDays: { tsundere: TWO },
+        lastSimulatedAt: at,
+        needs: { hunger: 20, hydration: 90, mood: 60 },
+        basePersonality: personality({ tsundere: 100 }),
+        foodBowl: { itemId: 'free_basic_kibble', servings: 1, placedAt: at },
+      },
+      roll,
+    );
+
+  it('白天自己吃免費乾糧、先嫌棄再吃：計傲嬌 1 天', () => {
+    const engine = selfFed(NOON);
+    const { events } = engine.advanceTo(NOON + 1);
+    expect(engine.getLastDecision().animationId).toBe('sniff_and_turn_away');
+    expect(daysOf(engine).tsundere).toEqual([...TWO, TODAY]);
+    expect(reveals(events)).toEqual(['tsundere']);
+    expect(reveals(engine.advanceTo(NOON + 2_001).events)).toEqual([]);
+    expect(engine.getLastDecision().animationId).toBe('eat');
+    expect(daysOf(engine).tsundere).toEqual([...TWO, TODAY]);
+  });
+
+  it('白天自己吃免費乾糧、直接吃：不計傲嬌', () => {
+    const engine = selfFed(NOON, 0.99);
+    engine.advanceTo(NOON + 1);
+    expect(engine.getLastDecision().animationId).toBe('eat');
+    expect(daysOf(engine).tsundere).toEqual(TWO);
+  });
+
+  it('夜間先醒來再撇頭：撇頭開始時才計傲嬌', () => {
+    const engine = selfFed(NIGHT);
+    engine.advanceTo(NIGHT + 1);
+    expect(engine.getLastDecision().animationId).toBe('waking');
+    expect(daysOf(engine).tsundere).toEqual(TWO);
+    const wakingMs = engine.getLastDecision().durationMs;
+    const { events } = engine.advanceTo(NIGHT + 1 + wakingMs);
+    expect(engine.getLastDecision().animationId).toBe('sniff_and_turn_away');
+    expect(daysOf(engine).tsundere).toEqual([...TWO, TODAY]);
+    expect(reveals(events)).toEqual(['tsundere']);
+  });
+
+  it('離線補算的自己吃喝沒有演出：不計傲嬌', () => {
+    const engine = selfFed(NOON);
+    const { events } = engine.advanceTo(NOON + 3_600_000);
+    expect(events.some((e) => e.type === 'PetSelfFed')).toBe(true);
+    expect(daysOf(engine).tsundere).toEqual(TWO);
+  });
+
+  it('睡著時不答應玩球：不計慵懶', () => {
+    const engine = sleeper({});
+    const { pet } = engine.getState();
+    const { events } = toy(engine, find(NIGHT + 1, (t) => !rollToySleep(pet, t, TZ)));
+    expect(events.find((e) => e.type === 'ToyThrown')).toMatchObject({ situation: 'asleep', joined: false });
+    expect(daysOf(engine)).toEqual({});
+  });
+
+  it('在外時不答應玩球：不計慵懶', () => {
+    const engine = engineOf();
+    const { pet } = engine.getState();
+    const { events } = toy(engine, find(NOON + 1, (t) => !rollToyAway(pet, t)), 'away');
+    expect(events.find((e) => e.type === 'ToyThrown')).toMatchObject({ situation: 'away', joined: false });
+    expect(daysOf(engine)).toEqual({});
+  });
+
+  it('醒著在家不答應玩球：計慵懶 1 天', () => {
+    const engine = engineOf();
+    const { events } = toy(engine, toyTime(false));
+    expect(events.find((e) => e.type === 'ToyThrown')).toMatchObject({ situation: 'awake', joined: false });
+    expect(daysOf(engine)).toEqual({ laziness: [TODAY] });
   });
 });
 

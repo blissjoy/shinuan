@@ -1025,6 +1025,10 @@ export function createGameEngine(deps: GameEngineDependencies): GameEngine {
       if (evaluation.changed && (evaluation.variant === 'TSUNDERE_SNIFF' || evaluation.category === 'NEGATIVE_REACTION')) {
         sightings.push({ trait: 'tsundere', timestamp: ts });
       }
+      // 自己吃免費乾糧的嫌棄：以演出開始時間的日期計（夜間在 `waking` 之後）
+      if (evaluation.changed && evaluation.variant === 'SELF_FEED_SNIFF') {
+        sightings.push({ trait: 'tsundere', timestamp: evaluation.startedAt });
+      }
     }
 
     // 特徵發掘：只記日期，不影響以上任何結算
