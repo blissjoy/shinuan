@@ -25,7 +25,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "unknown",
-          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 只把本檔列為各章的參考圖（Ref B）供其他素材上傳，沒有以本檔為產出的 prompt"
+          "reason": "管線規格 §5.3–5.5 有對應製作指示，尚無法確認採用版的實際呼叫。"
         },
         "generator": {
           "service": "gemini-web",
@@ -116,6 +116,30 @@
             "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "other",
+            "summary": "製作規格候選，未當作生成紀錄。",
+            "ref": {
+              "type": "repo-file",
+              "path": "docs/specs/PHASE-B-2D-ART-PIPELINE-SPEC.md",
+              "anchor": "ANCHOR_01_master_grayscale_cat.png（第 150 行）",
+              "commit": "f3ef2fa9635dac47e247a1a46e8d2a0599a2b5d4"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "original-record"
           }
         ]
       },
@@ -155,7 +179,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "unknown",
-          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第十章（Issue #87）只在第 6 組把來源圖 arm_pair__standard__fur_base 列為上傳底圖，沒有以它為產出的 prompt"
+          "reason": "管線規格 §5.3–5.5 有對應製作指示，尚無法確認採用版的實際呼叫。"
         },
         "generator": {
           "service": "gemini-web",
@@ -246,6 +270,30 @@
             "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "other",
+            "summary": "製作規格候選，未當作生成紀錄。",
+            "ref": {
+              "type": "repo-file",
+              "path": "docs/specs/PHASE-B-2D-ART-PIPELINE-SPEC.md",
+              "anchor": "arm_pair__standard__fur_base.png（第 245 行）",
+              "commit": "f3ef2fa9635dac47e247a1a46e8d2a0599a2b5d4"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "original-record"
           }
         ]
       },
@@ -498,6 +546,18 @@
             "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D16"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
           }
         ]
       },
@@ -578,7 +638,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "unknown",
-          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第十章（Issue #87）只在第 6 組把來源圖 arm_pair__standard__fur_base 列為上傳底圖，沒有以它為產出的 prompt"
+          "reason": "管線規格 §5.3–5.5 有對應製作指示，尚無法確認採用版的實際呼叫。"
         },
         "generator": {
           "service": "gemini-web",
@@ -669,6 +729,30 @@
             "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "other",
+            "summary": "製作規格候選，未當作生成紀錄。",
+            "ref": {
+              "type": "repo-file",
+              "path": "docs/specs/PHASE-B-2D-ART-PIPELINE-SPEC.md",
+              "anchor": "arm_pair__standard__fur_base.png（第 245 行）",
+              "commit": "f3ef2fa9635dac47e247a1a46e8d2a0599a2b5d4"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "original-record"
           }
         ]
       },
@@ -921,6 +1005,18 @@
             "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D16"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
           }
         ]
       },
@@ -1001,7 +1097,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "unknown",
-          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第十章（Issue #87）只在第 5、9～13、15 組把本檔原圖列為上傳底圖，沒有以本檔為產出的 prompt"
+          "reason": "管線規格 §5.3–5.5 有對應製作指示，尚無法確認採用版的實際呼叫。"
         },
         "generator": {
           "service": "gemini-web",
@@ -1092,6 +1188,30 @@
             "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "other",
+            "summary": "製作規格候選，未當作生成紀錄。",
+            "ref": {
+              "type": "repo-file",
+              "path": "docs/specs/PHASE-B-2D-ART-PIPELINE-SPEC.md",
+              "anchor": "body_torso__chubby__fur_base.png（第 238 行）",
+              "commit": "f3ef2fa9635dac47e247a1a46e8d2a0599a2b5d4"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "original-record"
           }
         ]
       },
@@ -1336,6 +1456,18 @@
             "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D16"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
           }
         ]
       },
@@ -1509,6 +1641,18 @@
               "decision": "D2"
             },
             "recordedAt": "2026-12-27",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
           }
@@ -1697,6 +1841,18 @@
             "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
           }
         ]
       },
@@ -1881,6 +2037,18 @@
               "decision": "D2"
             },
             "recordedAt": "2026-12-27",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
           }
@@ -2069,6 +2237,18 @@
             "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
           }
         ]
       },
@@ -2242,6 +2422,18 @@
               "decision": "D2"
             },
             "recordedAt": "2026-12-27",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
           }
@@ -2430,6 +2622,18 @@
             "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
           }
         ]
       },
@@ -2605,6 +2809,18 @@
             "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
           }
         ]
       },
@@ -2685,7 +2901,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "unknown",
-          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第十章（Issue #87）只把來源圖 ear_pair__small_round__fur_base 列為第 1 組的輪廓底圖，沒有以它為產出的 prompt"
+          "reason": "管線規格 §5.3–5.5 有對應製作指示，尚無法確認採用版的實際呼叫。"
         },
         "generator": {
           "service": "gemini-web",
@@ -2776,6 +2992,30 @@
             "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "other",
+            "summary": "製作規格候選，未當作生成紀錄。",
+            "ref": {
+              "type": "repo-file",
+              "path": "docs/specs/PHASE-B-2D-ART-PIPELINE-SPEC.md",
+              "anchor": "ear_pair__small_round__fur_base.png（第 182 行）",
+              "commit": "f3ef2fa9635dac47e247a1a46e8d2a0599a2b5d4"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "original-record"
           }
         ]
       },
@@ -3032,6 +3272,18 @@
             "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D16"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
           }
         ]
       },
@@ -3112,7 +3364,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "unknown",
-          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第十章（Issue #87）只把來源圖 ear_pair__small_round__fur_base 列為第 1 組的輪廓底圖，沒有以它為產出的 prompt"
+          "reason": "管線規格 §5.3–5.5 有對應製作指示，尚無法確認採用版的實際呼叫。"
         },
         "generator": {
           "service": "gemini-web",
@@ -3203,6 +3455,30 @@
             "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "other",
+            "summary": "製作規格候選，未當作生成紀錄。",
+            "ref": {
+              "type": "repo-file",
+              "path": "docs/specs/PHASE-B-2D-ART-PIPELINE-SPEC.md",
+              "anchor": "ear_pair__small_round__fur_base.png（第 182 行）",
+              "commit": "f3ef2fa9635dac47e247a1a46e8d2a0599a2b5d4"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "original-record"
           }
         ]
       },
@@ -3459,6 +3735,18 @@
             "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D16"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
           }
         ]
       },
@@ -3539,7 +3827,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "unknown",
-          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第十二章（Issue #313）只把本檔列為側面虹膜的上傳參考圖，沒有以本檔為產出的 prompt"
+          "reason": "管線規格 §5.3–5.5 有對應製作指示，尚無法確認採用版的實際呼叫。"
         },
         "generator": {
           "service": "gemini-web",
@@ -3630,6 +3918,30 @@
             "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "other",
+            "summary": "製作規格候選，未當作生成紀錄。",
+            "ref": {
+              "type": "repo-file",
+              "path": "docs/specs/PHASE-B-2D-ART-PIPELINE-SPEC.md",
+              "anchor": "eye_iris__standard__base.png（第 198 行）",
+              "commit": "f3ef2fa9635dac47e247a1a46e8d2a0599a2b5d4"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "original-record"
           }
         ]
       },
@@ -3874,6 +4186,18 @@
             "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D16"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
           }
         ]
       },
@@ -3954,7 +4278,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "unknown",
-          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第十章（Issue #87）只在第 3、17～20 組把來源圖 eye_socket__big_round__linework 列為上傳底圖，沒有以它為產出的 prompt"
+          "reason": "管線規格 §5.3–5.5 有對應製作指示，尚無法確認採用版的實際呼叫。"
         },
         "generator": {
           "service": "gemini-web",
@@ -4045,6 +4369,30 @@
             "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "other",
+            "summary": "製作規格候選，未當作生成紀錄。",
+            "ref": {
+              "type": "repo-file",
+              "path": "docs/specs/PHASE-B-2D-ART-PIPELINE-SPEC.md",
+              "anchor": "eye_socket__big_round__linework.png（第 192 行）",
+              "commit": "f3ef2fa9635dac47e247a1a46e8d2a0599a2b5d4"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "original-record"
           }
         ]
       },
@@ -4125,7 +4473,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "unknown",
-          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第十章（Issue #87）只在第 3、17～20 組把來源圖 eye_socket__big_round__linework 列為上傳底圖，沒有以它為產出的 prompt"
+          "reason": "管線規格 §5.3–5.5 有對應製作指示，尚無法確認採用版的實際呼叫。"
         },
         "generator": {
           "service": "gemini-web",
@@ -4216,6 +4564,30 @@
             "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "other",
+            "summary": "製作規格候選，未當作生成紀錄。",
+            "ref": {
+              "type": "repo-file",
+              "path": "docs/specs/PHASE-B-2D-ART-PIPELINE-SPEC.md",
+              "anchor": "eye_socket__big_round__linework.png（第 192 行）",
+              "commit": "f3ef2fa9635dac47e247a1a46e8d2a0599a2b5d4"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "original-record"
           }
         ]
       },
@@ -4391,6 +4763,18 @@
             "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
           }
         ]
       },
@@ -4564,6 +4948,18 @@
               "decision": "D2"
             },
             "recordedAt": "2026-12-27",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
           }
@@ -4818,6 +5214,18 @@
             "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D16"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
           }
         ]
       },
@@ -4991,6 +5399,18 @@
               "decision": "D2"
             },
             "recordedAt": "2026-12-27",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
           }
@@ -5168,6 +5588,18 @@
             "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
           }
         ]
       },
@@ -5248,7 +5680,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "unknown",
-          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 沒有本檔的 prompt；只有側面頭 side_head__flat_face 的 prompt，不是本檔"
+          "reason": "管線規格 §5.3–5.5 有對應製作指示，尚無法確認採用版的實際呼叫。"
         },
         "generator": {
           "service": "gemini-web",
@@ -5339,6 +5771,30 @@
             "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "other",
+            "summary": "製作規格候選，未當作生成紀錄。",
+            "ref": {
+              "type": "repo-file",
+              "path": "docs/specs/PHASE-B-2D-ART-PIPELINE-SPEC.md",
+              "anchor": "head__flat_face__fur_base.png（第 167 行）",
+              "commit": "f3ef2fa9635dac47e247a1a46e8d2a0599a2b5d4"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "original-record"
           }
         ]
       },
@@ -5419,7 +5875,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "unknown",
-          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 沒有本檔的 prompt；只有側面頭 side_head__flat_face 的 prompt，不是本檔"
+          "reason": "管線規格 §5.3–5.5 有對應製作指示，尚無法確認採用版的實際呼叫。"
         },
         "generator": {
           "service": "gemini-web",
@@ -5510,6 +5966,30 @@
             "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "other",
+            "summary": "製作規格候選，未當作生成紀錄。",
+            "ref": {
+              "type": "repo-file",
+              "path": "docs/specs/PHASE-B-2D-ART-PIPELINE-SPEC.md",
+              "anchor": "head__flat_face__linework.png（第 173 行）",
+              "commit": "f3ef2fa9635dac47e247a1a46e8d2a0599a2b5d4"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "original-record"
           }
         ]
       },
@@ -5590,7 +6070,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "unknown",
-          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第七章（Issue #211）只把本檔列為風格參考圖（ImagePaths），沒有以本檔為產出的 prompt"
+          "reason": "管線規格 §5.3–5.5 有對應製作指示，尚無法確認採用版的實際呼叫。"
         },
         "generator": {
           "service": "gemini-web",
@@ -5681,6 +6161,30 @@
             "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "other",
+            "summary": "製作規格候選，未當作生成紀錄。",
+            "ref": {
+              "type": "repo-file",
+              "path": "docs/specs/PHASE-B-2D-ART-PIPELINE-SPEC.md",
+              "anchor": "mask_bicolor_tuxedo（第 282 行）",
+              "commit": "f3ef2fa9635dac47e247a1a46e8d2a0599a2b5d4"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "original-record"
           }
         ]
       },
@@ -5772,7 +6276,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "unknown",
-          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第七章（Issue #211）只把本檔列為風格參考圖（ImagePaths），沒有以本檔為產出的 prompt"
+          "reason": "管線規格 §5.3–5.5 有對應製作指示，尚無法確認採用版的實際呼叫。"
         },
         "generator": {
           "service": "gemini-web",
@@ -5863,6 +6367,30 @@
             "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "other",
+            "summary": "製作規格候選，未當作生成紀錄。",
+            "ref": {
+              "type": "repo-file",
+              "path": "docs/specs/PHASE-B-2D-ART-PIPELINE-SPEC.md",
+              "anchor": "mask_calico_patch_a（第 283 行）",
+              "commit": "f3ef2fa9635dac47e247a1a46e8d2a0599a2b5d4"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "original-record"
           }
         ]
       },
@@ -5954,7 +6482,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "unknown",
-          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第七章（Issue #211）只把本檔列為風格參考圖（ImagePaths），沒有以本檔為產出的 prompt"
+          "reason": "管線規格 §5.3–5.5 有對應製作指示，尚無法確認採用版的實際呼叫。"
         },
         "generator": {
           "service": "gemini-web",
@@ -6045,6 +6573,30 @@
             "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "other",
+            "summary": "製作規格候選，未當作生成紀錄。",
+            "ref": {
+              "type": "repo-file",
+              "path": "docs/specs/PHASE-B-2D-ART-PIPELINE-SPEC.md",
+              "anchor": "mask_calico_patch_b（第 283 行）",
+              "commit": "f3ef2fa9635dac47e247a1a46e8d2a0599a2b5d4"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "original-record"
           }
         ]
       },
@@ -6136,7 +6688,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "unknown",
-          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第七章（Issue #211）只把本檔列為風格參考圖（ImagePaths），沒有以本檔為產出的 prompt"
+          "reason": "管線規格 §5.3–5.5 有對應製作指示，尚無法確認採用版的實際呼叫。"
         },
         "generator": {
           "service": "gemini-web",
@@ -6227,6 +6779,30 @@
             "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "other",
+            "summary": "製作規格候選，未當作生成紀錄。",
+            "ref": {
+              "type": "repo-file",
+              "path": "docs/specs/PHASE-B-2D-ART-PIPELINE-SPEC.md",
+              "anchor": "mask_colorpoint（第 280 行）",
+              "commit": "f3ef2fa9635dac47e247a1a46e8d2a0599a2b5d4"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "original-record"
           }
         ]
       },
@@ -6307,7 +6883,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "unknown",
-          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第七章（Issue #211）只把本檔列為風格參考圖（ImagePaths），沒有以本檔為產出的 prompt"
+          "reason": "管線規格 §5.3–5.5 有對應製作指示，尚無法確認採用版的實際呼叫。"
         },
         "generator": {
           "service": "gemini-web",
@@ -6398,6 +6974,30 @@
             "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "other",
+            "summary": "製作規格候選，未當作生成紀錄。",
+            "ref": {
+              "type": "repo-file",
+              "path": "docs/specs/PHASE-B-2D-ART-PIPELINE-SPEC.md",
+              "anchor": "mask_starry_rare（第 284 行）",
+              "commit": "f3ef2fa9635dac47e247a1a46e8d2a0599a2b5d4"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "original-record"
           }
         ]
       },
@@ -6478,7 +7078,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "unknown",
-          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第七章（Issue #211）只把本檔列為風格參考圖（ImagePaths），沒有以本檔為產出的 prompt"
+          "reason": "管線規格 §5.3–5.5 有對應製作指示，尚無法確認採用版的實際呼叫。"
         },
         "generator": {
           "service": "gemini-web",
@@ -6569,6 +7169,30 @@
             "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "other",
+            "summary": "製作規格候選，未當作生成紀錄。",
+            "ref": {
+              "type": "repo-file",
+              "path": "docs/specs/PHASE-B-2D-ART-PIPELINE-SPEC.md",
+              "anchor": "mask_tabby_mackerel（第 281 行）",
+              "commit": "f3ef2fa9635dac47e247a1a46e8d2a0599a2b5d4"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "original-record"
           }
         ]
       },
@@ -6660,7 +7284,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "unknown",
-          "reason": "提示詞目錄第十章（Issue #87）第 7 組只把舊的 leg_pair__standard__fur_base 列為上傳底圖，沒有以它為產出的 prompt；現行原圖是 Issue #107 換上的新圖（SHINUAN-B1-01c 裁定 D6），該任務也沒有留下新圖的 prompt"
+          "reason": "管線規格 §5.3–5.5 有對應製作指示，尚無法確認採用版的實際呼叫。"
         },
         "generator": {
           "service": "gemini-web",
@@ -6751,6 +7375,30 @@
             "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "other",
+            "summary": "製作規格候選，未當作生成紀錄。",
+            "ref": {
+              "type": "repo-file",
+              "path": "docs/specs/PHASE-B-2D-ART-PIPELINE-SPEC.md",
+              "anchor": "leg_pair__standard__fur_base.png（第 250 行）",
+              "commit": "f3ef2fa9635dac47e247a1a46e8d2a0599a2b5d4"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "original-record"
           }
         ]
       },
@@ -6856,7 +7504,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "unknown",
-          "reason": "提示詞目錄第十章（Issue #87）第 7 組對應的是已換掉的舊原圖；現行原圖是 Issue #107 換上的新圖（SHINUAN-B1-01c 裁定 D6），已查 #107 主文與該任務的裁定、派工包、交付摘要，沒有留下新圖的 prompt"
+          "reason": "管線規格 §5.3–5.5 有對應製作指示，尚無法確認採用版的實際呼叫。"
         },
         "generator": {
           "service": "gemini-web",
@@ -6947,6 +7595,30 @@
             "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "other",
+            "summary": "製作規格候選，未當作生成紀錄。",
+            "ref": {
+              "type": "repo-file",
+              "path": "docs/specs/PHASE-B-2D-ART-PIPELINE-SPEC.md",
+              "anchor": "leg_pair__standard__linework.png（第 264 行）",
+              "commit": "f3ef2fa9635dac47e247a1a46e8d2a0599a2b5d4"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "original-record"
           }
         ]
       },
@@ -7052,7 +7724,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "unknown",
-          "reason": "提示詞目錄第十章（Issue #87）第 7 組只把舊的 leg_pair__standard__fur_base 列為上傳底圖，沒有以它為產出的 prompt；現行原圖是 Issue #107 換上的新圖（SHINUAN-B1-01c 裁定 D6），該任務也沒有留下新圖的 prompt"
+          "reason": "管線規格 §5.3–5.5 有對應製作指示，尚無法確認採用版的實際呼叫。"
         },
         "generator": {
           "service": "gemini-web",
@@ -7143,6 +7815,30 @@
             "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "other",
+            "summary": "製作規格候選，未當作生成紀錄。",
+            "ref": {
+              "type": "repo-file",
+              "path": "docs/specs/PHASE-B-2D-ART-PIPELINE-SPEC.md",
+              "anchor": "leg_pair__standard__fur_base.png（第 250 行）",
+              "commit": "f3ef2fa9635dac47e247a1a46e8d2a0599a2b5d4"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "original-record"
           }
         ]
       },
@@ -7248,7 +7944,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "unknown",
-          "reason": "提示詞目錄第十章（Issue #87）第 7 組對應的是已換掉的舊原圖；現行原圖是 Issue #107 換上的新圖（SHINUAN-B1-01c 裁定 D6），已查 #107 主文與該任務的裁定、派工包、交付摘要，沒有留下新圖的 prompt"
+          "reason": "管線規格 §5.3–5.5 有對應製作指示，尚無法確認採用版的實際呼叫。"
         },
         "generator": {
           "service": "gemini-web",
@@ -7339,6 +8035,30 @@
             "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "other",
+            "summary": "製作規格候選，未當作生成紀錄。",
+            "ref": {
+              "type": "repo-file",
+              "path": "docs/specs/PHASE-B-2D-ART-PIPELINE-SPEC.md",
+              "anchor": "leg_pair__standard__linework.png（第 264 行）",
+              "commit": "f3ef2fa9635dac47e247a1a46e8d2a0599a2b5d4"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "original-record"
           }
         ]
       },
@@ -7444,7 +8164,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "unknown",
-          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 沒有出現本檔或其來源圖 mouth_expr__4pack__linework 的檔名"
+          "reason": "管線規格 §5.3–5.5 有對應製作指示，尚無法確認採用版的實際呼叫。"
         },
         "generator": {
           "service": "gemini-web",
@@ -7535,6 +8255,30 @@
             "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "other",
+            "summary": "製作規格候選，未當作生成紀錄。",
+            "ref": {
+              "type": "repo-file",
+              "path": "docs/specs/PHASE-B-2D-ART-PIPELINE-SPEC.md",
+              "anchor": "mouth_expr__blep_tongue__linework.png（第 227 行）",
+              "commit": "f3ef2fa9635dac47e247a1a46e8d2a0599a2b5d4"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "original-record"
           }
         ]
       },
@@ -7615,7 +8359,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "unknown",
-          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 沒有出現本檔或其來源圖 mouth_expr__4pack__linework 的檔名"
+          "reason": "管線規格 §5.3–5.5 有對應製作指示，尚無法確認採用版的實際呼叫。"
         },
         "generator": {
           "service": "gemini-web",
@@ -7706,6 +8450,30 @@
             "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "other",
+            "summary": "製作規格候選，未當作生成紀錄。",
+            "ref": {
+              "type": "repo-file",
+              "path": "docs/specs/PHASE-B-2D-ART-PIPELINE-SPEC.md",
+              "anchor": "mouth_expr__eat_open__linework.png（第 228 行）",
+              "commit": "f3ef2fa9635dac47e247a1a46e8d2a0599a2b5d4"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "original-record"
           }
         ]
       },
@@ -7786,7 +8554,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "unknown",
-          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 沒有出現本檔或其來源圖 mouth_expr__4pack__linework 的檔名"
+          "reason": "管線規格 §5.3–5.5 有對應製作指示，尚無法確認採用版的實際呼叫。"
         },
         "generator": {
           "service": "gemini-web",
@@ -7877,6 +8645,30 @@
             "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "other",
+            "summary": "製作規格候選，未當作生成紀錄。",
+            "ref": {
+              "type": "repo-file",
+              "path": "docs/specs/PHASE-B-2D-ART-PIPELINE-SPEC.md",
+              "anchor": "mouth_expr__grumpy_frown__linework.png（第 229 行）",
+              "commit": "f3ef2fa9635dac47e247a1a46e8d2a0599a2b5d4"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "original-record"
           }
         ]
       },
@@ -7957,7 +8749,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "unknown",
-          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 沒有出現本檔或其來源圖 mouth_expr__4pack__linework 的檔名"
+          "reason": "管線規格 §5.3–5.5 有對應製作指示，尚無法確認採用版的實際呼叫。"
         },
         "generator": {
           "service": "gemini-web",
@@ -8048,6 +8840,30 @@
             "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "other",
+            "summary": "製作規格候選，未當作生成紀錄。",
+            "ref": {
+              "type": "repo-file",
+              "path": "docs/specs/PHASE-B-2D-ART-PIPELINE-SPEC.md",
+              "anchor": "mouth_expr__smile__linework.png（第 226 行）",
+              "commit": "f3ef2fa9635dac47e247a1a46e8d2a0599a2b5d4"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "original-record"
           }
         ]
       },
@@ -8128,7 +8944,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "unknown",
-          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第十章（Issue #87）只在第 4 組把本檔原圖列為上傳底圖，沒有以本檔為產出的 prompt"
+          "reason": "管線規格 §5.3–5.5 有對應製作指示，尚無法確認採用版的實際呼叫。"
         },
         "generator": {
           "service": "gemini-web",
@@ -8219,6 +9035,30 @@
             "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "other",
+            "summary": "製作規格候選，未當作生成紀錄。",
+            "ref": {
+              "type": "repo-file",
+              "path": "docs/specs/PHASE-B-2D-ART-PIPELINE-SPEC.md",
+              "anchor": "nose__standard__base.png（第 216 行）",
+              "commit": "f3ef2fa9635dac47e247a1a46e8d2a0599a2b5d4"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "original-record"
           }
         ]
       },
@@ -8463,6 +9303,18 @@
             "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D16"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
           }
         ]
       },
@@ -8543,7 +9395,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "unknown",
-          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第十章（Issue #87）只在第 14 組把本檔原圖列為上傳底圖，沒有以本檔為產出的 prompt"
+          "reason": "管線規格 §5.3–5.5 有對應製作指示，尚無法確認採用版的實際呼叫。"
         },
         "generator": {
           "service": "gemini-web",
@@ -8634,6 +9486,30 @@
             "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "other",
+            "summary": "製作規格候選，未當作生成紀錄。",
+            "ref": {
+              "type": "repo-file",
+              "path": "docs/specs/PHASE-B-2D-ART-PIPELINE-SPEC.md",
+              "anchor": "paw_pad__standard__base.png（第 247 行）",
+              "commit": "f3ef2fa9635dac47e247a1a46e8d2a0599a2b5d4"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "original-record"
           }
         ]
       },
@@ -8809,6 +9685,18 @@
             "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
           }
         ]
       },
@@ -8889,7 +9777,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "unknown",
-          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第十章（Issue #87）只在第 8 組把本檔原圖列為上傳底圖，沒有以本檔為產出的 prompt"
+          "reason": "管線規格 §5.3–5.5 有對應製作指示，尚無法確認採用版的實際呼叫。"
         },
         "generator": {
           "service": "gemini-web",
@@ -8980,6 +9868,30 @@
             "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "other",
+            "summary": "製作規格候選，未當作生成紀錄。",
+            "ref": {
+              "type": "repo-file",
+              "path": "docs/specs/PHASE-B-2D-ART-PIPELINE-SPEC.md",
+              "anchor": "tail__short_bobtail__fur_base.png（第 273 行）",
+              "commit": "f3ef2fa9635dac47e247a1a46e8d2a0599a2b5d4"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "original-record"
           }
         ]
       },
@@ -9155,6 +10067,18 @@
             "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
           }
         ]
       },
@@ -9235,7 +10159,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "unknown",
-          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 沒有出現本檔的檔名"
+          "reason": "管線規格 §5.3–5.5 有對應製作指示，尚無法確認採用版的實際呼叫。"
         },
         "generator": {
           "service": "gemini-web",
@@ -9326,6 +10250,30 @@
             "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "other",
+            "summary": "製作規格候選，未當作生成紀錄。",
+            "ref": {
+              "type": "repo-file",
+              "path": "docs/specs/PHASE-B-2D-ART-PIPELINE-SPEC.md",
+              "anchor": "whiskers__standard__linework.png（第 232 行）",
+              "commit": "f3ef2fa9635dac47e247a1a46e8d2a0599a2b5d4"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "original-record"
           }
         ]
       },

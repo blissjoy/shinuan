@@ -150,6 +150,29 @@
             },
             "recordedAt": "2026-12-30",
             "capturedFrom": "original-record"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "程式合成使用個人 ChatGPT Plus 標準方案，無另訂合約。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D12"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "核對個人服務公開條款（2026-01-01 生效）及輸出權利條文。未據此推定排他權或發布許可。",
+            "ref": {
+              "type": "url",
+              "url": "https://openai.com/policies/terms-of-use/",
+              "retrievedAt": "2026-12-30"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "original-record"
           }
         ]
       },
@@ -315,6 +338,29 @@
             },
             "recordedAt": "2026-12-30",
             "capturedFrom": "original-record"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "程式合成使用個人 ChatGPT Plus 標準方案，無另訂合約。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D12"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "核對個人服務公開條款（2026-01-01 生效）及輸出權利條文。未據此推定排他權或發布許可。",
+            "ref": {
+              "type": "url",
+              "url": "https://openai.com/policies/terms-of-use/",
+              "retrievedAt": "2026-12-30"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "original-record"
           }
         ]
       },
@@ -477,6 +523,29 @@
             "ref": {
               "type": "repo-file",
               "path": "assets/audio/SOURCE.md"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "original-record"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "程式合成使用個人 ChatGPT Plus 標準方案，無另訂合約。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D12"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "核對個人服務公開條款（2026-01-01 生效）及輸出權利條文。未據此推定排他權或發布許可。",
+            "ref": {
+              "type": "url",
+              "url": "https://openai.com/policies/terms-of-use/",
+              "retrievedAt": "2026-12-30"
             },
             "recordedAt": "2026-12-30",
             "capturedFrom": "original-record"
@@ -658,6 +727,29 @@
             },
             "recordedAt": "2026-12-30",
             "capturedFrom": "original-record"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "程式合成使用個人 ChatGPT Plus 標準方案，無另訂合約。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D12"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "核對個人服務公開條款（2026-01-01 生效）及輸出權利條文。未據此推定排他權或發布許可。",
+            "ref": {
+              "type": "url",
+              "url": "https://openai.com/policies/terms-of-use/",
+              "retrievedAt": "2026-12-30"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "original-record"
           }
         ]
       },
@@ -833,6 +925,29 @@
             "ref": {
               "type": "repo-file",
               "path": "assets/audio/SOURCE.md"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "original-record"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "程式合成使用個人 ChatGPT Plus 標準方案，無另訂合約。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D12"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "核對個人服務公開條款（2026-01-01 生效）及輸出權利條文。未據此推定排他權或發布許可。",
+            "ref": {
+              "type": "url",
+              "url": "https://openai.com/policies/terms-of-use/",
+              "retrievedAt": "2026-12-30"
             },
             "recordedAt": "2026-12-30",
             "capturedFrom": "original-record"
@@ -1014,6 +1129,29 @@
             },
             "recordedAt": "2026-12-30",
             "capturedFrom": "original-record"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "程式合成使用個人 ChatGPT Plus 標準方案，無另訂合約。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D12"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "核對個人服務公開條款（2026-01-01 生效）及輸出權利條文。未據此推定排他權或發布許可。",
+            "ref": {
+              "type": "url",
+              "url": "https://openai.com/policies/terms-of-use/",
+              "retrievedAt": "2026-12-30"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "original-record"
           }
         ]
       },
@@ -1189,6 +1327,29 @@
             "ref": {
               "type": "repo-file",
               "path": "assets/audio/SOURCE.md"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "original-record"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "程式合成使用個人 ChatGPT Plus 標準方案，無另訂合約。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D12"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "核對個人服務公開條款（2026-01-01 生效）及輸出權利條文。未據此推定排他權或發布許可。",
+            "ref": {
+              "type": "url",
+              "url": "https://openai.com/policies/terms-of-use/",
+              "retrievedAt": "2026-12-30"
             },
             "recordedAt": "2026-12-30",
             "capturedFrom": "original-record"
@@ -1370,6 +1531,29 @@
             },
             "recordedAt": "2026-12-30",
             "capturedFrom": "original-record"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "程式合成使用個人 ChatGPT Plus 標準方案，無另訂合約。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D12"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "核對個人服務公開條款（2026-01-01 生效）及輸出權利條文。未據此推定排他權或發布許可。",
+            "ref": {
+              "type": "url",
+              "url": "https://openai.com/policies/terms-of-use/",
+              "retrievedAt": "2026-12-30"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "original-record"
           }
         ]
       },
@@ -1545,6 +1729,29 @@
             "ref": {
               "type": "repo-file",
               "path": "assets/audio/SOURCE.md"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "original-record"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "程式合成使用個人 ChatGPT Plus 標準方案，無另訂合約。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D12"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "核對個人服務公開條款（2026-01-01 生效）及輸出權利條文。未據此推定排他權或發布許可。",
+            "ref": {
+              "type": "url",
+              "url": "https://openai.com/policies/terms-of-use/",
+              "retrievedAt": "2026-12-30"
             },
             "recordedAt": "2026-12-30",
             "capturedFrom": "original-record"
@@ -1726,6 +1933,29 @@
             },
             "recordedAt": "2026-12-30",
             "capturedFrom": "original-record"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "程式合成使用個人 ChatGPT Plus 標準方案，無另訂合約。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D12"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "核對個人服務公開條款（2026-01-01 生效）及輸出權利條文。未據此推定排他權或發布許可。",
+            "ref": {
+              "type": "url",
+              "url": "https://openai.com/policies/terms-of-use/",
+              "retrievedAt": "2026-12-30"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "original-record"
           }
         ]
       },
@@ -1901,6 +2131,29 @@
             "ref": {
               "type": "repo-file",
               "path": "assets/audio/SOURCE.md"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "original-record"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "程式合成使用個人 ChatGPT Plus 標準方案，無另訂合約。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D12"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "核對個人服務公開條款（2026-01-01 生效）及輸出權利條文。未據此推定排他權或發布許可。",
+            "ref": {
+              "type": "url",
+              "url": "https://openai.com/policies/terms-of-use/",
+              "retrievedAt": "2026-12-30"
             },
             "recordedAt": "2026-12-30",
             "capturedFrom": "original-record"
@@ -2082,6 +2335,29 @@
             },
             "recordedAt": "2026-12-30",
             "capturedFrom": "original-record"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "程式合成使用個人 ChatGPT Plus 標準方案，無另訂合約。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D12"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "核對個人服務公開條款（2026-01-01 生效）及輸出權利條文。未據此推定排他權或發布許可。",
+            "ref": {
+              "type": "url",
+              "url": "https://openai.com/policies/terms-of-use/",
+              "retrievedAt": "2026-12-30"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "original-record"
           }
         ]
       },
@@ -2244,6 +2520,29 @@
             "ref": {
               "type": "repo-file",
               "path": "assets/audio/SOURCE.md"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "original-record"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "程式合成使用個人 ChatGPT Plus 標準方案，無另訂合約。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D12"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "核對個人服務公開條款（2026-01-01 生效）及輸出權利條文。未據此推定排他權或發布許可。",
+            "ref": {
+              "type": "url",
+              "url": "https://openai.com/policies/terms-of-use/",
+              "retrievedAt": "2026-12-30"
             },
             "recordedAt": "2026-12-30",
             "capturedFrom": "original-record"
@@ -2412,6 +2711,29 @@
             },
             "recordedAt": "2026-12-30",
             "capturedFrom": "original-record"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "程式合成使用個人 ChatGPT Plus 標準方案，無另訂合約。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D12"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "核對個人服務公開條款（2026-01-01 生效）及輸出權利條文。未據此推定排他權或發布許可。",
+            "ref": {
+              "type": "url",
+              "url": "https://openai.com/policies/terms-of-use/",
+              "retrievedAt": "2026-12-30"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "original-record"
           }
         ]
       },
@@ -2574,6 +2896,29 @@
             "ref": {
               "type": "repo-file",
               "path": "assets/audio/SOURCE.md"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "original-record"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "程式合成使用個人 ChatGPT Plus 標準方案，無另訂合約。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D12"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "核對個人服務公開條款（2026-01-01 生效）及輸出權利條文。未據此推定排他權或發布許可。",
+            "ref": {
+              "type": "url",
+              "url": "https://openai.com/policies/terms-of-use/",
+              "retrievedAt": "2026-12-30"
             },
             "recordedAt": "2026-12-30",
             "capturedFrom": "original-record"
