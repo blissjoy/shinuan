@@ -30,10 +30,11 @@ async function reloadWith(page: Page, patch: Patch): Promise<void> {
   expect(await waitStageSettled(page)).toBe('ready');
 }
 
-test('餓了放飼料：貓低頭吃、碗裡少一份；重新整理後碗還在', async ({ page }, info) => {
+test('餓了放飼料：貓低頭吃、碗裡變少；重新整理後碗還在', async ({ page }, info) => {
   await startAtHour(page, 12);
   await adoptToHome(page);
-  await reloadWith(page, { hunger: 45, hydration: 90 });
+  // 50 → 75 → 100：三種食性都吃 2 份、剩 1 份，不受載入期間的少量衰退影響。
+  await reloadWith(page, { hunger: 50, hydration: 90 });
   await page.getByTestId('btn-home-food').click();
   await page.getByTestId('btn-bowl-fill').click();
   await expect.poll(async () => (await readVm(page))['coreAnimIndex'], { intervals: [50] }).toBe(4);

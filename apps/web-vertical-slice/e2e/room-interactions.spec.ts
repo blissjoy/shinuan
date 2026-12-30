@@ -38,6 +38,8 @@ test('room touch, food, water and sleep cues', async ({ page }, info) => {
   await setPlayful(page);
   const canvas = page.locator('.stage-canvas');
   const box = (await canvas.boundingBox())!;
+  // 坐墊超出房間右緣；房間不可被捲動，否則會整個偏移、右邊留白。
+  expect(await page.locator('.home-stage').evaluate((el) => { el.scrollLeft = 90; return el.scrollLeft; })).toBe(0);
   const read = () => readVm(page);
   // 前後讀數在頁面內一次完成，電腦忙時才不會讀到已自然結束的反應。
   const move = async () => canvas.evaluate(async el => {
