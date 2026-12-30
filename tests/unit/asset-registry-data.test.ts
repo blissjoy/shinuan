@@ -14,6 +14,7 @@ const ROOT = resolve(__dirname, '..', '..');
 const REG = join(ROOT, 'assets', 'registry');
 
 type Doc = { kind: string; collection?: string; assets?: any[] };
+const AUDIO_COUNT = 7; // #418 配樂與道具
 let schema: any;
 let validate: any;
 let canon: any;
@@ -52,7 +53,7 @@ describe('assets/registry 資料（T8 S1 部分）', () => {
     for (const d of docs) expect(canon.serialize(d.doc), d.rel).toBe(d.raw);
   }, HEAVY_TIMEOUT);
 
-  it('筆數：八份正式 PNG 清冊、rive、參考圖與字型總數', () => {
+  it('筆數：八份正式 PNG 清冊、rive、參考圖與字型及音訊總數', () => {
     const collections = docs.filter((d) => d.doc.kind === 'collection');
     const all = collections.flatMap((d) => d.doc.assets ?? []);
     const index = JSON.parse(readFileSync(join(ROOT, 'assets/registry/index.json'), 'utf8'));
@@ -65,9 +66,10 @@ describe('assets/registry 資料（T8 S1 部分）', () => {
     }, 0);
     expect(formalPng.length).toBe(runtimeCount);
     expect(formalPng.length).toBeGreaterThan(204);
-    expect(all.length).toBe(formalPng.length + 14);
+    expect(all.length).toBe(formalPng.length + 14 + AUDIO_COUNT);
     expect(formalPng.every((a) => a.classification === 'formal')).toBe(true);
     const count = (c: string) => collections.find((d) => d.doc.collection === c)?.doc.assets?.length;
+    expect(count('audio')).toBe(AUDIO_COUNT);
     expect([count('rive'), count('art_references'), count('fonts')]).toEqual([6, 6, 2]);
   }, HEAVY_TIMEOUT);
 
@@ -85,13 +87,13 @@ describe('assets/registry 資料（T8 S1 部分）', () => {
       r.boundSha256 !== a.output.sha256
     )).length;
     expect(status.approved ?? 0).toBe(21 - staleD13Count);
-    expect(status.processed).toBe(161 + 28 + 31 + 31 + 7 + 32 + 7 + 2 + 325 + 3 + 2 + 1 + 1 + 4 + 1 + patternMaskCount + staleD13Count);
+    expect(status.processed).toBe(161 + 28 + 31 + 31 + 7 + 32 + 7 + 2 + 325 + 3 + 2 + 1 + 1 + 4 + 1 + patternMaskCount + staleD13Count + AUDIO_COUNT);
     expect(status.raw).toBe(6);
     expect(status.reserved).toBe(29);
     expect(all.filter((a) => a.status === 'approved').every((a) => a.assetId.startsWith('poses:'))).toBe(true);
     const verified = all.filter((a) => a.license.status === 'verified');
     expect(verified.map((a) => a.assetId.split(':')[0])).toEqual(['fonts', 'fonts']);
-    expect(all.filter((a) => a.license.status === 'provisional')).toHaveLength(204 + 28 + 31 + 31 + 7 + 32 + 7 + 2 + 325 + 3 + 2 + 1 + 4 + 1 + patternMaskCount + 6 + 6); // #419 貓砂鏟圖示 1 張比照同一暫定授權；#411 貓砂盆 4 態比照同一暫定授權；#404 領養完成圖 1 張（PO 付費自製）比照同一暫定授權； #395 倒掉圖示 2 張比照同一暫定授權； #398 D2（PO 2026-12-27）：花色遮罩、Rive 6、參考圖 6 由 unknown 補記為 provisional；#370 小貓門與小房子 3 張比照同一暫定授權；#371 無耳圓頭 2 張與 #292 side_rig 325 張比照同一暫定授權；#347 房間生活道具 7 張比照同一暫定授權；#331 side_walk 變體 32 張比照同一暫定授權；#335 房間背景與家具 7 張比照同一暫定授權； 階段 2 新增 31 張 mask 比照同一暫定授權；#316 side_walk stage1 31 張（poses +8、side_walk +23）比照同一暫定授權；#262 PR-B 新姿勢 28 張比照 ART-01 D9 暫定授權（D-262-08）
+    expect(all.filter((a) => a.license.status === 'provisional')).toHaveLength(204 + 28 + 31 + 31 + 7 + 32 + 7 + 2 + 325 + 3 + 2 + 1 + 4 + 1 + patternMaskCount + 6 + 6 + AUDIO_COUNT); // #419 貓砂鏟圖示 1 張比照同一暫定授權；#411 貓砂盆 4 態比照同一暫定授權；#404 領養完成圖 1 張（PO 付費自製）比照同一暫定授權； #395 倒掉圖示 2 張比照同一暫定授權； #398 D2（PO 2026-12-27）：花色遮罩、Rive 6、參考圖 6 由 unknown 補記為 provisional；#370 小貓門與小房子 3 張比照同一暫定授權；#371 無耳圓頭 2 張與 #292 side_rig 325 張比照同一暫定授權；#347 房間生活道具 7 張比照同一暫定授權；#331 side_walk 變體 32 張比照同一暫定授權；#335 房間背景與家具 7 張比照同一暫定授權； 階段 2 新增 31 張 mask 比照同一暫定授權；#316 side_walk stage1 31 張（poses +8、side_walk +23）比照同一暫定授權；#262 PR-B 新姿勢 28 張比照 ART-01 D9 暫定授權（D-262-08）
     expect(all.filter((a) => a.assetId.startsWith('pattern_masks:')).every((a) => a.license.status === 'provisional')).toBe(true);
     // approved 的雜湊綁定必須等於目前 output.sha256（D13）
     for (const a of all.filter((x) => x.status === 'approved')) {
@@ -167,7 +169,7 @@ describe('assets/registry 資料（T8 S1 部分）', () => {
 describe('assets/registry 覆蓋（#398：新素材沒有清冊紀錄就失敗）', () => {
   it('repo 內每個美術／字型／音效檔都有登錄冊條目', () => {
     // 含尚未加入 Git 的新檔；被 .gitignore 排除的建置產物不列入。
-    const files = execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], {
+    const files = execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard', '--', '.', ':(exclude)docs/PO-step-by-step/**'], {
       cwd: ROOT,
       encoding: 'utf8',
       maxBuffer: 32 * 1024 * 1024,

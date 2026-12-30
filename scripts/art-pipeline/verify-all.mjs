@@ -826,6 +826,46 @@ export function verifyAllAssets(opts) {
     if (!validateSchema(regDoc)) {
       errors.push(`${col.registryFile}: Schema 驗證失敗：${JSON.stringify(validateSchema.errors?.slice(0, 3))}`);
     }
+    if (col.collection === 'audio') {
+      const manifest = 'assets/audio/manifest.json';
+      try {
+        if (regDoc.collection !== 'audio' || col.runtimeManifest !== manifest || regDoc.runtimeManifest !== manifest) {
+          throw new Error('音訊清冊路徑或集合不符');
+        }
+        const text = /** @type {string} */ (safeReadFileSync(resolve(repoRoot, manifest), [repoRoot], {
+          field: 'runtimeManifest', assetId: 'audio', encoding: 'utf8', fsOps: io,
+        }));
+        const audio = JSON.parse(text);
+        if (audio.schemaVersion !== 1 || !Array.isArray(audio.assets) || !audio.assets.length) {
+          throw new Error('音訊清冊格式錯誤');
+        }
+        const entries = new Map();
+        for (const row of audio.assets) {
+          const key = row.event + '__v' + String(row.variant).padStart(2, '0');
+          const stem = key + '__r' + String(row.revision).padStart(3, '0');
+          if (!/^(bgm|sfx)_[a-z0-9_]+$/.test(row.event) || row.id !== key || entries.has(key) ||
+              ![row.variant, row.revision, row.samplesPerChannel].every(n => Number.isSafeInteger(n) && n > 0) ||
+              ![stem + '.ogg', stem + '.wav'].includes(row.file) || row.sampleRate !== 44100 ||
+              ![1, 2].includes(row.channels) || typeof row.loop !== 'boolean') {
+            throw new Error('音訊條目無效或重複：' + key);
+          }
+          entries.set(key, row);
+        }
+        for (const asset of regDoc.assets) {
+          const ref = asset.runtimeRef;
+          const row = entries.get(ref?.key);
+          if (!row || ref.manifest !== manifest || ref.keyField !== 'id' || asset.assetId !== 'audio:' + row.id ||
+              asset.version !== row.revision || asset.output.file !== 'assets/audio/' + row.file ||
+              asset.output.sha256 !== row.sha256 || asset.license.status !== row.license?.status) {
+            throw new Error('音訊清冊與登錄不一致：' + asset.assetId);
+          }
+          entries.delete(row.id);
+        }
+        if (entries.size) throw new Error('音訊尚未登錄：' + [...entries.keys()].join(', '));
+      } catch (e) {
+        errors.push('audio: ' + /** @type {Error} */ (e).message);
+      }
+    }
     for (const asset of regDoc.assets ?? []) {
       allRegistryAssets.push({
         collection: col.collection,

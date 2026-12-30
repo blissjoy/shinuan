@@ -1,0 +1,1197 @@
+{
+  "kind": "collection",
+  "registrySchemaVersion": 1,
+  "collection": "audio",
+  "runtimeManifest": "assets/audio/manifest.json",
+  "assets": [
+    {
+      "assetId": "audio:bgm_home_warm_day__v01",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/audio/manifest.json",
+        "keyField": "id",
+        "key": "bgm_home_warm_day__v01"
+      },
+      "output": {
+        "file": "assets/audio/bgm_home_warm_day__v01__r001.ogg",
+        "sha256": "7dc79f1eca25fb3d34f695ec5d630d1ad41bf728a91dddcd4980338396b96bad"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": {
+          "state": "na",
+          "reason": "原始 PCM 由合成程式重建，母檔及程式以雜湊定位，見 SOURCE.md。"
+        },
+        "rawSha256": "7d8b21212f546f8bf721c98c5f5e3c16d5216573ce6e98eeb3b003839d174c50",
+        "rawStage": "generated-raw",
+        "prompt": {
+          "fidelity": "verbatim",
+          "ref": {
+            "type": "repo-file",
+            "path": "assets/audio/SOURCE.md"
+          }
+        },
+        "generator": {
+          "service": "other",
+          "serviceDetail": "Codex 撰寫 JavaScript，Node.js 離線合成，未使用生成音訊服務。",
+          "model": "GPT-6",
+          "parameters": {
+            "values": {
+              "channels": 2,
+              "master": "masters/bgm_home_warm_day__v01__r001.wav",
+              "node": "v24.22.3",
+              "originalOutput": "01_morning.wav",
+              "rate": 44100,
+              "script": "source/v1.cjs",
+              "scriptSha256": "94b023fcb1964209289980ee28503ad33a306baa742bd350991da8d24bc71c2f"
+            }
+          },
+          "basis": [
+            {
+              "type": "repo-file",
+              "path": "assets/audio/SOURCE.md"
+            },
+            {
+              "type": "content-hash",
+              "sha256": "94b023fcb1964209289980ee28503ad33a306baa742bd350991da8d24bc71c2f",
+              "label": "source/v1.cjs"
+            },
+            {
+              "type": "content-hash",
+              "sha256": "7d8b21212f546f8bf721c98c5f5e3c16d5216573ce6e98eeb3b003839d174c50",
+              "label": "masters/bgm_home_warm_day__v01__r001.wav"
+            }
+          ]
+        },
+        "references": {
+          "state": "na",
+          "reason": "無外部參考音檔或取樣。"
+        },
+        "retouch": {
+          "state": "na",
+          "reason": "無人工修音。"
+        }
+      },
+      "processing": [
+        {
+          "stage": "build",
+          "tool": {
+            "name": "node",
+            "version": "v24.22.3"
+          },
+          "parameters": {
+            "values": {
+              "master": "masters/bgm_home_warm_day__v01__r001.wav",
+              "script": "source/v1.cjs"
+            }
+          },
+          "linkage": {
+            "method": "reproducible-rerun",
+            "basis": [
+              {
+                "type": "repo-file",
+                "path": "assets/audio/SOURCE.md"
+              },
+              {
+                "type": "content-hash",
+                "sha256": "94b023fcb1964209289980ee28503ad33a306baa742bd350991da8d24bc71c2f",
+                "label": "source/v1.cjs"
+              },
+              {
+                "type": "content-hash",
+                "sha256": "7d8b21212f546f8bf721c98c5f5e3c16d5216573ce6e98eeb3b003839d174c50",
+                "label": "masters/bgm_home_warm_day__v01__r001.wav"
+              }
+            ],
+            "note": "重建比對對象為 PCM 母檔。"
+          }
+        },
+        {
+          "stage": "format-convert",
+          "tool": {
+            "name": "ffmpeg",
+            "version": "8.0.1"
+          },
+          "parameters": {
+            "values": {
+              "bitrate": "128k",
+              "codec": "libvorbis",
+              "metadata": false
+            }
+          },
+          "linkage": {
+            "state": "unknown",
+            "reason": "轉檔時記錄兩端雜湊及解碼長度，未主張 Vorbis 容器可逐位元重現。"
+          }
+        }
+      ],
+      "dependsOn": {
+        "state": "na",
+        "reason": "無其他入庫音檔依賴。"
+      },
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "generation-date",
+            "summary": "2026-12-30 製作及重建。",
+            "ref": {
+              "type": "repo-file",
+              "path": "assets/audio/SOURCE.md"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "original-record"
+          },
+          {
+            "kind": "prompt-record",
+            "summary": "PO 創作需求、聽感回饋及製作方法。",
+            "ref": {
+              "type": "repo-file",
+              "path": "assets/audio/SOURCE.md"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "original-record"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "待獨立 QA。"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "PO 同意入庫，待正式核准。"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次登錄。"
+      },
+      "notes": "AU-01D 晨光，96 BPM，4/4，12 小節，電鋼琴分解和弦與拇指琴短句。"
+    },
+    {
+      "assetId": "audio:bgm_home_warm_night__v01",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/audio/manifest.json",
+        "keyField": "id",
+        "key": "bgm_home_warm_night__v01"
+      },
+      "output": {
+        "file": "assets/audio/bgm_home_warm_night__v01__r001.ogg",
+        "sha256": "71b4962ca61dd25d0c5201d9e7b209edec6e1df5280e03b008d34adacab2dabc"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": {
+          "state": "na",
+          "reason": "原始 PCM 由合成程式重建，母檔及程式以雜湊定位，見 SOURCE.md。"
+        },
+        "rawSha256": "07d6f736d5711b6f8bd1df1d21518a4f94ca70cd5bec6aa851eff7a1ad613921",
+        "rawStage": "generated-raw",
+        "prompt": {
+          "fidelity": "verbatim",
+          "ref": {
+            "type": "repo-file",
+            "path": "assets/audio/SOURCE.md"
+          }
+        },
+        "generator": {
+          "service": "other",
+          "serviceDetail": "Codex 撰寫 JavaScript，Node.js 離線合成，未使用生成音訊服務。",
+          "model": "GPT-6",
+          "parameters": {
+            "values": {
+              "channels": 2,
+              "master": "masters/bgm_home_warm_night__v01__r001.wav",
+              "node": "v24.22.3",
+              "originalOutput": "02_moon.wav",
+              "rate": 44100,
+              "script": "source/v2.cjs",
+              "scriptSha256": "398c15c5b407cff3f3c94d23578ff08ff0d350bd08ebbbfcc2b61ec69fb398f0"
+            }
+          },
+          "basis": [
+            {
+              "type": "repo-file",
+              "path": "assets/audio/SOURCE.md"
+            },
+            {
+              "type": "content-hash",
+              "sha256": "398c15c5b407cff3f3c94d23578ff08ff0d350bd08ebbbfcc2b61ec69fb398f0",
+              "label": "source/v2.cjs"
+            },
+            {
+              "type": "content-hash",
+              "sha256": "07d6f736d5711b6f8bd1df1d21518a4f94ca70cd5bec6aa851eff7a1ad613921",
+              "label": "masters/bgm_home_warm_night__v01__r001.wav"
+            }
+          ]
+        },
+        "references": {
+          "state": "na",
+          "reason": "無外部參考音檔或取樣。"
+        },
+        "retouch": {
+          "state": "na",
+          "reason": "無人工修音。"
+        }
+      },
+      "processing": [
+        {
+          "stage": "build",
+          "tool": {
+            "name": "node",
+            "version": "v24.22.3"
+          },
+          "parameters": {
+            "values": {
+              "master": "masters/bgm_home_warm_night__v01__r001.wav",
+              "script": "source/v2.cjs"
+            }
+          },
+          "linkage": {
+            "method": "reproducible-rerun",
+            "basis": [
+              {
+                "type": "repo-file",
+                "path": "assets/audio/SOURCE.md"
+              },
+              {
+                "type": "content-hash",
+                "sha256": "398c15c5b407cff3f3c94d23578ff08ff0d350bd08ebbbfcc2b61ec69fb398f0",
+                "label": "source/v2.cjs"
+              },
+              {
+                "type": "content-hash",
+                "sha256": "07d6f736d5711b6f8bd1df1d21518a4f94ca70cd5bec6aa851eff7a1ad613921",
+                "label": "masters/bgm_home_warm_night__v01__r001.wav"
+              }
+            ],
+            "note": "重建比對對象為 PCM 母檔。"
+          }
+        },
+        {
+          "stage": "format-convert",
+          "tool": {
+            "name": "ffmpeg",
+            "version": "8.0.1"
+          },
+          "parameters": {
+            "values": {
+              "bitrate": "128k",
+              "codec": "libvorbis",
+              "metadata": false
+            }
+          },
+          "linkage": {
+            "state": "unknown",
+            "reason": "轉檔時記錄兩端雜湊及解碼長度，未主張 Vorbis 容器可逐位元重現。"
+          }
+        }
+      ],
+      "dependsOn": {
+        "state": "na",
+        "reason": "無其他入庫音檔依賴。"
+      },
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "generation-date",
+            "summary": "2026-12-30 製作及重建。",
+            "ref": {
+              "type": "repo-file",
+              "path": "assets/audio/SOURCE.md"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "original-record"
+          },
+          {
+            "kind": "prompt-record",
+            "summary": "PO 創作需求、聽感回饋及製作方法。",
+            "ref": {
+              "type": "repo-file",
+              "path": "assets/audio/SOURCE.md"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "original-record"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "待獨立 QA。"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "PO 同意入庫，待正式核准。"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次登錄。"
+      },
+      "notes": "AU-01N 月光，68 BPM，4/4，10 小節，延長電鋼琴起音與衰減，變奏晨光開頭。"
+    },
+    {
+      "assetId": "audio:sfx_ball_toss__v01",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/audio/manifest.json",
+        "keyField": "id",
+        "key": "sfx_ball_toss__v01"
+      },
+      "output": {
+        "file": "assets/audio/sfx_ball_toss__v01__r001.ogg",
+        "sha256": "0f933b8981160f5dc70aba511d86787ddca0724367c575c3d393be2ce06f8bf0"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": {
+          "state": "na",
+          "reason": "原始 PCM 由合成程式重建，母檔及程式以雜湊定位，見 SOURCE.md。"
+        },
+        "rawSha256": "d9f5b80ae10078e3269ee8f07be27cb83b95cf95b614b720d208115be234465a",
+        "rawStage": "generated-raw",
+        "prompt": {
+          "fidelity": "verbatim",
+          "ref": {
+            "type": "repo-file",
+            "path": "assets/audio/SOURCE.md"
+          }
+        },
+        "generator": {
+          "service": "other",
+          "serviceDetail": "Codex 撰寫 JavaScript，Node.js 離線合成，未使用生成音訊服務。",
+          "model": "GPT-6",
+          "parameters": {
+            "values": {
+              "channels": 1,
+              "master": "masters/sfx_ball_toss__v01__r001.wav",
+              "node": "v24.22.3",
+              "originalOutput": "06_ball_soft.wav",
+              "rate": 44100,
+              "script": "source/v3.cjs",
+              "scriptSha256": "ea644044ea0c4127c0667f0625b4e281c28042f541d401d14dcdb8b02216738f"
+            }
+          },
+          "basis": [
+            {
+              "type": "repo-file",
+              "path": "assets/audio/SOURCE.md"
+            },
+            {
+              "type": "content-hash",
+              "sha256": "ea644044ea0c4127c0667f0625b4e281c28042f541d401d14dcdb8b02216738f",
+              "label": "source/v3.cjs"
+            },
+            {
+              "type": "content-hash",
+              "sha256": "d9f5b80ae10078e3269ee8f07be27cb83b95cf95b614b720d208115be234465a",
+              "label": "masters/sfx_ball_toss__v01__r001.wav"
+            }
+          ]
+        },
+        "references": {
+          "state": "na",
+          "reason": "無外部參考音檔或取樣。"
+        },
+        "retouch": {
+          "state": "na",
+          "reason": "無人工修音。"
+        }
+      },
+      "processing": [
+        {
+          "stage": "build",
+          "tool": {
+            "name": "node",
+            "version": "v24.22.3"
+          },
+          "parameters": {
+            "values": {
+              "master": "masters/sfx_ball_toss__v01__r001.wav",
+              "script": "source/v3.cjs"
+            }
+          },
+          "linkage": {
+            "method": "reproducible-rerun",
+            "basis": [
+              {
+                "type": "repo-file",
+                "path": "assets/audio/SOURCE.md"
+              },
+              {
+                "type": "content-hash",
+                "sha256": "ea644044ea0c4127c0667f0625b4e281c28042f541d401d14dcdb8b02216738f",
+                "label": "source/v3.cjs"
+              },
+              {
+                "type": "content-hash",
+                "sha256": "d9f5b80ae10078e3269ee8f07be27cb83b95cf95b614b720d208115be234465a",
+                "label": "masters/sfx_ball_toss__v01__r001.wav"
+              }
+            ],
+            "note": "重建比對對象為 PCM 母檔。"
+          }
+        },
+        {
+          "stage": "format-convert",
+          "tool": {
+            "name": "ffmpeg",
+            "version": "8.0.1"
+          },
+          "parameters": {
+            "values": {
+              "bitrate": "128k",
+              "codec": "libvorbis",
+              "metadata": false
+            }
+          },
+          "linkage": {
+            "state": "unknown",
+            "reason": "轉檔時記錄兩端雜湊及解碼長度，未主張 Vorbis 容器可逐位元重現。"
+          }
+        }
+      ],
+      "dependsOn": {
+        "state": "na",
+        "reason": "無其他入庫音檔依賴。"
+      },
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "generation-date",
+            "summary": "2026-12-30 製作及重建。",
+            "ref": {
+              "type": "repo-file",
+              "path": "assets/audio/SOURCE.md"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "original-record"
+          },
+          {
+            "kind": "prompt-record",
+            "summary": "PO 創作需求、聽感回饋及製作方法。",
+            "ref": {
+              "type": "repo-file",
+              "path": "assets/audio/SOURCE.md"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "original-record"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "待獨立 QA。"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "PO 同意入庫，待正式核准。"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次登錄。"
+      },
+      "notes": "AU-04 拋毛線球，四次漸弱的三頻木地板共鳴。"
+    },
+    {
+      "assetId": "audio:sfx_cat_door_open__v01",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/audio/manifest.json",
+        "keyField": "id",
+        "key": "sfx_cat_door_open__v01"
+      },
+      "output": {
+        "file": "assets/audio/sfx_cat_door_open__v01__r001.wav",
+        "sha256": "dd94e603277723c549337bb1654dc5b212d53c42f54dd267898fe63740938e3a"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": {
+          "state": "na",
+          "reason": "原始 PCM 由合成程式重建，母檔及程式以雜湊定位，見 SOURCE.md。"
+        },
+        "rawSha256": "dd94e603277723c549337bb1654dc5b212d53c42f54dd267898fe63740938e3a",
+        "rawStage": "generated-raw",
+        "prompt": {
+          "fidelity": "verbatim",
+          "ref": {
+            "type": "repo-file",
+            "path": "assets/audio/SOURCE.md"
+          }
+        },
+        "generator": {
+          "service": "other",
+          "serviceDetail": "Codex 撰寫 JavaScript，Node.js 離線合成，未使用生成音訊服務。",
+          "model": "GPT-6",
+          "parameters": {
+            "values": {
+              "channels": 1,
+              "master": "masters/sfx_cat_door_open__v01__r001.wav",
+              "node": "v24.22.3",
+              "originalOutput": "08_door_soft.wav",
+              "rate": 44100,
+              "script": "source/v3.cjs",
+              "scriptSha256": "ea644044ea0c4127c0667f0625b4e281c28042f541d401d14dcdb8b02216738f"
+            }
+          },
+          "basis": [
+            {
+              "type": "repo-file",
+              "path": "assets/audio/SOURCE.md"
+            },
+            {
+              "type": "content-hash",
+              "sha256": "ea644044ea0c4127c0667f0625b4e281c28042f541d401d14dcdb8b02216738f",
+              "label": "source/v3.cjs"
+            },
+            {
+              "type": "content-hash",
+              "sha256": "dd94e603277723c549337bb1654dc5b212d53c42f54dd267898fe63740938e3a",
+              "label": "masters/sfx_cat_door_open__v01__r001.wav"
+            }
+          ]
+        },
+        "references": {
+          "state": "na",
+          "reason": "無外部參考音檔或取樣。"
+        },
+        "retouch": {
+          "state": "na",
+          "reason": "無人工修音。"
+        }
+      },
+      "processing": [
+        {
+          "stage": "build",
+          "tool": {
+            "name": "node",
+            "version": "v24.22.3"
+          },
+          "parameters": {
+            "values": {
+              "master": "masters/sfx_cat_door_open__v01__r001.wav",
+              "script": "source/v3.cjs"
+            }
+          },
+          "linkage": {
+            "method": "reproducible-rerun",
+            "basis": [
+              {
+                "type": "repo-file",
+                "path": "assets/audio/SOURCE.md"
+              },
+              {
+                "type": "content-hash",
+                "sha256": "ea644044ea0c4127c0667f0625b4e281c28042f541d401d14dcdb8b02216738f",
+                "label": "source/v3.cjs"
+              },
+              {
+                "type": "content-hash",
+                "sha256": "dd94e603277723c549337bb1654dc5b212d53c42f54dd267898fe63740938e3a",
+                "label": "masters/sfx_cat_door_open__v01__r001.wav"
+              }
+            ],
+            "note": "重建比對對象為 PCM 母檔。"
+          }
+        },
+        {
+          "stage": "import-copy",
+          "tool": {
+            "name": "node",
+            "version": "v24.22.3"
+          },
+          "parameters": {
+            "values": {
+              "copy": true
+            }
+          },
+          "linkage": {
+            "method": "byte-identical",
+            "basis": [
+              {
+                "type": "repo-file",
+                "path": "assets/audio/SOURCE.md"
+              },
+              {
+                "type": "content-hash",
+                "sha256": "ea644044ea0c4127c0667f0625b4e281c28042f541d401d14dcdb8b02216738f",
+                "label": "source/v3.cjs"
+              },
+              {
+                "type": "content-hash",
+                "sha256": "dd94e603277723c549337bb1654dc5b212d53c42f54dd267898fe63740938e3a",
+                "label": "masters/sfx_cat_door_open__v01__r001.wav"
+              }
+            ]
+          }
+        }
+      ],
+      "dependsOn": {
+        "state": "na",
+        "reason": "無其他入庫音檔依賴。"
+      },
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "generation-date",
+            "summary": "2026-12-30 製作及重建。",
+            "ref": {
+              "type": "repo-file",
+              "path": "assets/audio/SOURCE.md"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "original-record"
+          },
+          {
+            "kind": "prompt-record",
+            "summary": "PO 創作需求、聽感回饋及製作方法。",
+            "ref": {
+              "type": "repo-file",
+              "path": "assets/audio/SOURCE.md"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "original-record"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "待獨立 QA。"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "PO 同意入庫，待正式核准。"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次登錄。"
+      },
+      "notes": "AU-06 小貓門，兩次門扣及兩次門片回彈。"
+    },
+    {
+      "assetId": "audio:sfx_feather_wand__v01",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/audio/manifest.json",
+        "keyField": "id",
+        "key": "sfx_feather_wand__v01"
+      },
+      "output": {
+        "file": "assets/audio/sfx_feather_wand__v01__r001.ogg",
+        "sha256": "41194b19098fd1a44e08016871b05f72d61ae8c2a9cb07218ca306ebe3113412"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": {
+          "state": "na",
+          "reason": "原始 PCM 由合成程式重建，母檔及程式以雜湊定位，見 SOURCE.md。"
+        },
+        "rawSha256": "500195e5250b7be949e64a4f1379655a402ccc3b3905ccf2c34dea43fe8aacfb",
+        "rawStage": "generated-raw",
+        "prompt": {
+          "fidelity": "verbatim",
+          "ref": {
+            "type": "repo-file",
+            "path": "assets/audio/SOURCE.md"
+          }
+        },
+        "generator": {
+          "service": "other",
+          "serviceDetail": "Codex 撰寫 JavaScript，Node.js 離線合成，未使用生成音訊服務。",
+          "model": "GPT-6",
+          "parameters": {
+            "values": {
+              "channels": 1,
+              "master": "masters/sfx_feather_wand__v01__r001.wav",
+              "node": "v24.22.3",
+              "originalOutput": "07_feather_soft.wav",
+              "rate": 44100,
+              "script": "source/v3.cjs",
+              "scriptSha256": "ea644044ea0c4127c0667f0625b4e281c28042f541d401d14dcdb8b02216738f"
+            }
+          },
+          "basis": [
+            {
+              "type": "repo-file",
+              "path": "assets/audio/SOURCE.md"
+            },
+            {
+              "type": "content-hash",
+              "sha256": "ea644044ea0c4127c0667f0625b4e281c28042f541d401d14dcdb8b02216738f",
+              "label": "source/v3.cjs"
+            },
+            {
+              "type": "content-hash",
+              "sha256": "500195e5250b7be949e64a4f1379655a402ccc3b3905ccf2c34dea43fe8aacfb",
+              "label": "masters/sfx_feather_wand__v01__r001.wav"
+            }
+          ]
+        },
+        "references": {
+          "state": "na",
+          "reason": "無外部參考音檔或取樣。"
+        },
+        "retouch": {
+          "state": "na",
+          "reason": "無人工修音。"
+        }
+      },
+      "processing": [
+        {
+          "stage": "build",
+          "tool": {
+            "name": "node",
+            "version": "v24.22.3"
+          },
+          "parameters": {
+            "values": {
+              "master": "masters/sfx_feather_wand__v01__r001.wav",
+              "script": "source/v3.cjs"
+            }
+          },
+          "linkage": {
+            "method": "reproducible-rerun",
+            "basis": [
+              {
+                "type": "repo-file",
+                "path": "assets/audio/SOURCE.md"
+              },
+              {
+                "type": "content-hash",
+                "sha256": "ea644044ea0c4127c0667f0625b4e281c28042f541d401d14dcdb8b02216738f",
+                "label": "source/v3.cjs"
+              },
+              {
+                "type": "content-hash",
+                "sha256": "500195e5250b7be949e64a4f1379655a402ccc3b3905ccf2c34dea43fe8aacfb",
+                "label": "masters/sfx_feather_wand__v01__r001.wav"
+              }
+            ],
+            "note": "重建比對對象為 PCM 母檔。"
+          }
+        },
+        {
+          "stage": "format-convert",
+          "tool": {
+            "name": "ffmpeg",
+            "version": "8.0.1"
+          },
+          "parameters": {
+            "values": {
+              "bitrate": "128k",
+              "codec": "libvorbis",
+              "metadata": false
+            }
+          },
+          "linkage": {
+            "state": "unknown",
+            "reason": "轉檔時記錄兩端雜湊及解碼長度，未主張 Vorbis 容器可逐位元重現。"
+          }
+        }
+      ],
+      "dependsOn": {
+        "state": "na",
+        "reason": "無其他入庫音檔依賴。"
+      },
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "generation-date",
+            "summary": "2026-12-30 製作及重建。",
+            "ref": {
+              "type": "repo-file",
+              "path": "assets/audio/SOURCE.md"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "original-record"
+          },
+          {
+            "kind": "prompt-record",
+            "summary": "PO 創作需求、聽感回饋及製作方法。",
+            "ref": {
+              "type": "repo-file",
+              "path": "assets/audio/SOURCE.md"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "original-record"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "待獨立 QA。"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "PO 同意入庫，待正式核准。"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次登錄。"
+      },
+      "notes": "AU-05 逗貓棒，五次衰減鈴聲，以近頻泛音模擬振動。"
+    },
+    {
+      "assetId": "audio:sfx_pour_kibble__v01",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/audio/manifest.json",
+        "keyField": "id",
+        "key": "sfx_pour_kibble__v01"
+      },
+      "output": {
+        "file": "assets/audio/sfx_pour_kibble__v01__r001.ogg",
+        "sha256": "93fc0f8e23448506496675869dfaf6a563a6028ad4b45dea0d9304572ad83890"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": {
+          "state": "na",
+          "reason": "原始 PCM 由合成程式重建，母檔及程式以雜湊定位，見 SOURCE.md。"
+        },
+        "rawSha256": "6bf450f523305615c315118c312809525e482fa458d832bad71638acec822612",
+        "rawStage": "generated-raw",
+        "prompt": {
+          "fidelity": "verbatim",
+          "ref": {
+            "type": "repo-file",
+            "path": "assets/audio/SOURCE.md"
+          }
+        },
+        "generator": {
+          "service": "other",
+          "serviceDetail": "Codex 撰寫 JavaScript，Node.js 離線合成，未使用生成音訊服務。",
+          "model": "GPT-6",
+          "parameters": {
+            "values": {
+              "channels": 1,
+              "master": "masters/sfx_pour_kibble__v01__r001.wav",
+              "node": "v24.22.3",
+              "originalOutput": "04_kibble.wav",
+              "rate": 44100,
+              "script": "source/v2.cjs",
+              "scriptSha256": "398c15c5b407cff3f3c94d23578ff08ff0d350bd08ebbbfcc2b61ec69fb398f0"
+            }
+          },
+          "basis": [
+            {
+              "type": "repo-file",
+              "path": "assets/audio/SOURCE.md"
+            },
+            {
+              "type": "content-hash",
+              "sha256": "398c15c5b407cff3f3c94d23578ff08ff0d350bd08ebbbfcc2b61ec69fb398f0",
+              "label": "source/v2.cjs"
+            },
+            {
+              "type": "content-hash",
+              "sha256": "6bf450f523305615c315118c312809525e482fa458d832bad71638acec822612",
+              "label": "masters/sfx_pour_kibble__v01__r001.wav"
+            }
+          ]
+        },
+        "references": {
+          "state": "na",
+          "reason": "無外部參考音檔或取樣。"
+        },
+        "retouch": {
+          "state": "na",
+          "reason": "無人工修音。"
+        }
+      },
+      "processing": [
+        {
+          "stage": "build",
+          "tool": {
+            "name": "node",
+            "version": "v24.22.3"
+          },
+          "parameters": {
+            "values": {
+              "master": "masters/sfx_pour_kibble__v01__r001.wav",
+              "script": "source/v2.cjs"
+            }
+          },
+          "linkage": {
+            "method": "reproducible-rerun",
+            "basis": [
+              {
+                "type": "repo-file",
+                "path": "assets/audio/SOURCE.md"
+              },
+              {
+                "type": "content-hash",
+                "sha256": "398c15c5b407cff3f3c94d23578ff08ff0d350bd08ebbbfcc2b61ec69fb398f0",
+                "label": "source/v2.cjs"
+              },
+              {
+                "type": "content-hash",
+                "sha256": "6bf450f523305615c315118c312809525e482fa458d832bad71638acec822612",
+                "label": "masters/sfx_pour_kibble__v01__r001.wav"
+              }
+            ],
+            "note": "重建比對對象為 PCM 母檔。"
+          }
+        },
+        {
+          "stage": "format-convert",
+          "tool": {
+            "name": "ffmpeg",
+            "version": "8.0.1"
+          },
+          "parameters": {
+            "values": {
+              "bitrate": "128k",
+              "codec": "libvorbis",
+              "metadata": false
+            }
+          },
+          "linkage": {
+            "state": "unknown",
+            "reason": "轉檔時記錄兩端雜湊及解碼長度，未主張 Vorbis 容器可逐位元重現。"
+          }
+        }
+      ],
+      "dependsOn": {
+        "state": "na",
+        "reason": "無其他入庫音檔依賴。"
+      },
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "generation-date",
+            "summary": "2026-12-30 製作及重建。",
+            "ref": {
+              "type": "repo-file",
+              "path": "assets/audio/SOURCE.md"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "original-record"
+          },
+          {
+            "kind": "prompt-record",
+            "summary": "PO 創作需求、聽感回饋及製作方法。",
+            "ref": {
+              "type": "repo-file",
+              "path": "assets/audio/SOURCE.md"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "original-record"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "待獨立 QA。"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "PO 同意入庫，待正式核准。"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次登錄。"
+      },
+      "notes": "AU-02 倒飼料，36 次短共鳴、陶瓷聲和低通濾波顆粒聲。"
+    },
+    {
+      "assetId": "audio:sfx_pour_water__v01",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/audio/manifest.json",
+        "keyField": "id",
+        "key": "sfx_pour_water__v01"
+      },
+      "output": {
+        "file": "assets/audio/sfx_pour_water__v01__r001.ogg",
+        "sha256": "c9910d566b9a5158f0f43b5d97e63e1fc0a9910994314521c6a5741aeea3760f"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": {
+          "state": "na",
+          "reason": "原始 PCM 由合成程式重建，母檔及程式以雜湊定位，見 SOURCE.md。"
+        },
+        "rawSha256": "5a7449f6562543962e70c92d94f16d0cc63179d5f151c9ebe0207df3fa66b565",
+        "rawStage": "generated-raw",
+        "prompt": {
+          "fidelity": "verbatim",
+          "ref": {
+            "type": "repo-file",
+            "path": "assets/audio/SOURCE.md"
+          }
+        },
+        "generator": {
+          "service": "other",
+          "serviceDetail": "Codex 撰寫 JavaScript，Node.js 離線合成，未使用生成音訊服務。",
+          "model": "GPT-6",
+          "parameters": {
+            "values": {
+              "channels": 1,
+              "master": "masters/sfx_pour_water__v01__r001.wav",
+              "node": "v24.22.3",
+              "originalOutput": "05_water_soft.wav",
+              "rate": 44100,
+              "script": "source/v3.cjs",
+              "scriptSha256": "ea644044ea0c4127c0667f0625b4e281c28042f541d401d14dcdb8b02216738f"
+            }
+          },
+          "basis": [
+            {
+              "type": "repo-file",
+              "path": "assets/audio/SOURCE.md"
+            },
+            {
+              "type": "content-hash",
+              "sha256": "ea644044ea0c4127c0667f0625b4e281c28042f541d401d14dcdb8b02216738f",
+              "label": "source/v3.cjs"
+            },
+            {
+              "type": "content-hash",
+              "sha256": "5a7449f6562543962e70c92d94f16d0cc63179d5f151c9ebe0207df3fa66b565",
+              "label": "masters/sfx_pour_water__v01__r001.wav"
+            }
+          ]
+        },
+        "references": {
+          "state": "na",
+          "reason": "無外部參考音檔或取樣。"
+        },
+        "retouch": {
+          "state": "na",
+          "reason": "無人工修音。"
+        }
+      },
+      "processing": [
+        {
+          "stage": "build",
+          "tool": {
+            "name": "node",
+            "version": "v24.22.3"
+          },
+          "parameters": {
+            "values": {
+              "master": "masters/sfx_pour_water__v01__r001.wav",
+              "script": "source/v3.cjs"
+            }
+          },
+          "linkage": {
+            "method": "reproducible-rerun",
+            "basis": [
+              {
+                "type": "repo-file",
+                "path": "assets/audio/SOURCE.md"
+              },
+              {
+                "type": "content-hash",
+                "sha256": "ea644044ea0c4127c0667f0625b4e281c28042f541d401d14dcdb8b02216738f",
+                "label": "source/v3.cjs"
+              },
+              {
+                "type": "content-hash",
+                "sha256": "5a7449f6562543962e70c92d94f16d0cc63179d5f151c9ebe0207df3fa66b565",
+                "label": "masters/sfx_pour_water__v01__r001.wav"
+              }
+            ],
+            "note": "重建比對對象為 PCM 母檔。"
+          }
+        },
+        {
+          "stage": "format-convert",
+          "tool": {
+            "name": "ffmpeg",
+            "version": "8.0.1"
+          },
+          "parameters": {
+            "values": {
+              "bitrate": "128k",
+              "codec": "libvorbis",
+              "metadata": false
+            }
+          },
+          "linkage": {
+            "state": "unknown",
+            "reason": "轉檔時記錄兩端雜湊及解碼長度，未主張 Vorbis 容器可逐位元重現。"
+          }
+        }
+      ],
+      "dependsOn": {
+        "state": "na",
+        "reason": "無其他入庫音檔依賴。"
+      },
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "generation-date",
+            "summary": "2026-12-30 製作及重建。",
+            "ref": {
+              "type": "repo-file",
+              "path": "assets/audio/SOURCE.md"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "original-record"
+          },
+          {
+            "kind": "prompt-record",
+            "summary": "PO 創作需求、聽感回饋及製作方法。",
+            "ref": {
+              "type": "repo-file",
+              "path": "assets/audio/SOURCE.md"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "original-record"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "待獨立 QA。"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "PO 同意入庫，待正式核准。"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次登錄。"
+      },
+      "notes": "AU-03 倒水，23 組上滑水滴，起初稀疏，中段密集，收尾再拉開。"
+    }
+  ]
+}

@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 1,
+  "assets": [
+    {
+      "id": "bgm_home_warm_day__v01",
+      "event": "bgm_home_warm_day",
+      "variant": 1,
+      "revision": 1,
+      "file": "bgm_home_warm_day__v01__r001.ogg",
+      "sha256": "7dc79f1eca25fb3d34f695ec5d630d1ad41bf728a91dddcd4980338396b96bad",
+      "loop": true,
+      "channels": 2,
+      "sampleRate": 44100,
+      "samplesPerChannel": 1323000,
+      "license": {
+        "status": "provisional"
+      }
+    },
+    {
+      "id": "bgm_home_warm_night__v01",
+      "event": "bgm_home_warm_night",
+      "variant": 1,
+      "revision": 1,
+      "file": "bgm_home_warm_night__v01__r001.ogg",
+      "sha256": "71b4962ca61dd25d0c5201d9e7b209edec6e1df5280e03b008d34adacab2dabc",
+      "loop": true,
+      "channels": 2,
+      "sampleRate": 44100,
+      "samplesPerChannel": 1556471,
+      "license": {
+        "status": "provisional"
+      }
+    },
+    {
+      "id": "sfx_pour_kibble__v01",
+      "event": "sfx_pour_kibble",
+      "variant": 1,
+      "revision": 1,
+      "file": "sfx_pour_kibble__v01__r001.ogg",
+      "sha256": "93fc0f8e23448506496675869dfaf6a563a6028ad4b45dea0d9304572ad83890",
+      "loop": false,
+      "channels": 1,
+      "sampleRate": 44100,
+      "samplesPerChannel": 62622,
+      "license": {
+        "status": "provisional"
+      }
+    },
+    {
+      "id": "sfx_pour_water__v01",
+      "event": "sfx_pour_water",
+      "variant": 1,
+      "revision": 1,
+      "file": "sfx_pour_water__v01__r001.ogg",
+      "sha256": "c9910d566b9a5158f0f43b5d97e63e1fc0a9910994314521c6a5741aeea3760f",
+      "loop": false,
+      "channels": 1,
+      "sampleRate": 44100,
+      "samplesPerChannel": 74970,
+      "license": {
+        "status": "provisional"
+      }
+    },
+    {
+      "id": "sfx_ball_toss__v01",
+      "event": "sfx_ball_toss",
+      "variant": 1,
+      "revision": 1,
+      "file": "sfx_ball_toss__v01__r001.ogg",
+      "sha256": "0f933b8981160f5dc70aba511d86787ddca0724367c575c3d393be2ce06f8bf0",
+      "loop": false,
+      "channels": 1,
+      "sampleRate": 44100,
+      "samplesPerChannel": 49392,
+      "license": {
+        "status": "provisional"
+      }
+    },
+    {
+      "id": "sfx_feather_wand__v01",
+      "event": "sfx_feather_wand",
+      "variant": 1,
+      "revision": 1,
+      "file": "sfx_feather_wand__v01__r001.ogg",
+      "sha256": "41194b19098fd1a44e08016871b05f72d61ae8c2a9cb07218ca306ebe3113412",
+      "loop": false,
+      "channels": 1,
+      "sampleRate": 44100,
+      "samplesPerChannel": 52038,
+      "license": {
+        "status": "provisional"
+      }
+    },
+    {
+      "id": "sfx_cat_door_open__v01",
+      "event": "sfx_cat_door_open",
+      "variant": 1,
+      "revision": 1,
+      "file": "sfx_cat_door_open__v01__r001.wav",
+      "sha256": "dd94e603277723c549337bb1654dc5b212d53c42f54dd267898fe63740938e3a",
+      "loop": false,
+      "channels": 1,
+      "sampleRate": 44100,
+      "samplesPerChannel": 39249,
+      "license": {
+        "status": "provisional"
+      }
+    }
+  ]
+}
