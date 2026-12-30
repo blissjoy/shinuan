@@ -20,7 +20,16 @@ export interface TouchBodyPose {
   readonly tail?: string | undefined;
   /** 舞台目前寫入的 `tailStateIndex`；未提供時不比對尾巴範圍。 */
   readonly tailStateIndex?: number | undefined;
+  /** 體型等級（PRD §8.C.6）；未提供視為 0。變胖時身體範圍加寬，等級 0 不變。 */
+  readonly bodyLevel?: 0 | 1 | 2 | undefined;
 }
+
+/** 等級 0～2 的身體橢圓寬度倍率，由舞台畫面量得的輪廓寬度換算。 */
+const BODY_WIDEN = {
+  front: [1, 1.12, 1.22],
+  side: [1, 1.05, 1.08],
+  sleep: [1, 1.06, 1.1],
+} as const;
 
 /** 以整隻姿勢圖顯示之動作：骨架不套用體型位移，判定範圍維持原樣。 */
 const POSE_CORE: ReadonlySet<number> = new Set([
@@ -121,21 +130,25 @@ export function touchRegion(x: number, y: number, width: number, height: number,
   const v = (y - height / 2) / size + 0.5;
   const hit = (px: number, cx: number, cy: number, rx: number, ry: number) =>
     ((px - cx) / rx) ** 2 + ((v - cy) / ry) ** 2 <= 1;
-  const firstHit = (px: number, regions: readonly Ellipse[]) =>
-    regions.find(([, cx, cy, rx, ry]) => hit(px, cx, cy, rx, ry))?.[0] ?? null;
+  const level = pose?.bodyLevel ?? 0;
+  // 先照原範圍判定，全部落空才用加寬的身體再比一次：頭與尾巴的範圍不會被身體蓋掉。
+  const firstHit = (px: number, regions: readonly Ellipse[], widen: number) =>
+    regions.find(([, cx, cy, rx, ry]) => hit(px, cx, cy, rx, ry))?.[0] ??
+    (widen > 1 && regions.some(([region, cx, cy, rx, ry]) => region === 'back' && hit(px, cx, cy, rx * widen, ry)) ? 'back' : null);
   const local = pose?.localMotionIndex ?? LOCAL_MOTION_INDEX_MAP.none;
   const side = SIDE_GROUPS.get(local);
   if (pose && side) {
     const table = pose.offsets.otherDy === 0 ? SIDE_REGIONS : SIDE_REGIONS_SHORT;
-    return firstHit(pose.facing === -1 ? 1 - u : u, table[side]);
+    return firstHit(pose.facing === -1 ? 1 - u : u, table[side], BODY_WIDEN.side[level]);
   }
   const sleeping = local === LOCAL_MOTION_INDEX_MAP.none ? SLEEP_REGIONS.get(pose?.coreAnimIndex ?? CORE_ANIM_INDEX_MAP.idle) : undefined;
-  if (sleeping) return firstHit(u, sleeping);
+  if (sleeping) return firstHit(u, sleeping, BODY_WIDEN.sleep[level]);
   const dy = regionOffsets(pose);
-  if (hit(u, 0.5, 0.36 + dy.head, 0.29, 0.24)) return 'head';
-  if (hit(u, 0.5, 0.66 + dy.back, 0.29, 0.23)) return 'back';
-  if (hit(u, 0.83, 0.68 + dy.tail, 0.12, 0.2)) return 'tail';
-  return null;
+  return firstHit(u, [
+    ['head', 0.5, 0.36 + dy.head, 0.29, 0.24],
+    ['back', 0.5, 0.66 + dy.back, 0.29, 0.23],
+    ['tail', 0.83, 0.68 + dy.tail, 0.12, 0.2],
+  ], BODY_WIDEN.front[level]);
 }
 
 export const TOUCH_REACTIONS = {

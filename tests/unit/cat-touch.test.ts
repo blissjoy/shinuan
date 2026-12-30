@@ -1,4 +1,4 @@
-import { expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { CORE_ANIM_INDEX_MAP, LOCAL_MOTION_INDEX_MAP } from '../../packages/cat-rive-bridge/src/constants';
 import { touchRegion, TOUCH_REACTIONS } from '../../packages/cat-rive-bridge/src/touch';
 import { isOnCat } from '../../packages/pet-session/src/cat-silhouette';
@@ -83,4 +83,36 @@ it('朝向不影響正面與睡姿', () => {
     for (let x = 16; x < 1024; x += 64)
       for (let y = 16; y < 1024; y += 64) expect(touchRegion(x, y, 1024, 1024, { ...pose, facing: -1 })).toBe(touchRegion(x, y, 1024, 1024, pose));
   }
+});
+
+describe('體型等級加寬身體範圍（SHINUAN-HOME-LIFE-01 F3b）', () => {
+  const at = (x: number, y: number, bodyLevel: 0 | 1 | 2 | undefined, pose: object = {}) =>
+    touchRegion(x, y, 1000, 1000, { offsets: { otherDy: 0, torsoDy: 0 }, bodyLevel, ...pose });
+
+  it('正面：變胖後多出來的身體側邊算背，等級 0 不算', () => {
+    expect([undefined, 0, 1, 2].map((level) => at(185, 660, level as 0))).toEqual([null, null, 'back', 'back']);
+    expect([0, 1, 2].map((level) => at(155, 660, level as 0))).toEqual([null, null, 'back']);
+  });
+
+  it.each([
+    ['側面', { localMotionIndex: LOCAL_MOTION_INDEX_MAP.side_stand, facing: 1 }, 835, 640],
+    ['側睡', { coreAnimIndex: CORE_ANIM_INDEX_MAP.sleep }, 185, 820],
+  ])('%s：身體也加寬', (_n, pose, x, y) => {
+    expect([at(x, y, 0, pose), at(x, y, 2, pose)]).toEqual([null, 'back']);
+  });
+
+  it('原本命中的部位在任何等級都不變', () => {
+    const poses = [{}, { coreAnimIndex: CORE_ANIM_INDEX_MAP.sleep }, { coreAnimIndex: CORE_ANIM_INDEX_MAP.side_sleep }, { localMotionIndex: LOCAL_MOTION_INDEX_MAP.side_walk, facing: -1 }];
+    const changed: string[] = [];
+    for (const pose of poses)
+      for (let x = 0; x <= 1000; x += 20)
+        for (let y = 0; y <= 1000; y += 20) {
+          const base = at(x, y, 0, pose);
+          for (const level of [1, 2] as const) {
+            const got = at(x, y, level, pose);
+            if (got !== base && !(base === null && got === 'back')) changed.push(`${x},${y},${level}`);
+          }
+        }
+    expect(changed).toEqual([]);
+  });
 });
