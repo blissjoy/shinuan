@@ -4,6 +4,7 @@ import type { KittenView } from '@shinuan/adoption-flow';
 import { SIDE_SLOT_NAMES, SIDE_WALK_LOAD_OPTIONS, runWithSideFallback, type SideLoadOptions } from '@shinuan/cat-compositor';
 import type { EncodedSideSlot, EncodedSlot } from '../compose/kitten-compositor';
 import { cancelComposeGroup, getCardImageUri, getStageImages, getStillCatUri, isComposeCancelled, newComposeGroupId, rememberStillCat, type BodyLevel } from '../compose/compose-service';
+import { STAGE_TIMING } from '../perf/stage-timing-runtime';
 import { createLevelSwap, type LevelSwap, type LevelSwapState } from '../rive-stage/level-swap';
 
 export type AsyncValue<T> = { status: 'loading' } | { status: 'ok'; value: T } | { status: 'error'; message: string };
@@ -75,9 +76,12 @@ export function mountWithSideFallback<T>(
 }
 
 export interface StageSlotsResult extends LevelSwapState<StageInjectSlot> {
-  /** 執行中換等級的控制；尚未開始載入時為 null。 */
+  /** 換等級的控制；尚未開始載入時為 null。 */
   swap: LevelSwap | null;
 }
+
+/** 最近一次成功交給舞台的等級；貓家重新開啟而新等級做圖失敗時沿用。 */
+let lastStage: { readonly id: string; readonly level: BodyLevel } | null = null;
 
 /** 舞台槽位；`level` 是掛載當下的體型等級，之後的改變由呼叫端交給 `swap`。 */
 export function useStageSlots(view: KittenView | null, level: BodyLevel = 0): StageSlotsResult {
@@ -85,12 +89,17 @@ export function useStageSlots(view: KittenView | null, level: BodyLevel = 0): St
   const [res, setRes] = useState<{ id: string; swap: LevelSwap; state: LevelSwapState<StageInjectSlot> } | null>(null);
   useEffect(() => {
     if (!view || id === null) return undefined;
+    let shown = false;
     const swap: LevelSwap = createLevelSwap<StageInjectSlot>(level, {
       load(next) {
         let cancelled = false;
         const group = newComposeGroupId('stage');
         return {
-          slots: loadStageSlots(view, group, () => cancelled, SIDE_WALK_LOAD_OPTIONS, next),
+          slots: loadStageSlots(view, group, () => cancelled, SIDE_WALK_LOAD_OPTIONS, next).then((slots) => {
+            // 備用圖不會馬上掛載，在這裡結束舞台計時，否則計時器會一直跑到下次掛載。
+            if (shown) STAGE_TIMING.endStage('superseded', id);
+            return slots;
+          }),
           cancel: () => {
             cancelled = true;
             cancelComposeGroup(group);
@@ -98,17 +107,21 @@ export function useStageSlots(view: KittenView | null, level: BodyLevel = 0): St
         };
       },
       isCancelled: isComposeCancelled,
-      onChange: (state) => setRes({ id, swap, state }),
+      onChange: (state) => {
+        if (state.slots) {
+          shown = true;
+          lastStage = { id, level: state.level };
+        }
+        setRes({ id, swap, state });
+      },
       warn: (message) => console.warn(message),
-      setTimer: (fn, ms) => setTimeout(fn, ms),
-      clearTimer: (handle) => clearTimeout(handle as ReturnType<typeof setTimeout>),
-    });
-    setRes({ id, swap, state: { slots: null, error: null, level, cover: 'none' } });
+    }, lastStage?.id === id ? lastStage.level : undefined);
+    setRes({ id, swap, state: { slots: null, error: null, level, nextLevel: level } });
     return () => swap.dispose();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
   if (res && res.id === id) return { ...res.state, swap: res.swap };
-  return { slots: null, error: null, level, cover: 'none', swap: null };
+  return { slots: null, error: null, level, nextLevel: level, swap: null };
 }
 
 /** 動畫就緒前顯示的靜態圖；還沒有時為 `null`。動畫就緒後才備妥給下次用，不和舞台合成搶時間。失敗只寫警告。 */
@@ -119,7 +132,7 @@ export function useStillCat(view: KittenView, ready: boolean, level: BodyLevel =
     let cancelled = false;
     let settled = false;
     const group = newComposeGroupId('still');
-    (ready ? rememberStillCat(view, group, level) : getStillCatUri(view, level)).then(
+    (ready ? rememberStillCat(view, group, level).then((uri) => uri ?? getStillCatUri(view, level)) : getStillCatUri(view, level)).then(
       (uri) => {
         settled = true;
         if (!cancelled && uri !== null) setRes({ id, level, uri });
