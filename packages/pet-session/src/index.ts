@@ -4,6 +4,7 @@ export * from './behavior-rive';
 export * from './day-night';
 export * from './decision-player';
 export * from './double-tap';
+export * from './early-stage';
 export * from './foreground-ticker';
 export * from './game-session';
 export * from './home-controller';

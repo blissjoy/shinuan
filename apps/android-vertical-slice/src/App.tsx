@@ -66,6 +66,7 @@ import {
 } from '@shinuan/pet-session';
 import { buildLiveSource, layerKeysFromFileNames } from './boot/live-source';
 import { COMPOSE_LOG, POOL_TIMINGS, releaseComposeCaches } from './compose/compose-service';
+import { createAppEarlyStage } from './compose/early-stage';
 import { PART_ASSETS, clearStaleSlotFiles, installRnComposeEnv } from './compose/parts-assets';
 import { verifyDecode, verifyEncode, type VerifyDeps } from './debug/codec-verify';
 import { createRnVerifyDeps } from './debug/codec-verify-rn';
@@ -950,6 +951,11 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
     const actions = lastParentsActions(f.parents ?? null, lastParentsRef.current, pairs);
     if (actions.length > 0) run(actions);
   }, [route, busy, flow.step, flow.session]);
+
+  // 命名時先做貓家用圖。貓家的 effect 先執行並取用結果，這裡才交接；因此不可改在 cleanup 取消。
+  const earlyStage = useMemo(createAppEarlyStage, []);
+  useEffect(() => earlyStage.update(flow), [earlyStage, flow]);
+  useEffect(() => earlyStage.dispose, [earlyStage]);
 
   const screen = screenOf(route, flow);
   useEffect(() => namingScroll.screen(screen), [namingScroll, screen]);

@@ -135,6 +135,14 @@ interface StageCache {
   readonly slots: Promise<EncodedSlot[]>;
   /** 跨啟動保存用的識別鍵；不保存時沒有。 */
   persistKey?: string;
+  /** 命名時提前製作、貓家還沒取用時，為提前製作的 group；取用後清除。 */
+  preparedBy?: string | undefined;
+  /** 貓家取用的時間；計時從這裡算起，不含命名時已做的部分。 */
+  claimedAt: number;
+  /** 提前製作已完成、等貓家取用才執行的保存。 */
+  saveOnClaim?: () => void;
+  /** 圖檔刪除工作；提前製作取消後，同一隻要等這些結束才重做。 */
+  readonly removals: Promise<void>[];
 }
 
 export const COMPOSE_LOG: ComposeLogEntry[] = [];
@@ -169,6 +177,9 @@ interface Inflight {
   readonly abandon: () => void;
 }
 const inflight = new Map<string, Inflight>();
+
+/** 提前製作取消後仍在收尾（原生中止、刪檔）的工作。同一隻貓的檔名相同，須等它結束才能重做，否則會刪到新檔。 */
+const retiring = new Map<string, Promise<unknown>>();
 
 /** 登記共享工作；完成（成功或失敗）後自動移除。 */
 function registerInflight(key: string, groupId: string, nativeGroup: string, p: Promise<unknown>, abandon: () => void): void {
@@ -538,26 +549,44 @@ export async function rememberStillCat(view: KittenView, groupId: string = DEFAU
   return uri;
 }
 
-function loadStage(view: KittenView, groupId: string, side: SideLoadOptions): StageCache {
+/** 貓家取用提前製作的結果：計時從現在算起，並改由貓家的 group 決定是否取消。 */
+function claimStage(entry: StageCache, key: string): void {
+  if (entry.preparedBy === undefined) return;
+  inflight.get(key)?.subs.delete(entry.preparedBy);
+  entry.preparedBy = undefined;
+  entry.claimedAt = now();
+  STAGE_TIMING.beginStage(entry.kittenId);
+  entry.saveOnClaim?.();
+}
+
+function loadStage(view: KittenView, groupId: string, side: SideLoadOptions, early = false): StageCache {
   const id = view.kitten.kittenId;
   const cacheId = sideCacheId(geneticCacheId(id, view.kitten.genetics), side);
   const key = `stage:${cacheId}`;
   if (stageCache && stageCache.cacheId === cacheId) {
+    if (!early) claimStage(stageCache, key);
+    else if (stageCache.preparedBy !== undefined) stageCache.preparedBy = groupId;
     subscribeInflight(key, groupId);
     return stageCache;
   }
   const e = requireEnv();
   const codec = requireCodec(e, 'encode');
   requireNative(e, 'encode');
-  STAGE_TIMING.beginStage(id); // #182：舞台載入計時起點（槽位開始合成）
+  if (!early) STAGE_TIMING.beginStage(id); // #182：舞台載入計時起點（槽位開始合成）
   const nativeGroup = newComposeGroupId('shared-stage');
   let abandoned = false;
+  const removals: Promise<void>[] = [];
   const load = async (): Promise<StageImages> => {
     requireFaceLineFiles(e.files);
     // 送出原生合成前就取消時，原生端還沒有這個工作可取消，須在此擋下
     const stopIfAbandoned = (): void => {
       if (abandoned) throw new Error(`${COMPOSE_CANCELLED_CODE}: 送出前已取消（group=${nativeGroup}）`);
     };
+    const previous = retiring.get(key);
+    if (previous) {
+      await previous;
+      stopIfAbandoned();
+    }
     const appearance = view.kitten.genetics.appearance;
     const nativeAppearance = toNativeKitten(view);
     // 正面 24 槽（母片含姿勢素材時，否則 17 槽）後接 9 張嘴線與閉眼線；育種室卡片不經此路徑。缺槽不靜默略過（PIT-015）。
@@ -566,7 +595,12 @@ function loadStage(view: KittenView, groupId: string, side: SideLoadOptions): St
     const store = persist?.store;
     const newFileSet = (names: readonly string[]): SlotFileSet => {
       store?.own(names);
-      return new SlotFileSet(names, (name) => (!store || store.disown(name) ? codec.removeSlotFile(name) : Promise.resolve()), warnCleanup);
+      const remove = (name: string): Promise<void> => {
+        const p = !store || store.disown(name) ? codec.removeSlotFile(name) : Promise.resolve();
+        removals.push(p);
+        return p;
+      };
+      return new SlotFileSet(names, remove, warnCleanup);
     };
     let persistKey: string | null = null;
     if (persist !== null) {
@@ -596,10 +630,14 @@ function loadStage(view: KittenView, groupId: string, side: SideLoadOptions): St
       ? n.composeStageSlots(nativeGroup, key, nativeAppearance, nativeSide)
       : n.composeStageSlots(nativeGroup, key, nativeAppearance));
     const composeMs = now() - t0;
-    STAGE_TIMING.record('compose', composeMs);
     const names = r.slotUris.map(baseName);
     const rawSide = nativeSide ? r.sideSlots : [];
     const fileSet = newFileSet([...names, ...rawSide.map((s) => baseName(s.uri))]);
+    if (abandoned) {
+      fileSet.release(); // 取消時原生端已做完：不留檔
+      throw new Error(`${COMPOSE_CANCELLED_CODE}: 完成前已取消（group=${nativeGroup}）`);
+    }
+    STAGE_TIMING.record('compose', now() - Math.max(t0, entry.claimedAt));
     if (r.slotUris.length !== stageSlots.length) {
       fileSet.release(); // 舊版原生端只回傳 17／24 張；不沿用也不留檔
       throw new CompositingError('encode', `原生槽位數量不符：期望 ${stageSlots.length}，實得 ${r.slotUris.length}`);
@@ -627,15 +665,21 @@ function loadStage(view: KittenView, groupId: string, side: SideLoadOptions): St
     COMPOSE_LOG.push({ kittenId: id, purpose: 'stage', composeMs, snapshotOrEncodeMs: 0, runtimeWarnings: warnings, comparison });
     // 載入途中已換貓或重置時不保存，避免蓋掉目前那隻
     if (persistKey !== null && stageCache === entry) {
-      entry.persistKey = persistKey;
-      void store?.saveStage(persistKey, r.slotUris, sideSlots.map((s) => ({ slot: s.slot, uri: s.fileUri })));
+      const stageKey = persistKey;
+      const save = (): void => {
+        entry.persistKey = stageKey;
+        void store?.saveStage(stageKey, r.slotUris, sideSlots.map((s) => ({ slot: s.slot, uri: s.fileUri })));
+      };
+      // 命名時不讀檔算雜湊，也不保存可能被放棄的貓
+      if (entry.preparedBy === undefined) save();
+      else entry.saveOnClaim = save;
     }
     return { slots, sideSlots, sideReady: sideSlots.length > 0 };
   };
   const images = load();
   const slots = images.then((r) => r.slots);
   slots.catch(() => undefined); // 只取 images 的呼叫端不會處理這個 Promise
-  const entry: StageCache = { kittenId: id, cacheId, images, slots };
+  const entry: StageCache = { kittenId: id, cacheId, images, slots, preparedBy: early ? groupId : undefined, claimedAt: 0, removals };
   dropStageCache(stageCache);
   stageCache = entry;
   registerInflight(key, groupId, nativeGroup, images, () => {
@@ -647,7 +691,7 @@ function loadStage(view: KittenView, groupId: string, side: SideLoadOptions): St
     const replaced = stageCache !== null && stageCache !== entry;
     if (stageCache === entry) stageCache = null;
     // D-263-80：取消（例如放養中重開 App）不是載入失敗，不得記為 error。
-    if (!replaced) STAGE_TIMING.endStage(isComposeCancelled(e) ? 'cancelled' : 'error', id);
+    if (!replaced && entry.preparedBy === undefined) STAGE_TIMING.endStage(isComposeCancelled(e) ? 'cancelled' : 'error', id);
   });
   return entry;
 }
@@ -663,6 +707,30 @@ export function getStageSlots(view: KittenView, groupId: string = DEFAULT_GROUP)
  */
 export function getStageImages(view: KittenView, groupId: string = DEFAULT_GROUP, sideOptions?: Partial<SideLoadOptions>): Promise<StageImages> {
   return loadStage(view, groupId, resolveSideLoadOptions(sideOptions)).images;
+}
+
+/**
+ * 命名時提前製作貓家用圖。貓家以相同側面設定呼叫 {@link getStageImages} 時沿用同一次結果；
+ * 在那之前可用 {@link cancelPreparedStage} 放棄。
+ */
+export function prepareStageImages(view: KittenView, groupId: string, sideOptions?: Partial<SideLoadOptions>): Promise<StageImages> {
+  return loadStage(view, groupId, resolveSideLoadOptions(sideOptions), true).images;
+}
+
+/** 放棄提前製作：進行中就中止，已完成就刪檔；貓家已取用時不影響貓家。可重複呼叫。 */
+export function cancelPreparedStage(groupId: string): void {
+  const entry = stageCache?.preparedBy === groupId ? stageCache : null;
+  cancelComposeGroup(groupId);
+  if (entry === null) return;
+  if (stageCache === entry) stageCache = null;
+  dropStageCache(entry);
+  const key = `stage:${entry.cacheId}`;
+  const ignore = (): void => undefined;
+  const done: Promise<unknown> = entry.slots.then(ignore, ignore).then(() => Promise.all(entry.removals.map((p) => p.catch(ignore))));
+  retiring.set(key, done);
+  void done.then(() => {
+    if (retiring.get(key) === done) retiring.delete(key);
+  });
 }
 
 /** 目前舞台快取所屬小貓（測試／診斷用）；無則 null。 */
