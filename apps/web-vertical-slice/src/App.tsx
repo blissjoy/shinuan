@@ -43,12 +43,15 @@ import { Button, ErrorBanner, PageActions, TopBar } from './components/ui';
 import { withCatRoomMock } from './debug/cat-room-mock';
 import { withEasterEggMock } from './debug/litter-egg-mock';
 import { VS_DEBUG, logGameSession, notifyDebug } from './debug/vs-debug';
+import { createWebAudio } from './platform/audio';
+import { startWebAudio } from './platform/audio-player';
 import { createPageAppState } from './platform/page-app-state';
 import { sessionHost, sessionLifecycle } from './platform/session-host';
 import { createBrowserExternalSave, toAsyncStorage } from './platform/session-store';
 import type { HomeStageHandle } from './rive-stage/RiveStage';
 import { HubScreen } from './screens/hub';
 import { BirthTransition, LeaveKittenImage, LitterRoomScreen, NamingModal } from './screens/litter-room';
+import { HomeAudioSwitches } from './screens/home-audio';
 import { HomeDiary } from './screens/home-diary';
 import { HomeGuide } from './screens/home-guide';
 import { HomeScreen, PlaceholderScreen } from './screens/screens';
@@ -158,6 +161,9 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
     setGuide('PENDING');
     void guideSeen.claimFirst().then((first) => setGuide((g) => (g === 'PENDING' ? (first ? 'OPEN' : null) : g)));
   };
+  // D-HL-23：領養流程與貓家共用同一個聲音控制；瀏覽器要等使用者操作後才能出聲。
+  const audio = useMemo(() => createWebAudio(toAsyncStorage(kv), logGameSession), [kv]);
+  useEffect(() => startWebAudio(audio, document, () => navigator.userActivation?.hasBeenActive ?? true), [audio]);
   const petCare = useMemo(
     () =>
       createPetCareHost({
@@ -280,6 +286,7 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
       reducedMotion: () => window.matchMedia('(prefers-reduced-motion: reduce)').matches,
       setTimer: (fn, ms) => window.setTimeout(fn, ms),
       clearTimer: (h) => window.clearTimeout(h as number),
+      onSfx: audio.playSfx,
       onChange: setHome,
     });
     homeRef.current = ctrl;
@@ -289,7 +296,7 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
       ctrl.dispose();
       if (homeRef.current === ctrl) homeRef.current = null;
     };
-  }, [adoptedId, petCare, catPosition]);
+  }, [adoptedId, petCare, catPosition, audio]);
 
   // 進命名畫面就先在背景製作貓家用圖（TC-HOME-06）；返回或改選時取消，領養後交給貓家。
   const earlyStage = useMemo(createWebEarlyStage, []);
@@ -576,6 +583,7 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
         <HomeScreen
           name={flow.adopted.name}
           kitten={flow.adopted.kitten}
+          audioSwitches={<HomeAudioSwitches audio={audio} />}
           diary={<HomeDiary diary={diary} kittenId={flow.adopted.kitten.kitten.kittenId} />}
           home={home}
           needs={needs}

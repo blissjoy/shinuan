@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { dayNightAt, watchDayNight, type DayNightInput } from '@shinuan/pet-session';
 import { createPageAppState } from './page-app-state';
 
-const readNow = (): DayNightInput => {
+export const readNow = (): DayNightInput => {
   const d = new Date();
   return { epochMs: d.getTime(), offsetMinutes: -d.getTimezoneOffset(), timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone };
 };
