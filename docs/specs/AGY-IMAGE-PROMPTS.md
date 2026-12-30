@@ -27,10 +27,10 @@
 | 群組 A：逐字證據資產 | 2 | 具逐字對應證據之工具 Prompt 綁定 |
 | 群組 B：按名稱候選資產 | 80 | 按名稱比對之候選呼叫，含重試所有候選皆保留 |
 | 群組 C：既有總表定位資產 | 67 | 以 [PHASE-B-ART-PROMPTS-CATALOG.md](./PHASE-B-ART-PROMPTS-CATALOG.md) 錨點與標題定位 |
-| 既有總表項目附有 SHA-256 雜湊 | 58 | 可供比對既有總表圍欄原文（其餘 9 筆無雜湊） |
-| 程式比對既有總表圍欄命中數 | 58 / 58 | 針對既有 `PHASE-B-ART-PROMPTS-CATALOG.md` 內 344 個圍欄區塊計算 SHA-256 比對 |
+| 既有總表項目附有 SHA-256 雜湊 | 67 | 58 筆沿用原紀錄，9 筆由總表原文補算 |
+| 程式比對既有總表圍欄命中數 | 67 / 67 | 針對既有 `PHASE-B-ART-PROMPTS-CATALOG.md` 內 344 個圍欄區塊計算 SHA-256 比對 |
 | 清冊與工具呼叫的關聯筆數 | 117 | 含重試候選，同一呼叫可對應多張資產 |
-| 未綁定之額外工具呼叫 | 13 | 另列專節，不推論其對應清冊資產 |
+| 未綁定之額外工具呼叫 | 13 | 另列專節，提供名稱候選供查找 |
 | 去重實際工具 Prompt 數 | 118 | 逐字保留英文原文與換行於獨立圍欄，附 SHA-256 與穩定錨點 |
 
 ### 依原始 `fidelity` 欄位分布
@@ -46,7 +46,7 @@
 1. **證據等級區分**：
    - **逐字證據（2 筆）**：登錄清冊項目與工具呼叫 Prompt 之間具明確逐字證據紀錄。
    - **按名稱候選（80 筆）**：依檔案或呼叫名稱對應之候選工具呼叫。若單一資產曾進行多次重試，**所有候選呼叫皆完整保留**，不臆測或裁決最終採用版本。
-   - **既有總表定位（67 筆）**：清冊中無獨立工具 Prompt 綁定，改以 [PHASE-B-ART-PROMPTS-CATALOG.md](./PHASE-B-ART-PROMPTS-CATALOG.md) 之章節錨點（如 `#sec-313`）與標題定位；其中 58 筆提供雜湊值可供比對既有圍欄原文。
+   - **既有總表定位（67 筆）**：清冊中無獨立工具 Prompt 綁定，改以 [PHASE-B-ART-PROMPTS-CATALOG.md](./PHASE-B-ART-PROMPTS-CATALOG.md) 之章節錨點（如 `#sec-313`）與標題定位；67 筆均可比對總表原文。
    - **未綁定呼叫（13 筆）**：存在於工具紀錄但未綁定至登錄清冊之呼叫，獨立列於[未綁定之額外工具呼叫](#unbound-calls)。
 2. **資料邊界與不推論原則**：
    - 僅收錄已紀錄之 agy 工具呼叫資料，**不推論、不補寫未紀錄之呼叫**。
@@ -171,7 +171,7 @@
 <a id="group-catalog"></a>
 ### 群組 C：既有總表定位資產（67 筆）
 
-以下資產改以既有總表 [PHASE-B-ART-PROMPTS-CATALOG.md](./PHASE-B-ART-PROMPTS-CATALOG.md) 之章節錨點與標題定位；附有雜湊值者（58 筆）可供比對既有總表之圍欄原文。
+以下資產改以既有總表 [PHASE-B-ART-PROMPTS-CATALOG.md](./PHASE-B-ART-PROMPTS-CATALOG.md) 之章節錨點與標題定位；67 筆均附總表原文雜湊。標示「文件補算」的 9 筆按檔名與章節定位，以 UTF-8、LF 計算文字區塊內容的 SHA-256，排除圍欄和結尾換行。這 9 段與封存的 118 段工具提示詞均無完全相符者，只能核對文件版本，無法證明實際送出的指令或最終採用版本。
 
 | # | 資產 ID | 檔案 | 證據標記 (`fidelity`) | 既有總表定位（標題與錨點） | 雜湊值 (`hash`) | 既有圍欄雜湊比對 |
 | ---: | --- | --- | --- | --- | --- | --- |
@@ -214,8 +214,8 @@
 | 37 | `side_walk:side_head__flat_face__linework` | assets/cats/side_walk/side_head__flat_face__linework.png | `name-matched-record` | [✅ 1-2-B｜扁臉側面頭（`side_head__flat_face`，加菲極扁短吻、不含耳朵）— 純線稿（`#sec-331`）](./PHASE-B-ART-PROMPTS-CATALOG.md#sec-331) | `08b3c0d43857aae6ea4125d062d3ff1646ba479e14be8eff489359194ac4b734` | 雜湊相符 |
 | 38 | `side_walk:side_head__normal__fur_base` | assets/cats/side_walk/side_head__normal__fur_base.png | `name-matched-record` | [2-2-A｜側面頭（`side_head`）— 灰階毛底（`#sec-313`）](./PHASE-B-ART-PROMPTS-CATALOG.md#sec-313) | `e8397b3bdec6df54a3adafffd55d0c59f6a84b1da39fa1ee6bb0ef0d025a8352` | 雜湊相符 |
 | 39 | `side_walk:side_head__normal__linework` | assets/cats/side_walk/side_head__normal__linework.png | `name-matched-record` | [2-2-B｜側面頭（`side_head`）— 純線稿（`#sec-313`）](./PHASE-B-ART-PROMPTS-CATALOG.md#sec-313) | `90f7e378729037cc0eee8658972220f559f0eb36ae7d2fdc763f2c99f08a70a2` | 雜湊相符 |
-| 40 | `side_walk:side_head__normal_earless__fur_base` | assets/cats/side_walk/side_head__normal_earless__fur_base.png | `name-matched-record` | [A｜無耳標準圓頭（side_head__normal_earless，不含耳朵）— 灰階毛底（`#sec-371`）](./PHASE-B-ART-PROMPTS-CATALOG.md#sec-371) | — | — |
-| 41 | `side_walk:side_head__normal_earless__linework` | assets/cats/side_walk/side_head__normal_earless__linework.png | `name-matched-record` | [B｜無耳標準圓頭（side_head__normal_earless，不含耳朵）— 純線稿（`#sec-371`）](./PHASE-B-ART-PROMPTS-CATALOG.md#sec-371) | — | — |
+| 40 | `side_walk:side_head__normal_earless__fur_base` | assets/cats/side_walk/side_head__normal_earless__fur_base.png | `name-matched-record` | [A｜無耳標準圓頭（side_head__normal_earless，不含耳朵）— 灰階毛底（`#sec-371`）](./PHASE-B-ART-PROMPTS-CATALOG.md#sec-371) | `3b8a33e232dd3256d5ebf1ded2f2a0cb40ee99977b5953c9e955f4fd8060616d` | 文件補算 |
+| 41 | `side_walk:side_head__normal_earless__linework` | assets/cats/side_walk/side_head__normal_earless__linework.png | `name-matched-record` | [B｜無耳標準圓頭（side_head__normal_earless，不含耳朵）— 純線稿（`#sec-371`）](./PHASE-B-ART-PROMPTS-CATALOG.md#sec-371) | `7581fae44e06dcdfc54e0e1f51c251580159a7c1638d9f083db52efc32f6addb` | 文件補算 |
 | 42 | `side_walk:side_head__square_muzzle__fur_base` | assets/cats/side_walk/side_head__square_muzzle__fur_base.png | `name-matched-record` | [✅ 1-3-A｜方吻側面頭（`side_head__square_muzzle`，不含耳朵）— 灰階毛底（`#sec-331`）](./PHASE-B-ART-PROMPTS-CATALOG.md#sec-331) | `73823fe888821e50efc8f548ba6946134fed14584a9093a0d90af170edeb330b` | 雜湊相符 |
 | 43 | `side_walk:side_head__square_muzzle__linework` | assets/cats/side_walk/side_head__square_muzzle__linework.png | `name-matched-record` | [✅ 1-3-B｜方吻側面頭（`side_head__square_muzzle`，不含耳朵）— 純線稿（`#sec-331`）](./PHASE-B-ART-PROMPTS-CATALOG.md#sec-331) | `e9da8a7988757e114bb78414bd577e25ad42294edf2d883d2cc88c754f46c4a0` | 雜湊相符 |
 | 44 | `side_walk:side_leg_near__normal__fur_base` | assets/cats/side_walk/side_leg_near__normal__fur_base.png | `name-matched-record` | [2-6-A｜近側後腳（`side_leg_near`；`side_leg_far` 由腳本壓暗衍生）— 灰階毛底（`#sec-313`）](./PHASE-B-ART-PROMPTS-CATALOG.md#sec-313) | `94678decac7a0a90ec7d713488445c59541db745a01b00e57cd445fb62903624` | 雜湊相符 |
@@ -234,35 +234,35 @@
 | 57 | `side_walk:side_torso__normal__linework` | assets/cats/side_walk/side_torso__normal__linework.png | `name-matched-record` | [2-1-B｜側面軀幹（`side_torso`）— 純線稿（`#sec-313`）](./PHASE-B-ART-PROMPTS-CATALOG.md#sec-313) | `460bea0b9b3d5b9909b58ded508c982522cf8eaf6f35da3a1fa7e74240bad810` | 雜湊相符 |
 | 58 | `scene:furn_cat_door__closed` | assets/scene/furniture/furn_cat_door__closed.png | `name-matched-record` | [✅ D-1｜關著的小貓門（`furn_cat_door__closed.png`，`840 × 1100`）（`#sec-371`）](./PHASE-B-ART-PROMPTS-CATALOG.md#sec-371) | `c731561e69b91a470ea0b5ff69559da76c494dd87a67a783c7ed1d1d6246aa13` | 雜湊相符 |
 | 59 | `scene:furn_cat_door__open` | assets/scene/furniture/furn_cat_door__open.png | `name-matched-record` | [✅ D-2｜打開的小貓門（`furn_cat_door__open.png`，`840 × 1100`）（`#sec-371`）](./PHASE-B-ART-PROMPTS-CATALOG.md#sec-371) | `f6b29f9653245e9e33ff5dcedd60e50a60a735589fb566148550037a964c641a` | 雜湊相符 |
-| 60 | `scene:furn_litter_box__both` | assets/scene/furniture/furn_litter_box__both.png | `name-matched-record` | [LB-04｜同時有便便＋尿塊的貓砂盆（`#sec-411`）](./PHASE-B-ART-PROMPTS-CATALOG.md#sec-411) | — | — |
-| 61 | `scene:furn_litter_box__clean` | assets/scene/furniture/furn_litter_box__clean.png | `name-matched-record` | [LB-01｜乾淨貓砂盆（`#sec-411`）](./PHASE-B-ART-PROMPTS-CATALOG.md#sec-411) | — | — |
-| 62 | `scene:furn_litter_box__pee` | assets/scene/furniture/furn_litter_box__pee.png | `name-matched-record` | [LB-03｜有尿塊的貓砂盆（`#sec-411`）](./PHASE-B-ART-PROMPTS-CATALOG.md#sec-411) | — | — |
-| 63 | `scene:furn_litter_box__poop` | assets/scene/furniture/furn_litter_box__poop.png | `name-matched-record` | [LB-02｜有便便的貓砂盆（`#sec-411`）](./PHASE-B-ART-PROMPTS-CATALOG.md#sec-411) | — | — |
+| 60 | `scene:furn_litter_box__both` | assets/scene/furniture/furn_litter_box__both.png | `name-matched-record` | [LB-04｜同時有便便＋尿塊的貓砂盆（`#sec-411`）](./PHASE-B-ART-PROMPTS-CATALOG.md#sec-411) | `fe656c3d2948d01ca1a4505d290604d1c7fe87c3b7b851c01b8bac71a960134d` | 文件補算 |
+| 61 | `scene:furn_litter_box__clean` | assets/scene/furniture/furn_litter_box__clean.png | `name-matched-record` | [LB-01｜乾淨貓砂盆（`#sec-411`）](./PHASE-B-ART-PROMPTS-CATALOG.md#sec-411) | `d3618cd6ef113db5604606fd8f95001bd709da8571668c8592e07b6f1cbf07b8` | 文件補算 |
+| 62 | `scene:furn_litter_box__pee` | assets/scene/furniture/furn_litter_box__pee.png | `name-matched-record` | [LB-03｜有尿塊的貓砂盆（`#sec-411`）](./PHASE-B-ART-PROMPTS-CATALOG.md#sec-411) | `7b3a280b6e7a6b7be191af6b85b8525e740d73d3abf6c292ce2f8067343ba18c` | 文件補算 |
+| 63 | `scene:furn_litter_box__poop` | assets/scene/furniture/furn_litter_box__poop.png | `name-matched-record` | [LB-02｜有便便的貓砂盆（`#sec-411`）](./PHASE-B-ART-PROMPTS-CATALOG.md#sec-411) | `672506def0ab30b83b032cd13e520aaff9bc005597ba687e79401f0d486d6aa7` | 文件補算 |
 | 64 | `scene:prop_home_house` | assets/scene/props/prop_home_house.png | `name-matched-record` | [✅ D-3｜桌面回家小房子（`prop_home_house.png`，`1024 × 1024`）（`#sec-371`）](./PHASE-B-ART-PROMPTS-CATALOG.md#sec-371) | `f475f0955d806c754943903caeb99f1ed954d99d77fd64ead637aa43f9e48299` | 雜湊相符 |
-| 65 | `scene:prop_kibble_pour` | assets/scene/props/prop_kibble_pour.png | `name-matched-record` | [BP-01｜倒掉飼料（`#sec-402`）](./PHASE-B-ART-PROMPTS-CATALOG.md#sec-402) | — | — |
-| 66 | `scene:prop_litter_scoop` | assets/scene/props/prop_litter_scoop.png | `name-matched-record` | [LS-01｜貓砂鏟圖示（`#sec-419`）](./PHASE-B-ART-PROMPTS-CATALOG.md#sec-419) | — | — |
-| 67 | `scene:prop_water_pour` | assets/scene/props/prop_water_pour.png | `name-matched-record` | [BP-02｜倒掉水（`#sec-402`）](./PHASE-B-ART-PROMPTS-CATALOG.md#sec-402) | — | — |
+| 65 | `scene:prop_kibble_pour` | assets/scene/props/prop_kibble_pour.png | `name-matched-record` | [BP-01｜倒掉飼料（`#sec-402`）](./PHASE-B-ART-PROMPTS-CATALOG.md#sec-402) | `1770cdf0e6d8fa7df8d6a1d10c740a2c782af9147a9165d8ed025e1cb5aec7c5` | 文件補算 |
+| 66 | `scene:prop_litter_scoop` | assets/scene/props/prop_litter_scoop.png | `name-matched-record` | [LS-01｜貓砂鏟圖示（`#sec-419`）](./PHASE-B-ART-PROMPTS-CATALOG.md#sec-419) | `d8ee5e880349b91679670a1bdbdcf97eb8b3d057c2a696c3c9bdb8457d843775` | 文件補算 |
+| 67 | `scene:prop_water_pour` | assets/scene/props/prop_water_pour.png | `name-matched-record` | [BP-02｜倒掉水（`#sec-402`）](./PHASE-B-ART-PROMPTS-CATALOG.md#sec-402) | `c0a30973e7f6045ae65d4097796f70a2b7ecd18553c66281032ed1ac5b159d3d` | 文件補算 |
 
 <a id="unbound-calls"></a>
 ## 未綁定之額外工具呼叫（13 筆）
 
-以下為紀錄中存在但未綁定至 149 筆登錄清冊資產之額外工具呼叫。本文件僅如實列示，不推論其對應資產或用途。
+以下為紀錄中存在但未綁定至 149 筆登錄清冊資產之額外工具呼叫。下表移除名稱尾端的版本號或 _final，並將連續底線視為單一底線，再與資產名稱及既有呼叫名稱比對。13 筆呼叫各有一項候選，共涉及 11 項資產。缺少輸出雜湊與採用紀錄，無法確認入庫版本。
 
-| # | `step` | 呼叫名稱 (`name`) | Prompt Key | SHA-256（前 12 碼） |
-| ---: | --- | --- | --- | --- |
-| 1 | 5 | room_bg__warm_day | [`P2ebc5dfe1e01`](#prompt-P2ebc5dfe1e01) | `2ebc5dfe1e01` |
-| 2 | 6 | eyelid_expr__neutral__linework_v2 | [`P935bb9d2518f`](#prompt-P935bb9d2518f) | `935bb9d2518f` |
-| 3 | 8 | body_torso_giant_fluffy_mask_calico_patch_b_final | [`P7d6deeaff1ba`](#prompt-P7d6deeaff1ba) | `7d6deeaff1ba` |
-| 4 | 5 | head__standard_round__mask_bicolor_tuxedo_v2 | [`P28ccd1528dcf`](#prompt-P28ccd1528dcf) | `28ccd1528dcf` |
-| 5 | 6 | head__standard_round__mask_calico_patch_b | [`Pa070d0bcb7d3`](#prompt-Pa070d0bcb7d3) | `a070d0bcb7d3` |
-| 6 | 5 | body_torso_short_legs_mask_calico_patch_b_v1 | [`Pfba8bf6e001f`](#prompt-Pfba8bf6e001f) | `fba8bf6e001f` |
-| 7 | 9 | body_torso_short_legs_mask_calico_patch_b_v3 | [`Pcc8aa39e6356`](#prompt-Pcc8aa39e6356) | `cc8aa39e6356` |
-| 8 | 6 | head__standard_round__mask_colorpoint_v2 | [`P2d9ea4c86275`](#prompt-P2d9ea4c86275) | `2d9ea4c86275` |
-| 9 | 8 | head__square_muzzle__mask_calico_patch_a_final | [`P229aeb293919`](#prompt-P229aeb293919) | `229aeb293919` |
-| 10 | 8 | head__square_muzzle__mask_tabby_mackerel_final | [`Pa6ce84f62d35`](#prompt-Pa6ce84f62d35) | `a6ce84f62d35` |
-| 11 | 7 | body_torso_normal_mask_calico_patch_b_v2 | [`P049d7e8e1aa9`](#prompt-P049d7e8e1aa9) | `049d7e8e1aa9` |
-| 12 | 8 | body_torso__normal__mask_starry_rare_v3 | [`Pdfcbb9c3c5d4`](#prompt-Pdfcbb9c3c5d4) | `dfcbb9c3c5d4` |
-| 13 | 9 | head__standard_round__mask_bicolor_tuxedo_v2 | [`P12437070a3fb`](#prompt-P12437070a3fb) | `12437070a3fb` |
+| # | `step` | 呼叫名稱 (`name`) | Prompt Key | SHA-256（前 12 碼） | 名稱候選（未確認） |
+| ---: | --- | --- | --- | --- | --- |
+| 1 | 5 | room_bg__warm_day | [`P2ebc5dfe1e01`](#prompt-P2ebc5dfe1e01) | `2ebc5dfe1e01` | `scene:room_bg__warm_day` |
+| 2 | 6 | eyelid_expr__neutral__linework_v2 | [`P935bb9d2518f`](#prompt-P935bb9d2518f) | `935bb9d2518f` | `exotic_flat_face:eyelid_expr__neutral__linework` |
+| 3 | 8 | body_torso_giant_fluffy_mask_calico_patch_b_final | [`P7d6deeaff1ba`](#prompt-P7d6deeaff1ba) | `7d6deeaff1ba` | `shared_variants:body_torso__giant_fluffy__mask_calico_patch_b` |
+| 4 | 5 | head__standard_round__mask_bicolor_tuxedo_v2 | [`P28ccd1528dcf`](#prompt-P28ccd1528dcf) | `28ccd1528dcf` | `shared_variants:head__standard_round__mask_bicolor_tuxedo` |
+| 5 | 6 | head__standard_round__mask_calico_patch_b | [`Pa070d0bcb7d3`](#prompt-Pa070d0bcb7d3) | `a070d0bcb7d3` | `shared_variants:head__standard_round__mask_calico_patch_b` |
+| 6 | 5 | body_torso_short_legs_mask_calico_patch_b_v1 | [`Pfba8bf6e001f`](#prompt-Pfba8bf6e001f) | `fba8bf6e001f` | `shared_variants:body_torso__short_legs__mask_calico_patch_b` |
+| 7 | 9 | body_torso_short_legs_mask_calico_patch_b_v3 | [`Pcc8aa39e6356`](#prompt-Pcc8aa39e6356) | `cc8aa39e6356` | `shared_variants:body_torso__short_legs__mask_calico_patch_b` |
+| 8 | 6 | head__standard_round__mask_colorpoint_v2 | [`P2d9ea4c86275`](#prompt-P2d9ea4c86275) | `2d9ea4c86275` | `shared_variants:head__standard_round__mask_colorpoint` |
+| 9 | 8 | head__square_muzzle__mask_calico_patch_a_final | [`P229aeb293919`](#prompt-P229aeb293919) | `229aeb293919` | `shared_variants:head__square_muzzle__mask_calico_patch_a` |
+| 10 | 8 | head__square_muzzle__mask_tabby_mackerel_final | [`Pa6ce84f62d35`](#prompt-Pa6ce84f62d35) | `a6ce84f62d35` | `shared_variants:head__square_muzzle__mask_tabby_mackerel` |
+| 11 | 7 | body_torso_normal_mask_calico_patch_b_v2 | [`P049d7e8e1aa9`](#prompt-P049d7e8e1aa9) | `049d7e8e1aa9` | `shared_variants:body_torso__normal__mask_calico_patch_b` |
+| 12 | 8 | body_torso__normal__mask_starry_rare_v3 | [`Pdfcbb9c3c5d4`](#prompt-Pdfcbb9c3c5d4) | `dfcbb9c3c5d4` | `shared_variants:body_torso__normal__mask_starry_rare` |
+| 13 | 9 | head__standard_round__mask_bicolor_tuxedo_v2 | [`P12437070a3fb`](#prompt-P12437070a3fb) | `12437070a3fb` | `shared_variants:head__standard_round__mask_bicolor_tuxedo` |
 
 <a id="prompt-library"></a>
 ## 實際工具 Prompt 原文庫（118 筆去重）
@@ -1980,4 +1980,4 @@ Edit the reference image directly into a pure black-and-white grayscale 2D alpha
 - 登錄清冊總計：**149** 筆（逐字證據 2 + 按名稱候選 80 + 既有總表定位 67 = 149）。
 - 去重實際工具 Prompt 總計：**118** 筆；SHA-256 與原文重算一致：**118** 筆，不一致：**0** 筆。
 - 未綁定額外呼叫總計：**13** 筆。
-- 既有總表定位附雜湊值：**58** 筆（與既有 `PHASE-B-ART-PROMPTS-CATALOG.md` 圍欄原文程式比對相符 58 筆）。
+- 既有總表定位附雜湊值：**67** 筆（58 筆沿用原紀錄，9 筆由文件補算）。
