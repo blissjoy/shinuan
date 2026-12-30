@@ -48,7 +48,7 @@ describe('PlayToy', () => {
     expect(thrown.outcomes[0]).toMatchObject({ status: 'executed', recordedToMemory: true });
   });
 
-  it('不答應：只有 ToyThrown，數值、金幣與紀錄不變', () => {
+  it('不答應：只有 ToyThrown，數值、金幣與紀錄不變；特徵只多記慵懶 1 天', () => {
     const t = timeOf(false);
     const a = engineOf();
     const b = engineOf();
@@ -57,7 +57,11 @@ describe('PlayToy', () => {
     expect(without(events, 'BehaviorDecided', 'TimeSimulated', 'NeedsUpdated')).toEqual([
       { type: 'ToyThrown', timestamp: t, situation: 'awake', joined: false },
     ]);
-    expect(a.getState()).toEqual(b.getState());
+    const { traitDays: after, ...pet } = a.getState().pet;
+    const { traitDays: before, ...expected } = b.getState().pet;
+    expect({ ...a.getState(), pet }).toEqual({ ...b.getState(), pet: expected });
+    expect(after?.laziness).toContain('2026-12-01');
+    expect({ ...after, laziness: [] }).toEqual({ ...before, laziness: [] });
     expect(outcomes[0]).toMatchObject({ recordedToMemory: false });
   });
 

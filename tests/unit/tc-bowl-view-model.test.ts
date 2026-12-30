@@ -105,9 +105,13 @@ describe('bowls', () => {
 });
 
 describe('revealedFeedingTraits', () => {
-  it('自己吃喝 2 次不揭露、3 次揭露，兩者各自計算', () => {
+  it('自己吃喝 2 個日期不揭露、3 個日期揭露，兩者各自計算；只有累計次數不揭露', () => {
+    const DATES = ['2026-12-01', '2026-12-02', '2026-12-04'];
     const traitsOf = (meals: number, drinks: number) =>
-      project({ selfFeedingStats: { meals, drinks }, lastSimulatedAt: T0 }, T0).revealedFeedingTraits;
+      project(
+        { selfFeedingStats: { meals: 9, drinks: 9 }, traitDays: { appetite: DATES.slice(0, meals), thirst: DATES.slice(0, drinks) }, lastSimulatedAt: T0 },
+        T0,
+      ).revealedFeedingTraits;
     const expected = deriveFeedingTraits(stateOf({}).pet.genetics.seed);
     expect(traitsOf(2, 2)).toEqual({ appetite: null, thirst: null });
     expect(traitsOf(3, 2)).toEqual({ appetite: expected.appetite, thirst: null });

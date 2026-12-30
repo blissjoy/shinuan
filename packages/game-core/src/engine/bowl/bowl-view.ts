@@ -53,6 +53,6 @@ export function projectFeedingView(
   const now = pet.isCarePaused ? pet.lastSimulatedAt : Math.max(updatedAt, pet.lastSimulatedAt);
   return Object.freeze({
     bowls: Object.freeze({ food: projectBowl(pet, 'food', items, now), water: projectBowl(pet, 'water', items, now) }),
-    revealedFeedingTraits: revealFeedingTraits(pet.genetics.seed, pet.selfFeedingStats),
+    revealedFeedingTraits: revealFeedingTraits(pet.genetics.seed, pet.traitDays),
   });
 }

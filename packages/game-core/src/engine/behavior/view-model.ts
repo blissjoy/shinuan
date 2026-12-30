@@ -17,12 +17,14 @@ import {
   type FoodCatalogItem,
   type PetState,
   type PetViewModel,
+  type TraitId,
 } from '@shinuan/contracts';
 import { bodyOf } from '../body/body-rules';
 import { projectFeedingView } from '../bowl/bowl-view';
 import { homeDoorOf } from '../home-door';
 import { projectLitterBoxView } from '../litter/litter-rules';
 import { assertPetState, isPlainObject } from '../time/pet-guard';
+import { initialKnownTrait, revealedTraits } from '../traits/trait-rules';
 import { BehaviorEngineError } from './errors';
 
 /** `display.isHealthCritical` 門檻（PRD §5.2：`pet.health < 40`）。 */
@@ -48,12 +50,16 @@ function assertDecision(value: unknown): asserts value is BehaviorDecision {
   }
 }
 
-/** 由寵物狀態與行為決策投影唯讀 `PetViewModel`（PRD §5.2）。 */
+/**
+ * 由寵物狀態與行為決策投影唯讀 `PetViewModel`（PRD §5.2）。
+ * `knownTrait` 為剛領養就知道的個性；未傳時以目前個性最高者代替。
+ */
 export function projectPetViewModel(
   pet: PetState,
   decision: BehaviorDecision,
   updatedAt: number,
   catalogItems?: readonly FoodCatalogItem[],
+  knownTrait?: TraitId,
 ): PetViewModel {
   try {
     assertPetState(pet);
@@ -95,6 +101,7 @@ export function projectPetViewModel(
     homeDoorLocked: homeDoorOf(pet).locked,
     litterBox: projectLitterBoxView(pet, updatedAt),
     bodyLevel: bodyOf(pet).level,
+    revealedTraits: revealedTraits(pet.traitDays, knownTrait ?? initialKnownTrait(pet.basePersonality)),
     updatedAt,
   });
 }
