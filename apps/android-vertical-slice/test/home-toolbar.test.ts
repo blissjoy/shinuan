@@ -357,6 +357,19 @@ describe('放養中的房間', () => {
     expect([ui.cats, get('btn-home-door').disabled]).toEqual([0, true]);
   });
 
+  it('顯示「牠在手機桌面玩」；貓門仍可點，標籤跟著改（#421）', async () => {
+    await show({}, { phase: 'running' });
+    expect(get('home-feedback').children).toBe('牠在手機桌面玩');
+    const locked = get('btn-room-door').accessibilityLabel;
+    await press('btn-room-door');
+    await show({ care: { ...care, doorLocked: false } }, { phase: 'running' });
+    expect(get('btn-room-door').accessibilityLabel).not.toBe(locked);
+    await press('btn-room-door');
+    expect(on.onDoor.mock.calls).toEqual([[false], [true]]);
+    await show({ futureLocked: true }, { phase: 'running' });
+    expect(get('btn-room-door').disabled).toBe(true);
+  });
+
   it('回饋、通知被拒、錯誤與唯讀提示都保留；確認仍可用', async () => {
     await show({ notice: '儲存失敗', home: { ...idle, feedback: '水裝滿了', bowlPanel: { bowl: 'food', confirm: 'fill' } } }, { phase: 'running', notificationDenied: true, error: '叫回失敗：x' });
     expect(get('home-feedback').children).toBe('水裝滿了');

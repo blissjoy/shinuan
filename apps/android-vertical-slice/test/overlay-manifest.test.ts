@@ -263,3 +263,28 @@ describe('桌面狀態圖示（#405）', () => {
     expect(/override fun onDestroy\(\) \{[\s\S]*?\n {2}\}/.exec(service)![0]).toContain('cueIcon?.hide()');
   });
 });
+
+describe('App 在前景時收起桌面的貓（#421）', () => {
+  const activity = readFileSync(join(overlayDir, '..', 'MainActivity.kt'), 'utf8');
+  const body = (name: string): string => new RegExp(`private fun ${name}\\(\\) \\{[\\s\\S]*?\\n {2}\\}`).exec(service)![0];
+
+  it('App 看得到時收起、看不到時恢復', () => {
+    expect(activity).toMatch(/onStart\(\) \{\s+super\.onStart\(\)\s+CatOverlayService\.setAppInForeground\(true\)/);
+    expect(activity).toMatch(/onStop\(\) \{\s+CatOverlayService\.setAppInForeground\(false\)\s+super\.onStop\(\)/);
+  });
+
+  it('收起只藏畫面，不結束放養；螢幕關閉或 App 在前景時不恢復', () => {
+    const hide = body('onAppForegroundChanged');
+    expect(hide).toContain('rootView?.visibility = View.GONE');
+    expect(hide).toContain('touchController?.cancelGesture()');
+    expect(hide).not.toMatch(/stopSelf|pendingStopReason|emitState|engineActive/);
+    expect(body('resumeMotion')).toMatch(/if \(screenPaused \|\| appInForeground\) return\s+rootView\?\.visibility = View\.VISIBLE/);
+    expect(body('resumeAfterUnlock')).toContain('resumeMotion()');
+    expect(body('scheduleTick')).toContain('|| appInForeground) return');
+  });
+
+  it('收起期間看門狗改為詢問 App，自己吃喝仍會回家', () => {
+    expect(body('checkTickAlive')).toMatch(/if \(appInForeground\) return pollWhileHidden\(\)\s+val stalled/);
+    expect(body('pollWhileHidden')).toContain('if (e.shouldGoHome(pressed = false)) goHomeToFeed()');
+  });
+});

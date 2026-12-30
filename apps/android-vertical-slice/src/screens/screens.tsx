@@ -480,7 +480,7 @@ export function HomeScreen(props: {
   const drag = onDragStart(props.drag, () => setStatusOpen(false));
   // 家門只在能放養的手機版出現。
   const doorLocked = overlay === undefined ? undefined : props.care?.doorLocked;
-  const door = doorLocked === undefined ? undefined : away ? { locked: doorLocked } : {
+  const door = doorLocked === undefined ? undefined : {
     locked: doorLocked,
     onPress: homeStageTapDisabled(props.futureLocked === true) ? undefined : () => props.onDoor?.(!doorLocked),
   };
@@ -516,7 +516,7 @@ export function HomeScreen(props: {
             drag={homeStageTapDisabled(props.futureLocked === true) ? undefined : drag}
             care={props.care} onBowl={locked ? undefined : bowl => { setBowlFromToolbar(false); props.onBowl(bowl); }} onLitterBox={locked ? undefined : props.onLitterBox} onPlay={locked || away ? undefined : () => props.onPlay('yarn')} door={door} />
           <Text style={s.feedback} testID="home-feedback" accessibilityLiveRegion="polite">
-            {(away ? home.feedback : homeFeedbackText(home, props.care)) ?? ' '}
+            {(away ? home.feedback ?? AWAY_TEXT : homeFeedbackText(home, props.care)) ?? ' '}
           </Text>
           <HomeToolbar items={items} width={stage.width} openMenu={menu === 'toy' ? 'toy' : bowlFromToolbar ? openBowl?.bowl ?? null : null} onLayout={e => setToolbarTop(e.nativeEvent.layout.y)}
             onPress={{ water: openToolbarBowl('water'), food: openToolbarBowl('food'), toy: openToy, door: () => (away ? overlay?.onStop() : overlay?.onStart()) }} />
@@ -554,6 +554,9 @@ export function HomeScreen(props: {
     </HomeStatusFrame>
   );
 }
+
+/** 放養中沒有其他回饋時顯示（#421）。 */
+const AWAY_TEXT = '牠在手機桌面玩';
 
 const GRID_LABELS: ReadonlyArray<{ id: PerchGridPresetId; label: string }> = [
   { id: '4x5', label: '4×5' },

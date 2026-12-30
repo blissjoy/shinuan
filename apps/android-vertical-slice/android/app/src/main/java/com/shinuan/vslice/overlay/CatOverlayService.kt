@@ -106,6 +106,16 @@ class CatOverlayService : Service() {
     fun restoreForeground() {
       activeService?.restoreForegroundIfLost()
     }
+
+    /** App 畫面是否看得到；看得到時收起桌面的貓（#421）。只在主執行緒讀寫，服務啟動前也要記住。 */
+    private var appInForeground = false
+
+    /** 由 MainActivity 在主執行緒呼叫。 */
+    fun setAppInForeground(value: Boolean) {
+      if (appInForeground == value) return
+      appInForeground = value
+      activeService?.onAppForegroundChanged()
+    }
   }
 
   private val mainHandler = Handler(Looper.getMainLooper())
@@ -228,7 +238,7 @@ class CatOverlayService : Service() {
   }
 
   private fun scheduleTick() {
-    if (!engineActive || tickScheduled) return
+    if (!engineActive || tickScheduled || appInForeground) return
     tickScheduled = true
     Choreographer.getInstance().postFrameCallback(tickCallback)
   }
@@ -275,6 +285,7 @@ class CatOverlayService : Service() {
     }
     if (!interactive) return
     restoreForegroundIfLost() // 亮著時解除「受限制」就恢復（D-361-05）
+    if (appInForeground) return pollWhileHidden()
     val stalled = SystemClock.uptimeMillis() - lastTickUptimeMs
     if (stalled > STALL_MS) {
       Log.w(TAG_DIAG, "tick 停滯 ${stalled}ms（tickScheduled=$tickScheduled），強制重排")
@@ -295,6 +306,31 @@ class CatOverlayService : Service() {
   private fun resumeAfterUnlock() {
     screenPaused = false
     reducedMotionWatch.refresh() // 補上關螢幕期間可能漏收的改變
+    resumeMotion()
+  }
+
+  /** 收起只藏畫面並停在原地，放養、引擎與視窗位置都保留；離開 App 後從同一位置繼續（#421）。 */
+  private fun onAppForegroundChanged() {
+    if (!appInForeground) return resumeMotion()
+    touchController?.cancelGesture()
+    homeHouse?.hide()
+    cueIcon?.hide()
+    pauseTick()
+    rootView?.pauseRendering()
+    rootView?.visibility = View.GONE
+  }
+
+  /** 收起期間 tick 已停，由看門狗每秒代為詢問，貓自己吃喝時仍會回家（PRD §8.B.4 第 6 點）。 */
+  private fun pollWhileHidden() {
+    val e = engine ?: return
+    e.pollWhileHidden()
+    if (e.shouldGoHome(pressed = false)) goHomeToFeed()
+  }
+
+  /** 螢幕已解鎖且 App 不在前景時才顯示並繼續。 */
+  private fun resumeMotion() {
+    if (screenPaused || appInForeground) return
+    rootView?.visibility = View.VISIBLE
     lastTickUptimeMs = SystemClock.uptimeMillis()
     rootView?.resumeRendering()
     rootView?.kickRendering()
@@ -312,12 +348,12 @@ class CatOverlayService : Service() {
     applyCueIcon(e)
   }
 
-  /** 狀態圖示跟著貓；螢幕關閉期間不顯示。 */
+  /** 狀態圖示跟著貓；螢幕關閉或貓收起時不顯示。 */
   private fun applyCueIcon(e: DesktopBehaviorEngine) {
     val icon = cueIcon ?: return
     val window = catWindow ?: return
     val name = e.cueIcon
-    if (name == null || screenPaused) return icon.hide()
+    if (name == null || screenPaused || appInForeground) return icon.hide()
     val b = screenBounds()
     icon.show(name, cueIconArea(window.x, window.y, sizePx, e.catBounds()?.top ?: 0, CatArea(b.left, b.top, b.right, b.bottom)))
   }
@@ -604,6 +640,10 @@ class CatOverlayService : Service() {
     ).also {
       view.setOnTouchListener(it)
       it.apply() // 加入前先套用目前的視窗範圍
+    }
+    if (appInForeground) { // 從 App 內放養，或收起期間重建視窗
+      view.pauseRendering()
+      view.visibility = View.GONE
     }
     wm.addView(view, params)
   }

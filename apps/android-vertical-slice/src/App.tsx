@@ -16,6 +16,7 @@ import { AppState, SafeAreaView, ScrollView, StatusBar, StyleSheet, Text, View, 
 import { overlayBodyOf, overlayLookOf, prepareOverlayAssetsFor } from './overlay/overlay-assets';
 import {
   INITIAL_OVERLAY_STATE,
+  createGridPresetStore,
   createOverlayController,
   createRnOverlayDeps,
   rnSubscribeOutAgain,
@@ -497,6 +498,7 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
       },
       onDeparting: () => petCare.beginOuting(),
       onReturnedHome: (kittenId, how) => void petCare.recordHomeReturn(kittenId, how),
+      gridPresetStore: createGridPresetStore(kv),
     });
     if (!deps) return undefined; // 非 Android 或 APK 未含模組：不顯示放養入口
     canDrawOverlaysRef.current = () => deps.native.canDrawOverlays();
@@ -536,7 +538,7 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
       ctrl.dispose();
       if (overlayRef.current === ctrl) overlayRef.current = null;
     };
-  }, [petCare]);
+  }, [petCare, kv]);
 
   const canDrawOverlays = (): Promise<boolean> => canDrawOverlaysRef.current?.() ?? Promise.resolve(false);
   /** 開得了門就結束提醒；沒有權限則依 `otherwise` 引導或結束（維持上鎖）。 */

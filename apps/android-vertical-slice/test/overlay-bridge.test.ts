@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
+  GRID_PRESET_STORAGE_KEY,
+  createGridPresetStore,
   createOverlayController,
+  type GridPresetStore,
   type OutingTrigger,
   type OverlayController,
   type OverlayDeps,
@@ -10,7 +13,7 @@ import {
 
 const KITTEN = { kittenId: 'k-1', kittenName: '小花', body: { shapeIndex: 1, otherDy: 0.09, torsoDy: 0.03 }, look: { body: 'short_legs', head: 'flat_face', tail: 'kinked_kirin' } };
 
-function setup(opts: { canDraw?: boolean; notif?: boolean | 'throw'; status?: { running: boolean; kittenId: string | null } } = {}) {
+function setup(opts: { canDraw?: boolean; notif?: boolean | 'throw'; status?: { running: boolean; kittenId: string | null }; gridPresetStore?: GridPresetStore } = {}) {
   const calls: string[] = [];
   let canDraw = opts.canDraw ?? true;
   let status = opts.status ?? { running: false, kittenId: null };
@@ -53,6 +56,7 @@ function setup(opts: { canDraw?: boolean; notif?: boolean | 'throw'; status?: { 
   const departing: string[][] = [];
   const deps: OverlayDeps = {
     native,
+    gridPresetStore: opts.gridPresetStore,
     onDeparting: async () => void departing.push([...calls]),
     onReturnedHome: (id, how) => (how === 'called' ? called : fed).push(id),
     prepareAssets: async () => {
@@ -232,6 +236,58 @@ describe('overlay-bridge 狀態機（#248）', () => {
     await t.ctrl.setGridPreset('4x5'); // 放養中即時同步
     expect(t.calls).toContain('grid:4x5');
     expect(t.ctrl.getState().gridPreset).toBe('4x5');
+  });
+
+  describe('記住格線（#421）', () => {
+    const memory = (saved: string | null = null) => {
+      const data = new Map<string, string>(saved === null ? [] : [[GRID_PRESET_STORAGE_KEY, saved]]);
+      const store = createGridPresetStore({ getItem: async (k) => data.get(k) ?? null, setItem: async (k, v) => void data.set(k, v) });
+      return { data, store };
+    };
+
+    it('選擇寫入裝置，重開後載入，放養時傳給原生', async () => {
+      const m = memory();
+      await setup({ gridPresetStore: m.store }).ctrl.setGridPreset('5x6');
+      expect([...m.data]).toEqual([[GRID_PRESET_STORAGE_KEY, '5x6']]);
+      const t = setup({ gridPresetStore: m.store });
+      await t.ctrl.start(KITTEN); // 不等載入就放養，也要用存下來的格線
+      expect([t.ctrl.getState().gridPreset, t.startConfigs[0]?.presetId]).toEqual(['5x6', '5x6']);
+    });
+
+    it.each([null, '', '9x9', '{"a":1}'])('沒有紀錄或內容無效（%s）時用 4x6', async (saved) => {
+      const t = setup({ gridPresetStore: memory(saved).store });
+      await t.ctrl.start(KITTEN);
+      expect(t.startConfigs[0]?.presetId).toBe('4x6');
+    });
+
+    it('讀取失敗用 4x6，仍可放養', async () => {
+      const t = setup({ gridPresetStore: { load: async () => { throw new Error('壞了'); }, save: async () => undefined } });
+      expect(await t.ctrl.start(KITTEN)).toEqual({ ok: true });
+      expect(t.startConfigs[0]?.presetId).toBe('4x6');
+    });
+
+    it('讀取途中已改選，以玩家的選擇為準', async () => {
+      let finish!: (id: '4x5') => void;
+      const t = setup({ gridPresetStore: { load: () => new Promise((r) => { finish = r; }), save: async () => undefined } });
+      await t.ctrl.setGridPreset('5x6');
+      finish('4x5');
+      await t.ctrl.start(KITTEN);
+      expect(t.startConfigs[0]?.presetId).toBe('5x6');
+    });
+
+    it('連續切換依序寫入；寫入失敗會提示，本次選擇仍有效', async () => {
+      const saved: string[] = [];
+      const t = setup({ gridPresetStore: { load: async () => null, save: async (id) => {
+        if (id === '5x6') await new Promise((r) => setTimeout(r, 5));
+        if (id === '4x6') throw new Error('空間不足');
+        saved.push(id);
+      } } });
+      await Promise.all([t.ctrl.setGridPreset('5x6'), t.ctrl.setGridPreset('4x5')]);
+      expect(saved).toEqual(['5x6', '4x5']);
+      await t.ctrl.setGridPreset('4x6');
+      expect(t.ctrl.getState()).toMatchObject({ gridPreset: '4x6', error: '格線設定未能儲存：空間不足' });
+      expect(t.calls).toContain('grid:4x6');
+    });
   });
 
   it('預覽格線：權限已開時以目前格線呼叫原生 previewGrid（在家與放養中皆可）', async () => {
