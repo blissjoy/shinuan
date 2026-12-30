@@ -2227,7 +2227,7 @@ Refs `#165`、`#179`、`#120`
 ## 八、#165｜Phase B/C 美術素材分批產圖通用鐵律與第 1～5 批（`SHINUAN-ART-BATCH-01`）
 
 - **來源 Issue：** [#165](https://github.com/blissjoy/shinuan/issues/165)（狀態：`OPEN`）
-- **說明：** Issue 主文包含每批產圖必讀「通用操作鐵律」，以及第 5 批（`batch-05`）共 21 組完整 Prompt（新頭型 A/B × 6、新體型 A/B × 8、曼赤肯短腿前後肢 A/B × 4、Phase C 表情線稿 × 3）。第 1～4 批為進度清單（未於本 Issue 貼出個別 Prompt）。
+- **說明：** Issue 主文包含每批產圖必讀「通用操作鐵律」，以及第 5 批（`batch-05`）共 21 組完整 Prompt（新頭型 A/B × 6、新體型 A/B × 8、曼赤肯短腿前後肢 A/B × 4、Phase C 表情線稿 × 3）。第 1～4 批在原 Issue 僅列進度。第 2 批另依封存工具紀錄補入兩段指令，見下方 2-1 與 2-2。
 
 #### 來源與目的
 
@@ -2263,6 +2263,76 @@ Refs `#165`、`#179`、`#120`
 
 - [x] **2-1 頭頂狀態氣泡 8 合 1 `batch-02/status_icons_sheet_8.png`**（`1024×1024`，已切出 8 張 `512×512` 透明 PNG 至 `batch-02/cutouts/`）
 - [x] **2-2 照護與小窩互動小物 4 合 1 `batch-02/care_props_sheet_4.png`**（`1024×1024`，已切出 4 張 `512×512` 透明 PNG 至 `batch-02/cutouts/`）
+
+本批兩段指令取自 2026-12-07 的 Antigravity 工具呼叫紀錄，補充 #165 原有的進度清單。兩次呼叫各產出一張合圖。解碼後，兩張合圖的 RGB 像素分別與批次母圖完全相同。12 張封存切圖的 SHA-256 均與登錄成品相符。本次未重跑去背與切圖。
+
+下列提示詞以 UTF-8 計算 SHA-256，保留原文換行，不含 Markdown 圍欄及圍欄前的結尾換行。
+
+<a id="batch-02-status-icons"></a>
+
+##### 2-1 狀態氣泡圖示（8 張）
+
+- 母圖檔名 `status_icons_sheet_8.png`
+- 工具輸出 SHA-256 `e89db4ebfcd60ffb33760616db78777586494b4dcb58d2d90d16633489f13cb1`
+- 批次母圖 SHA-256 `bda60a5f0c88ec9386dce6c54727f9b9452d0ec1a6674bce15e062b6819d5715`
+- 提示詞 SHA-256 `89c6b16ff7d2c1ea2a6ccd7f333a596d0975227ee4af3c1c19816eb0378756e2`
+
+```text
+Create a 1024x1024 square 2D game UI icon sheet arranged in a clean, evenly spaced 4-column x 2-row grid (8 isolated icons total, with generous empty space between every icon so each can be cleanly cropped into a 256x256 square), strictly matching the cute hand-drawn colored-pencil and dry-pastel storybook art style and warm dark-brown (#3A281E) organic outlines of the reference image (Ref A).
+
+EACH ICON MUST BE INSIDE A SOFT ROUNDED CREAM SPEECH-BUBBLE/CLOUD BADGE OR STANDALONE CHUNKY STICKER (consistent size across all 8 icons), NO text labels, NO grid lines, NO borders around cells:
+- Row 1, Col 1 (fish): A cute plump pastel blue-silver little fish (hungry indicator).
+- Row 1, Col 2 (water): A cute glossy pastel sky-blue water droplet with a tiny soft highlight (thirsty indicator).
+- Row 1, Col 3 (heart): A warm plump pastel coral-pink heart (happy/affection indicator).
+- Row 1, Col 4 (angry): A cute classic hand-drawn pastel crimson-red comic anger vein mark (grumpy indicator).
+- Row 2, Col 1 (hospital): A cute rounded soft off-white first-aid badge with a warm pastel coral-red cross in the center (health critical indicator).
+- Row 2, Col 2 (sleep_zzz): Three floating hand-drawn pastel lavender-blue "Z" letters ascending gently (sleeping indicator).
+- Row 2, Col 3 (ball): A cute round pastel warm-yellow and mint yarn ball toy with a tiny loose thread (want to play indicator).
+- Row 2, Col 4 (sweat): A cute plump pastel pale-blue comic sweat drop (nervous/uncomfortable indicator).
+
+CRITICAL BACKGROUND & RENDERING RULES:
+- Background MUST be 100% uniform pure chroma-key neon green (#00FF00) with ZERO green tint on the icons, ZERO drop shadows, ZERO grid lines, ZERO text labels, ZERO checkerboard.
+- Soft dry-pastel texture, warm dark-brown (#3A281E) outlines, flat storybook lighting.
+```
+
+| 資產 ID | 切圖與登錄成品 SHA-256 |
+| --- | --- |
+| `scene:icon_angry` | `36a8ba4e02e758bf1c810eead43dff2959fdf95f1c4130aaed9ecbc71c14e63f` |
+| `scene:icon_ball` | `c83ade37ad72386bc8aa983b8fdbd4db28bf3bbece450353e9d31592dfd05cb1` |
+| `scene:icon_fish` | `7764bace438adb044834bf071f673907528025fd8e0eb5c01239cf2329a4303e` |
+| `scene:icon_heart` | `e6044723d475fa50f73f52140e0bf20acdfd45e08a5cfd0d528353790245a5b7` |
+| `scene:icon_hospital` | `8d321dfce7dd4f2f74e959bd2326f908e2aed7f5d41f2740d26ae881de213e67` |
+| `scene:icon_sleep_zzz` | `d9ccd50c15282ab7b7e6266c9491fa5f46f58709a3eedeb9eb3c37d2f94f6da6` |
+| `scene:icon_sweat` | `abb45a3d7b6333dacf590a42e929173cfe710fceeb716d9dfe032fe8e77247fa` |
+| `scene:icon_water` | `a839d3157416179d1ef784a8fe73eededea85b4501dac7fb52192ff27bd14bc6` |
+
+<a id="batch-02-care-props"></a>
+
+##### 2-2 照護與互動道具（4 張）
+
+- 母圖檔名 `care_props_sheet_4.png`
+- 工具輸出 SHA-256 `25559d19fb72558f95980afb296825752b2f20a7d9eb76c0033e0a167eaaf781`
+- 批次母圖 SHA-256 `23312c97f4727a424c5421fc4ee2a3812bf1af7eebaaf55cc85acb4171d72c9b`
+- 提示詞 SHA-256 `2459ab6a4a69ce614370e803ae0c61cb8e4e338d355f83893de5436dba9b2cda`
+
+```text
+Create a 1024x1024 square 2D game prop icon sheet arranged in a clean, evenly spaced 2x2 grid (4 isolated cozy cat-care props total, generous empty margin around each item, NO grid lines, NO text), strictly matching the hand-drawn colored-pencil and dry-pastel picture-book texture and warm dark-brown (#3A281E) outlines of the reference image:
+
+- Top-Left (kibble_bowl): A cute ceramic pastel cream-and-peach cat food bowl filled with small warm brown dry kibble pellets, slightly angled front 3/4 view.
+- Top-Right (water_bowl): A cute ceramic pastel mint-blue cat water bowl filled with clear soft sky-blue water and a tiny gentle white surface ripple.
+- Bottom-Left (feather_wand): A cute wooden cat teaser wand with a soft string and fluffy pastel peach-and-cream feathers plus a tiny golden bell at the tip, angled diagonally.
+- Bottom-Right (wet_can): A cute opened small pastel tin cat food can with a curled lid and tasty warm savory pate inside, cozy hand-drawn style.
+
+CRITICAL BACKGROUND & RENDERING RULES:
+- Background MUST be 100% uniform pure chroma-key neon green (#00FF00) with ZERO green tint on the props, ZERO ground shadows, ZERO grid lines, ZERO text, ZERO checkerboard.
+```
+
+| 資產 ID | 切圖與登錄成品 SHA-256 |
+| --- | --- |
+| `scene:prop_feather_wand` | `c261d6afaf6e9204398aa276b44ec913fcf5c7e13f8dbdc399eb4bfaa8817830` |
+| `scene:prop_kibble_bowl` | `a68e5db56f8517a44b4c40dafa2c79151f288ec1e03a7509b11190f1f5e247c4` |
+| `scene:prop_water_bowl` | `e354b15e804de37e16c17bcde21db29efb735aa8348680195e61f115bab119e8` |
+| `scene:prop_wet_can` | `63782686b855da5a19153c60e1c0fd40c12635cc32a5225da6ed0d20a02aa980` |
 
 ---
 
