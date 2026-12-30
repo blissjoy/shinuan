@@ -260,7 +260,55 @@ describe('丙3 經由 GameEngine 實際流程', () => {
     expect(daysOf(engine).tsundere).toEqual(TWO);
   });
 
-  it.todo('碗裡的免費乾糧自己吃、先嫌棄再吃：計傲嬌 1 天（目前程式未計）');
+  /** 傲嬌且餓了的貓，碗裡有 1 份免費乾糧；`roll` 0 嫌棄、0.99 直接吃。 */
+  const selfFed = (at: number, roll = 0) =>
+    engineOf(
+      {
+        traitDays: { tsundere: TWO },
+        lastSimulatedAt: at,
+        needs: { hunger: 20, hydration: 90, mood: 60 },
+        basePersonality: personality({ tsundere: 100 }),
+        foodBowl: { itemId: 'free_basic_kibble', servings: 1, placedAt: at },
+      },
+      roll,
+    );
+
+  it('白天自己吃免費乾糧、先嫌棄再吃：計傲嬌 1 天', () => {
+    const engine = selfFed(NOON);
+    const { events } = engine.advanceTo(NOON + 1);
+    expect(engine.getLastDecision().animationId).toBe('sniff_and_turn_away');
+    expect(daysOf(engine).tsundere).toEqual([...TWO, TODAY]);
+    expect(reveals(events)).toEqual(['tsundere']);
+    expect(reveals(engine.advanceTo(NOON + 2_001).events)).toEqual([]);
+    expect(engine.getLastDecision().animationId).toBe('eat');
+    expect(daysOf(engine).tsundere).toEqual([...TWO, TODAY]);
+  });
+
+  it('白天自己吃免費乾糧、直接吃：不計傲嬌', () => {
+    const engine = selfFed(NOON, 0.99);
+    engine.advanceTo(NOON + 1);
+    expect(engine.getLastDecision().animationId).toBe('eat');
+    expect(daysOf(engine).tsundere).toEqual(TWO);
+  });
+
+  it('夜間先醒來再撇頭：撇頭開始時才計傲嬌', () => {
+    const engine = selfFed(NIGHT);
+    engine.advanceTo(NIGHT + 1);
+    expect(engine.getLastDecision().animationId).toBe('waking');
+    expect(daysOf(engine).tsundere).toEqual(TWO);
+    const wakingMs = engine.getLastDecision().durationMs;
+    const { events } = engine.advanceTo(NIGHT + 1 + wakingMs);
+    expect(engine.getLastDecision().animationId).toBe('sniff_and_turn_away');
+    expect(daysOf(engine).tsundere).toEqual([...TWO, TODAY]);
+    expect(reveals(events)).toEqual(['tsundere']);
+  });
+
+  it('離線補算的自己吃喝沒有演出：不計傲嬌', () => {
+    const engine = selfFed(NOON);
+    const { events } = engine.advanceTo(NOON + 3_600_000);
+    expect(events.some((e) => e.type === 'PetSelfFed')).toBe(true);
+    expect(daysOf(engine).tsundere).toEqual(TWO);
+  });
 
   it('睡著時不答應玩球：不計慵懶', () => {
     const engine = sleeper({});
