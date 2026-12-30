@@ -1566,12 +1566,13 @@ select {
   height: var(--size-stage);
 }
 
-.stage-status {
+.stage-still {
   position: absolute;
-  margin: 0;
-  padding: var(--space-unit) calc(var(--space-unit) * 3);
-  border-radius: var(--radius-pill);
-  font-size: var(--font-label-size);
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
 }
 
 .stage-error,
@@ -1781,18 +1782,12 @@ select {
   min-height: 0;
 }
 .home-cat .stage { cursor: pointer; }
-/* 載入與失敗訊息掛在房間舞台上（不隨貓移動），放在上緣避開地面的家具，並蓋在家具與提示之上。 */
-.home-stage > .stage-status,
+/* 失敗訊息掛在房間舞台上（不隨貓移動），放在上緣避開地面的家具，並蓋在家具與提示之上。 */
 .home-stage > .stage-error {
   position: absolute;
   top: var(--space-gap);
   z-index: 20;
   box-sizing: border-box;
-}
-.home-stage > .stage-status {
-  left: 50%;
-  transform: translateX(-50%);
-  white-space: nowrap;
 }
 .home-stage > .stage-error {
   left: var(--space-gap);

@@ -12,11 +12,13 @@ type Stage = ReturnType<typeof fakeStage>;
 
 const io = vi.hoisted(() => ({
   names: [] as string[],
+  still: null as string | null,
   mount: (async () => undefined) as (names: string[]) => Promise<unknown>,
   motionError: (() => undefined) as (message: string) => void,
 }));
 
 vi.mock('../src/compositing/compose-service', () => ({
+  peekCardImageUrl: () => io.still,
   getStageImages: async () => ({ slots: io.names.map((slot) => ({ slot })), faceSlots: [], sideSlots: [], sideReady: false }),
 }));
 vi.mock('../src/rive-stage/stage-controller', () => ({
@@ -156,6 +158,7 @@ describe('RiveStage 回報', () => {
   let root: { render(node: unknown): void; unmount(): void };
   let ready: boolean;
   let reports: boolean[];
+  let fakeDoc: unknown;
   let ref: { current: { setSideWalk(view: SideWalkView | null): Promise<true | null> } | null };
   const onSideReady = (value: boolean): void => {
     ready = value;
@@ -171,6 +174,7 @@ describe('RiveStage 回報', () => {
     doc.createElement = (tag: string) => new FakeNode(tag, doc);
     doc.createTextNode = (text: string) => Object.assign(new FakeNode('#text', doc), { nodeType: 3, nodeValue: text });
     vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+    fakeDoc = doc;
     vi.stubGlobal('document', doc);
     vi.stubGlobal('window', { HTMLIFrameElement: class {}, document: doc, addEventListener() {}, removeEventListener() {}, dispatchEvent() {} });
     root = createRoot(new FakeNode('div', doc));
@@ -178,10 +182,30 @@ describe('RiveStage 回報', () => {
     reports = [];
     ref = createRef() as typeof ref;
     io.mount = async () => fakeStage();
+    io.still = null;
   });
   afterEach(async () => {
     await act(async () => root.unmount());
     vi.unstubAllGlobals();
+  });
+
+  it.each([['有', 'blob:still'], ['沒有', null]])('%s靜態圖：就緒前藏住畫布、不顯示文字，就緒時一起換', async (_n, still) => {
+    const pending = deferred<ReturnType<typeof fakeStage>>();
+    io.mount = () => pending.promise;
+    io.still = still;
+    io.names = ALL;
+    const host = new FakeNode('div', fakeDoc);
+    const own = createRoot(host);
+    await act(async () => own.render(createElement(RiveStage, { kitten: cat('a') })));
+    const nodes = (): FakeNode[] => host.childNodes[0]!.childNodes;
+    const tags = (): string[] => nodes().map((n) => n.tagName);
+    const opacity = (): unknown => (nodes()[0]!.style as { opacity?: unknown }).opacity;
+    expect(tags()).toEqual(still === null ? ['CANVAS'] : ['CANVAS', 'IMG']);
+    expect(String(opacity())).toBe('0');
+    await act(async () => pending.resolve(fakeStage()));
+    expect(tags()).toEqual(['CANVAS']);
+    expect(opacity()).toBe('');
+    await act(async () => own.unmount());
   });
 
   it('有完整側面圖：先回報 true，才通知舞台就緒', async () => {

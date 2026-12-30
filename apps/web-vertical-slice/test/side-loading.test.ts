@@ -75,7 +75,7 @@ const service = await import(SERVICE_PATH);
 const STAGE_PATH: string = '../src/rive-stage/RiveStage';
 const { SIDE_FALLBACK_LOG, loadStageSlots, mountWithSideFallback } = await import(STAGE_PATH);
 const { composeKitten, createKittenCompositor } = await import('../src/compositing/kitten-compositor');
-const { getStageImages, getStageSlots, releaseComposeCaches, getPool, getCardImageUrl } = service;
+const { getStageImages, getStageSlots, releaseComposeCaches, getPool, getCardImageUrl, peekCardImageUrl } = service;
 
 function cat(kittenId: string, over: Record<string, string> = {}): KittenView {
   const appearance = {
@@ -141,6 +141,10 @@ describe('關閉（預設）', () => {
     expect(await getStageSlots(SHORT)).toEqual([...images.slots, ...images.faceSlots]);
     await getCardImageUrl(SHORT);
     expect(sideFetches()).toEqual([]);
+    // 舞台就緒前的靜態圖只取已合成的結果，重置後清掉。
+    expect(peekCardImageUrl(SHORT)).toBe('blob:test');
+    releaseComposeCaches();
+    expect(peekCardImageUrl(SHORT)).toBeNull();
   }, 60_000);
 
   it('17 槽與快取識別和不帶側面選項時逐位元組相同', async () => {

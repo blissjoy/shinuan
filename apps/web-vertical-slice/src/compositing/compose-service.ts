@@ -164,6 +164,13 @@ async function composeFor(
 
 const cardUrls = new Map<string, Promise<string>>();
 const resolvedCardUrls = new Set<string>();
+/** 已合成完成的卡片圖，供舞台就緒前直接顯示。 */
+const readyCardUrls = new Map<string, string>();
+
+/** 這隻貓已經合成好的靜態圖；沒有時回 null，不啟動合成。 */
+export function peekCardImageUrl(view: KittenView): string | null {
+  return readyCardUrls.get(geneticCacheId(view.kitten.kittenId, view.kitten.genetics)) ?? null;
+}
 
 /** 一胎卡片靜態圖（Object URL）；同一隻小貓只合成一次。 */
 export function getCardImageUrl(view: KittenView): Promise<string> {
@@ -179,6 +186,7 @@ export function getCardImageUrl(view: KittenView): Promise<string> {
       const url = await rgbaToObjectUrl(snap);
       COMPOSE_LOG.push({ kittenId, purpose: 'card', composeMs: composed.composeMs, snapshotOrEncodeMs: now() - s0, runtimeWarnings: composed.warnings, comparison });
       resolvedCardUrls.add(url);
+      readyCardUrls.set(id, url);
       return url;
     })();
     p.catch(() => cardUrls.delete(id));
@@ -286,6 +294,7 @@ export function releaseComposeCaches(): void {
   for (const url of resolvedCardUrls) URL.revokeObjectURL(url);
   resolvedCardUrls.clear();
   cardUrls.clear();
+  readyCardUrls.clear();
   appearanceUrls.clear();
   stageCache = null;
   stageGeneration += 1;

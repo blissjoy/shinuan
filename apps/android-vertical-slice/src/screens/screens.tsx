@@ -408,8 +408,6 @@ export function HomeScreen(props: {
   catPosition: CatPosition;
   drag: HomeDragTarget;
   snapshot: StageSnapshot | null;
-  /** 領養完成畫面還蓋著（#408）。 */
-  covered: boolean;
   onState: (s: StageSnapshot) => void;
   onStageRect: (r: StageRect | null) => void;
   onSideReady: (ready: boolean) => void;

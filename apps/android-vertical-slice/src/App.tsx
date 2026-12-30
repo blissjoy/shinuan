@@ -1067,7 +1067,6 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
           catPosition={catPosition}
           drag={dragTarget}
           snapshot={snap}
-          covered={adoptedCard}
           onState={snapshot => {
             setSnap(snapshot);
             // A replacement VM starts at idle even when Home is asleep.
