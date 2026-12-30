@@ -11,7 +11,7 @@ import { ANIM_PLAY, HOME_CAT, HOME_ICON_PATHS, HOME_ROOM_SIZE, HOME_WALK_RANGE, 
 import type { OverlayState } from '../src/overlay/overlay-bridge';
 
 /** 目前掛載中、有 testID 的元件；`back` 為返回鍵的處理函式；`texts` 為畫面上的文字元件。 */
-const ui = vi.hoisted(() => ({ byId: new Map<string, Record<string, any>>(), back: [] as (() => boolean)[], cats: 0, layouts: new Set<(e: unknown) => void>(), texts: new Set<Record<string, any>>() }));
+const ui = vi.hoisted(() => ({ byId: new Map<string, Record<string, any>>(), back: [] as (() => boolean)[], cats: 0, night: false, still: null as string | null, composeError: null as string | null, layouts: new Set<(e: unknown) => void>(), texts: new Set<Record<string, any>>() }));
 
 vi.mock('react-native', () => {
   const host = (leaf: boolean) => function Host(props: Record<string, any>): ReactNode {
@@ -55,7 +55,8 @@ vi.mock('../src/rive-stage/CatStage', () => ({
     return null;
   },
 }));
-vi.mock('../src/screens/hooks', () => ({ useStageSlots: () => ({ slots: null, error: null }) }));
+vi.mock('../src/platform/local-night', () => ({ useLocalNight: () => ui.night }));
+vi.mock('../src/screens/hooks', () => ({ useStageSlots: () => ({ slots: null, error: ui.composeError }), useStillCat: () => ui.still }));
 
 // Metro 的圖檔 require 在 Node 讀不到，改成回傳檔案路徑。
 const require = createRequire(import.meta.url);
@@ -115,8 +116,50 @@ beforeEach(() => {
   root = createRoot({ nodeType: 1, tagName: 'DIV', addEventListener() {}, ownerDocument: { addEventListener() {} } });
 });
 afterEach(async () => {
+  ui.night = false;
+  ui.still = null;
+  ui.composeError = null;
   await act(async () => root.unmount());
   vi.unstubAllGlobals();
+});
+
+describe('動畫就緒前的畫面（SHINUAN-HOME-LIFE-01 B-2）', () => {
+  const snapshot = (status: string, error: unknown = null) => ({ snapshot: { kittenKey: 'k-1', status, coreAnimIndex: 0, isSleeping: false, error } as unknown as Props['snapshot'] });
+  const stageHidden = (): boolean => [get('home-cat-stage').style].flat(3).some((x) => x?.opacity === 0);
+  const texts = (): string => JSON.stringify([...ui.texts].map(({ children }) => children));
+
+  it('還沒有靜態圖時留空，不顯示載入文字', async () => {
+    for (const patch of [{}, snapshot('idle'), snapshot('loading')]) {
+      await show(patch);
+      expect(has('home-cat-still')).toBe(false);
+      expect(stageHidden()).toBe(true);
+      expect(texts()).not.toContain('載入');
+    }
+  });
+
+  it('先顯示靜態圖，就緒時換成動畫；兩者不同時可見，舞台不重新掛載', async () => {
+    ui.still = 'file:///cache/card/still.png';
+    await show(snapshot('loading'));
+    expect(get('home-cat-still').source).toEqual({ uri: ui.still });
+    expect(stageHidden()).toBe(true);
+    await show(snapshot('ready'));
+    expect(has('home-cat-still')).toBe(false);
+    expect(stageHidden()).toBe(false);
+    expect(ui.cats).toBe(1);
+  });
+
+  it('載入失敗仍顯示既有錯誤，不留靜態圖', async () => {
+    ui.still = 'file:///cache/card/still.png';
+    await show(snapshot('error', { phase: 'mount', message: '壞了' }));
+    expect(has('home-cat-still')).toBe(false);
+    expect(has('stage-error')).toBe(true);
+    await show();
+    expect(has('stage-error')).toBe(false);
+    ui.composeError = '合成壞了';
+    await show();
+    expect(has('stage-error')).toBe(true);
+    expect(has('home-cat-still')).toBe(false);
+  });
 });
 
 describe('圖示工具列', () => {
@@ -248,13 +291,16 @@ describe('貓砂盆（#416）', () => {
   const levels = ['clean', 'pee', 'poop', 'both'] as const;
   const shown = () => levels.filter((level) => ![get(`litter-box-${level}`).style].flat(3).some((s) => s && s.opacity === 0));
 
-  it('四張圖都先掛載，只顯示目前那張；睡覺時套夜色', async () => {
+  it('四張圖都先掛載，只顯示目前那張；晚上套夜色，與貓睡醒無關', async () => {
     for (const level of levels) {
       await show({ care: box(level) });
       expect(shown()).toEqual([level]);
       expect(has('litter-box-night')).toBe(false);
     }
     await show({ care: box('poop'), home: { ...idle, isSleeping: true } });
+    expect(has('litter-box-night')).toBe(false);
+    ui.night = true;
+    await show({ care: box('poop') });
     expect(get('litter-box-night').source).toContain('furn_litter_box__poop');
     await show({ care: null });
     expect(shown()).toEqual(['clean']);

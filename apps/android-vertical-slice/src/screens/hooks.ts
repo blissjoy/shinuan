@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import type { KittenView } from '@shinuan/adoption-flow';
 import { SIDE_SLOT_NAMES, SIDE_WALK_LOAD_OPTIONS, runWithSideFallback, type SideLoadOptions } from '@shinuan/cat-compositor';
 import type { EncodedSideSlot, EncodedSlot } from '../compose/kitten-compositor';
-import { cancelComposeGroup, getCardImageUri, getStageImages, isComposeCancelled, newComposeGroupId } from '../compose/compose-service';
+import { cancelComposeGroup, getCardImageUri, getStageImages, getStillCatUri, isComposeCancelled, newComposeGroupId, rememberStillCat } from '../compose/compose-service';
 
 export type AsyncValue<T> = { status: 'loading' } | { status: 'ok'; value: T } | { status: 'error'; message: string };
 
@@ -103,4 +103,31 @@ export function useStageSlots(view: KittenView | null): StageSlotsResult {
   }, [id]);
   if (res && res.id === id) return { slots: res.slots, error: res.error };
   return { slots: null, error: null };
+}
+
+/** 動畫就緒前顯示的靜態圖；還沒有時為 `null`。動畫就緒後才備妥給下次用，不和舞台合成搶時間。失敗只寫警告。 */
+export function useStillCat(view: KittenView, ready: boolean): string | null {
+  const id = view.kitten.kittenId;
+  const [res, setRes] = useState<{ id: string; uri: string } | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    let settled = false;
+    const group = newComposeGroupId('still');
+    (ready ? rememberStillCat(view, group) : getStillCatUri(view)).then(
+      (uri) => {
+        settled = true;
+        if (!cancelled && uri !== null) setRes({ id, uri });
+      },
+      (e: unknown) => {
+        settled = true;
+        if (!isComposeCancelled(e)) console.warn(`靜態圖無法備妥：${msg(e)}`);
+      },
+    );
+    return () => {
+      cancelled = true;
+      if (!settled) cancelComposeGroup(group);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id, ready]);
+  return res && res.id === id ? res.uri : null;
 }

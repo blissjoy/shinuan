@@ -63,7 +63,7 @@ export const HOME_FURNITURE: readonly HomeFurniture[] = Object.freeze([
   furniture('cushion', 'furn_cushion_cream.png', 1200, 400, edges(4, 32, 1196, 367), edges(477, 1152, 807, 1245)),
 ]);
 
-/** 睡覺時疊在家具與道具上的同圖剪影。 */
+/** 晚上疊在家具與道具上的同圖剪影。 */
 export const HOME_NIGHT_TINT = Object.freeze({ color: '#00001A', opacity: 0.4 });
 
 /** 整張家具或道具圖（含透明邊）在房間中的矩形：以目標寬度與左上角決定等比例縮放。 */
