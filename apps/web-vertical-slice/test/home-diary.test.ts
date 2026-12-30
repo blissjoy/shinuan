@@ -18,5 +18,5 @@ describe.each(['web-vertical-slice', 'android-vertical-slice'])('貓咪日記：
     expect(src.replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, '')).not.toMatch(/[\u4e00-\u9fff]/);
   });
 
-  it('離開領養時清空', () => expect(read('App.tsx')).toContain('if (previousId !== null) void petCare.forget();'));
+  it('離開領養時清空', () => expect(read('App.tsx')).toMatch(/if \(previousId !== null\) (?:\{[^}]*)?void petCare\.forget\(\);/));
 });

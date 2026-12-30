@@ -293,6 +293,8 @@ export async function startAtHour(page: Page, hour: number): Promise<void> {
 export async function passAdoptedCard(page: Page): Promise<void> {
   await page.getByTestId('adopted-card').click();
   await expect(page.getByTestId('adopted-card')).toHaveCount(0, { timeout: 20_000 });
+  // #421：第一次領養後自動出現新手引導，先跳過才能操作首頁。
+  await page.getByTestId('home-guide-skip').click();
 }
 
 /** 從領養開始走到首頁並等舞台就緒。 */
