@@ -49,6 +49,7 @@ import {
   DEFAULT_HOME_TOY,
   HOME_RESET_LABEL,
   FUTURE_SAVE_NOTICE,
+  createCatDiary,
   createHomeController,
   isToyInUse,
   NO_AFFORDANCES,
@@ -107,6 +108,7 @@ import {
 } from './screens/r1-ui';
 import { AdoptedCard } from './screens/adopted-card';
 import { AdoptHubScreen } from './screens/hub-ui';
+import { HomeDiary } from './screens/home-diary';
 import { HomeScreen } from './screens/screens';
 import type { MenuView } from './screens/home-toolbar';
 import { BirthTransition, LitterRoomScreen, NamingModal } from './screens/litter-room-ui';
@@ -358,12 +360,14 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
   const awayTextRef = useRef<string | null>(null);
   // #338：養成流程（session、結算、補算、定時推進、危急旗標）與網頁共用 `@shinuan/pet-session` 的同一份。
   // #325 PR-2c：session 由模組層 `sessionHost` 持有（懸浮窗橋接共用）；畫面卸載不清除，同一隻貓重新掛載時沿用。
+  const diary = useMemo(() => createCatDiary({ kv, sampleClock: sampleClockAsync, log: (message) => logEvent('GAME_SESSION', { message }) }), [kv]);
   const petCare = useMemo(
     () =>
       createPetCareHost({
         config: source.r1.config,
         kv,
         sampleClock: sampleClockAsync,
+        diary,
         sessions: sessionHost,
         lifecycle: sessionLifecycle,
         appState: AppState,
@@ -386,7 +390,7 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
         affordances: () => homeRef.current?.affordances() ?? NO_AFFORDANCES,
         reducedMotion: () => reduceMotionRef.current,
       }),
-    [source, kv],
+    [source, kv, diary],
   );
   useEffect(() => petCare.refreshPose(), [petCare, reduceMotion]);
   const corruptRef = useRef<string | null>(boot.corruptReason);
@@ -463,7 +467,7 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
     const adopted = flowRef.current.adopted;
     if (adoptedId === null || adopted === null) {
       // 本次掛載中離開領養（重置、換貓）才清除；剛掛載即無領養貓時保留持有者的 session。
-      if (previousId !== null) void petCare.release();
+      if (previousId !== null) void petCare.forget();
       return undefined;
     }
     const bootSave = bootSaveRef.current;
@@ -498,6 +502,7 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
       },
       onDeparting: () => petCare.beginOuting(),
       onReturnedHome: (kittenId, how) => void petCare.recordHomeReturn(kittenId, how),
+      onWentOut: (kittenId) => void petCare.recordWentOut(kittenId),
       gridPresetStore: createGridPresetStore(kv),
     });
     if (!deps) return undefined; // 非 Android 或 APK 未含模組：不顯示放養入口
@@ -1062,6 +1067,7 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
         <HomeScreen
           name={flow.adopted.name}
           kitten={flow.adopted.kitten}
+          diary={<HomeDiary diary={diary} kittenId={flow.adopted.kitten.kitten.kittenId} />}
           home={home}
           stageRef={stageRef}
           catPosition={catPosition}

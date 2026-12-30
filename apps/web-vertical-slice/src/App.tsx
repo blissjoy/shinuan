@@ -19,6 +19,7 @@ import {
   DEFAULT_HOME_TOY,
   HOME_RESET_LABEL,
   FUTURE_SAVE_NOTICE,
+  createCatDiary,
   createHomeController,
   isToyInUse,
   NO_AFFORDANCES,
@@ -46,6 +47,7 @@ import { createBrowserExternalSave, toAsyncStorage } from './platform/session-st
 import type { HomeStageHandle } from './rive-stage/RiveStage';
 import { HubScreen } from './screens/hub';
 import { BirthTransition, LeaveKittenImage, LitterRoomScreen, NamingModal } from './screens/litter-room';
+import { HomeDiary } from './screens/home-diary';
 import { HomeScreen, PlaceholderScreen } from './screens/screens';
 import {
   abandonPendingLitter,
@@ -140,12 +142,14 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
   const prevAdoptedIdRef = useRef<string | null>(null);
   const lastClockRef = useRef<ClockSample>(bootClock);
   // #338：養成流程（session、結算、補算、定時推進、危急旗標）與手機共用 `@shinuan/pet-session` 的同一份。
+  const diary = useMemo(() => createCatDiary({ kv: toAsyncStorage(kv), sampleClock: async () => sampleClock(), log: logGameSession }), [kv, sampleClock]);
   const petCare = useMemo(
     () =>
       createPetCareHost({
         config: source.r1.config,
         kv: toAsyncStorage(kv),
         sampleClock: async () => (lastClockRef.current = sampleClock()),
+        diary,
         sessions: sessionHost,
         lifecycle: sessionLifecycle,
         appState: createPageAppState(document, window),
@@ -163,7 +167,7 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
         reducedMotion: () => window.matchMedia('(prefers-reduced-motion: reduce)').matches,
         externalSave: createBrowserExternalSave(),
       }),
-    [source, kv, sampleClock],
+    [source, kv, sampleClock, diary],
   );
   useEffect(() => {
     const query = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -279,7 +283,7 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
     prevAdoptedIdRef.current = adoptedId;
     const adopted = flowRef.current.adopted;
     if (adoptedId === null || adopted === null) {
-      if (previousId !== null) void petCare.release();
+      if (previousId !== null) void petCare.forget();
       return undefined;
     }
     const bootSave = bootSaveRef.current;
@@ -551,6 +555,7 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
         <HomeScreen
           name={flow.adopted.name}
           kitten={flow.adopted.kitten}
+          diary={<HomeDiary diary={diary} kittenId={flow.adopted.kitten.kitten.kittenId} />}
           home={home}
           needs={needs}
           care={care}

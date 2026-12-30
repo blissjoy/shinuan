@@ -104,6 +104,8 @@ export interface OverlayDeps {
   readonly onDeparting?: (() => Promise<void>) | undefined;
   /** 貓回家了：玩家叫回（App 按鈕或通知按鈕）或自己回來吃喝；重置、換貓、系統造成的停止不通知。 */
   readonly onReturnedHome?: ((kittenId: string, how: HomeReturnReason) => void) | undefined;
+  /** 懸浮窗實際開啟後呼叫；自動出門、再出門與玩家手動放養都經過這裡。 */
+  readonly onWentOut?: ((kittenId: string) => void) | undefined;
   /** 記住玩家選的格線；未提供時只在本次執行有效。 */
   readonly gridPresetStore?: GridPresetStore | undefined;
 }
@@ -265,6 +267,7 @@ export function createOverlayController(deps: OverlayDeps): OverlayController {
       out = !run.ended || (await deps.native.getOverlayStatus()).running;
     }
     set(out ? { phase: 'running', kittenId: kitten.kittenId } : { phase: 'idle', kittenId: null });
+    if (out) deps.onWentOut?.(kitten.kittenId);
     return out;
   };
 
@@ -552,7 +555,7 @@ async function rnRequestNotificationPermission(): Promise<boolean> {
 }
 
 /** 建立 RN 預設相依；原生模組不存在時回傳 null。 */
-export function createRnOverlayDeps({ prepareAssets, onDeparting, onReturnedHome, gridPresetStore }: Pick<OverlayDeps, 'prepareAssets' | 'onDeparting' | 'onReturnedHome' | 'gridPresetStore'>): OverlayDeps | null {
+export function createRnOverlayDeps({ prepareAssets, onDeparting, onReturnedHome, onWentOut, gridPresetStore }: Pick<OverlayDeps, 'prepareAssets' | 'onDeparting' | 'onReturnedHome' | 'onWentOut' | 'gridPresetStore'>): OverlayDeps | null {
   const native = getRnOverlayNative();
   if (!native) return null;
   return {
@@ -562,6 +565,7 @@ export function createRnOverlayDeps({ prepareAssets, onDeparting, onReturnedHome
     subscribe: (listener) => rnSubscribeEvent(OVERLAY_EVENT, listener),
     onDeparting,
     onReturnedHome,
+    onWentOut,
     gridPresetStore,
   };
 }

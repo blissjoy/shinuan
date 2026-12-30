@@ -127,6 +127,7 @@ describe('狀態列（#380）', () => {
           name: '小黑糖',
           needs: { hunger: 39, hydration: 80, mood: 94, health: 25, coins: 225 },
           care: { streak: { days: 1, fed: true, watered: false, interacted: true }, traits: { appetite: 'low', thirst: null } } as HomeCareView,
+          diary: createElement('i', { 'data-testid': 'diary-slot' }),
           open,
           onToggle: () => undefined,
           settings: null,

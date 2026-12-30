@@ -52,12 +52,14 @@ function setup(opts: { canDraw?: boolean; notif?: boolean | 'throw'; status?: { 
   };
   const called: string[] = [];
   const fed: string[] = [];
+  const wentOut: string[] = [];
   /** 每次通知「即將放養」時已發生的呼叫。 */
   const departing: string[][] = [];
   const deps: OverlayDeps = {
     native,
     gridPresetStore: opts.gridPresetStore,
     onDeparting: async () => void departing.push([...calls]),
+    onWentOut: (id) => void wentOut.push(id),
     onReturnedHome: (id, how) => (how === 'called' ? called : fed).push(id),
     prepareAssets: async () => {
       calls.push('assets');
@@ -82,6 +84,7 @@ function setup(opts: { canDraw?: boolean; notif?: boolean | 'throw'; status?: { 
     calls,
     called,
     fed,
+    wentOut,
     departing,
     setCanDraw: (v: boolean) => void (canDraw = v),
     setStatus: (s: { running: boolean; kittenId: string | null }) => void (status = s),
@@ -113,6 +116,16 @@ describe('overlay-bridge 狀態機（#248）', () => {
     const r = await t.ctrl.start(KITTEN);
     expect(r).toEqual({ ok: false, reason: 'permission' });
     expect(t.ctrl.getState()).toMatchObject({ phase: 'idle', permissionRequired: true });
+  });
+
+  it('懸浮窗真的開啟才通知出門（貓咪日記）；啟動失敗不通知', async () => {
+    const t = setup();
+    t.setStartError(new Error('boom'));
+    await t.ctrl.start(KITTEN);
+    expect(t.wentOut).toEqual([]);
+    t.setStartError(null);
+    await t.ctrl.start(KITTEN);
+    expect(t.wentOut).toEqual(['k-1']);
   });
 
   it('啟動成功：順序為通知權限 → 資產 → prepare → start → 退到手機桌面（#395）', async () => {

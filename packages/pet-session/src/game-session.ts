@@ -63,6 +63,8 @@ export type SessionActionResult =
       readonly needsAndCoins: NeedsAndCoins;
     };
 
+export type GameSessionEvents = GameSessionEngineResult['events'];
+
 export interface GameSessionOptions {
   readonly config: AdoptedGameConfig;
   readonly initialState: AdoptedGameState;
@@ -74,6 +76,8 @@ export interface GameSessionOptions {
   /** 建立當下已取得的第一筆時鐘樣本。 */
   readonly initialSample: SaveClockSample;
   readonly log?: (message: string) => void;
+  /** 結算成立（未回滾）的事件；貓咪日記由此記錄。 */
+  readonly onEvents?: (events: GameSessionEvents) => void;
 }
 
 /** 環境可行性（D-263-61 P-2 A）；型別由 game-core 推導（D-263-38）。 */
@@ -196,8 +200,9 @@ export function createGameSession(opts: GameSessionOptions): GameSession {
   let rolloverSavePending = false;
   let returnHome = false;
   /** 結算成立（未回滾）後呼叫。 */
-  const noteSelfFeeding = (result: GameSessionEngineResult): void => {
+  const settled = (result: GameSessionEngineResult): void => {
     if (shouldReturnHome(result.events)) returnHome = true;
+    opts.onEvents?.(result.events);
   };
   const persist = async (state: AdoptedGameState): Promise<void> => {
     if (closed) throw new Error('session 已停用');
@@ -250,7 +255,7 @@ export function createGameSession(opts: GameSessionOptions): GameSession {
       engine.replaceState(prev);
       return fail('SAVE_FAILED', SAVE_FAILED_MESSAGE);
     }
-    noteSelfFeeding(result);
+    settled(result);
     return { ok: true, result, outcome, needsAndCoins: toNeedsAndCoins(result.state), saveFailed: false };
   };
 
@@ -269,7 +274,7 @@ export function createGameSession(opts: GameSessionOptions): GameSession {
     if (sample.wallMs < prev.pet.lastSimulatedAt || result.events.some((ev) => ev.type === 'ClockRollbackDetected')) {
       return fail('CLOCK_ROLLBACK', CLOCK_ROLLBACK_MESSAGE);
     }
-    noteSelfFeeding(result);
+    settled(result);
     if (hasDayRollover(result)) rolloverSavePending = true;
     let saveFailed = false;
     if (rolloverSavePending) {
@@ -284,14 +289,15 @@ export function createGameSession(opts: GameSessionOptions): GameSession {
   };
 
   /** 出門判定：`save` 為真時存檔成功才算數，失敗即還原並回 false。 */
-  const settleOuting = (raw: SaveClockSample, judge: (nowMs: number) => { readonly go: boolean; readonly save: boolean }): Promise<boolean> =>
+  const settleOuting = (raw: SaveClockSample, judge: (nowMs: number) => { readonly go: boolean; readonly save: boolean; readonly events: GameSessionEvents }): Promise<boolean> =>
     enqueue(async () => {
       const sample = clampSample(raw);
       const prev = engine.getState();
       last = sample;
       try {
-        const { go, save } = judge(sample.wallMs);
+        const { go, save, events } = judge(sample.wallMs);
         if (save) await persist(engine.getState());
+        opts.onEvents?.(events);
         return go;
       } catch (e) {
         log(`game-session: 出門判定未完成，還原（${e instanceof Error ? e.message : String(e)}）`);
@@ -330,13 +336,14 @@ export function createGameSession(opts: GameSessionOptions): GameSession {
 
     checkOuting: (raw, overlayPermitted) =>
       settleOuting(raw, (nowMs) => {
-        const { kind } = engine.checkOuting(nowMs, overlayPermitted);
-        return { go: kind === 'go', save: kind !== 'clock_rollback' };
+        const { kind, result } = engine.checkOuting(nowMs, overlayPermitted);
+        return { go: kind === 'go', save: kind !== 'clock_rollback', events: result.events };
       }),
     canGoOutAgain: (raw, overlayPermitted) =>
       settleOuting(raw, (nowMs) => {
         const prev = engine.getState();
-        return { go: engine.canGoOutAgain(nowMs, overlayPermitted), save: engine.getState() !== prev };
+        const { kind, result } = engine.checkOutingAgain(nowMs, overlayPermitted);
+        return { go: kind === 'go', save: engine.getState() !== prev, events: result.events };
       }),
 
     beginOuting: () =>
@@ -349,7 +356,7 @@ export function createGameSession(opts: GameSessionOptions): GameSession {
       enqueue(async () => {
         const sample = clampSample(raw);
         last = sample;
-        engine.recordHomeReturn(sample.wallMs, how);
+        opts.onEvents?.(engine.recordHomeReturn(sample.wallMs, how).events);
         await persist(engine.getState());
       }),
 
@@ -386,7 +393,7 @@ export function createGameSession(opts: GameSessionOptions): GameSession {
         if (sample.wallMs < prev.pet.lastSimulatedAt || result.events.some((ev) => ev.type === 'ClockRollbackDetected')) {
           return fail('CLOCK_ROLLBACK', CLOCK_ROLLBACK_MESSAGE);
         }
-        noteSelfFeeding(result);
+        settled(result);
         const stopped = closed; // 排隊期間已停用：persist 不寫入，不是存檔失敗，不記錯誤
         let saveFailed = false;
         try {
@@ -426,7 +433,7 @@ export function createGameSession(opts: GameSessionOptions): GameSession {
       if (sample.wallMs < prev.pet.lastSimulatedAt || result.events.some((ev) => ev.type === 'ClockRollbackDetected')) {
         return fail('CLOCK_ROLLBACK', CLOCK_ROLLBACK_MESSAGE);
       }
-      noteSelfFeeding(result);
+      settled(result);
       // 前景推進本身不寫存檔（D-263-61 P-7 T1）；放養中若由它先跨日，留給下一次橋接處理補寫（D-263-82 Q1）。
       if (hasDayRollover(result)) rolloverSavePending = true;
       return { ok: true, result, outcome: null, needsAndCoins: toNeedsAndCoins(result.state), saveFailed: false };

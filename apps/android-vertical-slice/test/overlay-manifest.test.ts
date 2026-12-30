@@ -288,3 +288,20 @@ describe('App 在前景時收起桌面的貓（#421）', () => {
     expect(body('pollWhileHidden')).toContain('if (e.shouldGoHome(pressed = false)) goHomeToFeed()');
   });
 });
+
+describe('回家通知（PRD §8.B.4 第 10 點）', () => {
+  const notice = readFileSync(join(overlayDir, 'HomeNotice.kt'), 'utf8');
+
+  it('服務結束時依原因與前景狀態決定；沒有通知權限就不顯示，也不另外詢問', () => {
+    expect(service).toMatch(/if \(HomeNotice\.isNeeded\(reason, appInForeground\)\) \{\s+runCatching \{ HomeNotice\.show\(this, kittenName\) \}/);
+    expect(notice).toContain('stopReason == "self-feeding" && !appInForeground');
+    expect(notice).toContain('areNotificationsEnabled()) return');
+    expect(notice).not.toContain('requestPermissions');
+  });
+
+  it('文案與夜間靜音', () => {
+    expect(notice).toContain('"$kittenName 回家吃喝了"');
+    expect(notice).toContain('.setSilent(isQuiet(');
+    expect(notice).toContain('hourOfDay >= QUIET_FROM_HOUR || hourOfDay < QUIET_UNTIL_HOUR');
+  });
+});

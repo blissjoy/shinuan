@@ -402,6 +402,8 @@ export function StageBox(props: {
 
 export function HomeScreen(props: {
   name: string;
+  /** 狀態面板底部的日記入口。 */
+  diary: React.ReactNode;
   kitten: KittenView;
   home: HomeState;
   stageRef: React.RefObject<CatStageController | null>;
@@ -476,7 +478,7 @@ export function HomeScreen(props: {
     });
     return () => back.remove();
   }, [menuOpen]);
-  const status = { name: props.name, needs: props.needs ?? null, care: props.care ?? null, open: statusOpen, onToggle: () => { closeMenus(); setStatusOpen(v => !v); },
+  const status = { name: props.name, needs: props.needs ?? null, care: props.care ?? null, diary: props.diary, open: statusOpen, onToggle: () => { closeMenus(); setStatusOpen(v => !v); },
     settings: <SettingsButton expanded={menu === 'settings'} onPress={() => { closeMenus(); setStatusOpen(false); setMenu(menu === 'settings' ? null : 'settings'); }} /> };
   // 拖起貓就收合，貓才不會被面板蓋住。
   const drag = onDragStart(props.drag, () => setStatusOpen(false));
