@@ -19,9 +19,11 @@ import {
   POSE_SLOT_VARIANTS,
   SIDE_SLOT_NAMES,
   SLOT_NAMES,
+  bodyLevelCacheId,
   geneticCacheId,
   geneticVisualOptions,
   missingFaceLineSlots,
+  type normalizeBodyLevel,
   planSideLoad,
   resolveSideLoadOptions,
   resolveSideReady,
@@ -129,7 +131,8 @@ export interface StageImages {
 
 interface StageCache {
   readonly kittenId: string;
-  /** 小貓 ID 加上側面設定。 */
+  readonly level: BodyLevel;
+  /** 小貓 ID 加上體型等級與側面設定。 */
   readonly cacheId: string;
   readonly images: Promise<StageImages>;
   readonly slots: Promise<EncodedSlot[]>;
@@ -379,6 +382,9 @@ export function getPool(): Promise<LoadedPool> {
 /** 預設 groupId（呼叫端未指定時；整批共用，離開時可由呼叫端取消）。 */
 const DEFAULT_GROUP = 'default';
 
+/** 體型等級（`PetViewModel.bodyLevel`）：0 標準、1 微胖、2 胖胖。 */
+export type BodyLevel = ReturnType<typeof normalizeBodyLevel>;
+
 /** 原生合成前置：母片已注入（一次）＋診斷故障注入。 */
 async function prepareNative(e: ComposeEnv, phase: 'compose' | 'encode'): Promise<NativeComposeApi> {
   const n = requireNative(e, phase);
@@ -387,14 +393,16 @@ async function prepareNative(e: ComposeEnv, phase: 'compose' | 'encode'): Promis
   return n;
 }
 
-/** 小貓的原生合成輸入：外觀加上遺傳鼻色與肉球色。 */
-const toNativeKitten = ({ kitten: { genetics } }: KittenView): NativeComposeAppearance =>
-  toNativeAppearance({ ...genetics.appearance, ...geneticVisualOptions(genetics) });
+/** 小貓的原生合成輸入：外觀加上遺傳鼻色與肉球色。體型等級 0 不帶欄位，識別鍵與舊快取相同。 */
+const toNativeKitten = ({ kitten: { genetics } }: KittenView, level: BodyLevel = 0): NativeComposeAppearance => {
+  const appearance = toNativeAppearance({ ...genetics.appearance, ...geneticVisualOptions(genetics) });
+  return level === 0 ? appearance : { ...appearance, bodyLevel: level };
+};
 
-/** 一胎卡片靜態圖（原生寫入 card 目錄之 `file://` URI，供 RN `<Image source={{ uri }}>`）；同一隻小貓只合成一次。 */
-export function getCardImageUri(view: KittenView, groupId: string = DEFAULT_GROUP): Promise<string> {
-  const { kittenId, genetics } = view.kitten;
-  const id = geneticCacheId(kittenId, genetics);
+/** 一胎卡片靜態圖（原生寫入 card 目錄之 `file://` URI，供 RN `<Image source={{ uri }}>`）；同一隻小貓同一體型等級只合成一次。領養與育種的卡片一律等級 0。 */
+export function getCardImageUri(view: KittenView, groupId: string = DEFAULT_GROUP, level: BodyLevel = 0): Promise<string> {
+  const { kittenId } = view.kitten;
+  const id = kittenCacheId(view, level);
   let p = cardUris.get(id);
   if (p) subscribeInflight(id, groupId);
   if (!p) {
@@ -405,7 +413,7 @@ export function getCardImageUri(view: KittenView, groupId: string = DEFAULT_GROU
     const created: Promise<string> = (async () => {
       const n = await prepareNative(e, 'compose');
       const t0 = now();
-      const r = await n.composeCard(nativeGroup, id, toNativeKitten(view));
+      const r = await n.composeCard(nativeGroup, id, toNativeKitten(view, level));
       const composeMs = now() - t0;
       const warnings = mapNativeWarnings(r.warnings, view.placeholderWarnings);
       const comparison = compareWarnings(warnings, view.placeholderWarnings);
@@ -513,37 +521,39 @@ function orderSideSlots(raw: readonly ComposeSideSlot[]): ComposeSideSlot[] {
   return SIDE_SLOT_NAMES.map((n) => byName.get(n)!);
 }
 
-/** 保存用的識別鍵：合成程式版本、素材內容與這隻貓；`null` 表示不保存。診斷用故障注入時不讀也不寫。 */
-function persistBase(e: ComposeEnv, view: KittenView): { readonly store: StageCacheStore; readonly base: readonly unknown[] } | null {
+/** 這隻貓在這個體型等級的識別；等級 0 與加入體型等級前相同。 */
+const kittenCacheId = ({ kitten: { kittenId, genetics } }: KittenView, level: BodyLevel): string =>
+  bodyLevelCacheId(geneticCacheId(kittenId, genetics), level);
+
+/** 保存用的識別鍵：合成程式版本、素材內容與這隻貓的體型等級；`null` 表示不保存。診斷用故障注入時不讀也不寫。 */
+function persistBase(e: ComposeEnv, view: KittenView, level: BodyLevel): { readonly store: StageCacheStore; readonly base: readonly unknown[] } | null {
   if (!e.persist || activeFault() !== null) return null;
   const assets = e.persist.assetTag();
   if (assets === null) return null;
-  const { kittenId, genetics } = view.kitten;
-  return { store: e.persist.store, base: [COMPOSE_CODE_VERSION, assets, geneticCacheId(kittenId, genetics), toNativeKitten(view)] };
+  return { store: e.persist.store, base: [COMPOSE_CODE_VERSION, assets, kittenCacheId(view, level), toNativeKitten(view, level)] };
 }
 
 const cardPersistKey = (base: readonly unknown[]): string => JSON.stringify([...base, 'card', CARD_SNAPSHOT_SIZE]);
 
 /** 動畫就緒前顯示的靜態圖：只取已經有的，不為此合成；沒有就回 `null`。 */
-export async function getStillCatUri(view: KittenView): Promise<string | null> {
-  const id = geneticCacheId(view.kitten.kittenId, view.kitten.genetics);
-  const known = cardUris.get(id);
+export async function getStillCatUri(view: KittenView, level: BodyLevel = 0): Promise<string | null> {
+  const known = cardUris.get(kittenCacheId(view, level));
   if (known) return known.catch(() => null);
-  const persist = persistBase(requireEnv(), view);
+  const persist = persistBase(requireEnv(), view, level);
   if (persist === null) return null;
   return persist.store.findCard(cardPersistKey(persist.base));
 }
 
 /** 動畫就緒後備妥靜態圖並一起保存，供下次啟動使用；回傳其 URI。不保存時回 `null`。 */
-export async function rememberStillCat(view: KittenView, groupId: string = DEFAULT_GROUP): Promise<string | null> {
-  const persist = persistBase(requireEnv(), view);
-  const stageKey = stageCache?.kittenId === view.kitten.kittenId ? stageCache.persistKey : undefined;
+export async function rememberStillCat(view: KittenView, groupId: string = DEFAULT_GROUP, level: BodyLevel = 0): Promise<string | null> {
+  const persist = persistBase(requireEnv(), view, level);
+  const stageKey = stageCache?.kittenId === view.kitten.kittenId && stageCache.level === level ? stageCache.persistKey : undefined;
   if (persist === null || stageKey === undefined) return null;
   const { store, base } = persist;
   const key = cardPersistKey(base);
   const saved = await store.findCard(key);
   if (saved !== null) return saved;
-  const uri = await getCardImageUri(view, groupId);
+  const uri = await getCardImageUri(view, groupId, level);
   const name = baseName(uri);
   await store.saveCard(stageKey, key, uri, [...cardFiles.values()].filter((n) => n !== name));
   return uri;
@@ -559,9 +569,9 @@ function claimStage(entry: StageCache, key: string): void {
   entry.saveOnClaim?.();
 }
 
-function loadStage(view: KittenView, groupId: string, side: SideLoadOptions, early = false): StageCache {
+function loadStage(view: KittenView, groupId: string, side: SideLoadOptions, early = false, level: BodyLevel = 0): StageCache {
   const id = view.kitten.kittenId;
-  const cacheId = sideCacheId(geneticCacheId(id, view.kitten.genetics), side);
+  const cacheId = sideCacheId(kittenCacheId(view, level), side);
   const key = `stage:${cacheId}`;
   if (stageCache && stageCache.cacheId === cacheId) {
     if (!early) claimStage(stageCache, key);
@@ -588,10 +598,10 @@ function loadStage(view: KittenView, groupId: string, side: SideLoadOptions, ear
       stopIfAbandoned();
     }
     const appearance = view.kitten.genetics.appearance;
-    const nativeAppearance = toNativeKitten(view);
+    const nativeAppearance = toNativeKitten(view, level);
     // 正面 24 槽（母片含姿勢素材時，否則 17 槽）後接 9 張嘴線與閉眼線；育種室卡片不經此路徑。缺槽不靜默略過（PIT-015）。
     const stageSlots = [...stageSlotNamesFor(poolFiles(e)), ...FACE_LINE_SLOT_NAMES];
-    const persist = persistBase(e, view);
+    const persist = persistBase(e, view, level);
     const store = persist?.store;
     const newFileSet = (names: readonly string[]): SlotFileSet => {
       store?.own(names);
@@ -679,7 +689,7 @@ function loadStage(view: KittenView, groupId: string, side: SideLoadOptions, ear
   const images = load();
   const slots = images.then((r) => r.slots);
   slots.catch(() => undefined); // 只取 images 的呼叫端不會處理這個 Promise
-  const entry: StageCache = { kittenId: id, cacheId, images, slots, preparedBy: early ? groupId : undefined, claimedAt: 0, removals };
+  const entry: StageCache = { kittenId: id, level, cacheId, images, slots, preparedBy: early ? groupId : undefined, claimedAt: 0, removals };
   dropStageCache(stageCache);
   stageCache = entry;
   registerInflight(key, groupId, nativeGroup, images, () => {
@@ -702,11 +712,11 @@ export function getStageSlots(view: KittenView, groupId: string = DEFAULT_GROUP)
 }
 
 /**
- * 舞台用圖，可選擇載入側面圖（預設關閉、512）。與 {@link getStageSlots} 共用最近 1 隻的快取；側面設定不同視為不同結果。
+ * 舞台用圖，可選擇載入側面圖（預設關閉、512）。與 {@link getStageSlots} 共用最近 1 隻的快取；側面設定或體型等級不同視為不同結果。
  * 取消時以 {@link isComposeCancelled} 可辨識的錯誤拒絕，呼叫端不得當成失敗。
  */
-export function getStageImages(view: KittenView, groupId: string = DEFAULT_GROUP, sideOptions?: Partial<SideLoadOptions>): Promise<StageImages> {
-  return loadStage(view, groupId, resolveSideLoadOptions(sideOptions)).images;
+export function getStageImages(view: KittenView, groupId: string = DEFAULT_GROUP, sideOptions?: Partial<SideLoadOptions>, level: BodyLevel = 0): Promise<StageImages> {
+  return loadStage(view, groupId, resolveSideLoadOptions(sideOptions), false, level).images;
 }
 
 /**

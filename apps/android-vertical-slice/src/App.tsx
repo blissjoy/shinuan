@@ -13,6 +13,8 @@
 import './platform/globals';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AppState, SafeAreaView, ScrollView, StatusBar, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
+import { normalizeBodyLevel } from '@shinuan/cat-compositor';
+import type { BodyLevel } from './compose/compose-service';
 import { overlayBodyOf, overlayLookOf, prepareOverlayAssetsFor } from './overlay/overlay-assets';
 import {
   INITIAL_OVERLAY_STATE,
@@ -145,10 +147,10 @@ const INITIAL_HOME: HomeState = { coreAnimIndex: 0, isSleeping: false, feedback:
 const NOTICE_CLEAR_MS = 4000;
 
 /** 目前領養的貓交給懸浮窗的資料；未領養時為 null。 */
-const overlayKittenOf = ({ adopted }: FlowState): OverlayKitten | null => {
+const overlayKittenOf = ({ adopted }: FlowState, level: BodyLevel): OverlayKitten | null => {
   if (!adopted) return null;
   const { kitten } = adopted.kitten;
-  return { kittenId: kitten.kittenId, kittenName: adopted.name, look: overlayLookOf(kitten.genetics.appearance), body: overlayBodyOf(kitten.genetics.appearance) };
+  return { kittenId: kitten.kittenId, kittenName: adopted.name, look: overlayLookOf(kitten.genetics.appearance, level), body: overlayBodyOf(kitten.genetics.appearance) };
 };
 
 type Parents = { fatherParentId: string; motherParentId: string };
@@ -296,6 +298,9 @@ export default function App(): React.JSX.Element {
   );
 }
 
+/** 養成流程目前的體型等級；尚未開好時為 0。 */
+const sessionBodyLevel = (): BodyLevel => normalizeBodyLevel(sessionHost.getSession()?.getEngine().getViewModel().bodyLevel);
+
 function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
   const { source, store, seedProvider, allowed } = boot;
   const pairs = useMemo(() => getSelectableParentPairs(source), [source]);
@@ -370,6 +375,9 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
   const prevAdoptedIdRef = useRef<string | null>(null);
   const bootSaveRef = useRef<AdoptedSaveLoad | null>(boot.save);
   const overlayRef = useRef<OverlayController | null>(null);
+  /** 體型等級；養成流程開好以前先用存檔裡的值，第一次做圖才不會做錯等級。 */
+  const [bodyLevel, setBodyLevel] = useState<BodyLevel>(() => (sessionHost.getSession() === null && boot.save.kind === 'ok' ? normalizeBodyLevel(boot.save.gameState.pet.body?.level) : sessionBodyLevel()));
+  const bodyLevelRef = useRef(bodyLevel);
   /** 放養通知內文（#380）；控制器建立前就可能有值。 */
   const awayTextRef = useRef<string | null>(null);
   // #338：養成流程（session、結算、補算、定時推進、危急旗標）與網頁共用 `@shinuan/pet-session` 的同一份。
@@ -391,6 +399,8 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
         clearTimer: (h) => clearTimeout(h as ReturnType<typeof setTimeout>),
         onNeeds: (n) => {
           setNeeds(n);
+          bodyLevelRef.current = n === null ? 0 : sessionBodyLevel();
+          setBodyLevel(bodyLevelRef.current);
           // 放養時 App 在背景，畫面不一定會重繪，通知內文直接更新。
           awayTextRef.current = n === null ? null : awayNotificationText(bridgeTestControls.displayNeeds(n));
           overlayRef.current?.setStatusText(awayTextRef.current);
@@ -544,7 +554,7 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
       prepareAssets: async (k) => {
         const v = adoptedViewRef.current;
         if (!v || v.kitten.kittenId !== k.kittenId) throw new Error('找不到目前領養的貓');
-        return prepareOverlayAssetsFor(v);
+        return prepareOverlayAssetsFor(v, k.look.bodyLevel);
       },
       onDeparting: () => {
         homeRef.current?.cancelQueuedToy(); // 自己出門也算；只檢查、沒有出門時不取消
@@ -570,7 +580,7 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
     void ctrl.refresh();
     // #370：進入背景時、以及背景中每進入新的時段，判定貓要不要自己出門；#405：回家後停留時間到再出門。
     const tryOuting = (trigger: OutingTrigger): void => {
-      const kitten = overlayKittenOf(flowRef.current);
+      const kitten = overlayKittenOf(flowRef.current, bodyLevelRef.current);
       const kittenId = kitten?.kittenId ?? '';
       ctrl
         .tryOuting(trigger, kitten, {
@@ -611,7 +621,7 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
         canRoam: () => canDrawOverlaysRef.current?.() ?? Promise.resolve(false),
         openSettings: () => void overlayRef.current?.openPermissionSettings(),
         start: () => {
-          const kitten = overlayKittenOf(flowRef.current);
+          const kitten = overlayKittenOf(flowRef.current, bodyLevelRef.current);
           if (kitten === null) return;
           homeRef.current?.cancelQueuedToy();
           void overlayRef.current?.start(kitten);
@@ -1155,6 +1165,7 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
         <HomeScreen
           name={flow.adopted.name}
           kitten={flow.adopted.kitten}
+          bodyLevel={bodyLevel}
           diary={<HomeDiary diary={diary} kittenId={flow.adopted.kitten.kitten.kittenId} />}
           audioSwitches={<HomeAudioSwitches audio={audio} />}
           home={home}

@@ -3,7 +3,8 @@ import { useEffect, useState } from 'react';
 import type { KittenView } from '@shinuan/adoption-flow';
 import { SIDE_SLOT_NAMES, SIDE_WALK_LOAD_OPTIONS, runWithSideFallback, type SideLoadOptions } from '@shinuan/cat-compositor';
 import type { EncodedSideSlot, EncodedSlot } from '../compose/kitten-compositor';
-import { cancelComposeGroup, getCardImageUri, getStageImages, getStillCatUri, isComposeCancelled, newComposeGroupId, rememberStillCat } from '../compose/compose-service';
+import { cancelComposeGroup, getCardImageUri, getStageImages, getStillCatUri, isComposeCancelled, newComposeGroupId, rememberStillCat, type BodyLevel } from '../compose/compose-service';
+import { createLevelSwap, type LevelSwap, type LevelSwapState } from '../rive-stage/level-swap';
 
 export type AsyncValue<T> = { status: 'loading' } | { status: 'ok'; value: T } | { status: 'error'; message: string };
 
@@ -47,11 +48,12 @@ export function loadStageSlots(
   group: string,
   isCancelled: () => boolean = () => false,
   options: Partial<SideLoadOptions> = SIDE_WALK_LOAD_OPTIONS,
+  level: BodyLevel = 0,
 ): Promise<StageInjectSlot[]> {
   return runWithSideFallback(
     options,
     async (side) => {
-      const images = await getStageImages(view, group, side);
+      const images = await getStageImages(view, group, side, level);
       return [...images.slots, ...images.sideSlots];
     },
     { isCancelled: (e) => isCancelled() || isComposeCancelled(e), onFallback: warnSideFallback },
@@ -72,51 +74,55 @@ export function mountWithSideFallback<T>(
   );
 }
 
-export interface StageSlotsResult {
-  slots: StageInjectSlot[] | null;
-  error: string | null;
+export interface StageSlotsResult extends LevelSwapState<StageInjectSlot> {
+  /** 執行中換等級的控制；尚未開始載入時為 null。 */
+  swap: LevelSwap | null;
 }
 
-export function useStageSlots(view: KittenView | null): StageSlotsResult {
+/** 舞台槽位；`level` 是掛載當下的體型等級，之後的改變由呼叫端交給 `swap`。 */
+export function useStageSlots(view: KittenView | null, level: BodyLevel = 0): StageSlotsResult {
   const id = view ? view.kitten.kittenId : null;
-  const [res, setRes] = useState<{ id: string; slots: StageInjectSlot[] | null; error: string | null } | null>(null);
+  const [res, setRes] = useState<{ id: string; swap: LevelSwap; state: LevelSwapState<StageInjectSlot> } | null>(null);
   useEffect(() => {
     if (!view || id === null) return undefined;
-    let cancelled = false;
-    let settled = false;
-    const group = newComposeGroupId('stage');
-    loadStageSlots(view, group, () => cancelled).then(
-      (slots) => {
-        settled = true;
-        if (!cancelled) setRes({ id, slots, error: null });
+    const swap: LevelSwap = createLevelSwap<StageInjectSlot>(level, {
+      load(next) {
+        let cancelled = false;
+        const group = newComposeGroupId('stage');
+        return {
+          slots: loadStageSlots(view, group, () => cancelled, SIDE_WALK_LOAD_OPTIONS, next),
+          cancel: () => {
+            cancelled = true;
+            cancelComposeGroup(group);
+          },
+        };
       },
-      (e: unknown) => {
-        settled = true;
-        if (!cancelled && !isComposeCancelled(e)) setRes({ id, slots: null, error: `合成失敗：${msg(e)}` });
-      },
-    );
-    return () => {
-      cancelled = true;
-      if (!settled) cancelComposeGroup(group);
-    };
+      isCancelled: isComposeCancelled,
+      onChange: (state) => setRes({ id, swap, state }),
+      warn: (message) => console.warn(message),
+      setTimer: (fn, ms) => setTimeout(fn, ms),
+      clearTimer: (handle) => clearTimeout(handle as ReturnType<typeof setTimeout>),
+    });
+    setRes({ id, swap, state: { slots: null, error: null, level, cover: 'none' } });
+    return () => swap.dispose();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
-  if (res && res.id === id) return { slots: res.slots, error: res.error };
-  return { slots: null, error: null };
+  if (res && res.id === id) return { ...res.state, swap: res.swap };
+  return { slots: null, error: null, level, cover: 'none', swap: null };
 }
 
 /** 動畫就緒前顯示的靜態圖；還沒有時為 `null`。動畫就緒後才備妥給下次用，不和舞台合成搶時間。失敗只寫警告。 */
-export function useStillCat(view: KittenView, ready: boolean): string | null {
+export function useStillCat(view: KittenView, ready: boolean, level: BodyLevel = 0): string | null {
   const id = view.kitten.kittenId;
-  const [res, setRes] = useState<{ id: string; uri: string } | null>(null);
+  const [res, setRes] = useState<{ id: string; level: BodyLevel; uri: string } | null>(null);
   useEffect(() => {
     let cancelled = false;
     let settled = false;
     const group = newComposeGroupId('still');
-    (ready ? rememberStillCat(view, group) : getStillCatUri(view)).then(
+    (ready ? rememberStillCat(view, group, level) : getStillCatUri(view, level)).then(
       (uri) => {
         settled = true;
-        if (!cancelled && uri !== null) setRes({ id, uri });
+        if (!cancelled && uri !== null) setRes({ id, level, uri });
       },
       (e: unknown) => {
         settled = true;
@@ -128,6 +134,6 @@ export function useStillCat(view: KittenView, ready: boolean): string | null {
       if (!settled) cancelComposeGroup(group);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id, ready]);
-  return res && res.id === id ? res.uri : null;
+  }, [id, ready, level]);
+  return res && res.id === id && res.level === level ? res.uri : null;
 }

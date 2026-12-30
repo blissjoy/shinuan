@@ -97,6 +97,21 @@ describe('靜態圖疊加（合成小圖）', () => {
     await expect(loadFaceOverlays({ files: {}, fetchBytes: async () => new Uint8Array(), codec })).rejects.toBeInstanceOf(CompositingError);
   });
 
+  it('四邊加大的圖層（體型等級 1、2）仍與其他圖層同一個中心', () => {
+    const dot = (w: number, at: number): RgbaImage => {
+      const img = clear(w);
+      for (let y = at; y < at + 8; y += 1) for (let x = at; x < at + 8; x += 1) img.data.set([9, 9, 9, 255], (y * w + x) * 4);
+      return img;
+    };
+    const make = (torso: RgbaImage): RgbaImage => {
+      const slots = { ...Object.fromEntries(SLOT_NAMES.map((s) => [s, clear(64)])), slot_body_torso: torso } as Record<SlotName, RgbaImage>;
+      return composeCardSnapshot({ cacheKey: 'k', slots, warnings: [], composeMs: 0 }, 64);
+    };
+    const plain = make(dot(64, 20));
+    expect(plain.data.some((v) => v !== 0)).toBe(true);
+    expect(make(dot(80, 28)).data).toEqual(plain.data);
+  });
+
   it('深色貓的卡片只有嘴線換色，鬍鬚與其他毛色不變', () => {
     const slots = Object.fromEntries(SLOT_NAMES.map((s) => [s, clear(64)])) as Record<SlotName, RgbaImage>;
     const kitten: ComposedKitten = { cacheKey: 'k', slots, warnings: [], composeMs: 0 };

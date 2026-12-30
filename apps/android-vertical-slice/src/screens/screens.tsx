@@ -1,6 +1,6 @@
 /** 垂直切片各步驟畫面（繁體中文）。流程狀態由 App 以 @shinuan/adoption-flow 派發；本檔只負責呈現。 */
 import React from 'react';
-import { AccessibilityInfo, Animated, BackHandler, Easing, Image, PanResponder, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { AccessibilityInfo, Animated, AppState, BackHandler, Easing, Image, PanResponder, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import type { KittenView } from '@shinuan/adoption-flow';
 import { CatStage, type CatStageController, type StageRect, type StageSnapshot } from '../rive-stage/CatStage';
 import { bodyShapeIndexOf, touchRegion, type TouchRegion } from '@shinuan/cat-rive-bridge';
@@ -78,6 +78,7 @@ import {
   type NeedsAndCoins,
   type ShadowLayer,
 } from '@shinuan/pet-session';
+import type { BodyLevel } from '../compose/compose-service';
 import type { OverlayState, PerchGridPresetId } from '../overlay/overlay-bridge';
 import { useLocalNight } from '../platform/local-night';
 import { BODY_LAYOUT_OFFSETS, resolveBodyVariant } from '../view-model/snapshot-layout';
@@ -228,6 +229,8 @@ function AlertCue({ id, style }: { id: AlertCueId; style: React.ComponentProps<t
 /** 單實例 Rive 舞台區塊：換貓（kittenKey 改變）時 CatStage 先卸載舊實例；合成／載入失敗顯示階段與訊息，不留白。 */
 export function StageBox(props: {
   view: KittenView;
+  /** 目前的體型等級；只影響貓的圖與點擊範圍。 */
+  bodyLevel?: BodyLevel | undefined;
   stageRef: React.RefObject<CatStageController | null>;
   catPosition: CatPosition;
   snapshot: StageSnapshot | null;
@@ -256,7 +259,10 @@ export function StageBox(props: {
   const { home } = props;
   const away = props.away === true;
   const body = resolveBodyVariant(props.view.kitten.genetics.appearance);
+  const bodyLevel = props.bodyLevel ?? 0;
+  const { slots, error, level: stageLevel, cover, swap } = useStageSlots(props.view, bodyLevel);
   const touchPose = {
+    bodyLevel: stageLevel,
     offsets: BODY_LAYOUT_OFFSETS[body],
     coreAnimIndex: home?.pose?.rive.coreAnimIndex ?? home?.coreAnimIndex,
     localMotionIndex: home?.pose?.rive.localMotionIndex,
@@ -306,11 +312,27 @@ export function StageBox(props: {
     const part = touchRegion(x, y, catSide, catSide, tapPose());
     if (part) props.onPress?.(part);
   };
-  const { slots, error } = useStageSlots(props.view);
   const kittenKey = props.view.kitten.kittenId;
   const snap = props.snapshot && props.snapshot.kittenKey === kittenKey ? props.snapshot : null;
   const waiting = !error && (snap === null || snap.status === 'loading' || snap.status === 'idle');
-  const still = useStillCat(props.view, snap?.status === 'ready');
+  const swapping = cover === 'loading' || cover === 'held' || cover === 'shown';
+  const covered = cover === 'shown';
+  /** 換圖途中沿用舊等級的靜態圖，換好才備妥新的。 */
+  const lastLevel = React.useRef(stageLevel);
+  if (!swapping) lastLevel.current = stageLevel;
+  const still = useStillCat(props.view, snap?.status === 'ready' && !swapping, lastLevel.current);
+  React.useEffect(() => swap?.setAway(away), [swap, away]);
+  React.useEffect(() => swap?.setStill(still !== null), [swap, still]);
+  React.useEffect(() => swap?.setLevel(bodyLevel), [swap, bodyLevel]);
+  React.useEffect(() => {
+    if (!covered) return undefined;
+    swap?.setActive(AppState.currentState !== 'background');
+    const sub = AppState.addEventListener('change', state => swap?.setActive(state === 'active'));
+    return () => sub.remove();
+  }, [swap, covered]);
+  const onState = (state: StageSnapshot): void => {
+    if (swap?.stage(state.status) !== false) props.onState(state);
+  };
   return (
     <View onLayout={e => setContentWidth(e.nativeEvent.layout.width)}>
       <View style={[s.stage, stage]} testID="stage" collapsable={false}>
@@ -368,13 +390,13 @@ export function StageBox(props: {
               <CatGrab style={at(catRoomRect())} drag={props.drag} stageWidth={stage.width} onCat={(x, y) => isOnCat(x / catSide, y / catSide, tapPose())} onTap={tapCat}>
                 <Pressable disabled={!props.onPress} style={StyleSheet.absoluteFill} accessibilityRole="button" accessibilityLabel={HOME_A11Y_LABELS.cat} testID="btn-home-cat"
                   onPress={({ nativeEvent: { locationX, locationY } }) => (locationX === undefined ? props.onPress?.() : tapCat(locationX, locationY))}>
-                  {/* 動畫就緒前只看得到靜態圖，就緒時同一次更新一起換，不會同時看到兩隻。 */}
-                  <View style={[StyleSheet.absoluteFill, waiting && s.hidden]} testID="home-cat-stage">
-                    <CatStage ref={props.stageRef} slots={slots} kittenKey={kittenKey} bodyShapeIndex={bodyShapeIndexOf(body)} onState={props.onState} onStageRect={props.onStageRect} onSideReady={props.onSideReady} />
+                  {/* 動畫就緒前只看得到靜態圖，就緒時同一次更新一起換，不會同時看到兩隻。換體型等級時多蓋一段時間，不露出開場標誌。 */}
+                  <View style={[StyleSheet.absoluteFill, covered ? s.covered : waiting && s.hidden]} testID="home-cat-stage">
+                    <CatStage ref={props.stageRef} slots={slots} kittenKey={kittenKey} bodyShapeIndex={bodyShapeIndexOf(body)} onState={onState} onStageRect={props.onStageRect} onSideReady={props.onSideReady} />
                   </View>
-                  {waiting && still !== null ? (
-                    <View style={StyleSheet.absoluteFill} pointerEvents="none">
-                      <Image source={{ uri: still }} style={s.stillCat} resizeMode="contain" resizeMethod="resize" fadeDuration={0} testID="home-cat-still" />
+                  {(waiting || swapping) && still !== null ? (
+                    <View key={swapping ? 'cover' : 'still'} style={[StyleSheet.absoluteFill, !waiting && !covered && s.hidden]} pointerEvents="none">
+                      <Image source={{ uri: still }} style={s.stillCat} resizeMode="contain" resizeMethod="resize" fadeDuration={0} testID="home-cat-still" onLoad={swap?.coverLoaded} onError={swap?.coverFailed} />
                     </View>
                   ) : null}
                 </Pressable>
@@ -427,6 +449,8 @@ export function HomeScreen(props: {
   /** 狀態面板底部的日記入口。 */
   diary: React.ReactNode;
   kitten: KittenView;
+  /** 目前的體型等級。 */
+  bodyLevel?: BodyLevel | undefined;
   home: HomeState;
   stageRef: React.RefObject<CatStageController | null>;
   catPosition: CatPosition;
@@ -543,7 +567,7 @@ export function HomeScreen(props: {
       <View onLayout={e => setContentWidth(e.nativeEvent.layout.width)}>
         {/* 不可省略 collapsable：切換報讀屬性時原生會增減這一層，貓的畫面會重新掛載而閃掉。 */}
         <View collapsable={false} importantForAccessibility={menuOpen ? 'no-hide-descendants' : 'auto'} accessibilityElementsHidden={menuOpen}>
-          <StageBox view={props.kitten} stageRef={props.stageRef} catPosition={props.catPosition} snapshot={props.snapshot} onState={props.onState} onStageRect={props.onStageRect} onSideReady={props.onSideReady} onPress={homeStageTapDisabled(props.futureLocked === true) ? undefined : props.onPet} home={home} away={away}
+          <StageBox view={props.kitten} bodyLevel={props.bodyLevel} stageRef={props.stageRef} catPosition={props.catPosition} snapshot={props.snapshot} onState={props.onState} onStageRect={props.onStageRect} onSideReady={props.onSideReady} onPress={homeStageTapDisabled(props.futureLocked === true) ? undefined : props.onPet} home={home} away={away}
             drag={homeStageTapDisabled(props.futureLocked === true) ? undefined : drag}
             care={props.care} onBowl={locked ? undefined : bowl => { setBowlFromToolbar(false); props.onBowl(bowl); }} onLitterBox={locked ? undefined : props.onLitterBox} onPlay={locked ? undefined : () => props.onPlay('yarn')} door={door} />
           <Text style={s.feedback} testID="home-feedback" accessibilityLiveRegion="polite">
@@ -638,6 +662,8 @@ const s = StyleSheet.create({
   row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' },
   layer: { position: 'absolute' },
   hidden: { opacity: 0 },
+  /** 不可用 0：完全透明時原生不繪製，蓋住期間開場標誌就不會播完。 */
+  covered: { opacity: 0.01 },
   stillCat: { width: '100%', height: '100%' },
   nightTint: { tintColor: HOME_NIGHT_TINT.color, opacity: HOME_NIGHT_TINT.opacity },
   alertCue: { borderRadius: 999, borderWidth: 2, borderColor: ALERT_CUE_COLORS.ring, backgroundColor: ALERT_CUE_COLORS.fill, alignItems: 'center', justifyContent: 'center' },

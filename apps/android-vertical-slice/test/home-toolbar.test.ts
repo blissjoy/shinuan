@@ -11,7 +11,7 @@ import { ANIM_PLAY, HOME_CAT, HOME_ICON_PATHS, HOME_ROOM_SIZE, HOME_WALK_RANGE, 
 import type { OverlayState } from '../src/overlay/overlay-bridge';
 
 /** 目前掛載中、有 testID 的元件；`back` 為返回鍵的處理函式；`texts` 為畫面上的文字元件。 */
-const ui = vi.hoisted(() => ({ byId: new Map<string, Record<string, any>>(), back: [] as (() => boolean)[], cats: 0, night: false, still: null as string | null, composeError: null as string | null, layouts: new Set<(e: unknown) => void>(), texts: new Set<Record<string, any>>() }));
+const ui = vi.hoisted(() => ({ byId: new Map<string, Record<string, any>>(), back: [] as (() => boolean)[], cats: 0, night: false, still: null as string | null, composeError: null as string | null, stage: {} as Record<string, unknown>, layouts: new Set<(e: unknown) => void>(), texts: new Set<Record<string, any>>() }));
 
 vi.mock('react-native', () => {
   const host = (leaf: boolean) => function Host(props: Record<string, any>): ReactNode {
@@ -45,6 +45,7 @@ vi.mock('react-native', () => {
     PanResponder: { create: () => ({ panHandlers: {} }) },
     AccessibilityInfo: { isReduceMotionEnabled: async () => true, addEventListener: () => ({ remove() {} }) },
     BackHandler: { addEventListener: (_: string, fn: () => boolean) => { ui.back.push(fn); return { remove: () => void ui.back.splice(ui.back.indexOf(fn), 1) }; } },
+    AppState: { currentState: 'active', addEventListener: () => ({ remove() {} }) },
     Platform: { OS: 'android', select: () => undefined },
     StyleSheet: { create: (s: unknown) => s, absoluteFill: {}, flatten: (s: unknown) => s },
   };
@@ -56,7 +57,7 @@ vi.mock('../src/rive-stage/CatStage', () => ({
   },
 }));
 vi.mock('../src/platform/local-night', () => ({ useLocalNight: () => ui.night }));
-vi.mock('../src/screens/hooks', () => ({ useStageSlots: () => ({ slots: null, error: ui.composeError }), useStillCat: () => ui.still }));
+vi.mock('../src/screens/hooks', () => ({ useStageSlots: () => ({ slots: null, error: ui.composeError, ...ui.stage }), useStillCat: () => ui.still }));
 
 // Metro 的圖檔 require 在 Node 讀不到，改成回傳檔案路徑。
 const require = createRequire(import.meta.url);
@@ -122,6 +123,7 @@ afterEach(async () => {
   ui.night = false;
   ui.still = null;
   ui.composeError = null;
+  ui.stage = {};
   await act(async () => root.unmount());
   vi.unstubAllGlobals();
 });
@@ -149,6 +151,28 @@ describe('動畫就緒前的畫面（SHINUAN-HOME-LIFE-01 B-2）', () => {
     expect(has('home-cat-still')).toBe(false);
     expect(stageHidden()).toBe(false);
     expect(ui.cats).toBe(1);
+  });
+
+  it('執行中換體型等級：先藏著載入靜態圖，再蓋住新舞台', async () => {
+    ui.still = 'file:///cache/card/still.png';
+    const swap = { setLevel: vi.fn(), setAway: vi.fn(), setStill: vi.fn(), setActive: vi.fn(), coverLoaded: vi.fn(), coverFailed: vi.fn(), stage: vi.fn(() => true) };
+    const faded = (id: string, value: number): boolean => [get(id).style].flat(3).some((x) => x?.opacity === value);
+    ui.stage = { swap, level: 0, cover: 'none' };
+    await show(snapshot('ready'));
+    expect(swap.setStill).toHaveBeenLastCalledWith(true);
+    expect(has('home-cat-still')).toBe(false);
+    ui.stage = { swap, level: 0, cover: 'loading' };
+    await show(snapshot('ready'));
+    expect(has('home-cat-still')).toBe(true);
+    expect(stageHidden()).toBe(false);
+    ui.stage = { swap, level: 1, cover: 'shown' };
+    await show(snapshot('ready'));
+    expect(has('home-cat-still')).toBe(true);
+    expect(faded('home-cat-stage', 0.01)).toBe(true);
+    ui.stage = { swap, level: 1, cover: 'none' };
+    await show(snapshot('ready'));
+    expect(has('home-cat-still')).toBe(false);
+    expect(faded('home-cat-stage', 0.01)).toBe(false);
   });
 
   it('載入失敗仍顯示既有錯誤，不留靜態圖', async () => {
