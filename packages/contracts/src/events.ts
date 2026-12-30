@@ -7,7 +7,7 @@
 import type { BehaviorDecision } from './behavior';
 import type { FoodCategory, ItemId } from './catalog';
 import type { GameCommandType } from './commands';
-import type { BowlKind, LitterKind, PetNeeds, RecoveryState } from './pet';
+import type { BodyLevel, BowlKind, LitterKind, PetNeeds, QuirkId, RecoveryState, TraitId } from './pet';
 
 export const GAME_EVENT_TYPES = Object.freeze([
   'TimeSimulated',
@@ -29,6 +29,13 @@ export const GAME_EVENT_TYPES = Object.freeze([
   'PetSelfFed',
   'LitterBoxUsed',
   'LitterBoxCleaned',
+  'PetWentOut',
+  'PetReturnedHome',
+  'ToyThrown',
+  'PetPlayed',
+  'SleepDisturbed',
+  'BodyLevelChanged',
+  'TraitRevealed',
 ] as const);
 export type GameEventType = (typeof GAME_EVENT_TYPES)[number];
 
@@ -152,6 +159,47 @@ export interface LitterBoxCleanedEvent extends EventBase<'LitterBoxCleaned'> {
   readonly poop: number;
 }
 
+/** 貓自己出門（SHINUAN-HOME-LIFE-01 §6）。 */
+export type PetWentOutEvent = EventBase<'PetWentOut'>;
+
+/** 回家原因：自己回來吃喝、被叫回家、回來玩球。 */
+export type HomeReturnReason = 'self_feeding' | 'called' | 'toy';
+
+/** 貓回家（SHINUAN-HOME-LIFE-01 §6）。 */
+export interface PetReturnedHomeEvent extends EventBase<'PetReturnedHome'> {
+  readonly reason: HomeReturnReason;
+}
+
+/** 丟玩具當下貓的狀況：在家醒著、在家睡覺、在外面。 */
+export type ToySituation = 'awake' | 'asleep' | 'away';
+
+/** `PlayToy` 的判定結果（SHINUAN-HOME-LIFE-01 §3）。 */
+export interface ToyThrownEvent extends EventBase<'ToyThrown'> {
+  readonly situation: ToySituation;
+  /** 貓是否答應玩。 */
+  readonly joined: boolean;
+}
+
+/** 生效的陪玩（SHINUAN-HOME-LIFE-01 §6）；冷卻中未生效者不發出。 */
+export type PetPlayedEvent = EventBase<'PetPlayed'>;
+
+/** 睡覺被一直打擾而醒來生氣（SHINUAN-HOME-LIFE-01 §3）。 */
+export interface SleepDisturbedEvent extends EventBase<'SleepDisturbed'> {
+  /** 實際心情變動量（0 或負數）；原本心情 <= 40 時為 0。 */
+  readonly moodDelta: number;
+}
+
+/** 體型等級變動（SHINUAN-HOME-LIFE-01 §2）；`timestamp` 為實際跨過門檻的時間。 */
+export interface BodyLevelChangedEvent extends EventBase<'BodyLevelChanged'> {
+  readonly from: BodyLevel;
+  readonly to: BodyLevel;
+}
+
+/** 特徵或小怪癖首次揭露（SHINUAN-HOME-LIFE-01 §5）。 */
+export interface TraitRevealedEvent extends EventBase<'TraitRevealed'> {
+  readonly trait: TraitId | QuirkId;
+}
+
 /** 引擎輸出之不可變事實事件判別聯集。 */
 export type GameEvent =
   | TimeSimulatedEvent
@@ -172,4 +220,11 @@ export type GameEvent =
   | BowlEmptiedEvent
   | PetSelfFedEvent
   | LitterBoxUsedEvent
-  | LitterBoxCleanedEvent;
+  | LitterBoxCleanedEvent
+  | PetWentOutEvent
+  | PetReturnedHomeEvent
+  | ToyThrownEvent
+  | PetPlayedEvent
+  | SleepDisturbedEvent
+  | BodyLevelChangedEvent
+  | TraitRevealedEvent;
