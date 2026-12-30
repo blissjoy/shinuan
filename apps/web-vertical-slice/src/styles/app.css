@@ -1770,6 +1770,19 @@ select {
   pointer-events: none;
 }
 .home-shadow { border-radius: 50%; }
+/* 食物碗臭味線：往上飄並淡出；減少動態時停在半途。 */
+.home-smell { overflow: visible; }
+.home-smell-line { animation: home-smell-rise linear infinite; }
+@keyframes home-smell-rise {
+  0% { transform: translateY(0); opacity: 0; }
+  25% { transform: translateY(-5.78%); opacity: 0.785; }
+  50% { transform: translateY(-11.56%); opacity: 1; }
+  75% { transform: translateY(-17.34%); opacity: 0.785; }
+  100% { transform: translateY(-23.125%); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-smell-line { animation: none; transform: translateY(-11.56%); }
+}
 .home-ball { inset: 0; }
 .home-night-tint { mask-size: 100% 100%; }
 

@@ -218,30 +218,6 @@ export function ballRollDegrees(dx: number): number {
   return (dx / ((target.right - target.left) / 2)) * (180 / Math.PI);
 }
 
-export type BowlFreshnessLevel = 'fresh' | 'stale' | 'spoiled';
-
-/** 食物與水在碗圖內的範圍（px）；新鮮度以同位置的半透明橢圓呈現，不另做圖。 */
-const BOWL_CONTENT: Readonly<Record<HomeBowlId, Readonly<Record<'half' | 'full', Edges>>>> = Object.freeze({
-  food_bowl: Object.freeze({ half: edges(127, 91, 384, 175), full: edges(109, 23, 404, 174) }),
-  water_bowl: Object.freeze({ half: edges(120, 80, 392, 172), full: edges(112, 63, 398, 174) }),
-});
-const FRESHNESS_TINT: Readonly<Record<HomeBowlId, Readonly<Record<'stale' | 'spoiled', string>>>> = Object.freeze({
-  food_bowl: Object.freeze({ stale: 'rgba(105, 108, 88, 0.35)', spoiled: 'rgba(95, 98, 86, 0.68)' }),
-  water_bowl: Object.freeze({ stale: 'rgba(150, 150, 110, 0.35)', spoiled: 'rgba(140, 138, 100, 0.65)' }),
-});
-
-/** 不新鮮時蓋在碗內容上的一層；新鮮或空碗為 null。 */
-export function bowlFreshnessLayer(prop: HomeProp, level: BowlLevel, freshness: BowlFreshnessLevel | null): ShadowLayer | null {
-  if (prop.id === 'toy_ball_yarn' || level === 'empty' || freshness === null || freshness === 'fresh') return null;
-  const image = furnitureImageRect(prop);
-  const k = image.width / prop.image.width;
-  const c = BOWL_CONTENT[prop.id][level];
-  return {
-    rect: { left: image.left + c.left * k, top: image.top + c.top * k, width: (c.right - c.left) * k, height: (c.bottom - c.top) * k },
-    color: FRESHNESS_TINT[prop.id][freshness],
-  };
-}
-
 /** 道具的接觸陰影，由外（淡）到內（深）疊加。 */
 export function propShadowLayers({ target }: Pick<RoomSprite, 'target'>): readonly ShadowLayer[] {
   const width = target.right - target.left;
@@ -342,7 +318,7 @@ const alertCueRect = ({ target }: Pick<HomeProp, 'target'>): RoomRect => Object.
   height: ALERT_CUE_SIZE,
 });
 
-/** 空碗與髒貓砂盆的驚嘆號：固定在正上方、畫在貓後面。 */
+/** 碗與髒貓砂盆的驚嘆號：固定在正上方、畫在貓後面。 */
 export const ALERT_CUE_RECTS: Readonly<Record<AlertCueId, RoomRect>> = Object.freeze({
   ...(Object.fromEntries(HOME_BOWLS.map((p) => [p.id, alertCueRect(p)])) as Record<HomeBowlId, RoomRect>),
   litter_box: alertCueRect(LITTER_BOX_SPRITE),

@@ -731,12 +731,12 @@ describe('Gate A 既有缺口補齊', () => {
 // ---------------------------------------------------------------------------
 
 describe('Repo 全正式 PNG 與雙格式報告整合驗證', () => {
-  it('全部正式 PNG（746/746，涵蓋原 204/204）通過驗證，啟動圖示 20 張排除，並產出 JSON＋Markdown 報告', () => {
+  it('全部正式 PNG（754/754，涵蓋原 204/204）通過驗證，啟動圖示 20 張排除，並產出 JSON＋Markdown 報告', () => {
     const res = verifyAllAssets({ repoRoot: REPO_ROOT, rawRoot: null, strictRaw: false });
     expect(res.errors).toEqual([]);
     expect(res.ok).toBe(true);
-    expect(res.formalPngTotal).toBe(746);
-    expect(res.formalPngVerified).toBe(746);
+    expect(res.formalPngTotal).toBe(754);
+    expect(res.formalPngVerified).toBe(754);
     expect(res.collections.map((c) => [c.collection, c.verifiedCount])).toEqual([
       ['exotic_flat_face', 50],
       ['shared_variants', 85],
@@ -745,7 +745,7 @@ describe('Repo 全正式 PNG 與雙格式報告整合驗證', () => {
       ['pattern_masks', 68],
       ['side_walk', 68],
       ['side_rig', 325],
-      ['scene', 57],
+      ['scene', 65],
     ]);
     expect(res.excludedPatterns).toContain('apps/*/android/app/src/main/res/mipmap-*/*.png');
     expect(res.crossManifest.cycles).toEqual([]);
@@ -757,7 +757,7 @@ describe('Repo 全正式 PNG 與雙格式報告整合驗證', () => {
     const mdText = formatVerifyReportMarkdown(res);
     expect(JSON.parse(jsonText).ok).toBe(true);
     expect(mdText).toContain('# 拾暖伴伴 `art:verify` 資產驗證報告');
-    expect(mdText).toContain('746/746');
+    expect(mdText).toContain('754/754');
     expect(mdText).toContain('UNAVAILABLE');
   }, HEAVY_TIMEOUT);
 });
