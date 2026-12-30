@@ -104,6 +104,7 @@ export interface VsApi {
     runtimeVersion: string | null;
     coreAnimIndex: number | null;
     isIdle: boolean | null;
+    bodyLevel: number | null;
   } | null;
   getStageStats(): { created: number; disposed: number; failed: number; live: number };
   getComposeLog(): Array<{ kittenId: string; purpose: string; composeMs: number; snapshotOrEncodeMs: number; runtimeWarnings: unknown[]; comparison: { equal: boolean } }>;

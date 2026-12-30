@@ -8,7 +8,7 @@ import { bodyShapeIndexOf, touchRegion, TOUCH_REACTIONS, type SideWalkView, type
 import runtimePackage from '@rive-app/webgl2/package.json';
 import wasmUrl from '@rive-app/webgl2/rive.wasm?url';
 import type { KittenView } from '@shinuan/adoption-flow';
-import { SIDE_SLOT_NAMES, SIDE_WALK_LOAD_OPTIONS, runWithSideFallback, type SideLoadOptions } from '@shinuan/cat-compositor';
+import { BODY_LEVEL_SLOTS, SIDE_SLOT_NAMES, SIDE_WALK_LOAD_OPTIONS, runWithSideFallback, type SideLoadOptions } from '@shinuan/cat-compositor';
 import type { RiveValues } from '@shinuan/pet-session';
 import { useEffect, useImperativeHandle, useRef, useState, type Ref, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
@@ -17,7 +17,7 @@ import { fetchBytes } from '../compositing/browser-codec';
 import { parseRivManifest, verifyRivAgainstManifest } from '@shinuan/cat-rive-web';
 import { RIV_FILE_URLS, RIV_MANIFEST_URL } from '../compositing/asset-urls';
 import { activeFault } from '../compositing/faults';
-import { CompositingError, type EncodedFaceLineSlot, type EncodedSideSlot, type EncodedSlot } from '../compositing/kitten-compositor';
+import { CompositingError, type BodyLevel, type EncodedFaceLineSlot, type EncodedSideSlot, type EncodedSlot } from '../compositing/kitten-compositor';
 import { VS_DEBUG, notifyDebug, type StageDebugInfo } from '../debug/vs-debug';
 import { BODY_LAYOUT_OFFSETS, resolveBodyVariant } from '../view-model/snapshot-layout';
 import { pairClass } from '../view-model/ui-tokens';
@@ -56,11 +56,12 @@ export function loadStageSlots(
   kitten: KittenView,
   isCancelled: () => boolean,
   options: Partial<SideLoadOptions> = SIDE_WALK_LOAD_OPTIONS,
+  level: BodyLevel = 0,
 ): Promise<StageInjectSlot[]> {
   return runWithSideFallback(
     options,
     async (side) => {
-      const images = await getStageImages(kitten, side);
+      const images = await getStageImages(kitten, side, level);
       return [...images.slots, ...images.faceSlots, ...images.sideSlots.map((s) => ({ ...s, origin: `side/${s.slot}` }))];
     },
     { isCancelled: (e) => isCancelled() || (e instanceof CompositingError && e.phase === 'cancelled'), onFallback: warnSideFallback },
@@ -139,6 +140,7 @@ function emptyInfo(kittenId: string): StageDebugInfo {
     runtimeVersion: null,
     coreAnimIndex: null,
     isIdle: null,
+    bodyLevel: null,
   };
 }
 
@@ -168,6 +170,8 @@ export interface HomeStageHandle {
 
 interface StageViewProps {
   readonly kitten: KittenView;
+  /** 體型等級（PRD §8.C.6）；省略為 0。 */
+  readonly bodyLevel?: BodyLevel | undefined;
   /** 失敗訊息要掛到哪個容器（缺省掛在舞台自身）；首頁傳房間舞台。 */
   readonly messageHost?: RefObject<HTMLElement | null> | undefined;
   readonly stageRef?: Ref<HomeStageHandle> | undefined;
@@ -215,7 +219,7 @@ function actionPatch(index: number, region: TouchRegion | undefined): StageVmPat
   }
 }
 
-function StageView({ kitten, messageHost, stageRef: handleRef, onReady, onSettled, onSideReady, onStageTap }: StageViewProps): React.JSX.Element {
+function StageView({ kitten, bodyLevel = 0, messageHost, stageRef: handleRef, onReady, onSettled, onSideReady, onStageTap }: StageViewProps): React.JSX.Element {
   const body = resolveBodyVariant(kitten.kitten.genetics.appearance);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const stageRef = useRef<CatStage | null>(null);
@@ -228,6 +232,9 @@ function StageView({ kitten, messageHost, stageRef: handleRef, onReady, onSettle
   onSettledRef.current = onSettled;
   const onSideReadyRef = useRef(onSideReady);
   onSideReadyRef.current = onSideReady;
+  /** 載入時讀當下的等級；等級改變不重建舞台。 */
+  const bodyLevelRef = useRef(bodyLevel);
+  bodyLevelRef.current = bodyLevel;
   const sideGateRef = useRef<SideReadyGate | null>(null);
   const restoreGaze = () => {
     if (!tracking.current) return;
@@ -313,7 +320,8 @@ function StageView({ kitten, messageHost, stageRef: handleRef, onReady, onSettle
     void (async () => {
       try {
         const p0 = performance.now();
-        const slots = await loadStageSlots(kitten, () => cancelled);
+        const level = bodyLevelRef.current;
+        const slots = await loadStageSlots(kitten, () => cancelled, undefined, level);
         publish({ phase: 'loading', prepareMs: performance.now() - p0 });
         if (cancelled) return;
         const m0 = performance.now();
@@ -358,6 +366,7 @@ function StageView({ kitten, messageHost, stageRef: handleRef, onReady, onSettle
           runtimeVersion: d.runtime.version,
           coreAnimIndex: idle.coreAnimIndex,
           isIdle: idle.isIdle,
+          bodyLevel: level,
         });
         stopMotion = startLifeMotion(stage, (message) => {
           gate.end();
@@ -399,12 +408,41 @@ function StageView({ kitten, messageHost, stageRef: handleRef, onReady, onSettle
     };
   }, [kitten]);
 
+  // 執行中體型等級改變：背景做好新圖才一次換上，期間續顯示舊圖；失敗沿用舊圖，等級再變或下次載入時再試。
+  const shownLevel = info.phase === 'ready' && info.kittenId === kitten.kitten.kittenId ? info.bodyLevel : null;
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (stage === null || shownLevel === null || shownLevel === bodyLevel) return undefined;
+    let cancelled = false;
+    const isCurrent = (): boolean => !cancelled && stageRef.current === stage;
+    void (async () => {
+      try {
+        const side = sideGateRef.current?.ready === true;
+        const images = await getStageImages(kitten, side ? SIDE_WALK_LOAD_OPTIONS : { enabled: false }, bodyLevel);
+        // 舞台已有側面圖卻做不出新的側面圖時不換，避免正面與側面胖瘦不同。
+        if (!isCurrent() || (side && !images.sideReady)) return;
+        const slots = [...images.slots, ...images.sideSlots.map((s) => ({ ...s, origin: `side/${s.slot}` }))].filter((s) =>
+          (BODY_LEVEL_SLOTS as readonly string[]).includes(s.slot),
+        );
+        if (!(await stage.replaceSlots(slots as MountStageOptions['slots'], isCurrent)) || !isCurrent()) return;
+        setInfo((cur) => ({ ...cur, bodyLevel }));
+        if (VS_DEBUG.stage) VS_DEBUG.stage = { ...VS_DEBUG.stage, bodyLevel };
+        notifyDebug();
+      } catch {
+        // 沿用舊圖
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [kitten, bodyLevel, shownLevel]);
+
   // 外層的 ref 在子元件掛載之後才接上，因此在 passive effect 取得。
   const [host, setHost] = useState<HTMLElement | null>(null);
   useEffect(() => setHost(messageHost?.current ?? null), [messageHost]);
   // 動畫就緒前不顯示畫布，只放這隻貓已有的靜態圖；同一次更新一起換，不會同時看到兩隻。
   const waiting = info.phase === 'composing' || info.phase === 'loading';
-  const still = waiting ? peekCardImageUrl(kitten) : null;
+  const still = waiting ? peekCardImageUrl(kitten, bodyLevel) : null;
   const failure = info.phase === 'error' && info.error ? (
     <div className={`stage-error ${pairClass('chip.pinkStrong')}`} role="alert" data-testid="stage-error" data-error-phase={info.error.phase}>
       <strong>舞台載入失敗（{info.error.phase}）</strong>
@@ -423,6 +461,7 @@ function StageView({ kitten, messageHost, stageRef: handleRef, onReady, onSettle
         coreAnimIndex: side ? 0 : currentPose.current.coreAnimIndex,
         localMotionIndex: side ? side.localMotionIndex : currentPose.current.localMotionIndex,
         facing: side?.turnDir === -1 ? -1 : 1,
+        bodyLevel: (info.bodyLevel ?? 0) as BodyLevel,
       });
       if (region) onStageTap(region);
     }} onPointerLeave={restoreGaze} onPointerCancel={restoreGaze} onPointerMove={event => {

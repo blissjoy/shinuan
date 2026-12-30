@@ -39,6 +39,7 @@ import {
   loadSidePool,
   recolorFaceLineSlots,
   type Appearance,
+  type BodyLevel,
   type ComposedKitten,
   type EncodedFaceLineSlot,
   type EncodedSideSlot,
@@ -48,6 +49,8 @@ import {
 export interface StageRenderInput {
   readonly genetics: Parameters<typeof geneticVisualOptions>[0] & { readonly appearance: Appearance };
   readonly side: SideLoadOptions;
+  /** 體型等級；省略為 0。 */
+  readonly bodyLevel?: BodyLevel | undefined;
   /** 正面、姿勢、遮罩與臉部線稿：檔名（含 `.png`）→ URL。 */
   readonly partFiles: Readonly<Record<string, string>>;
   /** 側面圖：檔名（含 `.png`）→ URL。 */
@@ -217,7 +220,7 @@ async function composeStage(input: StageRenderInput, io: StageRenderIo, throwIfC
     side.layers === null
       ? undefined
       : await loadSidePool({ files: input.sideFiles, fetchBytes: io.fetchBytes, decodePng: io.decodePng }, side.layers, side.resolution, throwIfCancelled);
-  return composeKitten(createKittenCompositor(pool, sidePool), appearance, io.now, true, sidePool !== undefined, options);
+  return composeKitten(createKittenCompositor(pool, sidePool), appearance, io.now, true, sidePool !== undefined, { ...options, bodyLevel: input.bodyLevel });
 }
 
 /** 產生一隻貓的全部舞台用圖：正面與姿勢槽、9 張臉部線稿，以及啟用時的 20 張側面槽。 */

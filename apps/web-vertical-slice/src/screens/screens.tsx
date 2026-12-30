@@ -5,6 +5,7 @@
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode, type RefObject } from 'react';
 import type { KittenView } from '@shinuan/adoption-flow';
 import type { TouchRegion } from '@shinuan/cat-rive-bridge';
+import type { BodyLevel } from '../compositing/kitten-compositor';
 import {
   BALL_ROLL,
   BALL_TAP_RECT,
@@ -257,6 +258,8 @@ function FeatherWand({ position }: { position: CatPosition }): React.JSX.Element
 interface HomeScreenProps {
   readonly name: string;
   readonly kitten: KittenView;
+  /** 體型等級；只改變畫面。 */
+  readonly bodyLevel: BodyLevel;
   readonly home: HomeState;
   /** 需求與積分；尚無 GameState 時為 null。 */
   readonly needs: NeedsAndCoins | null;
@@ -391,6 +394,7 @@ export function HomeScreen(props: HomeScreenProps): React.JSX.Element {
     coreAnimIndex: home.pose?.rive.coreAnimIndex ?? home.coreAnimIndex,
     localMotionIndex: home.pose?.rive.localMotionIndex,
     tail: kitten.kitten.genetics.appearance.tail,
+    bodyLevel: props.bodyLevel,
     /** 按下當下才讀：生命動畫甩尾不經過 React 狀態。 */
     get tailStateIndex() {
       return props.stageRef.current?.tailStateIndex;
@@ -469,7 +473,7 @@ export function HomeScreen(props: HomeScreenProps): React.JSX.Element {
         </CatLayer>
         <CatLayer position={props.catPosition}>
           <div className="home-cat" style={at(catRoomRect())} data-testid="home-cat">
-            <RiveStage kitten={kitten} messageHost={stageBox} stageRef={props.stageRef} onReady={props.onStageReady} onSettled={props.onStageSettled} onSideReady={props.onSideReady} onStageTap={locked ? undefined : props.onPet} />
+            <RiveStage kitten={kitten} messageHost={stageBox} bodyLevel={props.bodyLevel} stageRef={props.stageRef} onReady={props.onStageReady} onSettled={props.onStageSettled} onSideReady={props.onSideReady} onStageTap={locked ? undefined : props.onPet} />
             {/* 給鍵盤與螢幕報讀摸貓；滑鼠與觸控仍直接點到貓。 */}
             <button type="button" className="home-cat-button" aria-label={HOME_A11Y_LABELS.cat} disabled={locked} onClick={() => props.onPet()} data-testid="btn-home-cat" />
           </div>

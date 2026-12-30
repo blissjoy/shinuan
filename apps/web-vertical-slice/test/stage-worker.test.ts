@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import type { KittenView } from '@shinuan/adoption-flow';
-import { SIDE_WALK_LOAD_OPTIONS, type RgbaImage } from '@shinuan/cat-compositor';
+import { BODY_LEVEL_SLOTS, SIDE_WALK_LOAD_OPTIONS, type RgbaImage } from '@shinuan/cat-compositor';
 import pngjs from 'pngjs';
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -32,6 +32,7 @@ vi.mock('../src/compositing/browser-codec', () => ({
   },
   encodePng: async (img: RgbaImage) => Uint8Array.from(Buffer.from(`${img.width}:${createHash('sha256').update(img.data).digest('hex')}`)),
   rgbaToObjectUrl: async () => 'blob:test',
+  drawPngLayers: async (_size: number, layers: { cx: number }[]) => `blob:still-${layers.length}`,
 }));
 
 type Handler = ((event: unknown) => void) | null;
@@ -83,7 +84,7 @@ const SERVICE_PATH: string = '../src/compositing/compose-service';
 await import(WORKER_PATH);
 const EARLY_PATH: string = '../src/compositing/early-stage';
 const { createWebEarlyStage } = await import(EARLY_PATH);
-const { COMPOSE_LOG, getStageImages, releaseComposeCaches, releaseStageImages } = await import(SERVICE_PATH);
+const { COMPOSE_LOG, getStageImages, peekCardImageUrl, releaseComposeCaches, releaseStageImages } = await import(SERVICE_PATH);
 afterAll(() => vi.unstubAllGlobals());
 
 const cat = (kittenId: string, over: Record<string, unknown> = {}): KittenView =>
@@ -131,11 +132,53 @@ beforeEach(() => {
 });
 
 /** 沒有 Worker 時的現有做法。 */
-async function onMain(view: KittenView, side?: object) {
+async function onMain(view: KittenView, side?: object, level?: number) {
   vi.stubGlobal('Worker', undefined);
   releaseStageImages(view);
-  return getStageImages(view, side);
+  return getStageImages(view, side, level);
 }
+
+describe('體型等級（SHINUAN-HOME-LIFE-01 F3b）', () => {
+  it('等級 2：Worker 與主執行緒相同；軀幹、胸毛、後腿為 1280，頭與等級 0 相同', async () => {
+    mode = 'real';
+    type Images = { slots: { slot: string; pngBytes: Uint8Array }[]; sideSlots: { slot: string; pngBytes: Uint8Array }[] };
+    const read = (r: Images): Map<string, string> => new Map([...r.slots, ...r.sideSlots].map((s) => [s.slot, new TextDecoder().decode(s.pngBytes)]));
+    // 有胸毛的體型。
+    const fluffy = cat('fluffy', { body: 'large_fluffy' });
+    const fat = await getStageImages(fluffy, SIDE, 2);
+    const fatBySlot = read(fat);
+    const thinBySlot = read(await getStageImages(fluffy, SIDE, 0));
+    expect([...fatBySlot].filter(([, v]) => v.startsWith('1280:')).map(([k]) => k).sort()).toEqual(['slot_body_torso', 'slot_chest_ruff', 'slot_leg_L', 'slot_leg_R']);
+    expect([...thinBySlot].filter(([, v]) => v.startsWith('1280:'))).toEqual([]);
+    const changed = [...fatBySlot].filter(([k, v]) => thinBySlot.get(k) !== v).map(([k]) => k);
+    expect(changed).toEqual(expect.arrayContaining(['slot_body_torso', 'slot_pose_loaf', 'slot_side_torso']));
+    expect(changed.filter((slot) => !(BODY_LEVEL_SLOTS as readonly string[]).includes(slot))).toEqual([]);
+    expect(await onMain(fluffy, SIDE, 2)).toEqual(fat);
+  }, 120_000);
+
+  it('快取分等級；等級 0 與省略等級是同一份', () => {
+    const thin = getStageImages(A);
+    expect(getStageImages(A, undefined, 0)).toBe(thin);
+    const fat = getStageImages(A, undefined, 2);
+    expect(fat).not.toBe(thin);
+    expect(getStageImages(A, undefined, 2)).toBe(fat);
+    expect(workers.map((w) => (w.message as unknown as { bodyLevel: number }).bodyLevel)).toEqual([0, 2]);
+    void settle(thin);
+    void settle(fat);
+  });
+
+  it('變胖的貓做好舞台圖後才有該等級的靜止圖，不拿瘦的代替；重置後清掉', async () => {
+    mode = 'real';
+    expect(peekCardImageUrl(A, 2)).toBeNull();
+    await getStageImages(A, undefined, 2);
+    // 身體 15 槽加嘴與鬍鬚。
+    await vi.waitFor(() => expect(peekCardImageUrl(A, 2)).toBe('blob:still-17'));
+    expect(peekCardImageUrl(A)).toBeNull();
+    expect(peekCardImageUrl(A, 1)).toBeNull();
+    releaseComposeCaches();
+    expect(peekCardImageUrl(A, 2)).toBeNull();
+  }, 60_000);
+});
 
 describe('在 Worker 製作', () => {
   it.each([

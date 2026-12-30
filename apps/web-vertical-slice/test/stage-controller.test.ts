@@ -55,11 +55,18 @@ interface FakeOptions {
   readonly stateMachines?: readonly string[];
   /** `.riv` 只請求這些槽位（預設最小合法組合 26 槽）。 */
   readonly requestSlots?: readonly string[];
+  /** 第幾次解碼起失敗。 */
+  readonly decodeFailsFrom?: number;
+  /** 第幾次換圖時拋錯（從 0 起算）。 */
+  readonly setFailsAt?: number;
 }
 
 function fake(opt: FakeOptions = {}) {
   const unrefs: number[] = [];
   let decoded = 0;
+  let sets = 0;
+  /** 各槽目前顯示第幾張解碼的影像。 */
+  const showing = new Map<string, number>();
   let cleanups = 0;
   /** 全部屬性的寫入順序（#292）。 */
   const log: [string, number | boolean][] = [];
@@ -77,8 +84,9 @@ function fake(opt: FakeOptions = {}) {
     packageName: 'fake-rive',
     version: '0.0.0-fake',
     async decodeImage() {
+      if (decoded >= (opt.decodeFailsFrom ?? Infinity)) throw new Error('decode');
       const id = decoded++;
-      return { unref: () => void unrefs.push(id) };
+      return { id, unref: () => void unrefs.push(id) };
     },
     createRive(params: RiveCreateParams): RiveInstanceLike {
       const inst: RiveInstanceLike = {
@@ -92,13 +100,16 @@ function fake(opt: FakeOptions = {}) {
           params.onLoadError(new Error('fake load error'));
           return;
         }
-        for (const name of opt.requestSlots ?? BASE_SLOTS) params.assetLoader({ name, isImage: true, setRenderImage: () => undefined }, new Uint8Array());
+        for (const name of opt.requestSlots ?? BASE_SLOTS) params.assetLoader({ name, isImage: true, setRenderImage: (image) => {
+          if (sets++ === opt.setFailsAt) throw new Error('set');
+          showing.set(name, (image as { id: number }).id);
+        } }, new Uint8Array());
         params.onLoad();
       }, 0);
       return inst;
     },
   };
-  return { runtime, inputs, log, unrefs, get decoded() { return decoded; }, get cleanups() { return cleanups; } };
+  return { runtime, inputs, log, unrefs, showing, get decoded() { return decoded; }, get cleanups() { return cleanups; } };
 }
 
 const allSlots = BASE_SLOTS.map((slot) => ({ slot, pngBytes: TRANSPARENT_1X1_PNG, origin: `test/${slot}` }));
@@ -726,5 +737,51 @@ describe('#292 側走寫入', () => {
     stage.dispose();
     stage.setSideWalk(view(9, 1));
     expect(f.log).toEqual([]);
+  });
+});
+
+describe('replaceSlots（執行中換圖）', () => {
+  const NEXT = ['slot_body_torso', 'slot_leg_L'] as const;
+  const next = NEXT.map((slot) => ({ slot, pngBytes: TRANSPARENT_1X1_PNG, origin: 'level' }));
+  const open = async (opt: FakeOptions = {}) => {
+    const f = fake(opt);
+    const stats = newStats();
+    const stage = await mountCatStage({ canvas: {}, loadRivBytes: rivOk, slots: allSlots, runtime: f.runtime, stats });
+    return { f, stats, stage, first: new Map(f.showing) };
+  };
+
+  it('只換指定的槽、不重建舞台；下次取代與釋放時各影像剛好釋放一次', async () => {
+    const { f, stats, stage, first } = await open();
+    expect(await stage.replaceSlots(next)).toBe(true);
+    expect([...f.showing].filter(([slot, id]) => first.get(slot) !== id).map(([slot]) => slot).sort()).toEqual([...NEXT].sort());
+    expect(f.unrefs).toEqual([]);
+    expect(await stage.replaceSlots(next)).toBe(true);
+    expect(f.unrefs).toHaveLength(2);
+    expect(stats).toEqual({ created: 1, disposed: 0, failed: 0 });
+    stage.dispose();
+    expect(new Set(f.unrefs).size).toBe(f.decoded);
+    expect(f.unrefs).toHaveLength(f.decoded);
+  });
+
+  it.each([
+    ['解碼失敗', { decodeFailsFrom: 27 }, 1],
+    ['換到一半失敗', { setFailsAt: 27 }, 2],
+  ])('%s：續顯示舊圖並釋放新圖', async (_n, opt, released) => {
+    const { f, stage, first } = await open(opt);
+    expect(await stage.replaceSlots(next)).toBe(false);
+    expect(f.showing).toEqual(first);
+    expect(f.unrefs).toHaveLength(released);
+    stage.dispose();
+    expect(f.unrefs).toHaveLength(f.decoded);
+  });
+
+  it('等級又變或舞台已釋放：不換圖並釋放新圖', async () => {
+    const { f, stage, first } = await open();
+    expect(await stage.replaceSlots(next, () => false)).toBe(false);
+    const pending = stage.replaceSlots(next);
+    stage.dispose();
+    expect(await pending).toBe(false);
+    expect(f.showing).toEqual(first);
+    expect(f.unrefs).toHaveLength(f.decoded);
   });
 });

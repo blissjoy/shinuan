@@ -34,9 +34,11 @@ import {
   type HomeToyId,
   type NeedsAndCoins,
 } from '@shinuan/pet-session';
+import { normalizeBodyLevel } from '@shinuan/cat-compositor';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { releaseComposeCaches } from './compositing/compose-service';
 import { createWebEarlyStage } from './compositing/early-stage';
+import type { BodyLevel } from './compositing/kitten-compositor';
 import { DiagnosticsPanel } from './components/DiagnosticsPanel';
 import { CorruptRecordNotice, AdoptedCard, TestModeBanner, ResetConfirmDialog, TestToolsSection } from './components/r1-ui';
 import { Button, ErrorBanner, PageActions, TopBar } from './components/ui';
@@ -138,6 +140,10 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
   const [corrupt, setCorrupt] = useState<string | null>(corruptReason);
   const [home, setHome] = useState<HomeState>(INITIAL_HOME);
   const [needs, setNeeds] = useState<NeedsAndCoins | null>(null);
+  /** 目前這隻貓的體型等級；換成另一隻貓時不沿用。 */
+  const [fatness, setFatness] = useState<{ readonly petId: string; readonly level: BodyLevel } | null>(() =>
+    save.kind === 'ok' ? { petId: save.gameState.pet.id, level: normalizeBodyLevel(save.gameState.pet.body?.level) } : null,
+  );
   const [care, setCare] = useState<HomeCareView | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [futureLocked, setFutureLocked] = useState(save.kind === 'future');
@@ -178,7 +184,15 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
         clearInterval: (h) => window.clearInterval(h as number),
         setTimer: (fn, ms) => window.setTimeout(fn, ms),
         clearTimer: (h) => window.clearTimeout(h as number),
-        onNeeds: setNeeds,
+        onNeeds: (next) => {
+          setNeeds(next);
+          // 離開貓家時沒有 session，等級維持不變，回來才不會先看到瘦的貓。
+          const engine = sessionHost.getSession()?.getEngine();
+          if (!engine) return;
+          const petId = engine.getState().pet.id;
+          const level = normalizeBodyLevel(engine.getViewModel().bodyLevel);
+          setFatness((cur) => (cur?.petId === petId && cur.level === level ? cur : { petId, level }));
+        },
         onCare: setCare,
         pushCritical: (v) => stageRef.current?.setHealthCritical(v) ?? Promise.resolve(null),
         onNotice: setNotice,
@@ -583,6 +597,7 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
         <HomeScreen
           name={flow.adopted.name}
           kitten={flow.adopted.kitten}
+          bodyLevel={fatness?.petId === flow.adopted.kitten.kitten.kittenId ? fatness.level : 0}
           audioSwitches={<HomeAudioSwitches audio={audio} />}
           diary={<HomeDiary diary={diary} kittenId={flow.adopted.kitten.kitten.kittenId} />}
           home={home}
