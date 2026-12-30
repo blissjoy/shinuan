@@ -1,9 +1,12 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { HomeStay } from '@shinuan/pet-session';
 import {
   GRID_PRESET_STORAGE_KEY,
   createGridPresetStore,
   createOverlayController,
+  outingPhaseOf,
   takePendingReturns,
   type GridPresetStore,
   type OutingTrigger,
@@ -824,6 +827,37 @@ describe('答應回家玩：returnToPlay（#421）', () => {
     expect(t.delays).toEqual([]);
     expect(t.ctrl.getState()).toMatchObject({ phase: 'running', error: '叫回失敗：boom' });
   });
+});
+
+describe('首頁丟玩具時貓在哪裡（#421）', () => {
+  it('出門與回家途中算忙碌，出去後算在外面；停不掉仍在外面', async () => {
+    const t = setup();
+    const seen: string[] = [];
+    t.ctrl.subscribe((s) => {
+      const phase = outingPhaseOf(s.phase);
+      if (seen.at(-1) !== phase) seen.push(phase);
+    });
+    await t.ctrl.start(KITTEN);
+    expect(seen).toEqual(['home', 'busy', 'out']);
+    await t.ctrl.returnToPlay('k-1', STAY);
+    expect(seen).toEqual(['home', 'busy', 'out', 'busy', 'home']);
+    await t.ctrl.start(KITTEN);
+    t.home.stopError = new Error('boom');
+    await t.ctrl.returnToPlay('k-1', STAY);
+    expect(outingPhaseOf(t.ctrl.getState().phase)).toBe('out');
+    expect(outingPhaseOf(undefined)).toBe('home');
+  });
+
+  const app = readFileSync(join(import.meta.dirname, '..', 'src', 'App.tsx'), 'utf8');
+  it.each<[string, RegExp]>([
+    ['以放養狀態判斷貓在哪，丟玩具時說明貓在外面', /outing: \{\s+phase: \(\) => outingPhaseOf\(overlayRef\.current\?\.getState\(\)\.phase\),\s+throwToy: \(\) => petCare\.throwToy\('away'\),/],
+    ['答應後結束桌面顯示並帶停留時間', /bringHome: \(stay\) => overlayRef\.current\?\.returnToPlay\(adoptedId, stay\) \?\? Promise\.resolve\(false\),/],
+    ['切到背景就取消，貓在外面時也會聽', /setHome\(ctrl\.getState\(\)\);[^}]*if \(st === 'background'\) ctrl\.cancelQueuedToy\(\);[\s\S]*?\}, \[adoptedId\]\);/],
+    ['玩家送出門時取消', /cancelQueuedToy\(\);\s+void overlayRef\.current\?\.start\(kitten\);/],
+    ['貓自己出門時取消', /onDeparting: \(\) => \{\s+homeRef\.current\?\.cancelQueuedToy\(\);[^\n]*\s+return petCare\.beginOuting\(\);/],
+    ['重置時先取消', /const doReset = [^}]*\}[^}]*homeRef\.current\?\.cancelQueuedToy\(\);/],
+    ['清除資料重來時先取消', /const clearAllAndRestart = [^}]*homeRef\.current\?\.cancelQueuedToy\(\);/],
+  ])('App 接線：%s', (_name, re) => expect(app).toMatch(re));
 });
 
 describe('取走暫存的回家紀錄（#421）', () => {

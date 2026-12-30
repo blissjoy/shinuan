@@ -165,6 +165,8 @@ export interface HomeMotion {
   walkTo(roomX: number): 'walking' | 'there' | 'blocked';
   /** 從坐墊、窗台或跳台跳到地板的指定位置（房間座標），落地後回報 `onLanded`；不在這些地方或離地時回傳 false，不跳。 */
   hopToFloor(roomX: number): boolean;
+  /** 直接把貓放在地板的指定位置（房間座標）站好，中止進行中的走路、跳躍與拖曳；看不到首頁時也可以。不回報 `onStopped` 與 `onLanded`。 */
+  placeOnFloor(roomX: number): void;
   /** 貓中心目前的位置（房間座標）。 */
   roomX(): number;
   /** 正在走路或追逐（含減速與轉回正面）。 */
@@ -188,10 +190,14 @@ export interface HomeMotion {
 
 export function createHomeMotion(deps: HomeMotionDeps): HomeMotion {
   const random = createSeededRandom(`home-motion-${Math.floor(deps.now())}`);
-  // 物理從落下開始；先走完著地，讓貓一出現就站在地板上。
-  let state: MotionState = createMotionState(START_X, FLOOR_Y);
-  do state = stepMotion(state, { world: WORLD, dtMs: MAX_DT_MS, intent: { kind: 'hold' }, rng: random }).state;
-  while (state.phase !== 'grounded');
+  /** 站在地板上的狀態：物理從落下開始，先走完著地，讓貓一出現就站好。 */
+  const standingAt = (xNorm: number): MotionState => {
+    let s = createMotionState(xNorm, FLOOR_Y);
+    do s = stepMotion(s, { world: WORLD, dtMs: MAX_DT_MS, intent: { kind: 'hold' }, rng: random }).state;
+    while (s.phase !== 'grounded');
+    return s;
+  };
+  let state = standingAt(START_X);
 
   let mode: HomeMoveMode = 'hold';
   /** `hold` 時先減速再停。 */
@@ -370,6 +376,25 @@ export function createHomeMotion(deps: HomeMotionDeps): HomeMotion {
       jumpRequested = true;
       refresh();
       return true;
+    },
+    placeOnFloor(roomX) {
+      const wasJumping = jumpPhaseOf(state.phase) !== null;
+      const wasSide = sideView !== null;
+      goal = null;
+      hopTo = null;
+      jumpRequested = false;
+      held = false;
+      putDown = false;
+      mode = 'hold';
+      gentleStop = false;
+      playback.reset();
+      sideView = null;
+      state = standingAt(clamp(roomX, HOME_WALK_RANGE.left, HOME_WALK_RANGE.right) / HOME_ROOM_SIZE.width);
+      ability = queryAffordances(state, WORLD);
+      deps.position.set({ x: state.centerXNorm - START_X, y: 0, airborne: false, side: null });
+      refresh();
+      if (wasSide) deps.onSideWalk?.(null);
+      if (wasJumping) deps.onJumpPhase(null);
     },
     roomX: () => state.centerXNorm * HOME_ROOM_SIZE.width,
     isWalking: () => state.phase === 'walking',

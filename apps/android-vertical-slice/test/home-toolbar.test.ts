@@ -7,7 +7,7 @@ import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { act, createElement, useLayoutEffect, type ComponentProps, type ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ANIM_PLAY, HOME_CAT, HOME_ICON_PATHS, HOME_ROOM_SIZE, HOME_WALK_RANGE, LITTER_BOX_TAP_RECT, createCatPosition, toStageRect, type HomeCareView, type HomeState } from '@shinuan/pet-session';
+import { ANIM_PLAY, HOME_CAT, HOME_ICON_PATHS, HOME_ROOM_SIZE, HOME_WALK_RANGE, LITTER_BOX_TAP_RECT, TOY_AWAY_FEEDBACK, createCatPosition, toStageRect, type HomeCareView, type HomeState } from '@shinuan/pet-session';
 import type { OverlayState } from '../src/overlay/overlay-bridge';
 
 /** 目前掛載中、有 testID 的元件；`back` 為返回鍵的處理函式；`texts` 為畫面上的文字元件。 */
@@ -389,13 +389,13 @@ describe('貓砂盆（#416）', () => {
 });
 
 describe('放養中的房間', () => {
-  it('同一個房間但沒有貓；玩具停用，貓門變小房子叫貓回家；碗仍可用', async () => {
+  it('同一個房間但沒有貓；貓門變小房子叫貓回家；碗與玩具仍可用', async () => {
     await show();
     expect(ui.cats).toBe(1);
     await show({}, { phase: 'running' });
     expect(ui.cats).toBe(0);
-    expect([has('stage'), has('btn-home-cat'), has('btn-toy_ball_yarn'), has('home-ball')]).toEqual([true, false, false, true]);
-    expect(toolbar()).toEqual([['換水', false], ['放食物', false], ['玩具', true], ['叫牠回家', false]]);
+    expect([has('stage'), has('btn-home-cat'), has('btn-toy_ball_yarn'), has('home-ball')]).toEqual([true, false, true, true]);
+    expect(toolbar()).toEqual([['換水', false], ['放食物', false], ['玩具', false], ['叫牠回家', false]]);
     await press('btn-home-door');
     await press('btn-food_bowl');
     await press('btn-home-water');
@@ -403,6 +403,18 @@ describe('放養中的房間', () => {
     expect(on.onBowl.mock.calls).toEqual([['food'], ['water']]);
     await show({}, { phase: 'stopping' });
     expect([ui.cats, get('btn-home-door').disabled]).toEqual([0, true]);
+  });
+
+  it('點毛線球或從選單選玩具都會丟出；不答應的文字蓋過「牠在手機桌面玩」；唯讀時不能丟（#421）', async () => {
+    await show({}, { phase: 'running' });
+    await press('btn-toy_ball_yarn');
+    await press('btn-home-toy');
+    await press('btn-toy-wand');
+    expect(on.onPlay.mock.calls).toEqual([['yarn'], ['wand']]);
+    await show({ home: { ...idle, feedback: TOY_AWAY_FEEDBACK } }, { phase: 'running' });
+    expect(get('home-feedback').children).toBe(TOY_AWAY_FEEDBACK);
+    await show({ futureLocked: true }, { phase: 'running' });
+    expect([has('btn-toy_ball_yarn'), get('btn-home-toy').disabled]).toEqual([false, true]);
   });
 
   it('顯示「牠在手機桌面玩」；貓門仍可點，標籤跟著改（#421）', async () => {

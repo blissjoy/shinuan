@@ -24,6 +24,7 @@
  * 玩具（#416、#421）：以 `throwToy` 丟出，貓要不要玩由 Game Core 決定；毛線球一丟就滾，逗貓棒在貓不玩時自己動，這期間可以再丟。
  *   要玩時，選毛線球會先走到球旁（貓在坐墊、窗台、跳台上時先跳下來；不是閒著或減少動態時，在原地玩），到了才結算並播玩耍；睡著的貓等醒來才過來。
  *   途中有其他互動、拖曳、睡覺或離開首頁就不玩，也不補玩。
+ * 貓在外面時丟玩具（#421，`outing`）：答應就先結束桌面顯示，等首頁、舞台與回家後的新姿勢都到齊，再從門口走進來玩；不答應只顯示文字。
  * 側走（#292）：側走期間舞台只由 `setSideWalk` 寫入，姿勢只先記住；離開側面後才補寫目前姿勢，之後才輪到新動作。
  */
 
@@ -31,11 +32,11 @@ import { LOCAL_MOTION_INDEX_MAP, type SideWalkView, type TouchRegion } from '@sh
 import { BEHAVIOR_CONSTANTS } from '@shinuan/game-core';
 import { mapTouchToStimulus } from '@shinuan/motion-physics/orchestration';
 import type { SfxId } from './audio';
-import type { InteractionKind, SessionActionResult } from './game-session';
+import type { HomeStay, InteractionKind, SessionActionResult } from './game-session';
 import { bowlFeedback, careOutcome, litterBoxFeedback, rewardFeedback, type BowlAction, type BowlButtonId, type BowlKind, type CareOutcome, type LitterBoxButtonId, type LitterBoxView } from './home-care';
 import { createHomeMotion, HOME_WALK_RANGE, NO_AFFORDANCES, type HomeAffordances, type HomeMotionDeps, type JumpPhase } from './home-motion';
 import { resolveHomePose, type HomePose } from './home-pose';
-import { HOME_CAT } from './home-room';
+import { HOME_CAT, HOME_DOOR_RECT } from './home-room';
 import { movingToy } from './home-view';
 import { SCOOP_SWING_MS, DEFAULT_HOME_TOY, type HomeToyId } from './home-toolbar';
 import type { ToyThrowOutcome } from './pet-care-host';
@@ -52,7 +53,9 @@ export const LITTER_BOX_CAT_X = HOME_WALK_RANGE.right;
 export const LITTER_SIT_MS = 4000;
 /** 玩毛線球時貓的位置（房間座標）：球滾過來剛好在腳邊。 */
 export const BALL_PLAY_CAT_X = HOME_CAT.roomCenterX;
-/** 貓答應玩之後，最多等這麼久讓牠醒來；短於 Game Core 站著等的 30 秒，留時間走過去。 */
+/** 貓從外面回來時出現的位置（房間座標）：門口中央。 */
+export const HOME_DOOR_CAT_X = HOME_DOOR_RECT.left + HOME_DOOR_RECT.width / 2;
+/** 貓答應玩之後，最多等這麼久讓牠醒來或從外面回來；短於 Game Core 站著等的 30 秒，留時間走過去。 */
 export const TOY_CALL_MS = 15_000;
 /** 互動失敗提示（儲存失敗、時鐘回撥）的顯示時間。 */
 export const NOTICE_MS = 3000;
@@ -65,6 +68,8 @@ export const ANIM_PET = 5;
 export const ANIM_PLAY = 7;
 
 export const SLEEPING_BLOCK_FEEDBACK = '睡覺中，先叫醒牠';
+/** 貓在外面，丟了玩具牠不想回來。 */
+export const TOY_AWAY_FEEDBACK = '牠在外面玩，沒理你';
 
 export interface HomeState {
   readonly coreAnimIndex: number;
@@ -106,6 +111,16 @@ export function outcomeFromSession(r: SessionActionResult): InteractOutcome {
 
 export type HomeActionName = 'pet' | 'eat' | 'sleep' | 'wake' | 'water';
 
+/** 貓在外面時丟玩具所需的操作。 */
+export interface HomeOuting {
+  /** 貓在家、在外面，或正在出門、回家（`busy`：不能丟玩具）。 */
+  phase(): 'home' | 'out' | 'busy';
+  /** 以「貓在外面」丟出玩具；答應時 Game Core 已把貓算成在家，結果須帶 `stay`。 */
+  throwToy(): Promise<ToyThrowOutcome>;
+  /** 結束桌面顯示，讓貓回到首頁；失敗時自行顯示原因並回 false。貓答應後一定會呼叫一次，即使已取消不玩。 */
+  bringHome(stay: HomeStay): Promise<boolean>;
+}
+
 export interface HomeControllerDeps {
   apply: (index: number, region?: TouchRegion) => Promise<unknown>;
   setSleeping: (value: boolean) => Promise<unknown>;
@@ -129,6 +144,8 @@ export interface HomeControllerDeps {
   litterBox?: () => LitterBoxView | null;
   /** 丟出玩具並回報貓要不要玩；未提供視為一律要。 */
   throwToy?: () => Promise<ToyThrowOutcome>;
+  /** 貓會到外面的平台才提供；未提供時貓一律在家。 */
+  outing?: HomeOuting;
   /** 減少動態：不走去球旁，在原地玩；清理時貓砂鏟不擺。 */
   reducedMotion?: () => boolean;
   setTimer: (fn: () => void, ms: number) => unknown;
@@ -170,7 +187,7 @@ export interface HomeController {
   endDrag(instant?: boolean, byPlayer?: boolean): void;
   /** 首頁是否顯示中；離開首頁時停止走動，位置保留，拖曳中則直接放下。 */
   setVisible(visible: boolean): void;
-  /** 取消跳躍途中選好、落地後才要玩的玩具（App 切到背景，#408）；其他動作不受影響。 */
+  /** 取消還沒開始的玩具：跳躍途中選好、落地後才要玩的（#408），以及等貓從外面回來才要玩的（貓仍會回家）。App 切到背景、送貓出門、重置時呼叫；其他動作不受影響。 */
   cancelQueuedToy(): void;
   /** 走到貓砂盆坐一會兒再走回原位；貓不是閒著站在地板上時回 false，什麼都不做。 */
   visitLitterBox(): boolean;
@@ -241,6 +258,14 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
     visit = null;
     if (state.toyCall !== undefined) state = { ...state, toyCall: undefined };
     return had;
+  };
+
+  /** 在外面問貓要不要玩，或等牠回來；`timer` 在答應後開始計時，`home` 為桌面顯示已結束。 */
+  let coming: { readonly toy: HomeToyId; readonly timer: unknown; readonly home: boolean } | null = null;
+  /** 不再等貓從外面回來玩。 */
+  const cancelComing = (): void => {
+    if (coming !== null && coming.timer !== null) deps.clearTimer(coming.timer);
+    coming = null;
   };
 
   const syncMotion = (): void => {
@@ -557,7 +582,10 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
   const settle = async (kind: InteractKind, headTap?: HeadTap, once = false): Promise<InteractOutcome | null> => {
     const animated = kind === 'pet' || kind === 'poke' || kind === 'play';
     // 走到球旁準備玩時不換姿勢，直接接玩耍。
-    if ((animated || kind === 'eat' || kind === 'water') && !(kind === 'play' && visit?.step === 'ball')) endVisit();
+    if ((animated || kind === 'eat' || kind === 'water') && !(kind === 'play' && visit?.step === 'ball')) {
+      cancelComing();
+      endVisit();
+    }
     if (deps.interact === undefined) return { ok: true, hiss: false };
     if (animated) settlingCount++;
     let r: InteractOutcome;
@@ -620,6 +648,7 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
 
   const sleep = async (): Promise<void> => {
     if (disposed || state.isSleeping) return;
+    cancelComing();
     if (jumpPose !== null) {
       sleepOnLanding = true;
       return;
@@ -713,8 +742,75 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
   };
   /** 正在問貓要不要玩。 */
   let asking = false;
+  /** 清掉出門前留下的動作與姿勢，把貓放在門口；此時首頁沒有畫貓，舞台之後會重建。 */
+  const resetAtDoor = (): void => {
+    dropVisit();
+    clearAction();
+    transition++;
+    sleepOnLanding = false;
+    toyOnLanding = null;
+    stoppingPose = null;
+    basePose = null; // 舊姿勢不算，等回家後的新姿勢
+    motion?.placeOnFloor(HOME_DOOR_CAT_X);
+    emit({ coreAnimIndex: ANIM_IDLE, isSleeping: false, hissing: false, region: undefined, pose: undefined });
+  };
+  /** 貓從外面回來，首頁、舞台與新姿勢都到齊就過來玩；還缺就不做事，下一項到時再試。 */
+  const enterFromDoor = (): void => {
+    if (coming === null || !coming.home || !visible || !stageReady || basePose === null) return;
+    const { toy, timer } = coming;
+    coming = null;
+    callTimer = timer; // 沿用答應時的期限
+    emit({ toyCall: toy });
+    void comeOver();
+  };
+  /** 貓在外面時丟玩具；不看首頁留下的睡覺狀態。 */
+  const playOutside = async (toy: HomeToyId, outing: HomeOuting): Promise<void> => {
+    if (asking) return;
+    if (toy === 'yarn') moveToy(toy);
+    const asked = { toy, timer: null, home: false };
+    coming = asked;
+    const r = await askToy(() => outing.throwToy());
+    const wanted = coming === asked; // 等回覆時沒有取消
+    if (wanted) coming = null;
+    if (!r.ok || !r.joined) {
+      if (disposed) return;
+      if (r.ok) showFeedback(TOY_AWAY_FEEDBACK, FEEDBACK_MS);
+      else if (r.message !== '') showFeedback(r.message, NOTICE_MS);
+      return;
+    }
+    if (!disposed) {
+      resetAtDoor();
+      // 正在生氣就只回家，不玩（與在家時相同）。
+      if (wanted && !r.hiss) {
+        const giveUp = (): void => {
+          coming = null;
+          endVisit();
+        };
+        coming = { toy, timer: deps.setTimer(giveUp, TOY_CALL_MS), home: false };
+      }
+    }
+    const trip = coming;
+    let home = false;
+    try {
+      if (r.stay === undefined) throw new Error('沒有回家時間');
+      home = await outing.bringHome(r.stay);
+    } catch (e) {
+      if (!disposed) showFeedback(`動作失敗：${e instanceof Error ? e.message : String(e)}`, NOTICE_MS);
+    }
+    if (trip === null || coming !== trip) return; // 已取消或等太久
+    if (!home) {
+      cancelComing();
+      return;
+    }
+    coming = { ...trip, home };
+    enterFromDoor();
+  };
   const play = async (toy: HomeToyId = DEFAULT_HOME_TOY): Promise<void> => {
-    if (disposed || blockedBySleep()) return;
+    if (disposed || coming !== null) return;
+    const where = deps.outing?.phase() ?? 'home';
+    if (where === 'busy') return;
+    if (where === 'out' && deps.outing !== undefined) return playOutside(toy, deps.outing);
+    if (blockedBySleep()) return;
     // 貓正要過來、結算、播放或哈氣中：忽略，不重複結算，也不換玩具
     if (state.toyCall !== undefined || waitForLanding(toy)) return;
     if (asking || settling || isPlaying()) return;
@@ -812,7 +908,7 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
     },
     syncStage() {
       stageReady = true;
-      return enqueue(async () => {
+      const written = enqueue(async () => {
         // 舞台剛重建，沒有任何姿勢
         poseOnStage = false;
         sideOnStage = false;
@@ -826,6 +922,8 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
         if (!disposed) await deps.setHissing?.(state.hissing === true);
         if (!disposed) await deps.setSleeping(isSleeping);
       });
+      enterFromDoor();
+      return written;
     },
     setBasePose(pose) {
       if (disposed) return;
@@ -863,10 +961,12 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
         return;
       }
       enterBasePose();
+      enterFromDoor();
     },
     canDrag,
     startDrag() {
       if (!canDrag()) return false;
+      cancelComing();
       dropVisit();
       motion?.grab();
       return true;
@@ -879,17 +979,20 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
       if (!value) {
         stageReady = false;
         toyOnLanding = null;
+        cancelComing();
         stopScoop();
       }
       const cut = !value && dropVisit();
       motion?.setActive(value);
       if (cut) emit(restState()); // 舞台會重建，不必補寫
+      enterFromDoor();
     },
     cancelQueuedToy() {
       toyOnLanding = null;
+      cancelComing();
     },
     visitLitterBox() {
-      if (visit !== null || state.toyCall !== undefined) return false;
+      if (visit !== null || state.toyCall !== undefined || coming !== null) return false;
       const homeX = motion?.roomX() ?? 0;
       const start = startVisit('go', LITTER_BOX_CAT_X);
       if (start === 'blocked') return false;
@@ -905,6 +1008,7 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
     dispose() {
       disposed = true;
       stopScoop();
+      cancelComing();
       dropVisit();
       if (toyTimer !== null) deps.clearTimer(toyTimer);
       motion?.dispose();
