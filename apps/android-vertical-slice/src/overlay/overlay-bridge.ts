@@ -10,6 +10,7 @@
  */
 
 import type { HomeReturnReason } from '@shinuan/pet-session';
+import type { KeyValueStorage } from '../platform/session-store';
 
 // tsconfig 為 `types: []`，自行宣告 Metro 的 require（僅用於延遲載入 react-native，使 Node 測試可載入本檔）。
 declare const require: (id: string) => any;
@@ -103,7 +104,26 @@ export interface OverlayDeps {
   readonly onDeparting?: (() => Promise<void>) | undefined;
   /** 貓回家了：玩家叫回（App 按鈕或通知按鈕）或自己回來吃喝；重置、換貓、系統造成的停止不通知。 */
   readonly onReturnedHome?: ((kittenId: string, how: HomeReturnReason) => void) | undefined;
+  /** 記住玩家選的格線；未提供時只在本次執行有效。 */
+  readonly gridPresetStore?: GridPresetStore | undefined;
 }
+
+/** 格線選擇屬於裝置設定，不放進貓的存檔（#421）。 */
+export const GRID_PRESET_STORAGE_KEY = 'shinuan.vslice.overlayGridPreset.v1';
+
+export interface GridPresetStore {
+  /** 沒有紀錄或內容無效時為 null。 */
+  load(): Promise<PerchGridPresetId | null>;
+  save(preset: PerchGridPresetId): Promise<void>;
+}
+
+export const createGridPresetStore = (kv: Pick<KeyValueStorage, 'getItem' | 'setItem'>): GridPresetStore => ({
+  async load() {
+    const saved = await kv.getItem(GRID_PRESET_STORAGE_KEY);
+    return GRID_PRESET_IDS.find((id) => id === saved) ?? null;
+  },
+  save: (preset) => kv.setItem(GRID_PRESET_STORAGE_KEY, preset),
+});
 
 export type OverlayPhase = 'idle' | 'starting' | 'running' | 'stopping';
 
@@ -199,6 +219,16 @@ export function createOverlayController(deps: OverlayDeps): OverlayController {
     for (const l of [...listeners]) l(state);
   };
 
+  let gridChosen = false;
+  let gridSaved: Promise<void> = Promise.resolve();
+  /** 讀不到就維持預設；讀取途中玩家已改選則以玩家為準。 */
+  const gridLoaded = deps.gridPresetStore?.load().then(
+    (saved) => {
+      if (saved !== null && !gridChosen && !disposed) set({ gridPreset: saved });
+    },
+    () => undefined,
+  );
+
   /** 進行中的一次啟動：`cancelled` 為途中被要求停止，`ended` 為送出啟動後原生又回報停止。 */
   let launch: { cancelled: boolean; ended: boolean; done: Promise<unknown> } | null = null;
 
@@ -221,6 +251,7 @@ export function createOverlayController(deps: OverlayDeps): OverlayController {
   const sendOut = async (kitten: OverlayKitten): Promise<boolean> => {
     const run = launch!;
     again = null;
+    if (gridLoaded) await gridLoaded;
     const assets = await deps.prepareAssets(kitten);
     await deps.native.prepareOverlayAssets(assets.rivSource, JSON.stringify(assets.slotFileUris));
     await deps.onDeparting?.();
@@ -424,14 +455,20 @@ export function createOverlayController(deps: OverlayDeps): OverlayController {
 
     async setGridPreset(preset) {
       if (!GRID_PRESET_IDS.includes(preset)) return;
+      gridChosen = true;
       set({ gridPreset: preset });
-      if (!deps.native.updateGridPreset) return;
+      // 依選擇順序寫入，連續切換時留下的一定是最後一次。
+      gridSaved = gridSaved.then(() => deps.gridPresetStore?.save(preset)).catch((e: unknown) => {
+        if (!disposed) set({ error: `格線設定未能儲存：${msg(e)}` });
+      });
+      if (!deps.native.updateGridPreset) return gridSaved;
       try {
         await deps.native.updateGridPreset(preset);
       } catch (e) {
         // 未授權時原生拒絕；選擇已記錄於 JS，下次 startOverlay 以 presetId 傳入，不視為錯誤。
         if (!isPermissionError(e) && !disposed) set({ error: `切換格線失敗：${msg(e)}` });
       }
+      await gridSaved;
     },
 
     async previewGrid() {
@@ -515,7 +552,7 @@ async function rnRequestNotificationPermission(): Promise<boolean> {
 }
 
 /** 建立 RN 預設相依；原生模組不存在時回傳 null。 */
-export function createRnOverlayDeps({ prepareAssets, onDeparting, onReturnedHome }: Pick<OverlayDeps, 'prepareAssets' | 'onDeparting' | 'onReturnedHome'>): OverlayDeps | null {
+export function createRnOverlayDeps({ prepareAssets, onDeparting, onReturnedHome, gridPresetStore }: Pick<OverlayDeps, 'prepareAssets' | 'onDeparting' | 'onReturnedHome' | 'gridPresetStore'>): OverlayDeps | null {
   const native = getRnOverlayNative();
   if (!native) return null;
   return {
@@ -525,5 +562,6 @@ export function createRnOverlayDeps({ prepareAssets, onDeparting, onReturnedHome
     subscribe: (listener) => rnSubscribeEvent(OVERLAY_EVENT, listener),
     onDeparting,
     onReturnedHome,
+    gridPresetStore,
   };
 }
