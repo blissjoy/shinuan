@@ -26,12 +26,12 @@ export function homeCueIcon(home: HomeState): HomePose['iconId'] {
 }
 
 /**
- * 房間裡的提示：空碗與髒了的貓砂盆上方顯示驚嘆號，太久沒清改為生氣符號（`overdue`）。
+ * 房間裡的提示：空碗、`spoiled` 的碗與髒了的貓砂盆上方顯示驚嘆號，太久沒清改為生氣符號（`overdue`）。
  * 開著它自己的選單時先收起來，不和按鈕疊在一起。
  */
 export function homeAlerts(care: HomeCareView | null, home: HomeState | undefined): { readonly food: boolean; readonly water: boolean; readonly litterBox: 'alert' | 'overdue' | null } {
   if (care === null) return { food: false, water: false, litterBox: null };
-  const bowl = (kind: BowlKind): boolean => isBowlEmpty(care, kind) && home?.bowlPanel?.bowl !== kind;
+  const bowl = (kind: BowlKind): boolean => (isBowlEmpty(care, kind) || care.bowls[kind].freshness === 'spoiled') && home?.bowlPanel?.bowl !== kind;
   const { level, overdue } = care.litterBox;
   return { food: bowl('food'), water: bowl('water'), litterBox: home?.litterBoxOpen === true || level === 'clean' ? null : overdue ? 'overdue' : 'alert' };
 }

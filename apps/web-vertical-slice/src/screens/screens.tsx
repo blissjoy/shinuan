@@ -37,7 +37,12 @@ import {
   PLAY_MS,
   WAND_SWING,
   ballRollDegrees,
-  bowlFreshnessLayer,
+  bowlAlertRect,
+  bowlStaleImage,
+  bowlStaleImages,
+  foodSmell,
+  SMELL_RECT,
+  type BowlStaleImageId,
   bowlA11yLabel,
   bowlMenu,
   homeAlerts,
@@ -93,6 +98,14 @@ import water_bowl__full from '../../../../assets/scene/furniture/furn_water_bowl
 import food_bowl__empty from '../../../../assets/scene/furniture/furn_food_bowl__empty.png?url';
 import food_bowl__half from '../../../../assets/scene/furniture/furn_food_bowl__half.png?url';
 import food_bowl__full from '../../../../assets/scene/furniture/furn_food_bowl__full.png?url';
+import water_bowl__half_dull from '../../../../assets/scene/furniture/furn_water_bowl__half_dull.png?url';
+import water_bowl__half_spoiled from '../../../../assets/scene/furniture/furn_water_bowl__half_spoiled.png?url';
+import water_bowl__full_dull from '../../../../assets/scene/furniture/furn_water_bowl__full_dull.png?url';
+import water_bowl__full_spoiled from '../../../../assets/scene/furniture/furn_water_bowl__full_spoiled.png?url';
+import food_bowl__half_dull from '../../../../assets/scene/furniture/furn_food_bowl__half_dull.png?url';
+import food_bowl__half_spoiled from '../../../../assets/scene/furniture/furn_food_bowl__half_spoiled.png?url';
+import food_bowl__full_dull from '../../../../assets/scene/furniture/furn_food_bowl__full_dull.png?url';
+import food_bowl__full_spoiled from '../../../../assets/scene/furniture/furn_food_bowl__full_spoiled.png?url';
 import litter_box__clean from '../../../../assets/scene/furniture/furn_litter_box__clean.png?url';
 import litter_box__pee from '../../../../assets/scene/furniture/furn_litter_box__pee.png?url';
 import litter_box__poop from '../../../../assets/scene/furniture/furn_litter_box__poop.png?url';
@@ -111,6 +124,7 @@ import icon_sleep_zzz from '../../../../assets/scene/status-icons/icon_sleep_zzz
 import icon_sweat from '../../../../assets/scene/status-icons/icon_sweat.png?url';
 import icon_water from '../../../../assets/scene/status-icons/icon_water.png?url';
 import { Button, ErrorBanner } from '../components/ui';
+import { FoodSmell } from './food-smell';
 import { HomeIconButton, HomeMenu, HomeSettingsButton } from './home-menu';
 import { HomeStatusBar } from './home-status-bar';
 import { useLocalNight } from '../platform/local-night';
@@ -143,6 +157,10 @@ const PROP_URLS: Readonly<Record<HomePropImageId, string>> = {
   water_bowl__empty, water_bowl__half, water_bowl__full,
   food_bowl__empty, food_bowl__half, food_bowl__full,
   toy_ball_yarn,
+};
+const STALE_URLS: Readonly<Record<BowlStaleImageId, string>> = {
+  water_bowl__half_dull, water_bowl__half_spoiled, water_bowl__full_dull, water_bowl__full_spoiled,
+  food_bowl__half_dull, food_bowl__half_spoiled, food_bowl__full_dull, food_bowl__full_spoiled,
 };
 const LITTER_BOX_URLS: Readonly<Record<LitterBoxLevel, string>> = {
   clean: litter_box__clean, pee: litter_box__pee, poop: litter_box__poop, both: litter_box__both,
@@ -303,9 +321,9 @@ function BowlPopup({ care, open, anchor, onButton }: { care: HomeCareView; open:
 }
 
 /** 空碗與髒貓砂盆上方的驚嘆號；點擊由各自的按鈕接收。 */
-function AlertCue({ id }: { id: AlertCueId }): React.JSX.Element {
+function AlertCue({ id, rect = ALERT_CUE_RECTS[id] }: { id: AlertCueId; rect?: RoomRect }): React.JSX.Element {
   return (
-    <svg className="home-layer" style={at(ALERT_CUE_RECTS[id])} viewBox="0 0 40 40" aria-hidden="true" data-testid={`alert-cue-${id}`}>
+    <svg className="home-layer" style={at(rect)} viewBox="0 0 40 40" aria-hidden="true" data-testid={`alert-cue-${id}`}>
       <circle cx="20" cy="20" r="18.5" fill={ALERT_CUE_COLORS.fill} stroke={ALERT_CUE_COLORS.ring} strokeWidth="3" />
       <rect x="17" y="9" width="6" height="14" rx="3" fill={ALERT_CUE_COLORS.mark} />
       <circle cx="20" cy="28.5" r="3.2" fill={ALERT_CUE_COLORS.mark} />
@@ -415,16 +433,21 @@ export function HomeScreen(props: HomeScreenProps): React.JSX.Element {
           const rect = furnitureImageRect(p);
           const visible = visiblePropImage(p.id, bowlLevels);
           const freshness = care === null ? null : care.bowls[BOWL_KIND[p.id]].freshness;
-          const stale = bowlFreshnessLayer(p, bowlLevels[p.id], freshness);
+          const stale = bowlStaleImage(p.id, bowlLevels[p.id], care?.bowls[BOWL_KIND[p.id]]);
+          const smell = p.id === 'food_bowl' ? foodSmell(care) : null;
           return (
             <div key={p.id} data-testid={`home-prop-${p.id}`} data-image={visible} data-freshness={freshness ?? undefined}>
               {/* 各狀態圖先全部載入、只切換顯示，換圖時才不會閃一下空白。 */}
               {p.images.map((image) => (
                 <img key={image} className="home-layer" style={{ ...at(rect), opacity: image === visible ? 1 : 0 }} src={PROP_URLS[image]} alt="" aria-hidden="true" />
               ))}
-              {stale !== null && <Shadow layer={stale} />}
+              {bowlStaleImages(p.id).map((image) => (
+                <img key={image} className="home-layer" style={{ ...at(rect), opacity: image === stale ? 1 : 0 }} src={STALE_URLS[image]} alt="" aria-hidden="true"
+                  data-testid={image === stale ? `bowl-stale-${p.id}` : undefined} data-stale={image === stale ? image.slice(image.lastIndexOf('_') + 1) : undefined} />
+              ))}
               {night && <NightTint rect={rect} url={PROP_URLS[visible]} />}
-              {alerts[BOWL_KIND[p.id]] && <AlertCue id={p.id} />}
+              {smell !== null && <FoodSmell heavy={smell.heavy} style={at(SMELL_RECT)} />}
+              {alerts[BOWL_KIND[p.id]] && <AlertCue id={p.id} rect={bowlAlertRect(p.id, care)} />}
             </div>
           );
         })}

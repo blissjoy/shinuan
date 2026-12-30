@@ -2,6 +2,7 @@
 export * from './adopted-save';
 export * from './behavior-rive';
 export * from './cat-diary';
+export * from './bowl-stale';
 export * from './day-night';
 export * from './decision-player';
 export * from './double-tap';

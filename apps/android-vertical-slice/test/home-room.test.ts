@@ -2,7 +2,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { HOME_BACKGROUND_PATHS, HOME_DOOR_PATHS, HOME_FURNITURE, HOME_PROPS, LITTER_BOX_LEVELS, LITTER_BOX_PATHS, propImagePath } from '@shinuan/pet-session';
+import { bowlStaleImages, staleImagePath, HOME_BOWLS, HOME_BACKGROUND_PATHS, HOME_DOOR_PATHS, HOME_FURNITURE, HOME_PROPS, LITTER_BOX_LEVELS, LITTER_BOX_PATHS, propImagePath } from '@shinuan/pet-session';
 import { SCREEN_TITLES } from '../src/view-model/flow';
 
 const repoRoot = join(import.meta.dirname, '..', '..', '..');
@@ -11,7 +11,7 @@ const uiSource = readFileSync(join(import.meta.dirname, '..', 'src', 'screens', 
 describe('首頁資產引用', () => {
   it('screens.tsx 引用的背景、家具與道具路徑與共用資料一致且檔案存在', () => {
     const propImages = HOME_PROPS.flatMap((p) => p.images);
-    const paths = [...Object.values(HOME_BACKGROUND_PATHS), ...HOME_FURNITURE.map((f) => f.path), ...propImages.map(propImagePath), ...Object.values(LITTER_BOX_PATHS)];
+    const paths = [...Object.values(HOME_BACKGROUND_PATHS), ...HOME_FURNITURE.map((f) => f.path), ...propImages.map(propImagePath), ...HOME_BOWLS.flatMap((p) => bowlStaleImages(p.id).map(staleImagePath)), ...Object.values(LITTER_BOX_PATHS)];
     const required = [...uiSource.matchAll(/require\('\.\.\/\.\.\/\.\.\/\.\.\/(assets\/scene\/(?:backgrounds|furniture)\/[^']+)'\)/g)].map((m) => m[1]!);
     expect([...required].sort()).toEqual([...paths].sort());
     for (const p of paths) expect(existsSync(join(repoRoot, p)), p).toBe(true);

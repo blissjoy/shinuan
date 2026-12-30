@@ -34,7 +34,12 @@ import {
   toRoomPoint,
   PLAY_MS,
   ballRollDegrees,
-  bowlFreshnessLayer,
+  bowlAlertRect,
+  bowlStaleImage,
+  bowlStaleImages,
+  foodSmell,
+  SMELL_RECT,
+  type BowlStaleImageId,
   catRegionAt,
   catRoomRect,
   createHomeDrag,
@@ -75,6 +80,7 @@ import {
 import type { OverlayState, PerchGridPresetId } from '../overlay/overlay-bridge';
 import { useLocalNight } from '../platform/local-night';
 import { BODY_LAYOUT_OFFSETS, resolveBodyVariant } from '../view-model/snapshot-layout';
+import { FoodSmell } from './food-smell';
 import { HomeDoorArt } from './home-door';
 import { DOOR_PROMPT_LATER, DOOR_PROMPT_OPEN, DOOR_PROMPT_TEXT, type DoorPrompt } from '../view-model/adoption-ux';
 import { HomeStatusFrame } from './home-status-bar';
@@ -100,6 +106,17 @@ const PROP_SOURCES: Record<HomePropImageId, number> = {
   food_bowl__half: require('../../../../assets/scene/furniture/furn_food_bowl__half.png'),
   food_bowl__full: require('../../../../assets/scene/furniture/furn_food_bowl__full.png'),
   toy_ball_yarn: require('../../../../assets/scene/furniture/furn_toy_ball_yarn.png'),
+};
+
+const STALE_SOURCES: Record<BowlStaleImageId, number> = {
+  water_bowl__half_dull: require('../../../../assets/scene/furniture/furn_water_bowl__half_dull.png'),
+  water_bowl__half_spoiled: require('../../../../assets/scene/furniture/furn_water_bowl__half_spoiled.png'),
+  water_bowl__full_dull: require('../../../../assets/scene/furniture/furn_water_bowl__full_dull.png'),
+  water_bowl__full_spoiled: require('../../../../assets/scene/furniture/furn_water_bowl__full_spoiled.png'),
+  food_bowl__half_dull: require('../../../../assets/scene/furniture/furn_food_bowl__half_dull.png'),
+  food_bowl__half_spoiled: require('../../../../assets/scene/furniture/furn_food_bowl__half_spoiled.png'),
+  food_bowl__full_dull: require('../../../../assets/scene/furniture/furn_food_bowl__full_dull.png'),
+  food_bowl__full_spoiled: require('../../../../assets/scene/furniture/furn_food_bowl__full_spoiled.png'),
 };
 
 /** 鍵與 @shinuan/pet-session 的 LITTER_BOX_PATHS 一一對應。 */
@@ -316,18 +333,22 @@ export function StageBox(props: {
         {HOME_BOWLS.map(p => {
           const rect = at(furnitureImageRect(p));
           const visible = visiblePropImage(p.id, bowlLevels);
-          const stale = care === null ? null : bowlFreshnessLayer(p, bowlLevels[p.id], care.bowls[BOWL_KIND[p.id]].freshness);
+          const stale = bowlStaleImage(p.id, bowlLevels[p.id], care?.bowls[BOWL_KIND[p.id]]);
+          const smell = p.id === 'food_bowl' ? foodSmell(care) : null;
           return (
             <React.Fragment key={p.id}>
               {/* 各狀態圖先全部掛載、只切換透明度，換圖時才不會閃一下空白。 */}
               {p.images.map(image => (
                 <Image key={image} style={[...rect, image !== visible && s.hidden]} resizeMethod="resize" fadeDuration={0} source={PROP_SOURCES[image]} />
               ))}
-              {stale === null ? null : shadow(stale, 'freshness')}
+              {bowlStaleImages(p.id).map(image => (
+                <Image key={image} testID={image === stale ? `bowl-stale-${image}` : undefined} style={[...rect, image !== stale && s.hidden]} resizeMethod="resize" fadeDuration={0} source={STALE_SOURCES[image]} />
+              ))}
               {night ? (
                 <Image style={[...rect, s.nightTint]} resizeMethod="resize" fadeDuration={0} source={PROP_SOURCES[visible]} />
               ) : null}
-              {alerts[BOWL_KIND[p.id]] ? <AlertCue id={p.id} style={at(ALERT_CUE_RECTS[p.id])} /> : null}
+              {smell === null ? null : <FoodSmell heavy={smell.heavy} scale={toStageRect(SMELL_RECT, stage.width).width / SMELL_RECT.width} style={at(SMELL_RECT)} />}
+              {alerts[BOWL_KIND[p.id]] ? <AlertCue id={p.id} style={at(bowlAlertRect(p.id, care))} /> : null}
             </React.Fragment>
           );
         })}

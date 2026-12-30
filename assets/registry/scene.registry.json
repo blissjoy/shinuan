@@ -715,6 +715,230 @@
       }
     },
     {
+      "assetId": "scene:furn_food_bowl__full_dull",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/scene/manifest.json",
+        "keyField": "path",
+        "key": "assets/scene/furniture/furn_food_bowl__full_dull.png"
+      },
+      "output": {
+        "file": "assets/scene/furniture/furn_food_bowl__full_dull.png",
+        "sha256": "bb3bb9409cbe5f9a17702ccffe79bdfbb2b345f430100fec66d9204a2cc70984"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "由登錄在案的碗圖以程式換算而得（非另行生圖或手繪）；schema 無程序化來源類別"
+        },
+        "rawPath": {
+          "state": "na",
+          "reason": "沒有外部原圖，全部輸入為 dependsOn 所列碗圖"
+        },
+        "rawSha256": {
+          "state": "na",
+          "reason": "沒有外部原圖，全部輸入為 dependsOn 所列碗圖"
+        },
+        "rawStage": {
+          "state": "na",
+          "reason": "沒有外部原圖"
+        },
+        "prompt": {
+          "state": "na",
+          "reason": "程式換算，無生圖提示詞"
+        },
+        "generator": {
+          "state": "na",
+          "reason": "程式換算，無生成式模型"
+        },
+        "references": {
+          "state": "na",
+          "reason": "全部輸入為 dependsOn 所列碗圖"
+        },
+        "retouch": {
+          "state": "na",
+          "reason": "程式換算，無人工修圖"
+        }
+      },
+      "processing": [
+        {
+          "stage": "build",
+          "tool": {
+            "name": "make-stale-bowls",
+            "version": "v1"
+          },
+          "parameters": {
+            "values": {
+              "content": "飼料",
+              "level": "full",
+              "tone": "dull"
+            }
+          },
+          "linkage": {
+            "method": "reproducible-rerun",
+            "basis": [
+              {
+                "type": "repo-file",
+                "path": "scripts/art-pipeline/make-stale-bowls.mjs"
+              }
+            ]
+          }
+        }
+      ],
+      "dependsOn": [
+        {
+          "assetId": "scene:furn_food_bowl__full",
+          "relation": "base-layer",
+          "boundSha256": "7d36704456aba99bf22a892184422b54051c5866009faaf5f3a51bb9287d5e04"
+        }
+      ],
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "衍生自碗圖，使用權同母片：依 ART-01 D9 記為暫定，條款版本、帳號方案與 Prompt 逐張紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "變色做法依 SHINUAN-HOME-LIFE-01 D-HL-18；本次換算成品尚未逐檔核可"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "scene:furn_food_bowl__full_spoiled",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/scene/manifest.json",
+        "keyField": "path",
+        "key": "assets/scene/furniture/furn_food_bowl__full_spoiled.png"
+      },
+      "output": {
+        "file": "assets/scene/furniture/furn_food_bowl__full_spoiled.png",
+        "sha256": "d1a4049144036e8120ed0b6b75dd298ee03ce94e14a8a2ea3035e7a785ae001e"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "由登錄在案的碗圖以程式換算而得（非另行生圖或手繪）；schema 無程序化來源類別"
+        },
+        "rawPath": {
+          "state": "na",
+          "reason": "沒有外部原圖，全部輸入為 dependsOn 所列碗圖"
+        },
+        "rawSha256": {
+          "state": "na",
+          "reason": "沒有外部原圖，全部輸入為 dependsOn 所列碗圖"
+        },
+        "rawStage": {
+          "state": "na",
+          "reason": "沒有外部原圖"
+        },
+        "prompt": {
+          "state": "na",
+          "reason": "程式換算，無生圖提示詞"
+        },
+        "generator": {
+          "state": "na",
+          "reason": "程式換算，無生成式模型"
+        },
+        "references": {
+          "state": "na",
+          "reason": "全部輸入為 dependsOn 所列碗圖"
+        },
+        "retouch": {
+          "state": "na",
+          "reason": "程式換算，無人工修圖"
+        }
+      },
+      "processing": [
+        {
+          "stage": "build",
+          "tool": {
+            "name": "make-stale-bowls",
+            "version": "v1"
+          },
+          "parameters": {
+            "values": {
+              "content": "飼料",
+              "level": "full",
+              "tone": "spoiled"
+            }
+          },
+          "linkage": {
+            "method": "reproducible-rerun",
+            "basis": [
+              {
+                "type": "repo-file",
+                "path": "scripts/art-pipeline/make-stale-bowls.mjs"
+              }
+            ]
+          }
+        }
+      ],
+      "dependsOn": [
+        {
+          "assetId": "scene:furn_food_bowl__full",
+          "relation": "base-layer",
+          "boundSha256": "7d36704456aba99bf22a892184422b54051c5866009faaf5f3a51bb9287d5e04"
+        }
+      ],
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "衍生自碗圖，使用權同母片：依 ART-01 D9 記為暫定，條款版本、帳號方案與 Prompt 逐張紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "變色做法依 SHINUAN-HOME-LIFE-01 D-HL-18；本次換算成品尚未逐檔核可"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
       "assetId": "scene:furn_food_bowl__half",
       "version": 1,
       "status": "processed",
@@ -813,6 +1037,230 @@
             "note": "PO 於 2026-12-24 驗收通過去背成品並授權入庫（D1）；雜湊綁定本次入庫位元組"
           }
         ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "scene:furn_food_bowl__half_dull",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/scene/manifest.json",
+        "keyField": "path",
+        "key": "assets/scene/furniture/furn_food_bowl__half_dull.png"
+      },
+      "output": {
+        "file": "assets/scene/furniture/furn_food_bowl__half_dull.png",
+        "sha256": "9f6bb9705360afa89501f97428b2243b4fc3ad25f6d86cbb724d46936218dd18"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "由登錄在案的碗圖以程式換算而得（非另行生圖或手繪）；schema 無程序化來源類別"
+        },
+        "rawPath": {
+          "state": "na",
+          "reason": "沒有外部原圖，全部輸入為 dependsOn 所列碗圖"
+        },
+        "rawSha256": {
+          "state": "na",
+          "reason": "沒有外部原圖，全部輸入為 dependsOn 所列碗圖"
+        },
+        "rawStage": {
+          "state": "na",
+          "reason": "沒有外部原圖"
+        },
+        "prompt": {
+          "state": "na",
+          "reason": "程式換算，無生圖提示詞"
+        },
+        "generator": {
+          "state": "na",
+          "reason": "程式換算，無生成式模型"
+        },
+        "references": {
+          "state": "na",
+          "reason": "全部輸入為 dependsOn 所列碗圖"
+        },
+        "retouch": {
+          "state": "na",
+          "reason": "程式換算，無人工修圖"
+        }
+      },
+      "processing": [
+        {
+          "stage": "build",
+          "tool": {
+            "name": "make-stale-bowls",
+            "version": "v1"
+          },
+          "parameters": {
+            "values": {
+              "content": "飼料",
+              "level": "half",
+              "tone": "dull"
+            }
+          },
+          "linkage": {
+            "method": "reproducible-rerun",
+            "basis": [
+              {
+                "type": "repo-file",
+                "path": "scripts/art-pipeline/make-stale-bowls.mjs"
+              }
+            ]
+          }
+        }
+      ],
+      "dependsOn": [
+        {
+          "assetId": "scene:furn_food_bowl__half",
+          "relation": "base-layer",
+          "boundSha256": "4d25ebf0011d375ac8736d9105e0f25d5b804082d83b657cded16f35bd38e148"
+        }
+      ],
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "衍生自碗圖，使用權同母片：依 ART-01 D9 記為暫定，條款版本、帳號方案與 Prompt 逐張紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "變色做法依 SHINUAN-HOME-LIFE-01 D-HL-18；本次換算成品尚未逐檔核可"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "scene:furn_food_bowl__half_spoiled",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/scene/manifest.json",
+        "keyField": "path",
+        "key": "assets/scene/furniture/furn_food_bowl__half_spoiled.png"
+      },
+      "output": {
+        "file": "assets/scene/furniture/furn_food_bowl__half_spoiled.png",
+        "sha256": "392fc65425865eb2066f87c59d1ef0c51ecd5df584376015f3c34ce5337e7382"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "由登錄在案的碗圖以程式換算而得（非另行生圖或手繪）；schema 無程序化來源類別"
+        },
+        "rawPath": {
+          "state": "na",
+          "reason": "沒有外部原圖，全部輸入為 dependsOn 所列碗圖"
+        },
+        "rawSha256": {
+          "state": "na",
+          "reason": "沒有外部原圖，全部輸入為 dependsOn 所列碗圖"
+        },
+        "rawStage": {
+          "state": "na",
+          "reason": "沒有外部原圖"
+        },
+        "prompt": {
+          "state": "na",
+          "reason": "程式換算，無生圖提示詞"
+        },
+        "generator": {
+          "state": "na",
+          "reason": "程式換算，無生成式模型"
+        },
+        "references": {
+          "state": "na",
+          "reason": "全部輸入為 dependsOn 所列碗圖"
+        },
+        "retouch": {
+          "state": "na",
+          "reason": "程式換算，無人工修圖"
+        }
+      },
+      "processing": [
+        {
+          "stage": "build",
+          "tool": {
+            "name": "make-stale-bowls",
+            "version": "v1"
+          },
+          "parameters": {
+            "values": {
+              "content": "飼料",
+              "level": "half",
+              "tone": "spoiled"
+            }
+          },
+          "linkage": {
+            "method": "reproducible-rerun",
+            "basis": [
+              {
+                "type": "repo-file",
+                "path": "scripts/art-pipeline/make-stale-bowls.mjs"
+              }
+            ]
+          }
+        }
+      ],
+      "dependsOn": [
+        {
+          "assetId": "scene:furn_food_bowl__half",
+          "relation": "base-layer",
+          "boundSha256": "4d25ebf0011d375ac8736d9105e0f25d5b804082d83b657cded16f35bd38e148"
+        }
+      ],
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "衍生自碗圖，使用權同母片：依 ART-01 D9 記為暫定，條款版本、帳號方案與 Prompt 逐張紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "變色做法依 SHINUAN-HOME-LIFE-01 D-HL-18；本次換算成品尚未逐檔核可"
+        }
       },
       "history": {
         "state": "na",
@@ -1993,6 +2441,230 @@
       }
     },
     {
+      "assetId": "scene:furn_water_bowl__full_dull",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/scene/manifest.json",
+        "keyField": "path",
+        "key": "assets/scene/furniture/furn_water_bowl__full_dull.png"
+      },
+      "output": {
+        "file": "assets/scene/furniture/furn_water_bowl__full_dull.png",
+        "sha256": "b3847be361e3ed0c78d786bd7560615c13bf43dfde5aead39155fecc905a72a4"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "由登錄在案的碗圖以程式換算而得（非另行生圖或手繪）；schema 無程序化來源類別"
+        },
+        "rawPath": {
+          "state": "na",
+          "reason": "沒有外部原圖，全部輸入為 dependsOn 所列碗圖"
+        },
+        "rawSha256": {
+          "state": "na",
+          "reason": "沒有外部原圖，全部輸入為 dependsOn 所列碗圖"
+        },
+        "rawStage": {
+          "state": "na",
+          "reason": "沒有外部原圖"
+        },
+        "prompt": {
+          "state": "na",
+          "reason": "程式換算，無生圖提示詞"
+        },
+        "generator": {
+          "state": "na",
+          "reason": "程式換算，無生成式模型"
+        },
+        "references": {
+          "state": "na",
+          "reason": "全部輸入為 dependsOn 所列碗圖"
+        },
+        "retouch": {
+          "state": "na",
+          "reason": "程式換算，無人工修圖"
+        }
+      },
+      "processing": [
+        {
+          "stage": "build",
+          "tool": {
+            "name": "make-stale-bowls",
+            "version": "v1"
+          },
+          "parameters": {
+            "values": {
+              "content": "水",
+              "level": "full",
+              "tone": "dull"
+            }
+          },
+          "linkage": {
+            "method": "reproducible-rerun",
+            "basis": [
+              {
+                "type": "repo-file",
+                "path": "scripts/art-pipeline/make-stale-bowls.mjs"
+              }
+            ]
+          }
+        }
+      ],
+      "dependsOn": [
+        {
+          "assetId": "scene:furn_water_bowl__full",
+          "relation": "base-layer",
+          "boundSha256": "602c7f2b41b11832dbb2bfdda9afa6b593f16f1719d53c69358afe7560580d5d"
+        }
+      ],
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "衍生自碗圖，使用權同母片：依 ART-01 D9 記為暫定，條款版本、帳號方案與 Prompt 逐張紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "變色做法依 SHINUAN-HOME-LIFE-01 D-HL-18；本次換算成品尚未逐檔核可"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "scene:furn_water_bowl__full_spoiled",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/scene/manifest.json",
+        "keyField": "path",
+        "key": "assets/scene/furniture/furn_water_bowl__full_spoiled.png"
+      },
+      "output": {
+        "file": "assets/scene/furniture/furn_water_bowl__full_spoiled.png",
+        "sha256": "9e56edacf2c59ca4e9a4c837826a3bfb74bc808b996d7a508f203cd87234b92d"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "由登錄在案的碗圖以程式換算而得（非另行生圖或手繪）；schema 無程序化來源類別"
+        },
+        "rawPath": {
+          "state": "na",
+          "reason": "沒有外部原圖，全部輸入為 dependsOn 所列碗圖"
+        },
+        "rawSha256": {
+          "state": "na",
+          "reason": "沒有外部原圖，全部輸入為 dependsOn 所列碗圖"
+        },
+        "rawStage": {
+          "state": "na",
+          "reason": "沒有外部原圖"
+        },
+        "prompt": {
+          "state": "na",
+          "reason": "程式換算，無生圖提示詞"
+        },
+        "generator": {
+          "state": "na",
+          "reason": "程式換算，無生成式模型"
+        },
+        "references": {
+          "state": "na",
+          "reason": "全部輸入為 dependsOn 所列碗圖"
+        },
+        "retouch": {
+          "state": "na",
+          "reason": "程式換算，無人工修圖"
+        }
+      },
+      "processing": [
+        {
+          "stage": "build",
+          "tool": {
+            "name": "make-stale-bowls",
+            "version": "v1"
+          },
+          "parameters": {
+            "values": {
+              "content": "水",
+              "level": "full",
+              "tone": "spoiled"
+            }
+          },
+          "linkage": {
+            "method": "reproducible-rerun",
+            "basis": [
+              {
+                "type": "repo-file",
+                "path": "scripts/art-pipeline/make-stale-bowls.mjs"
+              }
+            ]
+          }
+        }
+      ],
+      "dependsOn": [
+        {
+          "assetId": "scene:furn_water_bowl__full",
+          "relation": "base-layer",
+          "boundSha256": "602c7f2b41b11832dbb2bfdda9afa6b593f16f1719d53c69358afe7560580d5d"
+        }
+      ],
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "衍生自碗圖，使用權同母片：依 ART-01 D9 記為暫定，條款版本、帳號方案與 Prompt 逐張紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "變色做法依 SHINUAN-HOME-LIFE-01 D-HL-18；本次換算成品尚未逐檔核可"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
       "assetId": "scene:furn_water_bowl__half",
       "version": 1,
       "status": "processed",
@@ -2091,6 +2763,230 @@
             "note": "PO 於 2026-12-24 驗收通過去背成品並授權入庫（D1）；雜湊綁定本次入庫位元組"
           }
         ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "scene:furn_water_bowl__half_dull",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/scene/manifest.json",
+        "keyField": "path",
+        "key": "assets/scene/furniture/furn_water_bowl__half_dull.png"
+      },
+      "output": {
+        "file": "assets/scene/furniture/furn_water_bowl__half_dull.png",
+        "sha256": "e9058237211b2cb7dfdb9a0748d6119afc122aedb0c1bce982413fde67e1c37d"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "由登錄在案的碗圖以程式換算而得（非另行生圖或手繪）；schema 無程序化來源類別"
+        },
+        "rawPath": {
+          "state": "na",
+          "reason": "沒有外部原圖，全部輸入為 dependsOn 所列碗圖"
+        },
+        "rawSha256": {
+          "state": "na",
+          "reason": "沒有外部原圖，全部輸入為 dependsOn 所列碗圖"
+        },
+        "rawStage": {
+          "state": "na",
+          "reason": "沒有外部原圖"
+        },
+        "prompt": {
+          "state": "na",
+          "reason": "程式換算，無生圖提示詞"
+        },
+        "generator": {
+          "state": "na",
+          "reason": "程式換算，無生成式模型"
+        },
+        "references": {
+          "state": "na",
+          "reason": "全部輸入為 dependsOn 所列碗圖"
+        },
+        "retouch": {
+          "state": "na",
+          "reason": "程式換算，無人工修圖"
+        }
+      },
+      "processing": [
+        {
+          "stage": "build",
+          "tool": {
+            "name": "make-stale-bowls",
+            "version": "v1"
+          },
+          "parameters": {
+            "values": {
+              "content": "水",
+              "level": "half",
+              "tone": "dull"
+            }
+          },
+          "linkage": {
+            "method": "reproducible-rerun",
+            "basis": [
+              {
+                "type": "repo-file",
+                "path": "scripts/art-pipeline/make-stale-bowls.mjs"
+              }
+            ]
+          }
+        }
+      ],
+      "dependsOn": [
+        {
+          "assetId": "scene:furn_water_bowl__half",
+          "relation": "base-layer",
+          "boundSha256": "5cdbeb1b9ce30d5da2346bcec84d7b551f259df2e3de11db7b0d0d96d1387629"
+        }
+      ],
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "衍生自碗圖，使用權同母片：依 ART-01 D9 記為暫定，條款版本、帳號方案與 Prompt 逐張紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "變色做法依 SHINUAN-HOME-LIFE-01 D-HL-18；本次換算成品尚未逐檔核可"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "scene:furn_water_bowl__half_spoiled",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/scene/manifest.json",
+        "keyField": "path",
+        "key": "assets/scene/furniture/furn_water_bowl__half_spoiled.png"
+      },
+      "output": {
+        "file": "assets/scene/furniture/furn_water_bowl__half_spoiled.png",
+        "sha256": "89318469d525ec22fe696a7059703a3ff7bccb8f73134f2626d728d273e542f2"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "由登錄在案的碗圖以程式換算而得（非另行生圖或手繪）；schema 無程序化來源類別"
+        },
+        "rawPath": {
+          "state": "na",
+          "reason": "沒有外部原圖，全部輸入為 dependsOn 所列碗圖"
+        },
+        "rawSha256": {
+          "state": "na",
+          "reason": "沒有外部原圖，全部輸入為 dependsOn 所列碗圖"
+        },
+        "rawStage": {
+          "state": "na",
+          "reason": "沒有外部原圖"
+        },
+        "prompt": {
+          "state": "na",
+          "reason": "程式換算，無生圖提示詞"
+        },
+        "generator": {
+          "state": "na",
+          "reason": "程式換算，無生成式模型"
+        },
+        "references": {
+          "state": "na",
+          "reason": "全部輸入為 dependsOn 所列碗圖"
+        },
+        "retouch": {
+          "state": "na",
+          "reason": "程式換算，無人工修圖"
+        }
+      },
+      "processing": [
+        {
+          "stage": "build",
+          "tool": {
+            "name": "make-stale-bowls",
+            "version": "v1"
+          },
+          "parameters": {
+            "values": {
+              "content": "水",
+              "level": "half",
+              "tone": "spoiled"
+            }
+          },
+          "linkage": {
+            "method": "reproducible-rerun",
+            "basis": [
+              {
+                "type": "repo-file",
+                "path": "scripts/art-pipeline/make-stale-bowls.mjs"
+              }
+            ]
+          }
+        }
+      ],
+      "dependsOn": [
+        {
+          "assetId": "scene:furn_water_bowl__half",
+          "relation": "base-layer",
+          "boundSha256": "5cdbeb1b9ce30d5da2346bcec84d7b551f259df2e3de11db7b0d0d96d1387629"
+        }
+      ],
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "衍生自碗圖，使用權同母片：依 ART-01 D9 記為暫定，條款版本、帳號方案與 Prompt 逐張紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "變色做法依 SHINUAN-HOME-LIFE-01 D-HL-18；本次換算成品尚未逐檔核可"
+        }
       },
       "history": {
         "state": "na",
