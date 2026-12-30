@@ -52,6 +52,7 @@ import {
   HOME_RESET_LABEL,
   FUTURE_SAVE_NOTICE,
   createCatDiary,
+  createHomeGuideSeen,
   createHomeController,
   isToyInUse,
   NO_AFFORDANCES,
@@ -112,6 +113,7 @@ import {
 import { AdoptedCard } from './screens/adopted-card';
 import { AdoptHubScreen } from './screens/hub-ui';
 import { HomeDiary } from './screens/home-diary';
+import { HomeGuide } from './screens/home-guide';
 import { HomeScreen } from './screens/screens';
 import type { MenuView } from './screens/home-toolbar';
 import { BirthTransition, LitterRoomScreen, NamingModal } from './screens/litter-room-ui';
@@ -404,6 +406,18 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
   const [picking, setPicking] = useState<'father' | 'mother' | null>(null);
   /** 剛領養完成，正在顯示「愛你，喵定了！」。 */
   const [adoptedCard, setAdoptedCard] = useState(false);
+  /** 新手引導：PENDING＝剛命名完成，正在確認是否看過。 */
+  const [guide, setGuide] = useState<'PENDING' | 'OPEN' | null>(null);
+  const guideSeen = useMemo(() => createHomeGuideSeen({ kv, log: (message) => logEvent('HOME_GUIDE', { message }) }), [kv]);
+  // 啟動時已有領養存檔的是既有玩家，之後重新領養也不自動出現。
+  useEffect(() => {
+    if (boot.save.kind !== 'none') void guideSeen.markSeen();
+  }, [guideSeen, boot.save]);
+  const onNamed = (): void => {
+    setAdoptedCard(true);
+    setGuide('PENDING');
+    void guideSeen.claimFirst().then((first) => setGuide((g) => (g === 'PENDING' ? (first ? 'OPEN' : null) : g)));
+  };
   /** 避開系統列後的畫面大小。 */
   const [safeSize, setSafeSize] = useState({ width: 0, height: 0 });
   const resetAsk = useMemo(() => createResetAsk(() => busyRef.current || corruptRef.current !== null, setResetAsking), []);
@@ -647,6 +661,7 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
     setHome(INITIAL_HOME);
     setToy(DEFAULT_HOME_TOY);
     setAdoptedCard(false);
+    setGuide(null);
   };
 
   const doReset = async (): Promise<ActionOutcome> => {
@@ -1067,7 +1082,7 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
                   error={error}
                   onName={setName}
                   onBack={() => act({ type: 'BACK' })}
-                  onConfirm={() => run([{ type: 'CONFIRM_NAME', name }], () => setAdoptedCard(true))}
+                  onConfirm={() => run([{ type: 'CONFIRM_NAME', name }], onNamed)}
                 />
               ) : null
             }
@@ -1110,7 +1125,7 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
               if (!opened && adoptedId !== null) setDoorPrompt({ kittenId: adoptedId, step: 'PERMISSION' });
             });
           }}
-          doorPrompt={doorPrompt === null ? undefined : {
+          doorPrompt={doorPrompt === null || guide !== null ? undefined : { // 開門提醒排在新手引導之後
             step: doorPrompt.step,
             onOpen: () => void answerDoorPrompt('PERMISSION'),
             onOpenSettings: () => {
@@ -1126,6 +1141,7 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
           onLitterBox={() => homeRef.current?.tapLitterBox()}
           onLitterBoxButton={(button) => void homeRef.current?.pressLitterBox(button)}
           onMenuLayout={revealMenu}
+          onGuide={() => setGuide('OPEN')}
           onReset={onReset}
           menusClosed={resetAsking}
           notice={futureLocked ? FUTURE_SAVE_NOTICE : notice}
@@ -1238,6 +1254,7 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
         {allowed ? <Text style={styles.footer}>拾暖伴伴垂直切片（Android）</Text> : null}
       </ScrollView>
       {adoptedCard ? <AdoptedCard reduceMotion={reduceMotion} catSettled={snap?.status === 'ready' || snap?.status === 'error'} onDone={() => setAdoptedCard(false)} /> : null}
+      {guide === 'OPEN' && !adoptedCard && screen === 'ADOPTED' ? <HomeGuide roam={overlayRef.current !== null} onClose={() => setGuide(null)} /> : null}
       <ResetConfirmModal visible={resetAsking && !locked} safeSize={safeSize} onConfirm={() => resetAsk.confirm(runReset)} onCancel={resetAsk.cancel} />
     </View>
   );

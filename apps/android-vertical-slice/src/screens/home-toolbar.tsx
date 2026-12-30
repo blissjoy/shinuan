@@ -29,7 +29,7 @@ import { useReduceMotion } from '../platform/reduce-motion';
 import { Button, COLORS, styles as ui } from './ui';
 
 /** 鍵與 @shinuan/pet-session 的 HOME_ICON_PATHS 一一對應（Metro 需要字面 require 路徑）。 */
-const HOME_ICONS: Record<HomeIconId, number> = {
+export const HOME_ICONS: Record<HomeIconId, number> = {
   water: require('../../../../assets/scene/furniture/furn_water_bowl__full.png'),
   food: require('../../../../assets/scene/furniture/furn_food_bowl__full.png'),
   yarn: require('../../../../assets/scene/furniture/furn_toy_ball_yarn.png'),

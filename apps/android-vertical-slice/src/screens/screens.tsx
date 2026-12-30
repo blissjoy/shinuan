@@ -5,6 +5,7 @@ import type { KittenView } from '@shinuan/adoption-flow';
 import { CatStage, type CatStageController, type StageRect, type StageSnapshot } from '../rive-stage/CatStage';
 import { bodyShapeIndexOf, touchRegion, type TouchRegion } from '@shinuan/cat-rive-bridge';
 import {
+  HOME_GUIDE_LABELS,
   HOME_RESET_LABEL,
   BALL_ROLL,
   BALL_TAP_RECT,
@@ -457,6 +458,8 @@ export function HomeScreen(props: {
   futureLocked?: boolean;
   /** 選單打開或改變大小：捲到看得見整個選單。 */
   onMenuLayout?: ((menu: MenuView) => void) | undefined;
+  /** 齒輪選單的「新手引導」。 */
+  onGuide: () => void;
   /** 齒輪選單的「重置」；由 App 先跳確認。 */
   onReset: () => void;
   /** 重置確認視窗開啟時為 true：收起選單。 */
@@ -568,6 +571,7 @@ export function HomeScreen(props: {
           <SettingsPanel style={{ top: 0, right: 0, width: Math.min(320, contentWidth), maxHeight: stage.height }}>
             {/* 預覽的格線與權限提示都在面板後面，按了先收合。 */}
             {overlay ? <GridControls overlay={{ ...overlay, onPreviewGrid: () => { setMenu(null); overlay.onPreviewGrid(); } }} /> : null}
+            <Button label={HOME_GUIDE_LABELS.title} testID="btn-guide" variant="secondary" onPress={() => { setMenu(null); props.onGuide(); }} />
             <Button label={HOME_RESET_LABEL} testID="btn-reset" variant="secondary" onPress={() => { setMenu(null); props.onReset(); }} />
           </SettingsPanel>
         ) : null}

@@ -11,6 +11,7 @@ import {
   BOWL_KIND,
   BOWL_TAP_RECTS,
   HOME_A11Y_LABELS,
+  HOME_GUIDE_LABELS,
   HOME_RESET_LABEL,
   HOME_BACKGROUND_RECT,
   HOME_BALLS,
@@ -170,7 +171,7 @@ const ICON_URLS: Readonly<Record<NonNullable<ReturnType<typeof homeCueIcon>>, st
   hospital: icon_hospital, sleep_zzz: icon_sleep_zzz, sweat: icon_sweat, water: icon_water,
 };
 /** 工具列與選單的圖示；網頁沒有貓門與小房子。 */
-const HOME_ICON_URLS: Readonly<Partial<Record<HomeIconId, string>>> = {
+export const HOME_ICON_URLS: Readonly<Partial<Record<HomeIconId, string>>> = {
   water: water_bowl__full, food: food_bowl__full, yarn: toy_ball_yarn, wand: feather_wand,
   pour_water: water_pour, pour_food: kibble_pour, scoop,
 };
@@ -280,6 +281,8 @@ interface HomeScreenProps {
   /** 目前選到的玩具；不寫入存檔。 */
   readonly toy: HomeToyId;
   readonly onPlay: (toy: HomeToyId) => void;
+  /** 齒輪選單的「新手引導」。 */
+  readonly onGuide: () => void;
   /** 齒輪選單的「重置」；由 App 先跳確認。 */
   readonly onReset: () => void;
   readonly onShop: () => void;
@@ -511,6 +514,9 @@ export function HomeScreen(props: HomeScreenProps): React.JSX.Element {
       {settingsOpen && (
         <HomeMenu label={HOME_A11Y_LABELS.settings} anchor={settingsButton} onClose={() => setSettingsOpen(false)} testId="home-settings-panel">
           <div className="home-settings-items">
+            <Button kind="secondary" onClick={() => { setSettingsOpen(false); props.onGuide(); }} testId="btn-guide">
+              {HOME_GUIDE_LABELS.title}
+            </Button>
             <Button kind="secondary" onClick={() => { setSettingsOpen(false); props.onReset(); }} testId="btn-reset">
               {HOME_RESET_LABEL}
             </Button>
