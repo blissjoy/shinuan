@@ -31,7 +31,14 @@ class AudioModule(private val ctx: ReactApplicationContext) : ReactContextBaseJa
   private val thread = HandlerThread("shinuan-audio").apply { start() }
   private val handler = Handler(thread.looper)
 
-  private val bgm: BgmPlayback = BgmPlayback({ MediaDeck(ctx, it) }, AndroidFocus(ctx, handler, ::focusChanged), ::emitInterrupted, ::warn)
+  private val bgm: BgmPlayback = BgmPlayback(
+    { MediaDeck(ctx, it) },
+    AndroidFocus(ctx, handler, ::focusChanged),
+    onInterrupted = { emit("lost", it) },
+    onYield = { emit("otherMusic", it) },
+    later = { handler.postDelayed(it, BgmPlayback.CHECK_MS) },
+    log = ::warn,
+  )
   /** 用到才建立；建立與載入都在專用執行緒。 */
   private var pool: SoundPool? = null
   private val sfx = SfxPlayback(object : SfxPlayback.Pool {
@@ -106,10 +113,10 @@ class AudioModule(private val ctx: ReactApplicationContext) : ReactContextBaseJa
     if (error == null) promise.resolve(null) else promise.reject("E_AUDIO", error)
   }
 
-  private fun emitInterrupted(lost: Boolean) {
+  private fun emit(key: String, value: Boolean) {
     try {
       if (!ctx.hasActiveReactInstance()) return
-      val payload = Arguments.createMap().apply { putBoolean("lost", lost) }
+      val payload = Arguments.createMap().apply { putBoolean(key, value) }
       ctx.getJSModule(DeviceEventManagerModule.RCTDeviceEventEmitter::class.java).emit(EVENT_AUDIO_FOCUS, payload)
     } catch (e: Exception) {
       warn("音訊焦點通知失敗：${e.message}")
@@ -207,6 +214,8 @@ private class AndroidFocus(
     }
     return result == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
   }
+
+  override fun othersPlaying(): Boolean = manager.isMusicActive
 
   @Suppress("DEPRECATION")
   override fun abandon() {

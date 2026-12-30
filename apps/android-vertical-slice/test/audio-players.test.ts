@@ -9,7 +9,7 @@ const BGM = Object.keys(AUDIO_FILES).filter((id) => id.startsWith('bgm_')) as Bg
 
 function setup(playBgm: () => Promise<void> = async () => undefined) {
   const calls: string[] = [];
-  let focus: ((payload: unknown) => void) | null = null;
+  const focus = new Set<(payload: unknown) => void>();
   const native: NativeAudio = {
     playBgm: (file) => {
       calls.push(`playBgm ${file}`);
@@ -24,13 +24,11 @@ function setup(playBgm: () => Promise<void> = async () => undefined) {
   const players = createAudioPlayers({
     native,
     subscribeFocus: (listener) => {
-      focus = listener;
-      return () => {
-        focus = null;
-      };
+      focus.add(listener);
+      return () => void focus.delete(listener);
     },
   });
-  return { calls, players, emit: (payload: unknown) => focus?.(payload) };
+  return { calls, players, emit: (payload: unknown) => focus.forEach((listener) => listener(payload)) };
 }
 
 describe('手機播放器橋接（D-HL-23）', () => {
@@ -54,10 +52,13 @@ describe('手機播放器橋接（D-HL-23）', () => {
     const { players, emit } = setup();
     const seen: boolean[] = [];
     const off = players.onInterrupted((lost) => seen.push(lost));
-    for (const payload of [{ lost: true }, null, {}, { lost: 'x' }, { lost: false }]) emit(payload);
+    const others: boolean[] = [];
+    players.onOtherMusic((playing) => others.push(playing));
+    for (const payload of [{ lost: true }, null, {}, { lost: 'x' }, { otherMusic: true }, { lost: false }, { otherMusic: false }]) emit(payload);
     off();
     emit({ lost: true });
     expect(seen).toEqual([true, false]);
+    expect(others).toEqual([true, false]);
   });
 
   it('原生模組不存在時播放失敗、其餘不做事', async () => {

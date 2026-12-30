@@ -11,6 +11,8 @@ class BgmPlaybackTest {
   private val results = mutableListOf<String?>()
   private var grant = true
   private var missingFile = false
+  private var others = false
+  private val checks = ArrayDeque<() -> Unit>()
 
   private inner class FakeDeck(val file: String) : BgmPlayback.Deck {
     lateinit var ready: () -> Unit
@@ -41,11 +43,21 @@ class BgmPlaybackTest {
       }
 
       override fun abandon() { log += "abandon" }
+      override fun othersPlaying() = others
     },
     onInterrupted = { log += "interrupted $it" },
+    onYield = { log += "yield $it" },
+    later = { checks += it },
   )
 
   private fun play(file: String) = bgm.play(file) { results += it }
+
+  /** 執行目前排定的檢查 `times` 輪。 */
+  private fun check(times: Int = 1) = repeat(times) {
+    val due = checks.toList()
+    checks.clear()
+    due.forEach { it() }
+  }
 
   private fun playing(file: String = "day") {
     play(file)
@@ -150,12 +162,69 @@ class BgmPlaybackTest {
   }
 
   @Test
-  fun `永久失去焦點：暫停、放棄並只通知一次`() {
+  fun `別的 App 開始播：暫停、放棄焦點並讓位，不當作中斷`() {
     playing()
     bgm.onFocusChange(FocusChange.LOST)
     bgm.onFocusChange(FocusChange.LOST)
     bgm.onFocusChange(FocusChange.GAINED)
-    assertEquals(listOf("abandon", "pause day", "interrupted true"), log)
+    assertEquals(listOf("abandon", "pause day", "yield true"), log)
+  }
+
+  @Test
+  fun `別人正在播就不要焦點；連續安靜三次才接回，換歌的空檔不算`() {
+    others = true
+    play("day")
+    decks[0].ready()
+    bgm.pause()
+    assertEquals(listOf("prepare day", "yield true"), log)
+    assertEquals(listOf<String?>(null), results)
+    others = false
+    check(2)
+    others = true
+    check()
+    others = false
+    check(2)
+    assertEquals(2, log.size)
+    check()
+    assertEquals("yield false", log.last())
+    assertEquals(0, checks.size)
+    play("day")
+    assertEquals(listOf("request", "start day"), log.takeLast(2))
+  }
+
+  @Test
+  fun `被不出聲的 App 取走焦點就不搶回；聽到它播過、停止後才接回`() {
+    playing()
+    bgm.onFocusChange(FocusChange.LOST)
+    check(10)
+    assertEquals("yield true", log.last())
+    others = true
+    check()
+    others = false
+    check(3)
+    assertEquals("yield false", log.last())
+  }
+
+  @Test
+  fun `讓位時離開前景就停止檢查，回前景重新確認`() {
+    others = true
+    play("day")
+    decks[0].ready()
+    bgm.setHostActive(false)
+    check()
+    assertEquals(0, checks.size)
+    bgm.setHostActive(true)
+    play("day")
+    assertEquals(listOf("prepare day", "yield true", "yield true"), log)
+    assertEquals(1, checks.size)
+  }
+
+  @Test
+  fun `短暫失去後變成永久失去：先讓位再解除中斷，配樂不會搶播`() {
+    playing()
+    bgm.onFocusChange(FocusChange.LOST_TRANSIENT)
+    bgm.onFocusChange(FocusChange.LOST)
+    assertEquals(listOf("yield true", "interrupted false"), log.takeLast(2))
   }
 
   @Test

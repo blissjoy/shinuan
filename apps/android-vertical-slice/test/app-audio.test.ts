@@ -24,17 +24,19 @@ function memoryKv() {
 function setup(kv = memoryKv(), fail = false) {
   let change: (state: string) => void = () => {};
   let focus: ((lost: boolean) => void) | null = null;
+  let other: ((playing: boolean) => void) | null = null;
   const appState = { currentState: 'active', addEventListener: (_: 'change', fn: (state: string) => void) => { change = fn; return { remove: () => { change = () => {}; } }; } };
   const play = async (): Promise<void> => { if (fail) throw new Error('找不到音檔'); };
   const players = {
     bgm: { play: vi.fn(play), setVolume: vi.fn(), pause: vi.fn() },
     sfx: { play: vi.fn(play), stop: vi.fn() },
     onInterrupted: (fn: (lost: boolean) => void) => { focus = fn; return () => { focus = null; }; },
+    onOtherMusic: (fn: (playing: boolean) => void) => { other = fn; return () => { other = null; }; },
   };
   const log = vi.fn();
   const app = createAppAudio({ kv, appState, log }, players);
   const go = (state: string): void => { appState.currentState = state; change(state); };
-  return { ...app, kv, players, log, go, focus: () => focus };
+  return { ...app, kv, players, log, go, focus: () => focus, other: () => other };
 }
 const settle = () => vi.advanceTimersByTimeAsync(600);
 
@@ -57,6 +59,17 @@ describe('聲音控制器接線', () => {
     expect(t.players.bgm.pause).toHaveBeenCalledTimes(2);
     stop();
     expect(t.focus()).toBeNull();
+    expect(t.other()).toBeNull();
+  });
+
+  it('別的 App 在播音樂時配樂暫停，音效照常', async () => {
+    const t = setup();
+    t.start();
+    await settle();
+    t.other()!(true);
+    expect(t.players.bgm.pause).toHaveBeenCalledTimes(1);
+    t.audio.playSfx('sfx_ball_toss');
+    expect(t.players.sfx.play).toHaveBeenCalledTimes(1);
   });
 
   it('缺音檔時只記錄', async () => {

@@ -203,6 +203,21 @@ describe('配樂', () => {
     expect(r.bgm.playing).toBe(true);
   });
 
+  it('別的 App 在播音樂：配樂讓位、音效照常；對方停止或回到前景後恢復', async () => {
+    const r = rig();
+    await r.start();
+    r.controller.setOtherMusic(true);
+    expect(r.bgm.playing).toBe(false);
+    r.controller.playSfx('sfx_pour_water');
+    expect(r.calls.some((c) => c.includes('sfx_pour_water'))).toBe(true);
+    r.controller.setOtherMusic(false);
+    expect(r.bgm.playing).toBe(true);
+    r.controller.setOtherMusic(true);
+    await r.to('background');
+    await r.to('active');
+    expect(r.bgm.playing).toBe(true);
+  });
+
   it('網頁在第一次點擊前不播，點擊當下就開始', async () => {
     const r = rig({ needsGesture: true });
     await r.start();
