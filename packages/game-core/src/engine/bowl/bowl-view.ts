@@ -16,6 +16,8 @@ import { BOWL_CAPACITY } from './constants';
 import { revealFeedingTraits } from './feeding-traits';
 
 const { VALUE_EPSILON } = TIME_ENGINE_CONSTANTS;
+/** 新鮮度低於此值即呈現 `dull`。 */
+const BOWL_DULL_FRESHNESS = 50;
 
 function freshnessLevel(freshness: number): BowlFreshnessLevel {
   if (freshness >= BOWL_FULL_EFFECT_FRESHNESS - VALUE_EPSILON) return 'fresh';
@@ -29,11 +31,13 @@ function projectBowl(pet: PetState, kind: BowlKind, items: readonly FoodCatalogI
   }
   const item = items.find((candidate) => candidate.itemId === bowl.itemId);
   if (item === undefined) throw new RangeError(`bowl item not found in catalog: ${bowl.itemId}.`);
+  const freshness = bowlFreshness(bowl, item.gameBalance.category, now);
   return Object.freeze({
     itemId: bowl.itemId,
     servings: bowl.servings,
     fill: bowl.servings >= BOWL_CAPACITY[kind] ? 'full' : 'half',
-    freshness: freshnessLevel(bowlFreshness(bowl, item.gameBalance.category, now)),
+    freshness: freshnessLevel(freshness),
+    ...(freshness < BOWL_DULL_FRESHNESS - VALUE_EPSILON ? { dull: true } : {}),
   });
 }
 

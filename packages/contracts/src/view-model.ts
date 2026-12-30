@@ -47,6 +47,8 @@ export interface PetViewModelBowl {
   readonly fill: BowlFillLevel;
   /** 空碗為 `null`。 */
   readonly freshness: BowlFreshnessLevel | null;
+  /** 新鮮度 `< 50` 時為 `true`，其餘不輸出（SHINUAN-HOME-LIFE-01 補充規則 5）。 */
+  readonly dull?: boolean;
 }
 
 export interface PetViewModelBowls {
