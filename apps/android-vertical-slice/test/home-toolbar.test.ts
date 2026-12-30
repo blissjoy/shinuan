@@ -513,7 +513,7 @@ describe('工具列的水與食物（D-UP-11）', () => {
 
 describe('第一次放養的泡泡（PRD §8.D.2）', () => {
   const withHint = async (patch: Partial<Props> = {}, state: Partial<OverlayState> = {}, hint = true): Promise<void> => {
-    const next = { overlay: { state: overlayState(state), ...on, hint } as unknown as Props['overlay'], ...patch };
+    const next = { overlay: { state: overlayState(state), ...on, hint } as unknown as NonNullable<Props['overlay']>, ...patch };
     await show(next);
     await act(async () => ui.layouts.forEach((fn) => fn({ nativeEvent: { layout: { x: 0, y: 400, width: 360, height: 60 } } })));
   };
