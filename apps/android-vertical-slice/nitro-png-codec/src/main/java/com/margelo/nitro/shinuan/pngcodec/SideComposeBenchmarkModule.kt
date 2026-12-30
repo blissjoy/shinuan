@@ -82,6 +82,7 @@ class SideComposeBenchmarkModule(context: ReactApplicationContext) : ReactContex
     coatLength = m.optString("coatLength"),
     noseColor = m.optFeature("noseColor"),
     pawPadColor = m.optFeature("pawPadColor"),
+    bodyLevel = m.optDouble("bodyLevel"),
   )
 
   private fun toMap(m: SideComposeMeasurement) = Arguments.createMap().apply {
