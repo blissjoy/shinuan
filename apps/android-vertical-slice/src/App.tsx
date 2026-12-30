@@ -20,6 +20,7 @@ import {
   createOverlayController,
   createRnOverlayDeps,
   getRnOverlayNative,
+  outingPhaseOf,
   rnSubscribeOutAgain,
   rnSubscribeOutingSlot,
   takePendingReturns,
@@ -466,6 +467,12 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
       needsBowlConfirm: petCare.needsBowlConfirm,
       litterBox: petCare.litterBox,
       throwToy: () => petCare.throwToy(),
+      // #421：貓在桌面時丟玩具；答應時 Game Core 已把貓算成在家，不再另外記錄回家。
+      outing: {
+        phase: () => outingPhaseOf(overlayRef.current?.getState().phase),
+        throwToy: () => petCare.throwToy('away'),
+        bringHome: (stay) => overlayRef.current?.returnToPlay(adoptedId, stay) ?? Promise.resolve(false),
+      },
       reducedMotion: () => reduceMotionRef.current,
       setTimer: (fn, ms) => setTimeout(fn, ms),
       clearTimer: (h) => clearTimeout(h as ReturnType<typeof setTimeout>),
@@ -473,7 +480,12 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
     });
     homeRef.current = ctrl;
     setHome(ctrl.getState());
+    // #408、#421：選了玩具還沒開始玩就把 App 切到背景，回來不補玩；貓在外面時也要聽，所以不跟著首頁是否有貓。
+    const sub = AppState.addEventListener('change', (st) => {
+      if (st === 'background') ctrl.cancelQueuedToy();
+    });
     return () => {
+      sub.remove();
       ctrl.dispose();
       if (homeRef.current === ctrl) homeRef.current = null;
     };
@@ -528,7 +540,10 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
         if (!v || v.kitten.kittenId !== k.kittenId) throw new Error('找不到目前領養的貓');
         return prepareOverlayAssetsFor(v);
       },
-      onDeparting: () => petCare.beginOuting(),
+      onDeparting: () => {
+        homeRef.current?.cancelQueuedToy(); // 自己出門也算；只檢查、沒有出門時不取消
+        return petCare.beginOuting();
+      },
       onReturnedHome: (kittenId, how) => petCare.recordHomeReturn(kittenId, how),
       onWentOut: (kittenId) => void petCare.recordWentOut(kittenId),
       gridPresetStore: createGridPresetStore(kv),
@@ -584,7 +599,9 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
         openSettings: () => void overlayRef.current?.openPermissionSettings(),
         start: () => {
           const kitten = overlayKittenOf(flowRef.current);
-          if (kitten !== null) void overlayRef.current?.start(kitten);
+          if (kitten === null) return;
+          homeRef.current?.cancelQueuedToy();
+          void overlayRef.current?.start(kitten);
         },
         onChange: setRoamIntro,
         log: (message) => logEvent('ROAM_INTRO', { message }),
@@ -624,12 +641,7 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
       visit: () => homeRef.current?.visitLitterBox() ?? false,
       cancel: () => homeRef.current?.cancelLitterVisit(),
     });
-    // #408：跳躍途中選了玩具又把 App 切到背景，回來不補玩（與離開貓家相同）。
-    const sub = AppState.addEventListener('change', (st) => {
-      if (st === 'background') homeRef.current?.cancelQueuedToy();
-    });
     return () => {
-      sub.remove();
       stopIdle();
       ctrl?.setVisible(false);
     };
@@ -698,6 +710,7 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
     if (busyRef.current) return { ok: false, error: 'BUSY' };
     busyRef.current = true;
     setBusy(true);
+    homeRef.current?.cancelQueuedToy();
     try {
       try {
         await overlayRef.current?.stopIfRunning(); // #248／D1：放養中重設須先確認關閉懸浮窗，失敗即中止
@@ -736,6 +749,7 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
    */
   const clearAllAndRestart = async (): Promise<void> => {
     if (busyRef.current) return;
+    homeRef.current?.cancelQueuedToy();
     const restoreSession = petCare.capture(flowRef.current.adopted, clockRef.current);
     const cleared = await stopThenClearAll(async () => {
       await overlayRef.current?.stopIfRunning();

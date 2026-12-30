@@ -216,6 +216,12 @@ export const INITIAL_OVERLAY_STATE: OverlayState = {
   gridPreset: DEFAULT_GRID_PRESET,
 };
 
+/** 首頁丟玩具時貓在哪裡；沒有放養功能（`undefined`）時一律在家。 */
+export function outingPhaseOf(phase: OverlayPhase | undefined): 'home' | 'out' | 'busy' {
+  if (phase === 'running') return 'out';
+  return phase === 'starting' || phase === 'stopping' ? 'busy' : 'home';
+}
+
 function msg(e: unknown): string {
   return e instanceof Error ? e.message : String(e);
 }
