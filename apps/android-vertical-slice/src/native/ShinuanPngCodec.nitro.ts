@@ -37,6 +37,11 @@ export interface ComposeAppearance {
   coatLength?: string;
   noseColor?: ComposeFeatureColor;
   pawPadColor?: ComposeFeatureColor;
+  /**
+   * 體型等級；只有 1、2 有效果，省略與其他數值視為 0（輸出不變）。
+   * 等級 1、2 時部分槽位的圖檔會比 1024 大（四邊等量加寬）。原生只依 cacheKey 命名檔案，呼叫端須把等級放進 cacheKey。
+   */
+  bodyLevel?: number;
 }
 
 /** composeCard 結果；cacheKey 原樣回傳（原生視為不透明字串）。 */

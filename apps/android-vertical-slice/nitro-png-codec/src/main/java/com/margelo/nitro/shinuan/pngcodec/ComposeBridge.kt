@@ -3,6 +3,7 @@ package com.margelo.nitro.shinuan.pngcodec
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import com.shinuan.pngcodec.compositor.BodyLevel
 import com.shinuan.pngcodec.compositor.CatAppearance
 import com.shinuan.pngcodec.compositor.CompositorConstants
 import com.shinuan.pngcodec.compositor.CompositorErrorCodes
@@ -44,6 +45,7 @@ internal object ComposeBridge {
     coatLength = a.coatLength,
     noseColor = a.noseColor?.let { FeatureColor(it.id, it.hex, it.secondaryHex) },
     pawPadColor = a.pawPadColor?.let { FeatureColor(it.id, it.hex, it.secondaryHex) },
+    bodyLevel = BodyLevel.normalize(a.bodyLevel),
   )
 
   fun warningStrings(w: List<CompositorWarning>): Array<String> =
