@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { main as runArtCli } from '../../scripts/art-pipeline/cli.mjs';
@@ -459,7 +460,15 @@ describe('ART-01 DEV-4｜整合驗證：現行 Repo 與 CLI --mode', () => {
   it('現行 Repo 在 dev 模式應通過且輸出發布警告', () => {
     const devRes = verifyAllAssets({ repoRoot: REPO_ROOT, mode: 'dev' });
     expect(devRes.ok).toBe(true);
-    expect(devRes.lifecycle.checkedCount).toBe(783); // 760＋#421 不新鮮碗圖 8＋#418 音檔 15
+    // #423 使用登錄索引獨立計數，新增集合不能被生命週期檢查漏掉。
+    const index = JSON.parse(readFileSync(resolve(REPO_ROOT, 'assets/registry/index.json'), 'utf8'));
+    const files = index.collections.map((c: { registryFile: string }) => c.registryFile);
+    expect(files).toContain('assets/registry/audio.registry.json');
+    const count = files.reduce((sum: number, file: string) =>
+      sum + JSON.parse(readFileSync(resolve(REPO_ROOT, file), 'utf8')).assets.length, 0);
+    // #427 加入八張碗圖後的基準，避免索引漏列時兩側同時少算。
+    expect(count).toBeGreaterThanOrEqual(783);
+    expect(devRes.lifecycle.checkedCount).toBe(count);
     expect(devRes.lifecycle.failedAssetIds).toEqual([]);
     expect(devRes.releaseGate.ok).toBe(true);
     expect(devRes.releaseGate.blockedCount).toBeGreaterThan(0);

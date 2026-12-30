@@ -42,6 +42,14 @@ beforeAll(() => {
 
 
 describe('assets/registry 資料（T8 S1 部分）', () => {
+  it('重建清冊時保留所有集合及人工維護的音訊', () => {
+    const read = (file: string) => JSON.parse(readFileSync(join(ROOT, file), 'utf8'));
+    const curated = read('scripts/art-registry/curated-sources.json');
+    const overrides = read('scripts/art-registry/manual-overrides.json');
+    expect(curated.index).toEqual(read('assets/registry/index.json'));
+    expect(overrides.manualCollections).toContain('audio');
+  });
+
   it('每份檔案都通過 schema', () => {
     expect(docs.length).toBeGreaterThanOrEqual(9);
     for (const d of docs) {
