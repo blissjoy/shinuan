@@ -164,6 +164,7 @@ describe('(c) 點擊範圍 fixture（Kotlin 共用）', () => {
     grid: number;
     cases: Array<{ core: number; local: number; rows: string[] }>;
     sideCases: Array<{ name: string; local: number; short: boolean; facing: -1 | 1; x: number; y: number; region: string | null }>;
+    levelCases: Array<{ name: string; core: number; local: number; level: 1 | 2; short: boolean; facing: -1 | 1; x: number; y: number; region: string | null }>;
   };
   /** 側面動作另列於 `sideCases`（#292 B4）。 */
   const SIDE: readonly number[] = [6, 7, 8, 9, 10];
@@ -203,6 +204,21 @@ describe('(c) 點擊範圍 fixture（Kotlin 共用）', () => {
   it.each(fx.sideCases)('側面 local $local 短腿 $short 朝向 $facing：$name', (c) => {
     const offsets = c.short ? ANDROID_OFFSETS.short_legs : ANDROID_OFFSETS.normal;
     expect(touchRegion(c.x, c.y, 1, 1, { offsets, coreAnimIndex: 0, localMotionIndex: c.local, facing: c.facing })).toBe(c.region);
+  });
+
+  it('體型等級：兩級都有各姿勢胖出的身體與空白，等級 2 另有頭、背、尾', () => {
+    expect(fx.levelCases).toHaveLength(249);
+    const POSES = ['站', '坐', '蜷睡', '側睡', '趴', '玩', '跳起', '翻肚', '轉向側面', '側蹲', '側站', '側走', '轉回正面'];
+    for (const level of [1, 2]) {
+      const poses = new Set(fx.levelCases.filter((c) => c.level === level && c.name.endsWith('胖出的身體')).map((c) => c.name.split('：')[0]));
+      expect([...poses], `等級 ${level}`).toEqual(level === 2 ? POSES : POSES.filter((n) => n !== '玩')); // 玩的等級 1 只多出一兩格，太窄不取樣
+    }
+    expect(new Set(fx.levelCases.filter((c) => c.level === 2).map((c) => c.region))).toEqual(new Set(['head', 'back', 'tail', null]));
+  });
+
+  it.each(fx.levelCases)('等級 $level 短腿 $short 朝向 $facing 動作 $core/$local：$name', (c) => {
+    const offsets = c.short ? ANDROID_OFFSETS.short_legs : ANDROID_OFFSETS.normal;
+    expect(touchRegion(c.x, c.y, 1, 1, { offsets, coreAnimIndex: c.core, localMotionIndex: c.local, facing: c.facing, bodyLevel: c.level })).toBe(c.region);
   });
 });
 

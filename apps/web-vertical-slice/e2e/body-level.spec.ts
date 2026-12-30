@@ -31,7 +31,7 @@ async function blackRatio(page: Page): Promise<number> {
 
 const waitLogoGone = (page: Page): Promise<void> => expect.poll(() => blackRatio(page), { timeout: 20_000 }).toBeLessThan(0.3);
 
-/** 點貓直到牠以正面站姿被摸；趴、睡等整隻姿勢圖不隨等級改變，看不出胖瘦。 */
+/** 點貓直到牠以正面站姿被摸：各姿勢都會變胖，但輪廓不同，固定比同一個姿勢才看得出等級差異。 */
 async function stand(page: Page): Promise<void> {
   const canvas = page.locator('canvas.stage-canvas');
   const box = (await canvas.boundingBox())!;

@@ -96,7 +96,7 @@ export interface OverlayLook {
   readonly body: string;
   readonly head: string;
   readonly tail: string;
-  /** 開始放養時的體型等級；等級 0 不帶。放養圖須用同一個等級製作。 */
+  /** 開始放養時的體型等級，同時決定視窗大小與點擊範圍；等級 0 不帶。放養圖須用同一個等級製作。 */
   readonly bodyLevel?: 1 | 2;
 }
 

@@ -50,6 +50,30 @@ class OverlayBodyTouchTest {
     }
   }
 
+  @Test fun levelRegionsMatchSharedFixture() {
+    val cases = MiniJson.arr(fixture["levelCases"]).map { MiniJson.obj(it) }
+    assertEquals(249, cases.size)
+    for (c in cases) {
+      val body = if (c["short"] as Boolean) short else OverlayBody.NORMAL
+      val hit = touchRegion(
+        (c["x"] as Double).toFloat(),
+        (c["y"] as Double).toFloat(),
+        body.copy(level = OverlayBody.levelOf(c["level"] as Double)),
+        (c["core"] as Double).toFloat(),
+        (c["local"] as Double).toFloat(),
+        (c["facing"] as Double).toInt(),
+      )
+      assertEquals("$c", c["region"], hit?.name?.lowercase())
+    }
+  }
+
+  @Test fun invalidLevelIsZero() {
+    assertEquals(listOf(0, 1, 2), listOf(0.0, 1.0, 2.0).map(OverlayBody::levelOf))
+    for (bad in listOf(Double.NaN, 1.5, 3.0, -1.0, Double.POSITIVE_INFINITY)) assertEquals(0, OverlayBody.levelOf(bad))
+    assertNull("未傳等級時胖出的地方仍是空白", touchRegion(.155f, .66f))
+    assertEquals(TouchRegion.BACK, touchRegion(.155f, .66f, OverlayBody.NORMAL.copy(level = 2)))
+  }
+
   @Test fun sideRegionsDefaultToFacingRight() {
     assertEquals(TouchRegion.TAIL, touchRegion(.13f, .3f, local = 9f))
     assertNull(touchRegion(.13f, .1f, local = 9f, facing = -1))
