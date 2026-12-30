@@ -78,6 +78,7 @@ import {
   type NeedsAndCoins,
   type ShadowLayer,
 } from '@shinuan/pet-session';
+import type { BodyLevel } from '../compose/compose-service';
 import type { OverlayState, PerchGridPresetId } from '../overlay/overlay-bridge';
 import { useLocalNight } from '../platform/local-night';
 import { BODY_LAYOUT_OFFSETS, resolveBodyVariant } from '../view-model/snapshot-layout';
@@ -228,6 +229,8 @@ function AlertCue({ id, style }: { id: AlertCueId; style: React.ComponentProps<t
 /** 單實例 Rive 舞台區塊：換貓（kittenKey 改變）時 CatStage 先卸載舊實例；合成／載入失敗顯示階段與訊息，不留白。 */
 export function StageBox(props: {
   view: KittenView;
+  /** 目前的體型等級；只影響貓的圖與點擊範圍。 */
+  bodyLevel?: BodyLevel | undefined;
   stageRef: React.RefObject<CatStageController | null>;
   catPosition: CatPosition;
   snapshot: StageSnapshot | null;
@@ -256,7 +259,9 @@ export function StageBox(props: {
   const { home } = props;
   const away = props.away === true;
   const body = resolveBodyVariant(props.view.kitten.genetics.appearance);
+  const bodyLevel = props.bodyLevel ?? 0;
   const touchPose = {
+    bodyLevel,
     offsets: BODY_LAYOUT_OFFSETS[body],
     coreAnimIndex: home?.pose?.rive.coreAnimIndex ?? home?.coreAnimIndex,
     localMotionIndex: home?.pose?.rive.localMotionIndex,
@@ -306,11 +311,11 @@ export function StageBox(props: {
     const part = touchRegion(x, y, catSide, catSide, tapPose());
     if (part) props.onPress?.(part);
   };
-  const { slots, error } = useStageSlots(props.view);
+  const { slots, error } = useStageSlots(props.view, bodyLevel);
   const kittenKey = props.view.kitten.kittenId;
   const snap = props.snapshot && props.snapshot.kittenKey === kittenKey ? props.snapshot : null;
   const waiting = !error && (snap === null || snap.status === 'loading' || snap.status === 'idle');
-  const still = useStillCat(props.view, snap?.status === 'ready');
+  const still = useStillCat(props.view, snap?.status === 'ready', bodyLevel);
   return (
     <View onLayout={e => setContentWidth(e.nativeEvent.layout.width)}>
       <View style={[s.stage, stage]} testID="stage" collapsable={false}>
@@ -427,6 +432,8 @@ export function HomeScreen(props: {
   /** 狀態面板底部的日記入口。 */
   diary: React.ReactNode;
   kitten: KittenView;
+  /** 目前的體型等級。 */
+  bodyLevel?: BodyLevel | undefined;
   home: HomeState;
   stageRef: React.RefObject<CatStageController | null>;
   catPosition: CatPosition;
@@ -543,7 +550,7 @@ export function HomeScreen(props: {
       <View onLayout={e => setContentWidth(e.nativeEvent.layout.width)}>
         {/* 不可省略 collapsable：切換報讀屬性時原生會增減這一層，貓的畫面會重新掛載而閃掉。 */}
         <View collapsable={false} importantForAccessibility={menuOpen ? 'no-hide-descendants' : 'auto'} accessibilityElementsHidden={menuOpen}>
-          <StageBox view={props.kitten} stageRef={props.stageRef} catPosition={props.catPosition} snapshot={props.snapshot} onState={props.onState} onStageRect={props.onStageRect} onSideReady={props.onSideReady} onPress={homeStageTapDisabled(props.futureLocked === true) ? undefined : props.onPet} home={home} away={away}
+          <StageBox view={props.kitten} bodyLevel={props.bodyLevel} stageRef={props.stageRef} catPosition={props.catPosition} snapshot={props.snapshot} onState={props.onState} onStageRect={props.onStageRect} onSideReady={props.onSideReady} onPress={homeStageTapDisabled(props.futureLocked === true) ? undefined : props.onPet} home={home} away={away}
             drag={homeStageTapDisabled(props.futureLocked === true) ? undefined : drag}
             care={props.care} onBowl={locked ? undefined : bowl => { setBowlFromToolbar(false); props.onBowl(bowl); }} onLitterBox={locked ? undefined : props.onLitterBox} onPlay={locked ? undefined : () => props.onPlay('yarn')} door={door} />
           <Text style={s.feedback} testID="home-feedback" accessibilityLiveRegion="polite">

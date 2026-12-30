@@ -288,6 +288,24 @@ describe('compose-service 跨啟動重用', () => {
     expect(app.stage).toHaveBeenCalledTimes(1);
   });
 
+  it('體型等級不同就重新合成並帶入等級，只留目前等級的檔案', async () => {
+    await firstRun();
+    const app = await launch();
+    expect(await app.getStillCatUri(kittens[0]!, 1)).toBeNull();
+    await app.getStageImages(kittens[0]!, 'g', undefined, 1);
+    expect(app.stage.mock.calls).toEqual([[expect.any(String), expect.stringMatching(/\|body-1-/), expect.objectContaining({ bodyLevel: 1 })]]);
+    expect(await app.rememberStillCat(kittens[0]!, 'g', 0)).toBeNull(); // 舞台已是等級 1，不把等級 0 的圖存進去
+    const still = await app.rememberStillCat(kittens[0]!, 'g', 1);
+    await settle();
+    expect(disk.names('slot')).toHaveLength(STAGE.length);
+    expect(disk.names('card')).toEqual([still!.split('/').pop()]);
+    const next = await launch();
+    expect(await next.getStillCatUri(kittens[0]!)).toBeNull();
+    expect(await next.getStillCatUri(kittens[0]!, 1)).toBe(still);
+    await next.getStageImages(kittens[0]!, 'g', undefined, 1);
+    expect(next.stage).not.toHaveBeenCalled();
+  });
+
   it('換貓後只留新貓的一組', async () => {
     await firstRun();
     const app = await launch();

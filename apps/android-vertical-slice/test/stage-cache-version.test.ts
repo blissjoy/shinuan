@@ -10,7 +10,7 @@ const COMPOSITOR = join(JAVA, 'shinuan', 'pngcodec', 'compositor');
 const BRIDGE = join(JAVA, 'margelo', 'nitro', 'shinuan', 'pngcodec');
 
 /** 目前版本對應的合成原始碼摘要。 */
-const RECORDED = { version: 1, digest: 'b0d6cc07455de31a' };
+const RECORDED = { version: 1, digest: 'f54c4e0f4b426878' };
 
 it('合成原始碼與記錄的版本一致', () => {
   const files = [

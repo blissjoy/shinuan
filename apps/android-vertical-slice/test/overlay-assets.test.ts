@@ -49,6 +49,12 @@ describe('overlay-assets（#248，PIT-015：基本 17 槽與 9 張嘴線、閉�
     expect(Object.keys(payload.slotFileUris)).toHaveLength(26);
   });
 
+  it('放養用圖依開始放養時的體型等級製作（原始碼文字：App 與 prepareOverlayAssetsFor）', () => {
+    const src = (p: string): string => readFileSync(join(import.meta.dirname, '..', 'src', p), 'utf8');
+    expect(src('App.tsx')).toContain('return prepareOverlayAssetsFor(v, bodyLevelRef.current);');
+    expect(src('overlay/overlay-assets.ts')).toContain('getStageImages(v, undefined, side, level)');
+  });
+
   it('33 槽：姿勢槽 18..24 uniqueName 與 Kotlin 完全一致，26 槽不受影響（PIT-015）', () => {
     const poseSlots = POSE_SLOT_NAMES.map((slot) => ({ slot, fileUri: `file:///data/cache/${slot}.png` }));
     const map = buildSlotUriMap([...slots, ...poseSlots]);

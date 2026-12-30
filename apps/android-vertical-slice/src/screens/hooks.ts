@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import type { KittenView } from '@shinuan/adoption-flow';
 import { SIDE_SLOT_NAMES, SIDE_WALK_LOAD_OPTIONS, runWithSideFallback, type SideLoadOptions } from '@shinuan/cat-compositor';
 import type { EncodedSideSlot, EncodedSlot } from '../compose/kitten-compositor';
-import { cancelComposeGroup, getCardImageUri, getStageImages, getStillCatUri, isComposeCancelled, newComposeGroupId, rememberStillCat } from '../compose/compose-service';
+import { cancelComposeGroup, getCardImageUri, getStageImages, getStillCatUri, isComposeCancelled, newComposeGroupId, rememberStillCat, type BodyLevel } from '../compose/compose-service';
 
 export type AsyncValue<T> = { status: 'loading' } | { status: 'ok'; value: T } | { status: 'error'; message: string };
 
@@ -47,11 +47,12 @@ export function loadStageSlots(
   group: string,
   isCancelled: () => boolean = () => false,
   options: Partial<SideLoadOptions> = SIDE_WALK_LOAD_OPTIONS,
+  level: BodyLevel = 0,
 ): Promise<StageInjectSlot[]> {
   return runWithSideFallback(
     options,
     async (side) => {
-      const images = await getStageImages(view, group, side);
+      const images = await getStageImages(view, group, side, level);
       return [...images.slots, ...images.sideSlots];
     },
     { isCancelled: (e) => isCancelled() || isComposeCancelled(e), onFallback: warnSideFallback },
@@ -77,7 +78,7 @@ export interface StageSlotsResult {
   error: string | null;
 }
 
-export function useStageSlots(view: KittenView | null): StageSlotsResult {
+export function useStageSlots(view: KittenView | null, level: BodyLevel = 0): StageSlotsResult {
   const id = view ? view.kitten.kittenId : null;
   const [res, setRes] = useState<{ id: string; slots: StageInjectSlot[] | null; error: string | null } | null>(null);
   useEffect(() => {
@@ -85,7 +86,7 @@ export function useStageSlots(view: KittenView | null): StageSlotsResult {
     let cancelled = false;
     let settled = false;
     const group = newComposeGroupId('stage');
-    loadStageSlots(view, group, () => cancelled).then(
+    loadStageSlots(view, group, () => cancelled, SIDE_WALK_LOAD_OPTIONS, level).then(
       (slots) => {
         settled = true;
         if (!cancelled) setRes({ id, slots, error: null });
@@ -100,20 +101,20 @@ export function useStageSlots(view: KittenView | null): StageSlotsResult {
       if (!settled) cancelComposeGroup(group);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id]);
+  }, [id, level]);
   if (res && res.id === id) return { slots: res.slots, error: res.error };
   return { slots: null, error: null };
 }
 
 /** 動畫就緒前顯示的靜態圖；還沒有時為 `null`。動畫就緒後才備妥給下次用，不和舞台合成搶時間。失敗只寫警告。 */
-export function useStillCat(view: KittenView, ready: boolean): string | null {
+export function useStillCat(view: KittenView, ready: boolean, level: BodyLevel = 0): string | null {
   const id = view.kitten.kittenId;
   const [res, setRes] = useState<{ id: string; uri: string } | null>(null);
   useEffect(() => {
     let cancelled = false;
     let settled = false;
     const group = newComposeGroupId('still');
-    (ready ? rememberStillCat(view, group) : getStillCatUri(view)).then(
+    (ready ? rememberStillCat(view, group, level) : getStillCatUri(view, level)).then(
       (uri) => {
         settled = true;
         if (!cancelled && uri !== null) setRes({ id, uri });
@@ -128,6 +129,6 @@ export function useStillCat(view: KittenView, ready: boolean): string | null {
       if (!settled) cancelComposeGroup(group);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id, ready]);
+  }, [id, ready, level]);
   return res && res.id === id ? res.uri : null;
 }
