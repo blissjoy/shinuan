@@ -30,12 +30,14 @@ import {
   ORANGE_ALLELES,
   PET_GENDERS,
   RECOVERY_STATES,
+  TRAIT_IDS,
   type GameState,
 } from '@shinuan/contracts';
 import { BOWL_CAPACITY, CARE_STREAK_REWARD_DAYS } from '../engine/bowl/constants';
 import { BODY_CONSTANTS } from '../engine/body/constants';
 import { LITTER_BOX_CONSTANTS } from '../engine/litter/constants';
 import { NEED_MAX, NEED_MIN, TIME_ENGINE_CONSTANTS } from '../engine/time/constants';
+import { TRAIT_REVEAL_DAYS } from '../engine/traits/constants';
 import { isValidPetName, PET_NAME_MAX_LENGTH, PET_NAME_MIN_LENGTH } from '../engine/pet-name';
 import { GameStateValidationError } from './errors';
 
@@ -87,6 +89,7 @@ const PET_STATE_KEYS = Object.freeze([
   'homeDoor',
   'litterBox',
   'body',
+  'traitDays',
 ] as const);
 
 const BODY_KEYS = Object.freeze(['fatKcal', 'level', 'playDate', 'playCount'] as const);
@@ -423,12 +426,25 @@ function validatePetState(value: unknown, path: string): Obj {
   if (pet['homeDoor'] !== undefined) validateHomeDoor(pet['homeDoor'], `${path}.homeDoor`);
   if (pet['litterBox'] !== undefined) validateLitterBox(pet['litterBox'], `${path}.litterBox`);
   if (pet['body'] !== undefined) validateBody(pet['body'], `${path}.body`);
+  if (pet['traitDays'] !== undefined) validateTraitDays(pet['traitDays'], `${path}.traitDays`);
   return pet;
 }
 
 // ---------------------------------------------------------------------------
 // DailyLimits、AccountMeta、AdoptionLitter
 // ---------------------------------------------------------------------------
+
+/** 特徵發掘紀錄（PRD v2.1.42 §3.3）。 */
+function validateTraitDays(value: unknown, path: string): void {
+  const traitDays = requireObj(value, path);
+  requireKnownKeys(traitDays, TRAIT_IDS, path);
+  for (const trait of TRAIT_IDS) {
+    if (traitDays[trait] === undefined) continue;
+    const dates = requireUniqueNonEmptyStringArray(traitDays[trait], `${path}.${trait}`);
+    dates.forEach((date, i) => requireLocalDate(date, `${path}.${trait}[${i}]`));
+    if (dates.length > TRAIT_REVEAL_DAYS) fail(`${path}.${trait}`, `must have at most ${TRAIT_REVEAL_DAYS} entries`);
+  }
+}
 
 /** 貓砂盆（PRD v2.1.41 §8.C.5）；與「一窩幼貓」的 `validateAdoptionLitter` 無關。 */
 function validateLitterBox(value: unknown, path: string): void {

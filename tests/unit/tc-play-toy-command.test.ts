@@ -1,5 +1,5 @@
 /**
- * `PlayToy` 登錄與「在家醒著」的判定（SHINUAN-HOME-LIFE-01 §3 既有規則；在外與睡著的規則不在本檔）。
+ * `PlayToy` 登錄與「在家醒著」的判定（SHINUAN-HOME-LIFE-01 §3 既有規則；在外與睡著的規則見 `tc-ball-toy-rules.test.ts`）。
  */
 import { describe, expect, it } from 'vitest';
 import type { GameCommand, GameEvent } from '../../packages/contracts/src/index';
@@ -32,23 +32,25 @@ const toy = (timestamp: number): GameCommand => ({ type: 'PlayToy', timestamp, l
 const without = (events: readonly GameEvent[], ...types: readonly string[]) => events.filter((e) => !types.includes(e.type));
 
 describe('PlayToy', () => {
-  it('答應：結果與 PlayWithPet 相同，另有 1 筆 ToyThrown', () => {
+  it('答應：只有 ToyThrown，不套用陪玩；隨後的 PlayWithPet 才套用一次', () => {
     const t = timeOf(true);
     const a = engineOf();
     const b = engineOf();
     const thrown = a.dispatch(toy(t));
-    const played = b.dispatch({ type: 'PlayWithPet', timestamp: t });
-    expect(thrown.events.filter((e) => e.type === 'ToyThrown')).toEqual([
+    b.advanceTo(t);
+    expect(without(thrown.events, 'BehaviorDecided', 'TimeSimulated', 'NeedsUpdated')).toEqual([
       { type: 'ToyThrown', timestamp: t, situation: 'awake', joined: true },
     ]);
     expect(a.getState()).toEqual(b.getState());
+    expect(thrown.outcomes[0]).toMatchObject({ status: 'executed', recordedToMemory: false });
+    const played = a.dispatch({ type: 'PlayWithPet', timestamp: t + 1_000 });
+    b.dispatch({ type: 'PlayWithPet', timestamp: t + 1_000 });
+    expect(a.getState()).toEqual(b.getState());
     expect(a.getState().pet.needs.mood).toBeGreaterThan(60);
-    expect(a.getLastDecision()).toEqual(b.getLastDecision());
-    expect(without(thrown.events, 'ToyThrown')).toEqual(played.events);
-    expect(thrown.outcomes[0]).toMatchObject({ status: 'executed', recordedToMemory: true });
+    expect(played.events.filter((e) => e.type === 'PetPlayed')).toEqual([{ type: 'PetPlayed', timestamp: t + 1_000 }]);
   });
 
-  it('不答應：只有 ToyThrown，數值、金幣與紀錄不變', () => {
+  it('不答應：只有 ToyThrown，數值、金幣與紀錄不變；特徵只多記慵懶 1 天', () => {
     const t = timeOf(false);
     const a = engineOf();
     const b = engineOf();
@@ -57,7 +59,11 @@ describe('PlayToy', () => {
     expect(without(events, 'BehaviorDecided', 'TimeSimulated', 'NeedsUpdated')).toEqual([
       { type: 'ToyThrown', timestamp: t, situation: 'awake', joined: false },
     ]);
-    expect(a.getState()).toEqual(b.getState());
+    const { traitDays: after, ...pet } = a.getState().pet;
+    const { traitDays: before, ...expected } = b.getState().pet;
+    expect({ ...a.getState(), pet }).toEqual({ ...b.getState(), pet: expected });
+    expect(after?.laziness).toContain('2026-12-01');
+    expect({ ...after, laziness: [] }).toEqual({ ...before, laziness: [] });
     expect(outcomes[0]).toMatchObject({ recordedToMemory: false });
   });
 

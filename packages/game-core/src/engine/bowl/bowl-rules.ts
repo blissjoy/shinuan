@@ -110,7 +110,8 @@ export function feedingThresholds(level: FeedingTraitLevel): FeedingThresholds {
   return FEEDING_THRESHOLDS[level];
 }
 
-function isSick(pet: PetState): boolean {
+/** 生病：不在 `NORMAL`，或健康 `<= 40`。 */
+export function isSick(pet: Pick<PetState, 'recoveryState' | 'health'>): boolean {
   return pet.recoveryState !== 'NORMAL' || atMost(pet.health, HEALTH_MOOD_SAFE_FLOOR);
 }
 

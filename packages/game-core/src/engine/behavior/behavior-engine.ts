@@ -143,6 +143,8 @@ export interface BehaviorRuntimeState {
   readonly putDownPending?: boolean;
   /** 在此之前待機抽樣不選躺姿（缺省＝無）。 */
   readonly noLieUntil?: number;
+  /** 答應玩球、等 `PlayWithPet` 中：此時間前夜間不入睡。 */
+  readonly toyWaitUntil?: number;
 }
 
 /** 進行中之單次 `cat_loaf`（`endsAt` 不因哈欠改變）。 */
@@ -186,6 +188,10 @@ export interface EvaluateBehaviorInput {
   readonly selfFeeding?: SelfFeedingInput;
   /** 需求已到開始門檻，但對應的碗有份數卻不新鮮（缺省＝`false`）。 */
   readonly staleBowl?: boolean;
+  /** 本 Tick 睡覺被玩具打擾到生氣（缺省＝`false`）；沿用 Priority 90 的動畫、時長與冷卻。 */
+  readonly sleepDisturbed?: boolean;
+  /** 本 Tick 貓答應玩球（缺省＝`false`）：夜間睡著者播 `waking`，並保持清醒等 `PlayWithPet`。 */
+  readonly toyAccepted?: boolean;
 }
 
 // ---------------------------------------------------------------------------
@@ -284,6 +290,7 @@ function assertRuntimeState(value: unknown): asserts value is BehaviorRuntimeSta
     fail('INVALID_STATE', 'state.putDownPending must be a boolean when present.');
   }
   if (value['noLieUntil'] !== undefined) assertTimestamp(value['noLieUntil'], 'state.noLieUntil');
+  if (value['toyWaitUntil'] !== undefined) assertTimestamp(value['toyWaitUntil'], 'state.toyWaitUntil');
   const hasActive = value['activeDecision'] !== null;
   if (hasActive !== (value['activeCategory'] !== null) || hasActive !== (value['activeStartedAt'] !== null)) {
     fail('INVALID_STATE', 'state active fields must be all set or all null.');
@@ -371,7 +378,7 @@ function localTimeOfDayMs(utcMs: number, timezoneOffsetMinutes: number): number 
 }
 
 /** `utcMs`（含）之前最近一次本地 `hour:00:00.000` 之 UTC 毫秒。 */
-function lastLocalHour(utcMs: number, timezoneOffsetMinutes: number, hour: number): number {
+export function lastLocalHour(utcMs: number, timezoneOffsetMinutes: number, hour: number): number {
   const elapsed = localTimeOfDayMs(utcMs, timezoneOffsetMinutes) - hour * MS_PER_HOUR;
   return Math.floor(utcMs) - (elapsed < 0 ? elapsed + MS_PER_DAY : elapsed);
 }
@@ -662,6 +669,9 @@ export function evaluateBehavior(input: EvaluateBehaviorInput): BehaviorEvaluati
   const nightStart = lastLocalHour(now, timezoneOffsetMinutes, C.SLEEP_START_HOUR);
   const selfFeeding = toQueuedSelfFeeding(input.selfFeeding, night);
   if (input.staleBowl !== undefined && typeof input.staleBowl !== 'boolean') fail('INVALID_STIMULUS', 'staleBowl must be a boolean when present.');
+  if (input.sleepDisturbed !== undefined && typeof input.sleepDisturbed !== 'boolean') fail('INVALID_STIMULUS', 'sleepDisturbed must be a boolean when present.');
+  if (input.toyAccepted !== undefined && typeof input.toyAccepted !== 'boolean') fail('INVALID_STIMULUS', 'toyAccepted must be a boolean when present.');
+  let toyWaitUntil = state.toyWaitUntil !== undefined && now < state.toyWaitUntil ? state.toyWaitUntil : null;
   let selfFeedings: readonly QueuedSelfFeeding[] = state.queuedSelfFeedings ?? [];
   let staleSniffCooldownEndsAt = state.staleBowlSniffCooldownEndsAt ?? null;
   let noLieUntil = state.noLieUntil !== undefined && now < state.noLieUntil ? state.noLieUntil : null;
@@ -755,10 +765,10 @@ export function evaluateBehavior(input: EvaluateBehaviorInput): BehaviorEvaluati
     (negativeCooldownEndsAt !== null && now < negativeCooldownEndsAt);
   let negativeTriggered: 'LANDING' | 'POKE' | null = null;
   const landing = stimuli.some((s) => s.type === 'TriggerLanding' && s.dropHeightRatio > C.LANDING_DROP_HEIGHT_RATIO_MIN_EXCLUSIVE);
-  if (landing) {
+  if (landing || input.sleepDisturbed === true) {
     // 冷卻中（或 90 動畫中）仍播 4s 動畫但不延長／不重設冷卻；否則起算新冷卻
     if (!inNegativeWindow()) negativeCooldownEndsAt = now + C.NEGATIVE_REACTION_DURATION_MS + C.NEGATIVE_COOLDOWN_MS;
-    negativeTriggered = 'LANDING';
+    negativeTriggered = landing ? 'LANDING' : 'POKE';
     pokes = [];
   }
   for (const s of stimuli) {
@@ -772,6 +782,10 @@ export function evaluateBehavior(input: EvaluateBehaviorInput): BehaviorEvaluati
       pokes = [];
     }
   }
+
+  // 開始玩或被惹生氣即不再等；同 Tick 已送 `PlayWithPet` 者不需要等
+  if (negativeTriggered !== null || stimuli.some((s) => s.type === 'PlayWithPet')) toyWaitUntil = null;
+  else if (input.toyAccepted === true) toyWaitUntil = now + C.TOY_WAIT_MS;
 
   // 3. 仲裁
   const criticalIcons = resolveCriticalIcons(pet);
@@ -868,6 +882,18 @@ export function evaluateBehavior(input: EvaluateBehaviorInput): BehaviorEvaluati
     if (putDownPending) {
       next = beginPutDown();
       started = next;
+    } else if (toyWaitUntil !== null) {
+      // 答應玩球：睡著者先播 `waking`，之後站著等 `PlayWithPet`
+      const asleep = active?.variant === 'SLEEP' || (onset !== null && onset.at < now);
+      if (input.toyAccepted === true && asleep) {
+        next = timed(WAKING_DECISION, 'SLEEP_MODE', 'WAKING', now);
+        started = next;
+      } else if (input.toyAccepted !== true && active?.variant === 'TOY_WAIT') {
+        next = active;
+      } else {
+        next = timed(putDownStandDecision(toyWaitUntil - now), 'IDLE_AND_PATROL', 'TOY_WAIT', now);
+        started = next;
+      }
     } else if (active !== null && (active.category === 'SLEEP_MODE' || (isPutDown(active) && onset?.drowsy !== true))) {
       next = active;
     } else if (onset !== null && onset.drowsy && now < onset.at) {
@@ -958,6 +984,7 @@ export function evaluateBehavior(input: EvaluateBehaviorInput): BehaviorEvaluati
     ...(staleSniffCooldownEndsAt !== null ? { staleBowlSniffCooldownEndsAt: staleSniffCooldownEndsAt } : {}),
     ...(putDownPending ? { putDownPending } : {}),
     ...(noLieUntil !== null ? { noLieUntil } : {}),
+    ...(toyWaitUntil !== null ? { toyWaitUntil } : {}),
   });
   const events: GameEvent[] = [];
   if (changed) {

@@ -104,7 +104,8 @@ export interface SetHomeDoorCommand extends CommandBase<'SetHomeDoor'> {
 export type CleanLitterBoxCommand = CommandBase<'CleanLitterBox'>;
 
 /**
- * 丟玩具（SHINUAN-HOME-LIFE-01 §3）：是否答應由 Game Core 判定，答應時套用 `PlayWithPet` 的效果。
+ * 丟玩具（SHINUAN-HOME-LIFE-01 §3）：只由 Game Core 判定貓是否答應（含叫回家、醒來、打擾），不套用陪玩；
+ * 貓走到球旁開始玩時，平台另送 `PlayWithPet` 套用一次。
  * 貓在家或在外由平台持有，因此隨指令帶入；是否睡著由 Game Core 判定。
  */
 export interface PlayToyCommand extends CommandBase<'PlayToy'> {
