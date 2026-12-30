@@ -28,7 +28,7 @@ const at = (hour: number, minute = 0, second = 0): number => Date.UTC(2026, 11, 
 const NIGHT = at(2);
 const DAY = at(12);
 
-/** 開始門檻 45、停止門檻 80。 */
+/** 開始門檻 70、停止門檻 85。 */
 const SEED = Array.from({ length: 1000 }, (_, i) => `sleep-${i}`).find((seed) => {
   const traits = deriveFeedingTraits(seed);
   return traits.appetite === 'normal' && traits.thirst === 'normal';
@@ -102,7 +102,7 @@ const selfFed = (engine: GameEngine) => engine.getState().pet.selfFeedingStats;
 
 describe('TC-BOWL-07 夜間自己吃喝', () => {
   it('睡眠中數值抵達開始門檻：waking → eat → sleep', () => {
-    const { engine, random } = setup({ start: NIGHT, needs: { hunger: 45.001 }, pet: { foodBowl: food(NIGHT) } });
+    const { engine, random } = setup({ start: NIGHT, needs: { hunger: 70.001 }, pet: { foodBowl: food(NIGHT) } });
     expect(anim(engine)).toBe('sleep');
     const t = NIGHT + MINUTE;
     engine.advanceTo(t);
@@ -126,8 +126,8 @@ describe('TC-BOWL-07 夜間自己吃喝', () => {
     expect(random.calls).toBe(0);
   });
 
-  it('睡眠中放入且數值低於 80：當下先播 waking，不由 sleep 直接進入 eat', () => {
-    const { engine } = setup({ start: NIGHT, needs: { hunger: 79 } });
+  it('睡眠中放入且數值在開始門檻以下：當下先播 waking，不由 sleep 直接進入 eat', () => {
+    const { engine } = setup({ start: NIGHT, needs: { hunger: 70 } });
     engine.dispatch(fillFood(NIGHT)); // 與首次仲裁同一時間點
     expect(anim(engine)).toBe('waking');
     expect(animAt(engine, NIGHT + WAKING)).toBe('eat');
@@ -162,7 +162,7 @@ describe('TC-BOWL-07 夜間自己吃喝', () => {
     [69, 'eat', 0],
     [70, 'sniff_and_turn_away', 1],
   ] as const)('傲嬌 %i：waking 後播 %s，抽亂數 %i 次', (tsundere, expected, calls) => {
-    const { engine, random } = setup({ start: NIGHT, needs: { hunger: 45.001 }, pet: { foodBowl: food(NIGHT) }, tsundere, roll: 0 });
+    const { engine, random } = setup({ start: NIGHT, needs: { hunger: 70.001 }, pet: { foodBowl: food(NIGHT) }, tsundere, roll: 0 });
     engine.advanceTo(NIGHT + MINUTE);
     expect(engine.getState().pet.basePersonality.tsundere).toBe(tsundere);
     expect(animAt(engine, NIGHT + MINUTE + WAKING)).toBe(expected);
@@ -280,8 +280,8 @@ describe('TC-BOWL-07 夜間自己吃喝', () => {
 });
 
 describe('TC-BOWL-07 睡眠中不喚醒的情形', () => {
-  it('放入時數值 >= 80', () => {
-    const { engine } = setup({ start: NIGHT, needs: { hunger: 90 } });
+  it('放入時數值高於開始門檻', () => {
+    const { engine } = setup({ start: NIGHT, needs: { hunger: 71 } });
     engine.dispatch(fillFood(NIGHT + SECOND));
     expect(engine.getState().pet.foodBowl?.servings).toBe(3);
     expect(anim(engine)).toBe('sleep');
@@ -455,7 +455,7 @@ describe('不新鮮而不吃', () => {
   });
 
   it.each([
-    ['需求高於開始門檻', { hunger: 50 }, {}],
+    ['需求高於開始門檻', { hunger: 71 }, {}],
     ['暫停中', { hunger: 44 }, { isCarePaused: true }],
   ] as const)('%s時不撇頭', (_, needs, pet) => {
     const { engine } = setup({ start: DAY, needs, pet: { foodBowl: food(DAY - 25 * HOUR), ...pet } });
@@ -467,7 +467,7 @@ describe('補算、暫停與相容', () => {
   it('推進長度 120,000 ms 內演出，超過則只結算數值', () => {
     expect(SELF_FEEDING_PRESENTATION_MAX_ADVANCE_MS).toBe(120_000);
     const run = (ms: number): GameEngine => {
-      const { engine } = setup({ start: NIGHT, needs: { hunger: 45.001 }, pet: { foodBowl: food(NIGHT) } });
+      const { engine } = setup({ start: NIGHT, needs: { hunger: 70.001 }, pet: { foodBowl: food(NIGHT) } });
       engine.advanceTo(NIGHT + ms);
       expect(selfFed(engine)!.meals).toBe(1);
       return engine;

@@ -76,11 +76,11 @@ describe('攝取累計', () => {
   });
 
   it('FillBowl 當下吃喝計入', () => {
-    const engine = engineOf({ needs: { hydration: 70 } });
+    const engine = engineOf({ needs: { hydration: 60 } });
     engine.dispatch({ type: 'FillBowl', timestamp: T0, bowl: 'water', itemId: 'free_fresh_water' });
-    const drunk = engine.getState().pet.needs.hydration - 70;
-    expect(drunk).toBe(30);
-    expect(boxOf(engine)).toEqual(box({ pending: [pee(T0 + 2 * HOUR)] }));
+    const drunk = engine.getState().pet.needs.hydration - 60;
+    expect(drunk).toBe(32);
+    expect(boxOf(engine)).toEqual(box({ bladder: 2, pending: [pee(T0 + 2 * HOUR)] }));
   });
 
   it('貓碗自己吃喝計入，並以吃喝時間排程', () => {

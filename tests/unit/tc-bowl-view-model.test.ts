@@ -67,6 +67,17 @@ describe('bowls', () => {
     expect(levelAt(30 - 1e-6)).toBe('spoiled');
   });
 
+  it('dull：新鮮度低於 50 才輸出 true，食物與水皆同；空碗不輸出', () => {
+    const at = (hours: number) =>
+      project({ foodBowl: bowl(KIBBLE, 1, 0), waterBowl: bowl(WATER, 1, 0), lastSimulatedAt: 0 }, hours * HOUR).bowls!;
+    expect(at(15).food).not.toHaveProperty('dull'); // 乾糧 30 小時，15 小時為 50
+    expect(at(15.01).food).toMatchObject({ freshness: 'stale', dull: true });
+    expect(at(25).food).toMatchObject({ freshness: 'spoiled', dull: true });
+    expect(at(1).water).not.toHaveProperty('dull');
+    expect(at(25).water).toMatchObject({ dull: true });
+    expect(project({ foodBowl: null, waterBowl: null }, T0).bowls!.food).not.toHaveProperty('dull');
+  });
+
   it('暫停中不變舊；未暫停依 updatedAt 且不早於 lastSimulatedAt', () => {
     const base = { foodBowl: bowl(KIBBLE, 1), waterBowl: null };
     const paused = { ...base, isCarePaused: true, lastSimulatedAt: T0 };

@@ -1,5 +1,5 @@
 /**
- * 貓碗規則純函式（PRD v2.1.35 §8.C.4 第 1～4 點）。
+ * 貓碗規則純函式（PRD §8.C.4 第 1～4 點；門檻與放入當下的規則見 SHINUAN-HOME-LIFE-01 §1）。
  *
  * 只計算單一時間點的結果：不推進時間、不讀寫庫存、不產生照顧紀錄；Care Pause 期間不吃喝與
  * `placedAt` 順延（第 6 點）由呼叫端負責。所有函式皆不修改輸入。
@@ -28,7 +28,7 @@ export const BOWL_STALE_FRESHNESS = 30;
 export const BOWL_FULL_EFFECT_FRESHNESS = 70;
 /** 自己吃喝時，每份的心情固定加值（所有商品相同）。 */
 export const BOWL_MOOD_BONUS = 2;
-/** 放入當下，對應數值低於此值才吃；生病時也連續吃到此值。 */
+/** 生病時，放入當下連續吃到此值。 */
 export const BOWL_FILL_EAT_BELOW = 80;
 
 const FRESH_HOURS: Readonly<Record<FoodCategory, number>> = Object.freeze({
@@ -46,9 +46,9 @@ export interface FeedingThresholds {
 }
 
 const FEEDING_THRESHOLDS: Readonly<Record<FeedingTraitLevel, FeedingThresholds>> = Object.freeze({
-  low: Object.freeze({ start: 35, stop: 65 }),
-  normal: Object.freeze({ start: 45, stop: 80 }),
-  high: Object.freeze({ start: 55, stop: 90 }),
+  low: Object.freeze({ start: 60, stop: 80 }),
+  normal: Object.freeze({ start: 70, stop: 85 }),
+  high: Object.freeze({ start: 80, stop: 95 }),
 });
 
 export type BowlRejectionReason =
@@ -179,13 +179,8 @@ export function settleBowl(
     while (servings.length < bowl.servings && !atLeast(needs[needKey], target)) eatOne();
   };
 
-  if (mode === 'fill' && isSick(pet)) {
-    eatUntil(BOWL_FILL_EAT_BELOW);
-  } else {
-    // 放入當下先吃 1 份，吃完後才以當時數值比對開始門檻，藉此留住碗裡的份數。
-    if (mode === 'fill' && !atLeast(needs[needKey], BOWL_FILL_EAT_BELOW)) eatOne();
-    if (atMost(needs[needKey], start)) eatUntil(stop);
-  }
+  if (mode === 'fill' && isSick(pet)) eatUntil(BOWL_FILL_EAT_BELOW);
+  else if (atMost(needs[needKey], start)) eatUntil(stop);
   if (servings.length === 0) return { pet, servings };
 
   const remaining = bowl.servings - servings.length;
