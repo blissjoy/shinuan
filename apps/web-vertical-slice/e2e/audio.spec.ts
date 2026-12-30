@@ -2,7 +2,7 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
-import { ConsoleWatch, REPO_ROOT, adoptToHome, birthAndWaitCards, passAdoptedCard, startAtHour, waitStageSettled } from './helpers';
+import { ConsoleWatch, REPO_ROOT, adoptToHome, birthAndWaitCards, startAtHour, waitStageSettled } from './helpers';
 
 const HAS_FILES = ['bgm_home_warm_day.ogg', 'sfx_pour_water.ogg'].every((f) => existsSync(join(REPO_ROOT, 'assets', 'audio', f)));
 
@@ -67,7 +67,9 @@ test('兩個開關預設開，切換後重新整理與重置都保留', async ({
   await id('btn-focus-pick').click();
   await id('name-input').fill('Nori');
   await id('btn-confirm-name').click();
-  await passAdoptedCard(page);
+  // 新手引導看過就不再出現，重置後也是。
+  await id('adopted-card').click();
+  await expect(id('adopted-card')).toHaveCount(0, { timeout: 20_000 });
   await expect(id('screen-home')).toBeVisible();
   await id('btn-home-settings').click();
   await expect(bgm).toHaveAttribute('aria-checked', 'false');
