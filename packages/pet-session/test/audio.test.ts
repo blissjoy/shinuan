@@ -9,6 +9,7 @@ import {
   parseAudioSettings,
   type BowlKind,
   type InteractOutcome,
+  type ToyThrowOutcome,
   type SfxId,
 } from '../src/index';
 
@@ -56,7 +57,7 @@ function rig(options: { saved?: string; needsGesture?: boolean; at?: number; hid
       play: (sfx, volume) => void calls.push(`sfx:${sfx}@${volume}`),
       stop: () => void calls.push('stop'),
     },
-    kv: { getItem: async (k) => store.get(k) ?? null, setItem: async (k, v) => void store.set(k, v) },
+    kv: { getItem: async (k) => store.get(k) ?? null, setItem: async (k, v) => void store.set(k, v), removeItem: async (k) => void store.delete(k) },
     appState,
     readNow: () => ({ epochMs: time, offsetMinutes: 480, timeZone: 'Asia/Taipei' }),
     setTimer: (fn, ms) => (timers.set(++id, { at: time + ms, fn }), id),
@@ -280,7 +281,7 @@ describe('音效', () => {
 });
 
 describe('首頁動作的音效', () => {
-  function home(outcome: InteractOutcome) {
+  function home(outcome: InteractOutcome, throwToy?: () => Promise<ToyThrowOutcome>) {
     const heard: SfxId[] = [];
     let state = { coreAnimIndex: 0 };
     const timers: (() => void)[] = [];
@@ -289,6 +290,7 @@ describe('首頁動作的音效', () => {
       setSleeping: async () => undefined,
       interact: async () => outcome,
       onSfx: (sfx) => heard.push(sfx),
+      ...(throwToy !== undefined && { throwToy }),
       setTimer: (fn) => timers.push(fn),
       clearTimer: () => undefined,
       onChange: (s) => void (state = s),
@@ -334,6 +336,13 @@ describe('首頁動作的音效', () => {
       await h.c.play(toy);
       expect(h.heard).toEqual([sfx, sfx]);
     }
+  });
+
+  it('貓不想玩時，球還在滾又丟一次，每次都出聲', async () => {
+    const h = home({ ok: true, hiss: false }, async () => ({ ok: true, joined: false, situation: 'awake', hiss: false }));
+    await h.c.play('yarn');
+    await h.c.play('yarn');
+    expect(h.heard).toEqual(['sfx_ball_toss', 'sfx_ball_toss']);
   });
 
   it('摸貓、睡覺中玩不出聲', async () => {

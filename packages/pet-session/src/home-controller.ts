@@ -250,13 +250,16 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
     motion?.setMode(moving ? wanted : 'hold', stoppingPose !== null && state.pose?.key === stoppingPose.key);
   };
 
-  /** 上一次通知時正在動的玩具；由沒動變成動的那一刻出聲。 */
+  /** 上一次通知時正在動的玩具與次數；開始動或重新丟出的那一刻出聲。 */
   let heardToy: HomeToyId | null = null;
+  let heardRuns = state.toyRuns ?? 0;
   const emit = (patch: Partial<HomeState>): void => {
     state = { ...state, ...patch };
     const toy = movingToy(state);
-    if (toy !== heardToy) {
+    const runs = state.toyRuns ?? 0;
+    if (toy !== heardToy || runs !== heardRuns) {
       heardToy = toy;
+      heardRuns = runs;
       if (toy !== null) deps.onSfx?.(toy === 'yarn' ? 'sfx_ball_toss' : 'sfx_feather_wand');
     }
     if (!isFree()) dropVisit();
