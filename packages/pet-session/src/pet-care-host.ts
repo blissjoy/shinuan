@@ -9,7 +9,7 @@
  * - `externalSave` 只有網頁提供：另一個分頁改了存檔時載入最新進度（D-338-03 (5)）。
  */
 import type { KittenView } from '@shinuan/adoption-flow';
-import { createSeededRandom, rollToyJoin } from '@shinuan/game-core';
+import { createSeededRandom } from '@shinuan/game-core';
 import {
   ADOPTED_STORAGE_KEY,
   buildAdoptedGameState,
@@ -106,8 +106,6 @@ export interface PetCareHost {
    * 不套用陪玩；答應後，貓開始玩時再呼叫 `interact('play')`。失敗時回 `ok:false` 與提示文字，視為不玩。
    */
   throwToy(location?: ToyLocation): Promise<ToyThrowOutcome>;
-  /** 玩家拿出玩具時，貓這次要不要過來玩；不改狀態、不寫存檔。 */
-  joinsPlay(): Promise<boolean>;
   /** 立即補算到現在並寫回（回前景與冷啟動共用）。 */
   resume(): Promise<void>;
   /**
@@ -455,13 +453,6 @@ export function createPetCareHost(deps: PetCareHostDeps): PetCareHost {
     needsBowlConfirm: (bowl, action) => bowlActionNeedsConfirm(care, bowl, action),
     litterBox: () => care?.litterBox ?? null,
     throwToy,
-    joinsPlay: () =>
-      runSerial(async () => {
-        const sess = sessions.getSession();
-        if (sess === null) return true;
-        const { wallMs } = await deps.sampleClock();
-        return isQueued(sess, 'play', wallMs) || rollToyJoin(sess.getEngine().getState().pet, wallMs); // 已經答應要玩就不再問
-      }),
     playIdle: (onPose, litter) => {
       const walks = litter === undefined ? null : createLitterWalks(litter);
       litterWalks = walks;

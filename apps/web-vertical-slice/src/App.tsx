@@ -275,7 +275,7 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
       interact: petCare.interact,
       needsBowlConfirm: petCare.needsBowlConfirm,
       litterBox: petCare.litterBox,
-      joinsPlay: petCare.joinsPlay,
+      throwToy: () => petCare.throwToy(),
       reducedMotion: () => window.matchMedia('(prefers-reduced-motion: reduce)').matches,
       setTimer: (fn, ms) => window.setTimeout(fn, ms),
       clearTimer: (h) => window.clearTimeout(h as number),

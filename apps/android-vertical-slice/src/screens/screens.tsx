@@ -140,9 +140,9 @@ const ICON_SOURCES: Record<NonNullable<ReturnType<typeof homeCueIcon>>, number> 
   sweat: require('../../../../assets/scene/status-icons/icon_sweat.png'),
 };
 
-/** 毛線球：影子跟著左右移動，球身另外旋轉。滾動路線由共用的 `BALL_ROLL` 決定。 */
-function YarnBall(props: { prop: HomeProp; rolling: boolean; night: boolean; stageWidth: number; shadow: (layer: ShadowLayer, key: string) => React.JSX.Element }): React.JSX.Element {
-  const { prop, rolling, stageWidth } = props;
+/** 毛線球：影子跟著左右移動，球身另外旋轉。滾動路線由共用的 `BALL_ROLL` 決定，`run` 改變時從頭滾。 */
+function YarnBall(props: { prop: HomeProp; rolling: boolean; run: number; night: boolean; stageWidth: number; shadow: (layer: ShadowLayer, key: string) => React.JSX.Element }): React.JSX.Element {
+  const { prop, rolling, run, stageWidth } = props;
   const progress = React.useRef(new Animated.Value(0)).current;
   React.useEffect(() => {
     if (!rolling) return undefined;
@@ -157,7 +157,7 @@ function YarnBall(props: { prop: HomeProp; rolling: boolean; night: boolean; sta
       roll.stop();
       progress.setValue(0);
     };
-  }, [rolling, progress]);
+  }, [rolling, run, progress]);
   const inputRange = BALL_ROLL.map(k => k.at);
   const translateX = progress.interpolate({ inputRange, outputRange: BALL_ROLL.map(k => toStageRect({ left: k.dx, top: 0, width: 0, height: 0 }, stageWidth).left) });
   const rotate = progress.interpolate({ inputRange, outputRange: BALL_ROLL.map(k => `${ballRollDegrees(k.dx)}deg`) });
@@ -379,12 +379,12 @@ export function StageBox(props: {
                   ) : null}
                 </Pressable>
               </CatGrab>
-              {home !== undefined && movingToy(home) === 'wand' ? <FeatherWand position={props.catPosition} stageWidth={stage.width} /> : null}
+              {home !== undefined && movingToy(home) === 'wand' ? <FeatherWand key={home.toyRuns} position={props.catPosition} stageWidth={stage.width} /> : null}
             </CatLayer>
           </>
         )}
         {HOME_BALLS.map(p => (
-          <YarnBall key={p.id} prop={p} rolling={home !== undefined && isBallRolling(home)} night={night} stageWidth={stage.width} shadow={shadow} />
+          <YarnBall key={p.id} prop={p} rolling={home !== undefined && isBallRolling(home)} run={home?.toyRuns ?? 0} night={night} stageWidth={stage.width} shadow={shadow} />
         ))}
         {care !== null && props.onBowl ? (Object.keys(BOWL_TAP_RECTS) as HomeBowlId[]).map(id => (
           <CatGrab key={id} style={at(BOWL_TAP_RECTS[id])} drag={props.drag} stageWidth={stage.width} onCat={(x, y) => catIn(BOWL_TAP_RECTS[id], x, y) !== null} onTap={(x, y) => catFirst(BOWL_TAP_RECTS[id], x, y, () => props.onBowl?.(BOWL_KIND[id]))}>

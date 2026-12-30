@@ -47,12 +47,12 @@ export function playingToy(home: HomeState): HomeToyId | null {
   return playing ? (home.toy ?? DEFAULT_HOME_TOY) : null;
 }
 
-/** 正在動的玩具：貓在玩，或貓不想玩、玩具自己動；沒有為 null。 */
+/** 正在動的玩具：貓在玩，或玩具自己動；沒有為 null。 */
 export function movingToy(home: HomeState): HomeToyId | null {
-  return playingToy(home) ?? (home.toyCall?.coming === false ? home.toyCall.toy : null);
+  return playingToy(home) ?? home.toyMoving ?? null;
 }
 
-/** 玩具已經拿出來，這時不能換：貓在玩、正走過來，或玩具自己在動。 */
+/** 玩具正在用，這時不能換：貓在玩，或答應了正要過來。 */
 export function isToyInUse(home: HomeState): boolean {
   return playingToy(home) !== null || home.toyCall !== undefined;
 }
