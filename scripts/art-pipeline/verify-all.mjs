@@ -222,6 +222,40 @@ export function detectDuplicateShas(items) {
 // Runtime 清冊結構驗證（poses／limb_masks／pattern_masks／scene／shared_variants／exotic_flat_face）
 // ---------------------------------------------------------------------------
 
+/** 驗證音訊播放清冊與登錄冊的一對一關係。兩者皆為尚待驗證的 JSON。
+ * @param {any} audio
+ * @param {any} regDoc
+ */
+export function assertAudioManifest(audio, regDoc) {
+  const manifest = 'assets/audio/manifest.json';
+  if (audio?.schemaVersion !== 1 || !Array.isArray(audio.assets) || !audio.assets.length) {
+    throw new Error('音訊清冊格式錯誤');
+  }
+  const entries = new Map();
+  for (const row of audio.assets) {
+    const key = row.event + '__v' + String(row.variant).padStart(2, '0');
+    const stem = key + '__r' + String(row.revision).padStart(3, '0');
+    if (!/^(bgm|sfx)_[a-z0-9_]+$/.test(row.event) || row.id !== key || entries.has(key) ||
+        ![row.variant, row.revision, row.samplesPerChannel].every(n => Number.isSafeInteger(n) && n > 0) ||
+        ![stem + '.ogg', stem + '.wav'].includes(row.file) || row.sampleRate !== 44100 ||
+        ![1, 2].includes(row.channels) || typeof row.loop !== 'boolean') {
+      throw new Error('音訊條目無效或重複：' + key);
+    }
+    entries.set(key, row);
+  }
+  for (const asset of regDoc.assets) {
+    const ref = asset.runtimeRef;
+    const row = entries.get(ref?.key);
+    if (!row || ref.manifest !== manifest || ref.keyField !== 'id' || asset.assetId !== 'audio:' + row.id ||
+        asset.version !== row.revision || asset.output.file !== 'assets/audio/' + row.file ||
+        asset.output.sha256 !== row.sha256 || asset.license.status !== row.license?.status) {
+      throw new Error('音訊清冊與登錄不一致：' + asset.assetId);
+    }
+    entries.delete(row.id);
+  }
+  if (entries.size) throw new Error('音訊尚未登錄：' + [...entries.keys()].join(', '));
+}
+
 /**
  * 驗證 runtime manifest 基本結構（ART-01-41）。
  * @param {string} collection
@@ -836,32 +870,7 @@ export function verifyAllAssets(opts) {
           field: 'runtimeManifest', assetId: 'audio', encoding: 'utf8', fsOps: io,
         }));
         const audio = JSON.parse(text);
-        if (audio.schemaVersion !== 1 || !Array.isArray(audio.assets) || !audio.assets.length) {
-          throw new Error('音訊清冊格式錯誤');
-        }
-        const entries = new Map();
-        for (const row of audio.assets) {
-          const key = row.event + '__v' + String(row.variant).padStart(2, '0');
-          const stem = key + '__r' + String(row.revision).padStart(3, '0');
-          if (!/^(bgm|sfx)_[a-z0-9_]+$/.test(row.event) || row.id !== key || entries.has(key) ||
-              ![row.variant, row.revision, row.samplesPerChannel].every(n => Number.isSafeInteger(n) && n > 0) ||
-              ![stem + '.ogg', stem + '.wav'].includes(row.file) || row.sampleRate !== 44100 ||
-              ![1, 2].includes(row.channels) || typeof row.loop !== 'boolean') {
-            throw new Error('音訊條目無效或重複：' + key);
-          }
-          entries.set(key, row);
-        }
-        for (const asset of regDoc.assets) {
-          const ref = asset.runtimeRef;
-          const row = entries.get(ref?.key);
-          if (!row || ref.manifest !== manifest || ref.keyField !== 'id' || asset.assetId !== 'audio:' + row.id ||
-              asset.version !== row.revision || asset.output.file !== 'assets/audio/' + row.file ||
-              asset.output.sha256 !== row.sha256 || asset.license.status !== row.license?.status) {
-            throw new Error('音訊清冊與登錄不一致：' + asset.assetId);
-          }
-          entries.delete(row.id);
-        }
-        if (entries.size) throw new Error('音訊尚未登錄：' + [...entries.keys()].join(', '));
+        assertAudioManifest(audio, regDoc);
       } catch (e) {
         errors.push('audio: ' + /** @type {Error} */ (e).message);
       }

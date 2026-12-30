@@ -747,7 +747,7 @@
           }
         },
         {
-          "description": "R6：classification=formal 且屬有 runtime 清冊的集合（6 份 PNG 集合與 rive）時，runtimeRef 不得為標記。art_references、fonts 沒有 JSON runtime 清冊，以 coverageGlobs 覆蓋。",
+          "description": "R6：classification=formal 且屬有 runtime 清冊的集合（8 份 PNG 集合、rive 與 audio）時，runtimeRef 不得為標記。art_references、fonts 沒有 JSON runtime 清冊，以 coverageGlobs 覆蓋。",
           "if": {
             "required": ["classification", "assetId"],
             "properties": {
@@ -830,7 +830,7 @@
       },
       "allOf": [
         {
-          "description": "8 份 PNG 集合與 rive 必須指向 JSON runtime 清冊。",
+          "description": "8 份 PNG 集合、rive 與 audio 必須指向 JSON runtime 清冊。",
           "if": { "required": ["collection"], "properties": { "collection": { "enum": ["exotic_flat_face", "shared_variants", "poses", "limb_masks", "scene", "pattern_masks", "side_walk", "side_rig", "rive", "audio"] } } },
           "then": { "properties": { "runtimeManifest": { "type": "string" } } }
         },

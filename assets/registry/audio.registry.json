@@ -27,11 +27,8 @@
         "rawSha256": "7d8b21212f546f8bf721c98c5f5e3c16d5216573ce6e98eeb3b003839d174c50",
         "rawStage": "generated-raw",
         "prompt": {
-          "fidelity": "verbatim",
-          "ref": {
-            "type": "repo-file",
-            "path": "assets/audio/SOURCE.md"
-          }
+          "state": "na",
+          "reason": "程式直接合成，未呼叫音訊模型。PO 指示節錄見 assets/audio/SOURCE.md，非逐檔生成提示詞。"
         },
         "generator": {
           "service": "other",
@@ -146,7 +143,7 @@
           },
           {
             "kind": "prompt-record",
-            "summary": "PO 創作需求、聽感回饋及製作方法。",
+            "summary": "PO 創作指示與修訂回饋節錄，無音訊模型提示詞。",
             "ref": {
               "type": "repo-file",
               "path": "assets/audio/SOURCE.md"
@@ -195,11 +192,8 @@
         "rawSha256": "07d6f736d5711b6f8bd1df1d21518a4f94ca70cd5bec6aa851eff7a1ad613921",
         "rawStage": "generated-raw",
         "prompt": {
-          "fidelity": "verbatim",
-          "ref": {
-            "type": "repo-file",
-            "path": "assets/audio/SOURCE.md"
-          }
+          "state": "na",
+          "reason": "程式直接合成，未呼叫音訊模型。PO 指示節錄見 assets/audio/SOURCE.md，非逐檔生成提示詞。"
         },
         "generator": {
           "service": "other",
@@ -314,7 +308,7 @@
           },
           {
             "kind": "prompt-record",
-            "summary": "PO 創作需求、聽感回饋及製作方法。",
+            "summary": "PO 創作指示與修訂回饋節錄，無音訊模型提示詞。",
             "ref": {
               "type": "repo-file",
               "path": "assets/audio/SOURCE.md"
@@ -363,11 +357,8 @@
         "rawSha256": "d9f5b80ae10078e3269ee8f07be27cb83b95cf95b614b720d208115be234465a",
         "rawStage": "generated-raw",
         "prompt": {
-          "fidelity": "verbatim",
-          "ref": {
-            "type": "repo-file",
-            "path": "assets/audio/SOURCE.md"
-          }
+          "state": "na",
+          "reason": "程式直接合成，未呼叫音訊模型。PO 指示節錄見 assets/audio/SOURCE.md，非逐檔生成提示詞。"
         },
         "generator": {
           "service": "other",
@@ -482,7 +473,7 @@
           },
           {
             "kind": "prompt-record",
-            "summary": "PO 創作需求、聽感回饋及製作方法。",
+            "summary": "PO 創作指示與修訂回饋節錄，無音訊模型提示詞。",
             "ref": {
               "type": "repo-file",
               "path": "assets/audio/SOURCE.md"
@@ -531,11 +522,8 @@
         "rawSha256": "7f73d496efb85d5ac36a3593d8a7347851e3e176898ed0e96849f7f3564495d8",
         "rawStage": "generated-raw",
         "prompt": {
-          "fidelity": "verbatim",
-          "ref": {
-            "type": "repo-file",
-            "path": "assets/audio/SOURCE.md"
-          }
+          "state": "na",
+          "reason": "程式直接合成，未呼叫音訊模型。PO 指示節錄見 assets/audio/SOURCE.md，非逐檔生成提示詞。"
         },
         "generator": {
           "service": "other",
@@ -663,7 +651,7 @@
           },
           {
             "kind": "prompt-record",
-            "summary": "PO 創作需求、聽感回饋及製作方法。",
+            "summary": "PO 創作指示與修訂回饋節錄，無音訊模型提示詞。",
             "ref": {
               "type": "repo-file",
               "path": "assets/audio/SOURCE.md"
@@ -712,11 +700,8 @@
         "rawSha256": "27c39671b9f273ea90819c55adab180ba9f389cee5f969e3478290fb4133716b",
         "rawStage": "generated-raw",
         "prompt": {
-          "fidelity": "verbatim",
-          "ref": {
-            "type": "repo-file",
-            "path": "assets/audio/SOURCE.md"
-          }
+          "state": "na",
+          "reason": "程式直接合成，未呼叫音訊模型。PO 指示節錄見 assets/audio/SOURCE.md，非逐檔生成提示詞。"
         },
         "generator": {
           "service": "other",
@@ -844,7 +829,7 @@
           },
           {
             "kind": "prompt-record",
-            "summary": "PO 創作需求、聽感回饋及製作方法。",
+            "summary": "PO 創作指示與修訂回饋節錄，無音訊模型提示詞。",
             "ref": {
               "type": "repo-file",
               "path": "assets/audio/SOURCE.md"
@@ -893,11 +878,8 @@
         "rawSha256": "0f44870f826860865d6f5843367ad71f11d008cf4edb2637eb8566ae1a03e1a7",
         "rawStage": "generated-raw",
         "prompt": {
-          "fidelity": "verbatim",
-          "ref": {
-            "type": "repo-file",
-            "path": "assets/audio/SOURCE.md"
-          }
+          "state": "na",
+          "reason": "程式直接合成，未呼叫音訊模型。PO 指示節錄見 assets/audio/SOURCE.md，非逐檔生成提示詞。"
         },
         "generator": {
           "service": "other",
@@ -1025,7 +1007,7 @@
           },
           {
             "kind": "prompt-record",
-            "summary": "PO 創作需求、聽感回饋及製作方法。",
+            "summary": "PO 創作指示與修訂回饋節錄，無音訊模型提示詞。",
             "ref": {
               "type": "repo-file",
               "path": "assets/audio/SOURCE.md"
@@ -1074,11 +1056,8 @@
         "rawSha256": "dd94e603277723c549337bb1654dc5b212d53c42f54dd267898fe63740938e3a",
         "rawStage": "generated-raw",
         "prompt": {
-          "fidelity": "verbatim",
-          "ref": {
-            "type": "repo-file",
-            "path": "assets/audio/SOURCE.md"
-          }
+          "state": "na",
+          "reason": "程式直接合成，未呼叫音訊模型。PO 指示節錄見 assets/audio/SOURCE.md，非逐檔生成提示詞。"
         },
         "generator": {
           "service": "other",
@@ -1206,7 +1185,7 @@
           },
           {
             "kind": "prompt-record",
-            "summary": "PO 創作需求、聽感回饋及製作方法。",
+            "summary": "PO 創作指示與修訂回饋節錄，無音訊模型提示詞。",
             "ref": {
               "type": "repo-file",
               "path": "assets/audio/SOURCE.md"
@@ -1255,11 +1234,8 @@
         "rawSha256": "0752c7a9782d8fbf8eb7487845809873a663929086312af3888b777c92d39132",
         "rawStage": "generated-raw",
         "prompt": {
-          "fidelity": "verbatim",
-          "ref": {
-            "type": "repo-file",
-            "path": "assets/audio/SOURCE.md"
-          }
+          "state": "na",
+          "reason": "程式直接合成，未呼叫音訊模型。PO 指示節錄見 assets/audio/SOURCE.md，非逐檔生成提示詞。"
         },
         "generator": {
           "service": "other",
@@ -1387,7 +1363,7 @@
           },
           {
             "kind": "prompt-record",
-            "summary": "PO 創作需求、聽感回饋及製作方法。",
+            "summary": "PO 創作指示與修訂回饋節錄，無音訊模型提示詞。",
             "ref": {
               "type": "repo-file",
               "path": "assets/audio/SOURCE.md"
@@ -1436,11 +1412,8 @@
         "rawSha256": "60ba863674ff34f7e2c6429a5b7e202286627d6c632d01965426add1aa2a7b93",
         "rawStage": "generated-raw",
         "prompt": {
-          "fidelity": "verbatim",
-          "ref": {
-            "type": "repo-file",
-            "path": "assets/audio/SOURCE.md"
-          }
+          "state": "na",
+          "reason": "程式直接合成，未呼叫音訊模型。PO 指示節錄見 assets/audio/SOURCE.md，非逐檔生成提示詞。"
         },
         "generator": {
           "service": "other",
@@ -1568,7 +1541,7 @@
           },
           {
             "kind": "prompt-record",
-            "summary": "PO 創作需求、聽感回饋及製作方法。",
+            "summary": "PO 創作指示與修訂回饋節錄，無音訊模型提示詞。",
             "ref": {
               "type": "repo-file",
               "path": "assets/audio/SOURCE.md"
@@ -1617,11 +1590,8 @@
         "rawSha256": "bde4cc911cec7250870cd0cde9273e326a73de1ec2dd2258b8d76010d8eb7a6a",
         "rawStage": "generated-raw",
         "prompt": {
-          "fidelity": "verbatim",
-          "ref": {
-            "type": "repo-file",
-            "path": "assets/audio/SOURCE.md"
-          }
+          "state": "na",
+          "reason": "程式直接合成，未呼叫音訊模型。PO 指示節錄見 assets/audio/SOURCE.md，非逐檔生成提示詞。"
         },
         "generator": {
           "service": "other",
@@ -1749,7 +1719,7 @@
           },
           {
             "kind": "prompt-record",
-            "summary": "PO 創作需求、聽感回饋及製作方法。",
+            "summary": "PO 創作指示與修訂回饋節錄，無音訊模型提示詞。",
             "ref": {
               "type": "repo-file",
               "path": "assets/audio/SOURCE.md"
@@ -1798,11 +1768,8 @@
         "rawSha256": "db003613f4ac271f558222facb06c07394d1408456beca67d07bfedfeaa83124",
         "rawStage": "generated-raw",
         "prompt": {
-          "fidelity": "verbatim",
-          "ref": {
-            "type": "repo-file",
-            "path": "assets/audio/SOURCE.md"
-          }
+          "state": "na",
+          "reason": "程式直接合成，未呼叫音訊模型。PO 指示節錄見 assets/audio/SOURCE.md，非逐檔生成提示詞。"
         },
         "generator": {
           "service": "other",
@@ -1930,7 +1897,7 @@
           },
           {
             "kind": "prompt-record",
-            "summary": "PO 創作需求、聽感回饋及製作方法。",
+            "summary": "PO 創作指示與修訂回饋節錄，無音訊模型提示詞。",
             "ref": {
               "type": "repo-file",
               "path": "assets/audio/SOURCE.md"
@@ -1979,11 +1946,8 @@
         "rawSha256": "b45ce6ffb2e8ead2f46731d54b88b22eeb8b78870a65ee66f2bb46e8e9ff5415",
         "rawStage": "generated-raw",
         "prompt": {
-          "fidelity": "verbatim",
-          "ref": {
-            "type": "repo-file",
-            "path": "assets/audio/SOURCE.md"
-          }
+          "state": "na",
+          "reason": "程式直接合成，未呼叫音訊模型。PO 指示節錄見 assets/audio/SOURCE.md，非逐檔生成提示詞。"
         },
         "generator": {
           "service": "other",
@@ -2111,7 +2075,7 @@
           },
           {
             "kind": "prompt-record",
-            "summary": "PO 創作需求、聽感回饋及製作方法。",
+            "summary": "PO 創作指示與修訂回饋節錄，無音訊模型提示詞。",
             "ref": {
               "type": "repo-file",
               "path": "assets/audio/SOURCE.md"
@@ -2160,11 +2124,8 @@
         "rawSha256": "500195e5250b7be949e64a4f1379655a402ccc3b3905ccf2c34dea43fe8aacfb",
         "rawStage": "generated-raw",
         "prompt": {
-          "fidelity": "verbatim",
-          "ref": {
-            "type": "repo-file",
-            "path": "assets/audio/SOURCE.md"
-          }
+          "state": "na",
+          "reason": "程式直接合成，未呼叫音訊模型。PO 指示節錄見 assets/audio/SOURCE.md，非逐檔生成提示詞。"
         },
         "generator": {
           "service": "other",
@@ -2279,7 +2240,7 @@
           },
           {
             "kind": "prompt-record",
-            "summary": "PO 創作需求、聽感回饋及製作方法。",
+            "summary": "PO 創作指示與修訂回饋節錄，無音訊模型提示詞。",
             "ref": {
               "type": "repo-file",
               "path": "assets/audio/SOURCE.md"
@@ -2328,11 +2289,8 @@
         "rawSha256": "6bf450f523305615c315118c312809525e482fa458d832bad71638acec822612",
         "rawStage": "generated-raw",
         "prompt": {
-          "fidelity": "verbatim",
-          "ref": {
-            "type": "repo-file",
-            "path": "assets/audio/SOURCE.md"
-          }
+          "state": "na",
+          "reason": "程式直接合成，未呼叫音訊模型。PO 指示節錄見 assets/audio/SOURCE.md，非逐檔生成提示詞。"
         },
         "generator": {
           "service": "other",
@@ -2447,7 +2405,7 @@
           },
           {
             "kind": "prompt-record",
-            "summary": "PO 創作需求、聽感回饋及製作方法。",
+            "summary": "PO 創作指示與修訂回饋節錄，無音訊模型提示詞。",
             "ref": {
               "type": "repo-file",
               "path": "assets/audio/SOURCE.md"
@@ -2496,11 +2454,8 @@
         "rawSha256": "5a7449f6562543962e70c92d94f16d0cc63179d5f151c9ebe0207df3fa66b565",
         "rawStage": "generated-raw",
         "prompt": {
-          "fidelity": "verbatim",
-          "ref": {
-            "type": "repo-file",
-            "path": "assets/audio/SOURCE.md"
-          }
+          "state": "na",
+          "reason": "程式直接合成，未呼叫音訊模型。PO 指示節錄見 assets/audio/SOURCE.md，非逐檔生成提示詞。"
         },
         "generator": {
           "service": "other",
@@ -2615,7 +2570,7 @@
           },
           {
             "kind": "prompt-record",
-            "summary": "PO 創作需求、聽感回饋及製作方法。",
+            "summary": "PO 創作指示與修訂回饋節錄，無音訊模型提示詞。",
             "ref": {
               "type": "repo-file",
               "path": "assets/audio/SOURCE.md"
