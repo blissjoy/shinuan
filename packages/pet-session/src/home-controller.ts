@@ -30,11 +30,13 @@
 import { LOCAL_MOTION_INDEX_MAP, type SideWalkView, type TouchRegion } from '@shinuan/cat-rive-bridge';
 import { BEHAVIOR_CONSTANTS } from '@shinuan/game-core';
 import { mapTouchToStimulus } from '@shinuan/motion-physics/orchestration';
+import type { SfxId } from './audio';
 import type { InteractionKind, SessionActionResult } from './game-session';
 import { bowlFeedback, careOutcome, litterBoxFeedback, rewardFeedback, type BowlAction, type BowlButtonId, type BowlKind, type CareOutcome, type LitterBoxButtonId, type LitterBoxView } from './home-care';
 import { createHomeMotion, HOME_WALK_RANGE, NO_AFFORDANCES, type HomeAffordances, type HomeMotionDeps, type JumpPhase } from './home-motion';
 import { resolveHomePose, type HomePose } from './home-pose';
 import { HOME_CAT } from './home-room';
+import { movingToy } from './home-view';
 import { SCOOP_SWING_MS, DEFAULT_HOME_TOY, type HomeToyId } from './home-toolbar';
 import type { ToyThrowOutcome } from './pet-care-host';
 
@@ -132,6 +134,8 @@ export interface HomeControllerDeps {
   setTimer: (fn: () => void, ms: number) => unknown;
   clearTimer: (handle: unknown) => void;
   onChange: (state: HomeState) => void;
+  /** 動作真的發生時的道具音效：倒飼料、倒水成功、玩具開始動、打開門鎖。App 接 `AudioController.playSfx`。 */
+  onSfx?: (id: SfxId) => void;
 }
 
 export interface HomeController {
@@ -246,8 +250,15 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
     motion?.setMode(moving ? wanted : 'hold', stoppingPose !== null && state.pose?.key === stoppingPose.key);
   };
 
+  /** 上一次通知時正在動的玩具；由沒動變成動的那一刻出聲。 */
+  let heardToy: HomeToyId | null = null;
   const emit = (patch: Partial<HomeState>): void => {
     state = { ...state, ...patch };
+    const toy = movingToy(state);
+    if (toy !== heardToy) {
+      heardToy = toy;
+      if (toy !== null) deps.onSfx?.(toy === 'yarn' ? 'sfx_ball_toss' : 'sfx_feather_wand');
+    }
     if (!isFree()) dropVisit();
     syncMotion();
     deps.onChange(state);
@@ -567,6 +578,7 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
   const runBowl = async (bowl: BowlKind, action: BowlAction): Promise<void> => {
     if (action === 'empty' && (await settle(bowl === 'food' ? 'empty_food' : 'empty_water')) === null) return;
     const r = await settle(bowl === 'food' ? 'eat' : 'water');
+    if (r !== null && r.ok && r.care?.bowl === 'filled') deps.onSfx?.(bowl === 'food' ? 'sfx_pour_kibble' : 'sfx_pour_water');
     if (r === null || !r.ok || r.care === undefined || r.care.reward > 0) return; // 獎勵提示優先
     const text = bowlFeedback(bowl, r.care);
     if (text !== null) showFeedback(text, FEEDBACK_MS);
@@ -575,6 +587,7 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
     if (disposed) return;
     const r = await settle(locked ? 'lock_door' : 'unlock_door');
     if (r === null || disposed) return;
+    if (!locked) deps.onSfx?.('sfx_cat_door_open');
     // 切換後的短暫說明：Manager 建議、PO 尚未確認（D-370-06）；移除時刪這一行與 DOOR_NOTICE。
     showFeedback(locked ? DOOR_NOTICE.locked : DOOR_NOTICE.unlocked, DOOR_NOTICE.ms);
   };
