@@ -8,6 +8,8 @@
 >
 > **路徑約定：** 本文件已移除所有本機絕對路徑；`docs/...` 與 `assets/...` 為本 Repo 相對路徑，`art-assets/...` 與 `tasks/...` 為內部交接目錄相對路徑。
 
+> **延伸文件（Issue #423）**：Antigravity 產圖紀錄與資產對照請見 [AGY-IMAGE-PROMPTS.md](./AGY-IMAGE-PROMPTS.md)（基準 `f3ef2fa9635dac47e247a1a46e8d2a0599a2b5d4`，Master PRD `v2.1.41`）。
+
 ---
 
 ## 一、盤點總覽與索引
