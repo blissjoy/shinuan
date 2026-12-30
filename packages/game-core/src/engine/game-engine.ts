@@ -15,6 +15,7 @@
  *   4. 全部數值結算完成後僅呼叫一次 `evaluateBehavior` 並原樣透傳至多 1 筆 `BehaviorDecidedEvent`（Q1-A）；
  *      跨呼叫時鐘回撥 Tick 略過仲裁、維持上一次決策，且 `PokePet`／`TriggerLanding` 不記帳（Q2-A）；
  *   5. 投影唯讀 `PetViewModel`。
+ * - `PlayToy` 依在外面、睡覺、醒著三種情境判定（`toy-interest.ts`）；睡覺被打擾的計數比照 `BehaviorRuntimeState` 只存執行期記憶體。
  * - `BehaviorRuntimeState` 只存執行期記憶體、不進存檔；建構或載入新狀態時以安全初始態重新仲裁（設計 §5 決策 1）。
  * - 全部規則委派既有純函式；本檔不新增、不修改任何遊戲數值或公式。
  */
@@ -62,10 +63,10 @@ import {
   type SelfFeedingInput,
 } from './behavior/behavior-engine';
 import { projectPetViewModel } from './behavior/view-model';
-import { BOWL_STALE_FRESHNESS, bowlFreshness, effectiveFeedingLevel, feedingThresholds } from './bowl/bowl-rules';
+import { BOWL_STALE_FRESHNESS, bowlFreshness, effectiveFeedingLevel, feedingThresholds, isSick } from './bowl/bowl-rules';
 import { createInitialCareStreak, createInitialSelfFeedingStats } from './bowl/constants';
 import { homeDoorOf, homeDoorSlot, isOutingBlocked, rollOuting, withSlotUsed } from './home-door';
-import { rollToyJoin } from './toy-interest';
+import { NO_SLEEP_DISTURB, moodAfterSleepDisturb, recordSleepDisturb, rollToyAway, rollToyJoin, rollToySleep, type SleepDisturbState } from './toy-interest';
 import { CARE_STREAK_REWARD_COINS, pauseCareStreak, recordCareAction, resumeCareStreak, type CareKind } from './care-streak';
 import { ECONOMY_COIN_REASONS, ECONOMY_CONSTANTS, ECONOMY_REJECTION_REASONS } from './economy/constants';
 import { evaluateDailyHighHealthReward, executeEconomyCommand, type EconomyCommand } from './economy/economy-engine';
@@ -743,6 +744,7 @@ export function createGameEngine(deps: GameEngineDependencies): GameEngine {
   const { clock, rng, config } = deps;
   let state: GameState = validateGameState(deps.initialState);
   let runtime: BehaviorRuntimeState = createBehaviorRuntimeState();
+  let sleepDisturb: SleepDisturbState = NO_SLEEP_DISTURB;
   let lastDecision!: BehaviorDecision;
   let viewModel!: PetViewModel;
   /** 執行期環境可行性（不進存檔；缺省全部不可）。 */
@@ -752,6 +754,7 @@ export function createGameEngine(deps: GameEngineDependencies): GameEngine {
   const resetBehavior = (): void => {
     const tz = readTimezone(clock);
     runtime = createBehaviorRuntimeState();
+    sleepDisturb = NO_SLEEP_DISTURB;
     const at = state.pet.lastSimulatedAt;
     const evaluation = evaluateBehavior({ state: runtime, pet: state.pet, now: at, timezoneOffsetMinutes: tz, rng, affordances });
     runtime = evaluation.state;
@@ -767,6 +770,9 @@ export function createGameEngine(deps: GameEngineDependencies): GameEngine {
     let pet = state.pet;
     let dailyLimits = state.dailyLimits;
     let nextRuntime = runtime;
+    let nextSleepDisturb = sleepDisturb;
+    /** 本 Tick 睡覺被打擾到生氣。 */
+    let sleepDisturbed = false;
     let nextDecision = lastDecision;
     let nextViewModelAt = viewModel.updatedAt;
     const events: GameEvent[] = [];
@@ -836,6 +842,10 @@ export function createGameEngine(deps: GameEngineDependencies): GameEngine {
     const stimuli: BehaviorStimulus[] = [];
     let inNegativeCooldown = isInNegativeCooldown(nextRuntime, ts);
     let predicted = false;
+    /** 貓此刻是否睡著（丟棄型試算；含本 Tick 稍早的指令，剛被叫醒或生氣者不算睡著）。 */
+    const isAsleepNow = (): boolean =>
+      evaluateBehavior({ state: nextRuntime, pet, now: ts, timezoneOffsetMinutes: tz, rng: DRY_RUN_RANDOM, stimuli, affordances, sleepDisturbed })
+        .decision.animationId === 'sleep';
 
     for (const command of commands) {
       const layer = GAME_ENGINE_COMMAND_LAYER[command.type];
@@ -878,12 +888,31 @@ export function createGameEngine(deps: GameEngineDependencies): GameEngine {
         continue;
       }
 
-      // 丟玩具：答應時以 `PlayWithPet` 執行，不答應只發 `ToyThrown`；回撥 Tick 不判定，交由 EconomyEngine 拒絕。
-      // TODO(SHINUAN-HOME-LIFE-01 丙單)：在外、睡著時的機率與打擾規則；目前一律依「在家醒著」判定。
+      // 丟玩具：答應時以 `PlayWithPet` 執行（在外面者先回家，不動出門時段），不答應只發 `ToyThrown`；
+      // 回撥 Tick 不判定，交由 EconomyEngine 拒絕。
       if (command.type === 'PlayToy' && !rollbackTick) {
-        const joined = rollToyJoin(pet, ts);
-        events.push(Object.freeze({ type: 'ToyThrown', timestamp: ts, situation: 'awake', joined }));
+        const situation = command.location === 'away' ? 'away' : isAsleepNow() ? 'asleep' : 'awake';
+        const joined =
+          situation === 'away'
+            ? rollToyAway(pet, ts)
+            : situation === 'awake'
+              ? rollToyJoin(pet, ts)
+              : (nextSleepDisturb.refusesUntil === null || ts >= nextSleepDisturb.refusesUntil) && rollToySleep(pet, ts, tz);
+        events.push(Object.freeze({ type: 'ToyThrown', timestamp: ts, situation, joined }));
+        if (joined && situation === 'away') events.push(Object.freeze({ type: 'PetReturnedHome', timestamp: ts, reason: 'toy' }));
         if (!joined) {
+          if (situation === 'asleep' && !isSick(pet)) {
+            const disturb = recordSleepDisturb(nextSleepDisturb, ts, tz);
+            nextSleepDisturb = disturb.state;
+            if (disturb.angry) {
+              const before = pet.needs.mood;
+              const mood = moodAfterSleepDisturb(before);
+              if (mood !== before) pet = Object.freeze({ ...pet, needs: Object.freeze({ ...pet.needs, mood }) });
+              events.push(Object.freeze({ type: 'SleepDisturbed', timestamp: ts, moodDelta: mood - before }));
+              sleepDisturbed = true;
+              inNegativeCooldown = true;
+            }
+          }
           outcomes.push(outcomeOf(command, [], { inNegativeCooldown, recordedToMemory: false, rollbackTick, ignored: false }));
           continue;
         }
@@ -947,6 +976,7 @@ export function createGameEngine(deps: GameEngineDependencies): GameEngine {
         affordances,
         ...(selfFeeding !== undefined ? { selfFeeding } : {}),
         staleBowl: !pet.isCarePaused && hasUnwantedStaleBowl(pet, config, ts),
+        sleepDisturbed,
       });
       nextRuntime = evaluation.state;
       nextDecision = evaluation.decision;
@@ -961,6 +991,7 @@ export function createGameEngine(deps: GameEngineDependencies): GameEngine {
     const nextViewModel = projectPetViewModel(nextState.pet, nextDecision, nextViewModelAt, config.foodCatalog.items);
     state = nextState;
     runtime = nextRuntime;
+    sleepDisturb = nextSleepDisturb;
     lastDecision = nextDecision;
     viewModel = nextViewModel;
     return { events, outcomes };

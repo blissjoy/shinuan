@@ -186,6 +186,8 @@ export interface EvaluateBehaviorInput {
   readonly selfFeeding?: SelfFeedingInput;
   /** 需求已到開始門檻，但對應的碗有份數卻不新鮮（缺省＝`false`）。 */
   readonly staleBowl?: boolean;
+  /** 本 Tick 睡覺被玩具打擾到生氣（缺省＝`false`）；沿用 Priority 90 的動畫、時長與冷卻。 */
+  readonly sleepDisturbed?: boolean;
 }
 
 // ---------------------------------------------------------------------------
@@ -371,7 +373,7 @@ function localTimeOfDayMs(utcMs: number, timezoneOffsetMinutes: number): number 
 }
 
 /** `utcMs`（含）之前最近一次本地 `hour:00:00.000` 之 UTC 毫秒。 */
-function lastLocalHour(utcMs: number, timezoneOffsetMinutes: number, hour: number): number {
+export function lastLocalHour(utcMs: number, timezoneOffsetMinutes: number, hour: number): number {
   const elapsed = localTimeOfDayMs(utcMs, timezoneOffsetMinutes) - hour * MS_PER_HOUR;
   return Math.floor(utcMs) - (elapsed < 0 ? elapsed + MS_PER_DAY : elapsed);
 }
@@ -662,6 +664,7 @@ export function evaluateBehavior(input: EvaluateBehaviorInput): BehaviorEvaluati
   const nightStart = lastLocalHour(now, timezoneOffsetMinutes, C.SLEEP_START_HOUR);
   const selfFeeding = toQueuedSelfFeeding(input.selfFeeding, night);
   if (input.staleBowl !== undefined && typeof input.staleBowl !== 'boolean') fail('INVALID_STIMULUS', 'staleBowl must be a boolean when present.');
+  if (input.sleepDisturbed !== undefined && typeof input.sleepDisturbed !== 'boolean') fail('INVALID_STIMULUS', 'sleepDisturbed must be a boolean when present.');
   let selfFeedings: readonly QueuedSelfFeeding[] = state.queuedSelfFeedings ?? [];
   let staleSniffCooldownEndsAt = state.staleBowlSniffCooldownEndsAt ?? null;
   let noLieUntil = state.noLieUntil !== undefined && now < state.noLieUntil ? state.noLieUntil : null;
@@ -755,10 +758,10 @@ export function evaluateBehavior(input: EvaluateBehaviorInput): BehaviorEvaluati
     (negativeCooldownEndsAt !== null && now < negativeCooldownEndsAt);
   let negativeTriggered: 'LANDING' | 'POKE' | null = null;
   const landing = stimuli.some((s) => s.type === 'TriggerLanding' && s.dropHeightRatio > C.LANDING_DROP_HEIGHT_RATIO_MIN_EXCLUSIVE);
-  if (landing) {
+  if (landing || input.sleepDisturbed === true) {
     // 冷卻中（或 90 動畫中）仍播 4s 動畫但不延長／不重設冷卻；否則起算新冷卻
     if (!inNegativeWindow()) negativeCooldownEndsAt = now + C.NEGATIVE_REACTION_DURATION_MS + C.NEGATIVE_COOLDOWN_MS;
-    negativeTriggered = 'LANDING';
+    negativeTriggered = landing ? 'LANDING' : 'POKE';
     pokes = [];
   }
   for (const s of stimuli) {
