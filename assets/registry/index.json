@@ -102,6 +102,15 @@
         "assets/fonts/*/*.ttf",
         "apps/android-vertical-slice/android/app/src/main/assets/fonts/*.ttf"
       ]
+    },
+    {
+      "collection": "audio",
+      "registryFile": "assets/registry/audio.registry.json",
+      "runtimeManifest": "assets/audio/manifest.json",
+      "coverageGlobs": [
+        "assets/audio/*.ogg",
+        "assets/audio/*.wav"
+      ]
     }
   ],
   "evidenceIndexFile": "assets/registry/evidence/index.json",
