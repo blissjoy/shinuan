@@ -1,11 +1,11 @@
 /**
  * GameCommand 指令契約（Master PRD v2.1.29 §0、§8.B.1、§8.C.3）。
  *
- * Phase A 完整 14 種指令判別聯集；本檔不含任何指令執行或結算邏輯。
+ * Phase A 完整 16 種指令判別聯集；本檔不含任何指令執行或結算邏輯。
  */
 
 import type { ItemId } from './catalog';
-import type { BowlKind } from './pet';
+import type { BowlKind, PetLocation } from './pet';
 
 /** Phase A 完整 GameCommand 指令類型（PRD §8.B.1）。 */
 export const GAME_COMMAND_TYPES = Object.freeze([
@@ -24,6 +24,7 @@ export const GAME_COMMAND_TYPES = Object.freeze([
   'EmptyBowl',
   'SetHomeDoor',
   'CleanLitterBox',
+  'PlayToy',
 ] as const);
 export type GameCommandType = (typeof GAME_COMMAND_TYPES)[number];
 
@@ -102,7 +103,15 @@ export interface SetHomeDoorCommand extends CommandBase<'SetHomeDoor'> {
 /** 清理貓砂盆（PRD v2.1.41 §8.C.5）：不計玩家互動、不喚醒貓。 */
 export type CleanLitterBoxCommand = CommandBase<'CleanLitterBox'>;
 
-/** Phase A 完整 GameCommand 判別聯集（15 種）。 */
+/**
+ * 丟玩具（SHINUAN-HOME-LIFE-01 §3）：是否答應由 Game Core 判定，答應時套用 `PlayWithPet` 的效果。
+ * 貓在家或在外由平台持有，因此隨指令帶入；是否睡著由 Game Core 判定。
+ */
+export interface PlayToyCommand extends CommandBase<'PlayToy'> {
+  readonly location: PetLocation;
+}
+
+/** Phase A 完整 GameCommand 判別聯集（16 種）。 */
 export type GameCommand =
   | FeedPetCommand
   | DrinkWaterCommand
@@ -118,4 +127,5 @@ export type GameCommand =
   | FillBowlCommand
   | EmptyBowlCommand
   | SetHomeDoorCommand
-  | CleanLitterBoxCommand;
+  | CleanLitterBoxCommand
+  | PlayToyCommand;

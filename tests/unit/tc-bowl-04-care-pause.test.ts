@@ -104,8 +104,8 @@ describe('TC-BOWL-04 照護暫停', () => {
     expect(hungry.events.map((e) => e.type)).toEqual(['CarePauseToggled', 'PetSelfFed', 'PetSelfFed', 'NeedsUpdated']);
     hungry.events.forEach((e) => expect(e.timestamp).toBe(resumedAt));
 
-    const full = resume(refill(60), resumedAt).pet; // 60 < 80，但不補做
-    expect(full.needs.hunger).toBe(60);
+    const full = resume(refill(71), resumedAt).pet; // 高於開始門檻 70，不補做
+    expect(full.needs.hunger).toBe(71);
     expect(full.foodBowl!.servings).toBe(3);
   });
 

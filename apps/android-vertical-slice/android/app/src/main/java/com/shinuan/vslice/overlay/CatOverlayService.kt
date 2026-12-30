@@ -799,6 +799,9 @@ class CatOverlayService : Service() {
     kittenId = null
     pendingStopReason = "stopped"
     runCatching { ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE) }
+    if (HomeNotice.isNeeded(reason, appInForeground)) {
+      runCatching { HomeNotice.show(this, kittenName) }.onFailure { Log.w(TAG, "回家通知失敗：${it.message}") }
+    }
     OverlayModule.emitState(false, id, reason)
     super.onDestroy()
   }

@@ -243,6 +243,8 @@ interface HomeScreenProps {
   readonly needs: NeedsAndCoins | null;
   /** 貓碗、食性與連續照顧（#350）；尚無 GameState 時為 null。 */
   readonly care: HomeCareView | null;
+  /** 狀態面板底部的日記入口。 */
+  readonly diary: ReactNode;
   readonly onBowl: (bowl: BowlKind) => void;
   readonly onBowlButton: (button: BowlButtonId) => void;
   readonly onLitterBox: () => void;
@@ -391,7 +393,7 @@ export function HomeScreen(props: HomeScreenProps): React.JSX.Element {
   };
   return (
     <section className="screen home home-room" data-testid="screen-home">
-      <HomeStatusBar name={name} needs={needs} care={care} open={statusOpen} onToggle={() => setStatusOpen((v) => !v)}
+      <HomeStatusBar name={name} needs={needs} care={care} diary={props.diary} open={statusOpen} onToggle={() => setStatusOpen((v) => !v)}
         settings={<HomeSettingsButton ref={settingsButton} expanded={settingsOpen} onClick={() => { setStatusOpen(false); setSettingsOpen(true); }} />} />
       <div ref={stageBox} className="home-stage" style={ROOM_STYLE} data-testid="home-stage">
         {/* 日夜兩張都先載入、只切換顯示，換圖時才不會閃一下空白。 */}

@@ -1,0 +1,257 @@
+/**
+ * 貓咪日記（PRD §8.D.1）：手機與網頁共用的紀錄、合併、保存天數與文案；畫面只負責排版。
+ * 存在獨立的裝置鍵，不放進貓的存檔；讀寫失敗或內容損壞都不影響遊戲。
+ */
+import { toLocalDateString } from '@shinuan/game-core';
+import type { AsyncKeyValueStorage, SaveClockSample } from './adopted-save';
+import type { GameSessionEvents } from './game-session';
+
+/** 日記本體；換貓或重置時清空。 */
+export const CAT_DIARY_STORAGE_KEY = 'shinuan.vslice.catDiary.v1';
+/** 保存天數是裝置設定，重置時保留。 */
+export const CAT_DIARY_DAYS_STORAGE_KEY = 'shinuan.vslice.catDiaryDays.v1';
+
+export type DiaryKeepDays = 3 | 7;
+export const DIARY_KEEP_DAYS: readonly DiaryKeepDays[] = [3, 7];
+const DEFAULT_KEEP_DAYS: DiaryKeepDays = 3;
+/** 同類事件在這段時間內只記一次。 */
+export const DIARY_MERGE_MS = 10 * 60_000;
+const MINUTE_MS = 60_000;
+const DAY_MS = 24 * 60 * MINUTE_MS;
+
+type SessionEvent = GameSessionEvents[number];
+type EventOf<T extends SessionEvent['type']> = Extract<SessionEvent, { type: T }>;
+type TraitKind = `trait_${EventOf<'TraitRevealed'>['trait']}`;
+export type DiaryKind =
+  | 'out'
+  | `home_${EventOf<'PetReturnedHome'>['reason']}`
+  | 'ate'
+  | 'drank'
+  | EventOf<'LitterBoxUsed'>['kind']
+  | 'played'
+  | 'woken'
+  | 'fatter'
+  | 'slimmer'
+  | TraitKind;
+
+const DIARY_TEXT: Readonly<Record<DiaryKind, string>> = {
+  out: '出門玩',
+  home_self_feeding: '自己回家吃喝',
+  home_called: '被你叫回家',
+  home_toy: '回家玩球',
+  ate: '自己吃了飯',
+  drank: '自己喝了水',
+  pee: '尿尿',
+  poop: '便便',
+  played: '和你一起玩',
+  woken: '睡覺時被吵醒',
+  fatter: '長胖了一點',
+  slimmer: '瘦了一點',
+  trait_affection: '你發現牠有多親人',
+  trait_curiosity: '你發現牠有多好奇',
+  trait_laziness: '你發現牠有多慵懶',
+  trait_tsundere: '你發現牠有多傲嬌',
+  trait_appetite: '你發現牠的食慾如何',
+  trait_thirst: '你發現牠愛不愛喝水',
+  trait_easy_gain: '你發現牠容不容易胖',
+  trait_cursor_hunter: '你發現牠愛追著你的手指跑',
+  trait_treat_lover: '你發現牠最愛零食',
+  trait_shy_observer: '你發現牠怕生、愛在旁邊看',
+  trait_sun_bather: '你發現牠愛曬太陽',
+};
+
+export const DIARY_LABELS = { title: '貓咪日記', empty: '還沒有紀錄', keep: '保存', close: '關閉' } as const;
+export const diaryKeepLabel = (days: DiaryKeepDays): string => `${days} 天`;
+
+export interface DiaryEntry {
+  /** 事件發生的時間。 */
+  readonly at: number;
+  readonly kind: DiaryKind;
+}
+
+export interface DiaryDay {
+  /** 本地日期 `YYYY-MM-DD`。 */
+  readonly key: string;
+  readonly label: string;
+  readonly items: readonly { readonly key: string; readonly time: string; readonly text: string }[];
+}
+
+export interface DiaryView {
+  readonly keepDays: DiaryKeepDays;
+  /** 新的在上。 */
+  readonly days: readonly DiaryDay[];
+}
+
+/** 不需要記進日記的事件回 null。 */
+export function diaryKindOf(event: SessionEvent): DiaryKind | null {
+  switch (event.type) {
+    case 'PetWentOut':
+      return 'out';
+    case 'PetReturnedHome':
+      return `home_${event.reason}`;
+    case 'PetSelfFed':
+      return event.bowl === 'food' ? 'ate' : 'drank';
+    case 'LitterBoxUsed':
+      return event.kind;
+    case 'PetPlayed':
+      return 'played';
+    case 'SleepDisturbed':
+      return 'woken';
+    case 'BodyLevelChanged':
+      return event.to > event.from ? 'fatter' : 'slimmer';
+    case 'TraitRevealed':
+      return `trait_${event.trait}`;
+    default:
+      return null;
+  }
+}
+
+/** 加入新紀錄；同類且相差不到 10 分鐘的只留原本那筆，補算重播的事件也因此不會重複。 */
+export function mergeDiary(entries: readonly DiaryEntry[], added: readonly DiaryEntry[]): readonly DiaryEntry[] {
+  const out = [...entries];
+  for (const next of added) {
+    if (!out.some((e) => e.kind === next.kind && Math.abs(e.at - next.at) < DIARY_MERGE_MS)) out.push(next);
+  }
+  return out.length === entries.length ? entries : out.sort((a, b) => a.at - b.at);
+}
+
+/** 刪除過期紀錄；裝置時間曾經調快而留下的遠期紀錄一併刪除。 */
+export function pruneDiary(entries: readonly DiaryEntry[], nowMs: number, keepDays: DiaryKeepDays): readonly DiaryEntry[] {
+  const kept = entries.filter((e) => Math.abs(nowMs - e.at) <= keepDays * DAY_MS);
+  return kept.length === entries.length ? entries : kept;
+}
+
+const two = (n: number): string => String(n).padStart(2, '0');
+
+/** 依本地日期分組，日期與當天紀錄都是新的在上。 */
+export function groupDiary(entries: readonly DiaryEntry[], now: SaveClockSample): readonly DiaryDay[] {
+  const offset = now.timezoneOffsetMinutes;
+  const today = toLocalDateString(now.wallMs, offset);
+  const yesterday = toLocalDateString(now.wallMs - DAY_MS, offset);
+  const days: { key: string; label: string; items: { key: string; time: string; text: string }[] }[] = [];
+  for (const { at, kind } of [...entries].sort((a, b) => b.at - a.at)) {
+    const key = toLocalDateString(at, offset);
+    let day = days[days.length - 1];
+    if (day?.key !== key) {
+      const [, month, date] = key.split('-').map(Number);
+      day = { key, label: key === today ? '今天' : key === yesterday ? '昨天' : `${month} 月 ${date} 日`, items: [] };
+      days.push(day);
+    }
+    const minute = Math.floor((at + offset * MINUTE_MS) / MINUTE_MS) % (24 * 60);
+    day.items.push({ key: `${at}-${kind}`, time: `${two(Math.floor(minute / 60))}:${two(minute % 60)}`, text: DIARY_TEXT[kind] });
+  }
+  return days;
+}
+
+interface Book {
+  readonly petId: string;
+  readonly entries: readonly DiaryEntry[];
+}
+
+/** 內容不完整或不認得時回 null，視為空日記。 */
+export function parseDiary(text: string | null): Book | null {
+  if (text === null) return null;
+  try {
+    const raw = JSON.parse(text) as { petId?: unknown; entries?: unknown } | null;
+    if (typeof raw?.petId !== 'string' || !Array.isArray(raw.entries)) return null;
+    const entries = (raw.entries as (Partial<DiaryEntry> | null)[]).map((e): DiaryEntry => {
+      if (!Number.isSafeInteger(e?.at) || e!.at! < 0 || !Object.hasOwn(DIARY_TEXT, String(e!.kind))) throw new Error('bad entry');
+      return { at: e!.at!, kind: e!.kind! };
+    });
+    return { petId: raw.petId, entries };
+  } catch {
+    return null;
+  }
+}
+
+export interface CatDiary {
+  /** 記下事件；沒有要記的就不讀寫。 */
+  record(petId: string, events: GameSessionEvents): Promise<void>;
+  /** 貓真的出門了（自動、再出門與玩家手動放養）。 */
+  recordWentOut(petId: string): Promise<void>;
+  read(petId: string): Promise<DiaryView>;
+  setKeepDays(days: DiaryKeepDays): Promise<void>;
+  /** 換貓或重置。 */
+  clear(): Promise<void>;
+  /** 內容或保存天數改變後通知；回傳取消訂閱函式。 */
+  subscribe(listener: () => void): () => void;
+}
+
+export interface CatDiaryDeps {
+  readonly kv: AsyncKeyValueStorage;
+  readonly sampleClock: () => Promise<SaveClockSample>;
+  readonly log: (message: string) => void;
+}
+
+export function createCatDiary({ kv, sampleClock, log }: CatDiaryDeps): CatDiary {
+  const listeners = new Set<() => void>();
+  let chain: Promise<unknown> = Promise.resolve();
+  /** 依序讀寫；失敗只留記錄。 */
+  const enqueue = <T>(label: string, fallback: T, job: () => Promise<T>): Promise<T> => {
+    const run = chain.then(job).catch((e: unknown) => {
+      log(`日記${label}失敗：${e instanceof Error ? e.message : String(e)}`);
+      return fallback;
+    });
+    chain = run;
+    return run;
+  };
+  const notify = (): void => {
+    for (const listener of [...listeners]) listener();
+  };
+  const readKeepDays = async (): Promise<DiaryKeepDays> => {
+    const text = await kv.getItem(CAT_DIARY_DAYS_STORAGE_KEY);
+    return DIARY_KEEP_DAYS.find((d) => String(d) === text) ?? DEFAULT_KEEP_DAYS;
+  };
+  /** 每次都重新讀取（網頁可能開著兩個分頁），刪過期後有改變才寫回。 */
+  const update = async (petId: string | null, added: readonly DiaryEntry[], nowMs: number, keepDays: DiaryKeepDays): Promise<readonly DiaryEntry[]> => {
+    const book = parseDiary(await kv.getItem(CAT_DIARY_STORAGE_KEY));
+    const owner = petId ?? book?.petId;
+    if (owner === undefined) return [];
+    const old = book?.petId === owner ? book.entries : [];
+    const entries = pruneDiary(mergeDiary(old, added), nowMs, keepDays);
+    if (entries !== old) {
+      await kv.setItem(CAT_DIARY_STORAGE_KEY, JSON.stringify({ petId: owner, entries } satisfies Book));
+      if (added.length > 0) notify();
+    }
+    return entries;
+  };
+  const add = (petId: string, added: (nowMs: number) => readonly DiaryEntry[]): Promise<void> =>
+    enqueue('寫入', undefined, async () => {
+      const { wallMs } = await sampleClock();
+      await update(petId, added(wallMs), wallMs, await readKeepDays());
+    });
+
+  return {
+    record: async (petId, events) => {
+      const added = events.flatMap((e): DiaryEntry[] => {
+        const kind = diaryKindOf(e);
+        return kind === null ? [] : [{ at: e.timestamp, kind }];
+      });
+      if (added.length > 0) await add(petId, () => added);
+    },
+    recordWentOut: (petId) => add(petId, (at) => [{ at, kind: 'out' }]),
+    read: (petId) =>
+      enqueue<DiaryView>('讀取', { keepDays: DEFAULT_KEEP_DAYS, days: [] }, async () => {
+        const now = await sampleClock();
+        const keepDays = await readKeepDays();
+        return { keepDays, days: groupDiary(await update(petId, [], now.wallMs, keepDays), now) };
+      }),
+    setKeepDays: (days) =>
+      enqueue('設定', undefined, async () => {
+        await kv.setItem(CAT_DIARY_DAYS_STORAGE_KEY, String(days));
+        await update(null, [], (await sampleClock()).wallMs, days);
+        notify();
+      }),
+    clear: () =>
+      enqueue('清空', undefined, async () => {
+        await kv.removeItem(CAT_DIARY_STORAGE_KEY);
+        notify();
+      }),
+    subscribe: (listener) => {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+  };
+}

@@ -10,6 +10,7 @@ import {
   NO_AFFORDANCES,
   SAVE_FAILED_MESSAGE,
   buildAdoptedGameState,
+  createCatDiary,
   createPetCareHost,
   createSessionHost,
   createSessionLifecycle,
@@ -19,6 +20,7 @@ import {
   serializeAdoptedV2,
   type AdoptedGameState,
   type AsyncKeyValueStorage,
+  type CatDiary,
   type HomeAffordances,
   type HomeCareView,
   type HomePose,
@@ -58,7 +60,7 @@ const settle = async (): Promise<void> => {
 };
 
 /** 一個分頁（或一支手機）；多個分頁共用同一份 `store`。 */
-function page(store: Map<string, string>, opt: { reducedMotion?: () => boolean; web?: boolean; affordances?: () => HomeAffordances; clock?: () => Promise<void>; beforeSet?: () => Promise<void> } = {}) {
+function page(store: Map<string, string>, opt: { diary?: Pick<CatDiary, 'record' | 'recordWentOut' | 'clear'>; reducedMotion?: () => boolean; web?: boolean; affordances?: () => HomeAffordances; clock?: () => Promise<void>; beforeSet?: () => Promise<void> } = {}) {
   const io = { now: T0, sets: 0, fail: false };
   const kv: AsyncKeyValueStorage = {
     getItem: async (k) => store.get(k) ?? null,
@@ -113,6 +115,7 @@ function page(store: Map<string, string>, opt: { reducedMotion?: () => boolean; 
     onNotice: (t) => seen.notices.push(t),
     onFutureLocked: (v) => (seen.locked = v),
     log: (m) => seen.logs.push(m),
+    ...(opt.diary ? { diary: opt.diary } : {}),
     ...(opt.reducedMotion ? { reducedMotion: opt.reducedMotion } : {}),
     ...(opt.affordances ? { affordances: opt.affordances } : {}),
     ...(opt.web === true ? { externalSave: { subscribe: (fn: () => void) => ((storageChanged = fn), () => undefined), onReplaced } } : {}),
@@ -1074,5 +1077,64 @@ describe('自己出門與叫回家（#370）', () => {
     await p.host.recordHomeReturn(idA, 'called');
     await p.host.recordHomeReturn(idA, 'self_feeding');
     expect(slotOf(p.store)).toBe(homeDoorSlot(at) + 1);
+  });
+});
+
+describe('貓咪日記（PRD §8.D.1）', () => {
+  const idA = kittenA.kitten.kittenId;
+  const withDiary = (store = new Map([[ADOPTED_STORAGE_KEY, saved(catA)]])) => {
+    const book = new Map<string, string>();
+    const clock = { now: T0 };
+    const diary = createCatDiary({
+      kv: { getItem: async (k) => book.get(k) ?? null, setItem: async (k, v) => void book.set(k, v), removeItem: async (k) => void book.delete(k) },
+      sampleClock: async () => ({ wallMs: clock.now, timezoneOffsetMinutes: TZ }),
+      log: () => undefined,
+    });
+    const p = page(store, { diary });
+    const go = (now: number): void => void (p.io.now = clock.now = now);
+    const items = async () => (await diary.read(idA)).days.flatMap((d) => d.items);
+    return { ...p, go, items, texts: async () => (await items()).map((i) => i.text) };
+  };
+
+  it('離線補算的事件以發生時間記錄，不是開啟當下', async () => {
+    const p = withDiary();
+    await p.boot();
+    await p.host.interact('eat');
+    await p.host.interact('water');
+    await p.setAppState('background');
+    p.go(T0 + 24 * HOUR);
+    await p.setAppState('active');
+    const away = (await p.items()).filter((i) => Number(i.key.split('-')[0]) > T0);
+    expect(away.map((i) => i.text)).toEqual(expect.arrayContaining(['自己吃了飯', '自己喝了水']));
+    expect(away.every((i) => Number(i.key.split('-')[0]) < p.io.now - HOUR)).toBe(true);
+  });
+
+  it('回家連同原因記錄；存檔失敗也要記', async () => {
+    const p = withDiary();
+    await p.boot();
+    await p.host.recordHomeReturn(idA, 'called');
+    p.io.fail = true;
+    await p.host.recordHomeReturn(idA, 'self_feeding');
+    await settle();
+    expect([...(await p.texts())].sort()).toEqual(['自己回家吃喝', '被你叫回家'].sort());
+  });
+
+  it('出門只認目前這隻貓', async () => {
+    const p = withDiary();
+    await p.boot();
+    await p.host.recordWentOut(kittenB.kitten.kittenId);
+    expect(await p.texts()).toEqual([]);
+    await p.host.recordWentOut(idA);
+    expect(await p.texts()).toEqual(['出門玩']);
+  });
+
+  it('離開領養才清空日記；單純停用不清', async () => {
+    const p = withDiary();
+    await p.boot();
+    await p.host.recordWentOut(idA);
+    await p.host.release();
+    expect(await p.texts()).toEqual(['出門玩']);
+    await p.host.forget();
+    expect(await p.texts()).toEqual([]);
   });
 });

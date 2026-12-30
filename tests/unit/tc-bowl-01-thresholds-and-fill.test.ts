@@ -114,15 +114,15 @@ const petOf = (engine: GameEngine): PetState => engine.getState().pet;
 describe('TC-BOWL-01：三種食性於門檻精確開始與停止', () => {
   // [食性, 起始數值, 預期份數, 預期數值]
   const food: readonly [FeedingTraitLevel, number, number, number][] = [
-    ['low', 35, 2, 85], // 35 → 60 → 85
-    ['low', 35.001, 0, 35.001],
-    ['low', 15, 2, 65], // 恰達停止門檻 65
-    ['normal', 45, 2, 95],
-    ['normal', 45.001, 0, 45.001],
-    ['normal', 30, 2, 80], // 恰達 80
-    ['high', 55, 2, 100], // 55 → 80 → 100
-    ['high', 55.001, 0, 55.001],
-    ['high', 40, 2, 90], // 恰達 90
+    ['low', 60, 1, 85],
+    ['low', 60.001, 0, 60.001],
+    ['low', 30, 2, 80], // 30 → 55 → 80，恰達停止門檻 80
+    ['normal', 70, 1, 95],
+    ['normal', 70.001, 0, 70.001],
+    ['normal', 35, 2, 85], // 恰達 85
+    ['high', 80, 1, 100],
+    ['high', 80.001, 0, 80.001],
+    ['high', 45, 2, 95], // 恰達 95
   ];
   it.each(food)('食慾 %s：hunger %d 吃 %d 份至 %d', (level, hunger, servings, after) => {
     const engine = engineOf({ level, needs: { hunger }, foodBowl: full(KIBBLE, 3) });
@@ -134,15 +134,15 @@ describe('TC-BOWL-01：三種食性於門檻精確開始與停止', () => {
   });
 
   const water: readonly [FeedingTraitLevel, number, number, number][] = [
-    ['low', 35, 1, 67],
-    ['low', 33, 1, 65],
-    ['low', 35.001, 0, 35.001],
-    ['normal', 45, 2, 100], // 45 → 77 → 100
-    ['normal', 16, 2, 80],
-    ['normal', 45.001, 0, 45.001],
-    ['high', 55, 2, 100], // 55 → 87 → 100
-    ['high', 26, 2, 90],
-    ['high', 55.001, 0, 55.001],
+    ['low', 60, 1, 92],
+    ['low', 48, 1, 80],
+    ['low', 60.001, 0, 60.001],
+    ['normal', 70, 1, 100],
+    ['normal', 21, 2, 85], // 21 → 53 → 85
+    ['normal', 70.001, 0, 70.001],
+    ['high', 80, 1, 100],
+    ['high', 31, 2, 95], // 31 → 63 → 95
+    ['high', 80.001, 0, 80.001],
   ];
   it.each(water)('愛喝水 %s：hydration %d 喝 %d 份至 %d', (level, hydration, servings, after) => {
     const engine = engineOf({ level, needs: { hydration }, waterBowl: full(WATER, 4) });
@@ -175,23 +175,23 @@ describe('TC-BOWL-01：放入當下', () => {
     ]);
   });
 
-  it('high 於 hunger 31 吃 1 份至 56 即停', () => {
-    const engine = engineOf({ level: 'high', needs: { hunger: 31 } });
+  it('normal 於 hunger 35 吃 2 份至停止門檻 85 即停', () => {
+    const engine = engineOf({ needs: { hunger: 35 } });
     engine.dispatch(fill('food', KIBBLE));
-    expect(petOf(engine).needs.hunger).toBe(56);
-    expect(petOf(engine).foodBowl?.servings).toBe(2);
+    expect(petOf(engine).needs.hunger).toBe(85);
+    expect(petOf(engine).foodBowl?.servings).toBe(1);
     expect(petOf(engine).selfFeedingStats?.meals).toBe(1);
   });
 
-  it('數值 79 吃 1 份、80 不吃；沒吃時不發 NeedsUpdated 也不加心情', () => {
-    const hungry = engineOf({ needs: { hunger: 79 } });
+  it('數值恰為開始門檻 70 才吃、70.001 不吃；沒吃時不發 NeedsUpdated 也不加心情', () => {
+    const hungry = engineOf({ needs: { hunger: 70 } });
     hungry.dispatch(fill('food', KIBBLE));
     expect(petOf(hungry).foodBowl?.servings).toBe(2);
 
-    const sated = engineOf({ needs: { hunger: 80 } });
+    const sated = engineOf({ needs: { hunger: 70.001 } });
     const { events } = sated.dispatch(fill('food', KIBBLE));
     expect(types(events)).toEqual(['BowlFilled', 'CommandExecuted']);
-    expect(petOf(sated).needs).toEqual({ hunger: 80, hydration: 100, mood: 50 });
+    expect(petOf(sated).needs).toEqual({ hunger: 70.001, hydration: 100, mood: 50 });
     expect(petOf(sated).selfFeedingStats?.meals).toBe(0);
   });
 
@@ -214,7 +214,7 @@ describe('TC-BOWL-01：放入當下', () => {
     mild.dispatch(fill('food', KIBBLE));
     expect(petOf(mild).needs.hunger).toBe(80);
 
-    for (const [hunger, eaten] of [[35.001, 0], [35, 2]] as const) {
+    for (const [hunger, eaten] of [[60.001, 0], [60, 1]] as const) {
       const auto = engineOf({ level: 'high', needs: { hunger }, foodBowl: full(KIBBLE, 3), ...sick });
       expect(selfFed(auto.advanceTo(T0).events)).toBe(eaten);
     }
@@ -329,32 +329,32 @@ describe('TC-BOWL-01：EmptyBowl', () => {
 
 describe('Care Pause 期間的放入與倒掉', () => {
   it('暫停中放入不吃喝，placedAt 取暫停起點；解除後自解除時起算並依開始門檻判定', () => {
-    const engine = engineOf({ needs: { hunger: 30 } });
+    const engine = engineOf({ needs: { hunger: 35 } });
     engine.dispatch(pause(true, T0));
     const { events } = engine.dispatch(fill('food', KIBBLE, T0 + 5 * HOUR));
     expect(types(events)).toEqual(['BowlFilled', 'CommandExecuted']);
     expect(petOf(engine).foodBowl).toEqual(full(KIBBLE, 3));
-    expect(petOf(engine).needs.hunger).toBe(30);
+    expect(petOf(engine).needs.hunger).toBe(35);
 
     const resumeAt = T0 + 10 * HOUR;
     engine.dispatch(pause(false, resumeAt));
-    // normal：30 → 55 → 80
-    expect(petOf(engine).needs.hunger).toBe(80);
+    // normal：35 → 60 → 85
+    expect(petOf(engine).needs.hunger).toBe(85);
     expect(petOf(engine).foodBowl).toEqual({ itemId: KIBBLE, servings: 1, placedAt: resumeAt });
     expect(petOf(engine).selfFeedingStats?.meals).toBe(1);
   });
 
   it('解除後不補做放入當下的吃喝（數值高於開始門檻時不吃）', () => {
-    const engine = engineOf({ needs: { hunger: 46 } });
+    const engine = engineOf({ needs: { hunger: 71 } });
     engine.dispatch(pause(true, T0));
     engine.dispatch(fill('food', KIBBLE, T0 + HOUR));
     engine.dispatch(pause(false, T0 + 2 * HOUR));
-    expect(petOf(engine).needs.hunger).toBe(46);
+    expect(petOf(engine).needs.hunger).toBe(71);
     expect(petOf(engine).foodBowl?.servings).toBe(3);
   });
 
   it('暫停中同商品加入以暫停起點計算加權平均；其他指令不觸發吃喝；倒掉照常生效', () => {
-    const engine = engineOf({ needs: { hunger: 50 }, foodBowl: full(CHICKEN, 1, 4), waterBowl: full(WATER, 4), inventory: { [CHICKEN]: 1 } });
+    const engine = engineOf({ needs: { hunger: 75 }, foodBowl: full(CHICKEN, 1, 4), waterBowl: full(WATER, 4), inventory: { [CHICKEN]: 1 } });
     engine.dispatch(pause(true, T0));
     engine.dispatch(fill('food', CHICKEN, T0 + 6 * HOUR));
     expect(petOf(engine).foodBowl).toEqual(full(CHICKEN, 2, 2));
@@ -364,31 +364,32 @@ describe('Care Pause 期間的放入與倒掉', () => {
     expect(selfFed(events)).toBe(0);
     engine.dispatch(empty('food', T0 + 8 * HOUR));
     expect(petOf(engine).foodBowl).toBeNull();
-    expect(petOf(engine).needs.hunger).toBe(50);
+    expect(petOf(engine).needs.hunger).toBe(75);
 
     engine.dispatch(pause(false, T0 + 10 * HOUR));
     expect(petOf(engine).waterBowl?.placedAt).toBe(T0 + 10 * HOUR);
   });
 
   it('暫停中餵食使 hydration 低於開始門檻也不喝水，解除時才喝', () => {
-    const engine = engineOf({ needs: { hydration: 46 }, waterBowl: full(WATER, 4) });
+    const engine = engineOf({ needs: { hydration: 71 }, waterBowl: full(WATER, 4) });
     engine.dispatch(pause(true, T0));
     expect(selfFed(engine.dispatch(feed(KIBBLE, T0 + HOUR)).events, 'water')).toBe(0);
-    expect(petOf(engine).needs.hydration).toBe(44);
-    // 44 → 76 → 100
-    expect(selfFed(engine.dispatch(pause(false, T0 + 2 * HOUR)).events, 'water')).toBe(2);
+    expect(petOf(engine).needs.hydration).toBe(69);
+    // 69 → 100
+    expect(selfFed(engine.dispatch(pause(false, T0 + 2 * HOUR)).events, 'water')).toBe(1);
   });
 });
 
 describe('同一時間點同一碗最多計 1 次', () => {
-  // low：40 → 65（高於 35 即停）；再放入 65 → 90
+  // low 的停止門檻為 80；每次只放 1 份罐頭（飽食 +25），第一次吃完仍在開始門檻 60 以下，第二次才會再吃
+  const cans = { level: 'low', inventory: { [CHICKEN]: 2 } } as const;
   it.each(['連續兩次呼叫', '同一批'] as const)('%s時間戳相同只計 1 次', (mode) => {
-    const engine = engineOf({ level: 'low', needs: { hunger: 40 } });
-    const commands = [fill('food', KIBBLE), fill('food', KIBBLE)];
+    const engine = engineOf({ ...cans, needs: { hunger: 10 } });
+    const commands = [fill('food', CHICKEN), fill('food', CHICKEN)];
     if (mode === '同一批') engine.dispatchBatch(commands);
     else commands.forEach((c) => engine.dispatch(c));
-    expect(petOf(engine).needs.hunger).toBe(90);
-    expect(petOf(engine).foodBowl?.servings).toBe(2);
+    expect(petOf(engine).needs.hunger).toBe(60); // 10 → 35 → 60
+    expect(petOf(engine).foodBowl).toBeNull();
     expect(petOf(engine).selfFeedingStats?.meals).toBe(1);
   });
 
@@ -400,27 +401,25 @@ describe('同一時間點同一碗最多計 1 次', () => {
     expect(petOf(engine).needs.hunger).toBe(85);
     expect(petOf(engine).selfFeedingStats?.meals).toBe(1);
 
-    const later = engineOf({ level: 'low', needs: { hunger: 40 } });
-    later.dispatch(fill('food', KIBBLE));
-    later.dispatch(fill('food', KIBBLE, T0 + HOUR));
+    const later = engineOf({ ...cans, needs: { hunger: 10 } });
+    later.dispatch(fill('food', CHICKEN));
+    later.dispatch(fill('food', CHICKEN, T0 + HOUR));
     expect(petOf(later).selfFeedingStats?.meals).toBe(2);
   });
 
   it.each([
-    ['食物', 'food', KIBBLE, { hunger: 40 }, 'meals'],
-    ['水', 'water', WATER, { hydration: 35 }, 'drinks'],
+    ['食物', 'food', CHICKEN, { hunger: 10 }, 'meals'],
+    ['水', 'water', PAID_WATER, { hydration: 10 }, 'drinks'],
   ] as const)('%s：存檔重載後於同一時間點再放入，不重複計次（D-RP-14）', (_label, bowl, itemId, needs, stat) => {
-    const engine = engineOf({ level: 'low', needs });
+    const engine = engineOf({ level: 'low', needs, inventory: { [itemId]: 2 } });
     engine.dispatch(fill(bowl, itemId));
     expect(petOf(engine).selfFeedingStats?.[stat]).toBe(1);
     const { state } = deserializeAndMigrateGameState(serializeGameState(engine.getState()));
     expect(state).toEqual(engine.getState());
-    const servingsOf = (e: GameEngine) => (bowl === 'food' ? petOf(e).foodBowl : petOf(e).waterBowl)?.servings;
 
     const reloaded = engineOf({ ...state.pet, level: 'low' });
     const { events } = reloaded.dispatch(fill(bowl, itemId));
     expect(events.some((e) => e.type === 'PetSelfFed')).toBe(true);
-    expect(servingsOf(reloaded)).toBeDefined();
     expect(petOf(reloaded).selfFeedingStats).toEqual(petOf(engine).selfFeedingStats);
 
     const later = engineOf({ ...state.pet, level: 'low' });
@@ -429,33 +428,34 @@ describe('同一時間點同一碗最多計 1 次', () => {
   });
 
   it('已有次數但缺少計次時間的存檔：載入後次數不變，下一次吃喝加 1 並寫入時間', () => {
-    const old = stateOf({ level: 'low', needs: { hunger: 40 }, selfFeedingStats: { meals: 5, drinks: 2 } });
+    const old = stateOf({ level: 'low', needs: { hunger: 10 }, inventory: { [CHICKEN]: 2 }, selfFeedingStats: { meals: 5, drinks: 2 } });
     const { state } = deserializeAndMigrateGameState(serializeGameState(old));
     expect(state.pet.selfFeedingStats).toEqual({ meals: 5, drinks: 2 });
     const engine = engineOf({ ...state.pet, level: 'low' });
-    engine.dispatch(fill('food', KIBBLE));
-    engine.dispatch(fill('food', KIBBLE));
+    engine.dispatch(fill('food', CHICKEN));
+    engine.dispatch(fill('food', CHICKEN));
     expect(petOf(engine).selfFeedingStats).toEqual({ meals: 6, drinks: 2, lastMealAt: T0 });
   });
 
   it('被拒絕的回撥呼叫不清除旗標；食物與水分開計次', () => {
-    const engine = engineOf({ level: 'low', needs: { hunger: 40, hydration: 40 } });
-    engine.dispatch(fill('food', KIBBLE));
-    engine.dispatch(fill('food', KIBBLE, T0 - 1));
+    const engine = engineOf({ ...cans, needs: { hunger: 10, hydration: 40 } });
+    engine.dispatch(fill('food', CHICKEN));
+    engine.dispatch(fill('food', CHICKEN, T0 - 1));
     engine.dispatch(fill('water', WATER));
-    engine.dispatch(fill('food', KIBBLE));
+    engine.dispatch(fill('food', CHICKEN));
+    expect(petOf(engine).needs.hunger).toBe(60);
     expect(petOf(engine).selfFeedingStats).toMatchObject({ meals: 1, drinks: 1 });
   });
 
   it('同一時間點暫停後解除，已計次的碗不重複計次', () => {
     // 推進時先喝過水；暫停中餵食使 hydration 降回門檻，同一時間點解除時再喝，仍只計 1 次
-    const engine = engineOf({ level: 'low', needs: { hydration: 35 }, waterBowl: full(WATER, 4) });
-    engine.advanceTo(T0); // 35 → 67
+    const engine = engineOf({ level: 'low', needs: { hydration: 60 }, waterBowl: full(WATER, 4) });
+    engine.advanceTo(T0); // 60 → 92
     engine.dispatch(pause(true, T0));
-    for (let i = 0; i < 16; i += 1) engine.dispatch(feed(KIBBLE)); // 67 → 35
-    expect(petOf(engine).needs.hydration).toBe(35);
+    for (let i = 0; i < 16; i += 1) engine.dispatch(feed(KIBBLE)); // 92 → 60
+    expect(petOf(engine).needs.hydration).toBe(60);
     engine.dispatch(pause(false, T0));
-    expect(petOf(engine).needs.hydration).toBe(67);
+    expect(petOf(engine).needs.hydration).toBe(92);
     expect(petOf(engine).selfFeedingStats).toMatchObject({ meals: 0, drinks: 1 });
   });
 
@@ -471,16 +471,16 @@ describe('同一時間點同一碗最多計 1 次', () => {
 });
 
 describe('吃食物使 hydration 降到門檻時，同一時間點接著喝水', () => {
-  const thirsty = { needs: { hunger: 45, hydration: 46 }, waterBowl: full(WATER, 4) } as const;
+  const thirsty = { needs: { hunger: 65, hydration: 71 }, waterBowl: full(WATER, 4) } as const;
 
   it('FillBowl：先食物後水，只發 1 筆最終的 NeedsUpdated', () => {
     const engine = engineOf(thirsty);
     const { events } = engine.dispatch(fill('food', KIBBLE));
-    // hunger 45 → 70；hydration 46 → 44 → 76 → 100
-    expect(petOf(engine).needs).toEqual({ hunger: 70, hydration: 100, mood: 62 });
+    // hunger 65 → 90；hydration 71 → 69 → 100
+    expect(petOf(engine).needs).toEqual({ hunger: 90, hydration: 100, mood: 58 });
     expect(petOf(engine).selfFeedingStats).toMatchObject({ meals: 1, drinks: 1 });
-    expect(types(events)).toEqual(['BowlFilled', 'PetSelfFed', 'PetSelfFed', 'PetSelfFed', 'NeedsUpdated', 'CommandExecuted']);
-    expect(events.filter((e) => e.type === 'PetSelfFed').map((e) => e.type === 'PetSelfFed' && e.bowl)).toEqual(['food', 'water', 'water']);
+    expect(types(events)).toEqual(['BowlFilled', 'PetSelfFed', 'PetSelfFed', 'NeedsUpdated', 'CommandExecuted']);
+    expect(events.filter((e) => e.type === 'PetSelfFed').map((e) => e.type === 'PetSelfFed' && e.bowl)).toEqual(['food', 'water']);
     expect(events.find((e) => e.type === 'NeedsUpdated')).toMatchObject({ needs: petOf(engine).needs });
   });
 
@@ -488,7 +488,7 @@ describe('吃食物使 hydration 降到門檻時，同一時間點接著喝水',
     const engine = engineOf(thirsty);
     const { events } = engine.dispatch(feed(KIBBLE));
     expect(petOf(engine).needs.hydration).toBe(100);
-    expect(types(events)).toEqual(['ItemConsumed', 'PetSelfFed', 'PetSelfFed', 'NeedsUpdated', 'CommandExecuted']);
+    expect(types(events)).toEqual(['ItemConsumed', 'PetSelfFed', 'NeedsUpdated', 'CommandExecuted']);
   });
 });
 
