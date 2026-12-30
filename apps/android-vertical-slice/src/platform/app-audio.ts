@@ -26,11 +26,11 @@ export function createAppAudio(
   return {
     audio,
     start: () => {
-      const off = players.onInterrupted(audio.setInterrupted);
+      const offs = [players.onInterrupted(audio.setInterrupted), players.onOtherMusic(audio.setOtherMusic)];
       const stop = audio.start();
       return () => {
         stop();
-        off();
+        for (const off of offs) off();
       };
     },
   };

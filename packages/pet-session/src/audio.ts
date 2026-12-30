@@ -101,6 +101,8 @@ export interface AudioController {
   unlock(): void;
   /** 失去（true）或取回（false）音訊焦點；回到前景時自動解除。 */
   setInterrupted(value: boolean): void;
+  /** 別的 App 正在播音樂（true）：只有配樂讓位，音效照常（D-HL-25）；回到前景時自動解除並重新確認。 */
+  setOtherMusic(value: boolean): void;
 }
 
 export function createAudioController(deps: AudioControllerDeps): AudioController {
@@ -114,6 +116,7 @@ export function createAudioController(deps: AudioControllerDeps): AudioControlle
   let running = false;
   let foreground = false;
   let interrupted = false;
+  let otherMusic = false;
   let unlocked = deps.needsGesture !== true;
   let night = false;
   /** 播放器正在播的曲子；暫停或沒播為 null。 */
@@ -151,7 +154,7 @@ export function createAudioController(deps: AudioControllerDeps): AudioControlle
   };
   const writeVolume = (): void => guard('調整配樂音量', () => deps.bgm.setVolume((BGM_VOLUME * step) / BGM_STEPS));
   const wanted = (): BgmTrackId | null =>
-    loaded && settings.bgm && audible() ? (night ? 'bgm_home_warm_night' : 'bgm_home_warm_day') : null;
+    loaded && settings.bgm && !otherMusic && audible() ? (night ? 'bgm_home_warm_night' : 'bgm_home_warm_day') : null;
 
   const begin = (track: BgmTrackId): void => {
     const mine = ++attempt;
@@ -236,7 +239,7 @@ export function createAudioController(deps: AudioControllerDeps): AudioControlle
         const next = state === 'active';
         if (next === foreground) return;
         foreground = next;
-        if (next) interrupted = false;
+        if (next) interrupted = otherMusic = false;
         // 手動放養會立刻回到桌面，讓很短的貓門聲播完。
         else if (lastPlayed !== 'sfx_cat_door_open') stopSfx();
         update();
@@ -286,6 +289,10 @@ export function createAudioController(deps: AudioControllerDeps): AudioControlle
     },
     unlock: () => {
       unlocked = true;
+      update();
+    },
+    setOtherMusic: (value) => {
+      otherMusic = value;
       update();
     },
     setInterrupted: (value) => {

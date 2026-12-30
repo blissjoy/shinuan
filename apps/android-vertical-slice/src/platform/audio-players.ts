@@ -5,7 +5,7 @@
 import { AUDIO_FILES, type BgmPlayer, type SfxPlayer } from '@shinuan/pet-session';
 
 export const AUDIO_MODULE_NAME = 'ShinuanAudio';
-/** 音訊焦點改變；payload 為 `{ lost: boolean }`。 */
+/** 音訊焦點改變 `{ lost: boolean }`，或別的 App 開始／停止播音樂 `{ otherMusic: boolean }`。 */
 export const AUDIO_FOCUS_EVENT = 'ShinuanAudioFocus';
 
 /** 與 AudioModule.kt 的 @ReactMethod 一一對應。 */
@@ -24,6 +24,8 @@ export interface AudioPlayers {
   readonly sfx: SfxPlayer;
   /** 失去（true）或取回（false）音訊焦點，接到 `AudioController.setInterrupted`；回傳取消訂閱。 */
   readonly onInterrupted: (listener: (lost: boolean) => void) => () => void;
+  /** 別的 App 正在播音樂（true）或已停止（false），接到 `AudioController.setOtherMusic`；回傳取消訂閱。 */
+  readonly onOtherMusic: (listener: (playing: boolean) => void) => () => void;
 }
 
 export interface AudioPlayersDeps {
@@ -37,6 +39,11 @@ const SFX_FILES = Object.entries(AUDIO_FILES).filter(([id]) => id.startsWith('sf
 export function createAudioPlayers(deps: AudioPlayersDeps = rnAudioDeps()): AudioPlayers {
   const { native } = deps;
   const missing = (): Promise<void> => Promise.reject(new Error(`${AUDIO_MODULE_NAME} native module is not linked`));
+  const subscribe = (key: 'lost' | 'otherMusic') => (listener: (value: boolean) => void): (() => void) =>
+    deps.subscribeFocus((payload) => {
+      const value = (payload as Partial<Record<typeof key, unknown>> | null | undefined)?.[key];
+      if (typeof value === 'boolean') listener(value);
+    });
   // 先載入音效，第一次播放才不會慢半拍。
   native?.preloadSfx(SFX_FILES);
   return {
@@ -49,10 +56,8 @@ export function createAudioPlayers(deps: AudioPlayersDeps = rnAudioDeps()): Audi
       play: (id, volume) => native?.playSfx(AUDIO_FILES[id], volume) ?? missing(),
       stop: () => native?.stopSfx(),
     },
-    onInterrupted: (listener) => deps.subscribeFocus((payload) => {
-      const lost = (payload as { lost?: unknown } | null | undefined)?.lost;
-      if (typeof lost === 'boolean') listener(lost);
-    }),
+    onInterrupted: subscribe('lost'),
+    onOtherMusic: subscribe('otherMusic'),
   };
 }
 

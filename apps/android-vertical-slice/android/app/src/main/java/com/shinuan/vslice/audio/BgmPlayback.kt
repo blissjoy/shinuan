@@ -9,6 +9,10 @@ class BgmPlayback(
   private val focus: Focus,
   /** 失去（true）或取回（false）音訊焦點。 */
   private val onInterrupted: (Boolean) -> Unit,
+  /** 別的 App 正在播音樂，配樂讓位（true）；對方停了可以播（false）。音效不受影響（D-HL-25）。 */
+  private val onYield: (Boolean) -> Unit,
+  /** `CHECK_MS` 後在同一條執行緒執行。 */
+  private val later: (() -> Unit) -> Unit,
   private val log: (String) -> Unit = {},
 ) {
   /** 一首循環播放的曲子。 */
@@ -23,6 +27,8 @@ class BgmPlayback(
   interface Focus {
     fun request(): Boolean
     fun abandon()
+    /** 別的 App 正在播音樂。 */
+    fun othersPlaying(): Boolean
   }
 
   enum class FocusChange { LOST, LOST_TRANSIENT, GAINED }
@@ -39,6 +45,13 @@ class BgmPlayback(
   private var focusHeld = false
   /** 短暫失去焦點、等系統歸還；這時不可放棄焦點，否則收不到歸還通知。 */
   private var focusWaiting = false
+
+  /** 正在讓位的那一輪；null 為沒有讓位。換一輪後，先前排定的檢查就作廢。 */
+  private var watch: Watch? = null
+
+  private class Watch(var heard: Boolean) {
+    var quiet = 0
+  }
 
   /** 同一首從暫停處接著播，否則換成這首從頭播。開始播、被暫停或被下一次呼叫取代時 `done(null)`，失敗時帶原因。 */
   fun play(nextFile: String, onDone: (String?) -> Unit) {
@@ -66,7 +79,13 @@ class BgmPlayback(
   /** App 離開前景時由原生直接暫停，不等 JS；離開後才送達的播放要求留到回前景再播。 */
   fun setHostActive(active: Boolean) {
     hostActive = active
-    if (active) startIfReady() else pause()
+    if (active) {
+      startIfReady()
+    } else {
+      // 離開後不再檢查；回前景時共用層會重新要求播放。
+      watch = null
+      pause()
+    }
   }
 
   fun onFocusChange(change: FocusChange) {
@@ -79,11 +98,13 @@ class BgmPlayback(
       }
       FocusChange.LOST -> {
         if (!focusHeld && !focusWaiting) return
-        val wasHeld = focusHeld
+        val wasWaiting = focusWaiting
         focusHeld = false
         focusWaiting = false
         focus.abandon()
-        if (wasHeld) interrupt()
+        // 對方可能還沒出聲，也可能是不出聲的 App（例如錄音）：聽到過它播放，才在它停止後接回來。
+        yieldToOthers(heard = false)
+        if (wasWaiting) onInterrupted(false)
       }
       FocusChange.GAINED -> {
         if (!focusWaiting) return
@@ -97,6 +118,7 @@ class BgmPlayback(
 
   fun release() {
     wanted = false
+    watch = null
     dropDeck()
     if (focusHeld || focusWaiting) focus.abandon()
     focusHeld = false
@@ -128,6 +150,11 @@ class BgmPlayback(
     if (!wanted || !ready || !hostActive) return
     if (!started) {
       if (!focusHeld) {
+        if (focus.othersPlaying()) {
+          yieldToOthers(heard = true)
+          return
+        }
+        watch = null
         if (!focus.request()) {
           wanted = false
           finish("拿不到音訊焦點")
@@ -145,6 +172,37 @@ class BgmPlayback(
       }
     }
     finish(null)
+  }
+
+  private fun yieldToOthers(heard: Boolean) {
+    halt()
+    finish(null)
+    val current = watch
+    if (current == null) {
+      watch = Watch(heard).also(::checkLater)
+    } else if (heard) {
+      current.heard = true
+      current.quiet = 0
+    }
+    onYield(true)
+  }
+
+  private fun checkLater(mine: Watch): Unit = later {
+    if (watch === mine) {
+      if (focus.othersPlaying()) {
+        mine.heard = true
+        mine.quiet = 0
+      } else if (mine.heard) {
+        mine.quiet++
+      }
+      // 連續安靜幾次才算停了，換歌的空檔不會被配樂搶走。
+      if (mine.quiet >= QUIET_CHECKS) {
+        watch = null
+        onYield(false)
+      } else {
+        checkLater(mine)
+      }
+    }
   }
 
   private fun interrupt() {
@@ -191,5 +249,10 @@ class BgmPlayback(
     val callback = done ?: return
     done = null
     callback(error)
+  }
+
+  companion object {
+    const val CHECK_MS = 2_000L
+    const val QUIET_CHECKS = 3
   }
 }
