@@ -583,7 +583,7 @@ describe('D3 舞台入口與側面退回（派工包 §5.4）', () => {
 
   it('載入 effect 走上述兩個函式', () => {
     const src = readFileSync(join(import.meta.dirname, '..', 'src', 'rive-stage', 'RiveStage.tsx'), 'utf8');
-    expect(src).toMatch(/loadStageSlots\(kitten, \(\) => cancelled\)/);
+    expect(src).toMatch(/loadStageSlots\(kitten, \(\) => cancelled, undefined, level\)/);
     expect(src).toMatch(/mountWithSideFallback\(\s*slots,/);
   });
 });

@@ -9,6 +9,7 @@
 import type { KittenView } from '@shinuan/adoption-flow';
 import {
   DEFAULT_SIDE_LOAD_OPTIONS,
+  bodyLevelCacheId,
   geneticCacheId,
   geneticVisualOptions,
   planSideLoad,
@@ -23,13 +24,15 @@ import {
   type SideLoadPlan,
 } from '@shinuan/cat-compositor';
 import { compareWarnings, type WarningComparison } from '../view-model/kitten-card';
-import { resolveHeadVariant } from '../view-model/snapshot-layout';
+import { buildCardSnapshotLayout, buildFaceOverlayLayers, FACE_OVERLAY_FILES, resolveBodyVariant, resolveHeadVariant } from '../view-model/snapshot-layout';
 import { PART_FILE_URLS, SIDE_FILE_URLS } from './asset-urls';
-import { decodePng, encodePng, fetchBytes, rgbaToObjectUrl } from './browser-codec';
+import { decodePng, drawPngLayers, encodePng, fetchBytes, rgbaToObjectUrl, type PngLayer } from './browser-codec';
 import { activeFault } from './faults';
 import {
   CompositingError,
+  INJECT_RESOLUTION,
   type Appearance,
+  type BodyLevel,
   composeCardSnapshot,
   composeKitten,
   createKittenCompositor,
@@ -155,6 +158,7 @@ async function composeFor(
   purpose: 'card' | 'stage',
   side: SideLoadOptions = DEFAULT_SIDE_LOAD_OPTIONS,
   throwIfCancelled: () => void = () => undefined,
+  level: BodyLevel = 0,
 ) {
   const { pool } = await getPool();
   throwIfCancelled();
@@ -162,7 +166,7 @@ async function composeFor(
   const { appearance } = view.kitten.genetics;
   const sidePool = await loadSideFor(appearance, pool, side, throwIfCancelled);
   const compositor = createKittenCompositor(pool, sidePool);
-  const composed = composeKitten(compositor, appearance, now, purpose === 'stage', sidePool !== undefined, geneticVisualOptions(view.kitten.genetics));
+  const composed = composeKitten(compositor, appearance, now, purpose === 'stage', sidePool !== undefined, { ...geneticVisualOptions(view.kitten.genetics), bodyLevel: level });
   const comparison = compareWarnings(composed.warnings, view.placeholderWarnings);
   return { composed, comparison, purpose };
 }
@@ -172,12 +176,12 @@ const resolvedCardUrls = new Set<string>();
 /** 已合成完成的卡片圖，供舞台就緒前直接顯示。 */
 const readyCardUrls = new Map<string, string>();
 
-/** 這隻貓已經合成好的靜態圖；沒有時回 null，不啟動合成。 */
-export function peekCardImageUrl(view: KittenView): string | null {
-  return readyCardUrls.get(geneticCacheId(view.kitten.kittenId, view.kitten.genetics)) ?? null;
+/** 這隻貓在這個體型等級已經做好的靜態圖；沒有時回 null（不拿其他等級的圖代替），不啟動合成。 */
+export function peekCardImageUrl(view: KittenView, level: BodyLevel = 0): string | null {
+  return readyCardUrls.get(bodyLevelCacheId(stageCatId(view), level)) ?? null;
 }
 
-/** 一胎卡片靜態圖（Object URL）；同一隻小貓只合成一次。 */
+/** 一胎卡片靜態圖（Object URL）；同一隻小貓只合成一次。領養、育種與選父母的卡片一律是體型等級 0。 */
 export function getCardImageUrl(view: KittenView): Promise<string> {
   const { kittenId, genetics } = view.kitten;
   const id = geneticCacheId(kittenId, genetics);
@@ -260,23 +264,23 @@ function abortStageJobs(match: (job: StageJob) => boolean): boolean {
 const stageCatId = (view: KittenView): string => geneticCacheId(view.kitten.kittenId, view.kitten.genetics);
 
 /** 先試 Worker；不能用或失敗時回傳原因，由呼叫端改在主執行緒製作。 */
-async function tryStageWorker(view: KittenView, side: SideLoadOptions, signal: AbortSignal) {
+async function tryStageWorker(view: KittenView, side: SideLoadOptions, signal: AbortSignal, level: BodyLevel) {
   const fault = activeFault();
   // 這兩種故障注入要驗證主執行緒做法的錯誤畫面。
   if (fault === 'part-missing' || fault === 'compose') return { reason: `診斷用故障注入（vsFault=${fault}）` };
   try {
-    return { rendered: await renderStageInWorker({ genetics: view.kitten.genetics, side, partFiles: PART_FILE_URLS, sideFiles: SIDE_FILE_URLS }, signal) };
+    return { rendered: await renderStageInWorker({ genetics: view.kitten.genetics, side, bodyLevel: level, partFiles: PART_FILE_URLS, sideFiles: SIDE_FILE_URLS }, signal) };
   } catch (e) {
     return { reason: e instanceof Error ? e.message : String(e) };
   }
 }
 
-async function prepareStage(view: KittenView, side: SideLoadOptions, signal: AbortSignal): Promise<StageImages> {
+async function prepareStage(view: KittenView, side: SideLoadOptions, signal: AbortSignal, level: BodyLevel): Promise<StageImages> {
   const { kittenId } = view.kitten;
   const checkCancelled = (): void => {
     if (signal.aborted) throw new CompositingError('cancelled', `已換貓、重置或釋放，停止準備舞台圖：${kittenId}`);
   };
-  const { rendered, reason } = await tryStageWorker(view, side, signal);
+  const { rendered, reason } = await tryStageWorker(view, side, signal, level);
   checkCancelled();
   if (rendered !== undefined) {
     const { slots, faceSlots, sideSlots, sideReady, warnings, composeMs, encodeMs } = rendered;
@@ -284,7 +288,7 @@ async function prepareStage(view: KittenView, side: SideLoadOptions, signal: Abo
     COMPOSE_LOG.push({ kittenId, purpose: 'stage', composeMs, snapshotOrEncodeMs: encodeMs, runtimeWarnings: warnings, comparison, runner: { kind: 'worker' } });
     return { slots, faceSlots, sideSlots, sideReady };
   }
-  const [{ composed, comparison }, faceSlots] = await Promise.all([composeFor(view, 'stage', side, checkCancelled), faceLineSlotsFor(view, checkCancelled)]);
+  const [{ composed, comparison }, faceSlots] = await Promise.all([composeFor(view, 'stage', side, checkCancelled, level), faceLineSlotsFor(view, checkCancelled)]);
   checkCancelled();
   const e0 = now();
   const encode: typeof encodePng = async (img) => {
@@ -317,22 +321,61 @@ async function prepareStage(view: KittenView, side: SideLoadOptions, signal: Abo
   return { slots, faceSlots, sideSlots, sideReady };
 }
 
+/** 重置時加一；讓重置前開始製作的靜態圖不再放進快取。 */
+let stillGeneration = 0;
+
 /**
- * 舞台用圖；只保留最近 1 隻。側面預設關閉，關閉時不下載任何側面檔（#292）。
+ * 變胖的貓不會另外合成卡片，改用剛做好的舞台圖疊一張靜態圖，供下次進貓家、舞台就緒前顯示。
+ * 做不出來就不顯示靜態圖，不影響舞台。
+ */
+async function makeStageStill(view: KittenView, level: BodyLevel, images: StageImages): Promise<void> {
+  const id = bodyLevelCacheId(stageCatId(view), level);
+  if (readyCardUrls.has(id)) return;
+  const generation = stillGeneration;
+  const { appearance } = view.kitten.genetics;
+  const head = resolveHeadVariant(appearance);
+  const body = resolveBodyVariant(appearance);
+  const bytes = new Map<string, Uint8Array>([...images.slots, ...images.faceSlots].map((s) => [s.slot, s.pngBytes]));
+  const whiskers = PART_FILE_URLS[FACE_OVERLAY_FILES.whiskers];
+  if (whiskers !== undefined) bytes.set('whiskers', await fetchBytes(whiskers));
+  const layers: PngLayer[] = [];
+  const add = (key: string, p: { readonly scale: number; readonly dx: number; readonly dy: number }): void => {
+    const pngBytes = bytes.get(key);
+    const half = (INJECT_RESOLUTION * p.scale) / 2;
+    if (pngBytes !== undefined) layers.push({ pngBytes, scale: p.scale, cx: p.dx + half, cy: p.dy + half });
+  };
+  for (const layer of buildCardSnapshotLayout(CARD_SNAPSHOT_SIZE, INJECT_RESOLUTION, head, body).layers) add(layer.slot, layer);
+  for (const layer of buildFaceOverlayLayers(CARD_SNAPSHOT_SIZE, INJECT_RESOLUTION, head, body)) {
+    add(layer.overlay === 'mouth' ? FACE_OVERLAY_FILES.mouth.replace(/\.png$/i, '') : layer.overlay, layer);
+  }
+  const url = await drawPngLayers(CARD_SNAPSHOT_SIZE, layers);
+  if (generation !== stillGeneration || readyCardUrls.has(id)) {
+    URL.revokeObjectURL(url);
+    return;
+  }
+  resolvedCardUrls.add(url);
+  readyCardUrls.set(id, url);
+}
+
+/**
+ * 舞台用圖；只保留最近 1 隻的 1 個體型等級。側面預設關閉，關閉時不下載任何側面檔（#292）。
  * 啟用側面時，載入、合成或編碼途中若換貓、改設定或重置，舊的呼叫會以 `cancelled` 階段的 {@link CompositingError} 結束。
  */
-export function getStageImages(view: KittenView, sideOptions?: Partial<SideLoadOptions>): Promise<StageImages> {
+export function getStageImages(view: KittenView, sideOptions?: Partial<SideLoadOptions>, level: BodyLevel = 0): Promise<StageImages> {
   const side = resolveSideLoadOptions(sideOptions);
   const catId = stageCatId(view);
-  const cacheId = sideCacheId(catId, side);
+  const cacheId = sideCacheId(bodyLevelCacheId(catId, level), side);
   if (stageCache?.cacheId === cacheId) return stageCache.images;
   abortStageJobs((job) => job.stopWhenReplaced);
   const job: StageJob = { catId, stopWhenReplaced: side.enabled, controller: new AbortController() };
   stageJobs.add(job);
-  const images = prepareStage(view, side, job.controller.signal);
+  const images = prepareStage(view, side, job.controller.signal, level);
   stageCache = { cacheId, catId, images };
   images.then(
-    () => stageJobs.delete(job),
+    (made) => {
+      stageJobs.delete(job);
+      if (level !== 0) void makeStageStill(view, level, made).catch(() => undefined);
+    },
     () => {
       stageJobs.delete(job);
       if (stageCache?.images === images) stageCache = null;
@@ -367,6 +410,7 @@ export function releaseComposeCaches(): void {
   readyCardUrls.clear();
   appearanceUrls.clear();
   stageCache = null;
+  stillGeneration += 1;
   abortStageJobs((job) => job.stopWhenReplaced);
   COMPOSE_LOG.length = 0;
 }
