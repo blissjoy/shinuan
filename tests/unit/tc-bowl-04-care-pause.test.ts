@@ -20,7 +20,7 @@ const START = localToUtcMs(TZ, 2026, 3, 10, 9);
 const PAUSE_HOURS = 50;
 
 const CATALOG = [
-  { itemId: 'kibble', vendorInfo: { productType: 'free' }, gameBalance: { category: 'kibble', price: 0, status: 'active', gameEffect: { hunger: 25, hydration: -5, mood: 2 } } },
+  { itemId: 'kibble', vendorInfo: { productType: 'free', nutrition: { crudeProteinPercent: 28, crudeFatPercent: 12, moisturePercent: 10 } }, gameBalance: { category: 'kibble', price: 0, status: 'active', gameEffect: { hunger: 25, hydration: -5, mood: 2 } } },
   { itemId: 'water', vendorInfo: { productType: 'free' }, gameBalance: { category: 'water', price: 0, status: 'active', gameEffect: { hunger: 0, hydration: 25, mood: 2 } } },
 ] as unknown as readonly FoodCatalogItem[];
 

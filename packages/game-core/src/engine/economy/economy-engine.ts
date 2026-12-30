@@ -49,6 +49,7 @@ import {
 } from '@shinuan/contracts';
 import { syncDailyLimitsForDate, toLocalDateString } from '../adoption-session';
 import { emptyBowl, resolveFill, settleBowl } from '../bowl/bowl-rules';
+import { addFoodKcal, applyPlay, bodyLevelEvents } from '../body/body-rules';
 import { cleanLitterBox, litterBoxOf, recordIntake } from '../litter/litter-rules';
 import {
   getBowl,
@@ -525,7 +526,7 @@ export function executeEconomyCommand<S extends EconomyState>(
     case 'PlayWithPet':
       // PO 決策 S3-01 §4 #2 方案 (a)：僅本地日期倒退時暫停發放互動積分（grant = 0、dailyLimits 不累計），
       // 但非冷卻時照常 mood +3 與 P1-4 重評，避免緊急救援被跨西時區阻斷。
-      outcome = interact(pet, dailyLimits, items, command, inNegativeCooldown, sync.ok);
+      outcome = interact(pet, dailyLimits, items, command, timezoneOffsetMinutes, inNegativeCooldown, sync.ok);
       break;
     case 'BuyItem':
       outcome = buyItem(pet, dailyLimits, items, command);
@@ -544,7 +545,10 @@ export function executeEconomyCommand<S extends EconomyState>(
       outcome = clearLitterBox(pet, dailyLimits, command);
       break;
   }
-  return result(state, outcome.pet, outcome.dailyLimits, outcome.events);
+  // 一次指令內體型至多變動 1 筆，插在結尾的 `CommandExecuted` 之前。
+  const events = [...outcome.events];
+  events.splice(-1, 0, ...bodyLevelEvents(pet, outcome.pet, timestamp));
+  return result(state, outcome.pet, outcome.dailyLimits, events);
 }
 
 // ---------------------------------------------------------------------------
@@ -684,6 +688,7 @@ function interact(
   dailyLimits: DailyLimits,
   items: readonly FoodCatalogItem[],
   command: PetCatCommand | PlayWithPetCommand,
+  timezoneOffsetMinutes: number,
   inNegativeCooldown: boolean,
   coinsAllowed: boolean,
 ): Outcome {
@@ -698,7 +703,12 @@ function interact(
       : 0;
   const balance = pet.coins + grant;
   const cared: PetState = Object.freeze({ ...pet, needs, coins: balance });
-  const settled = settleCommand(cared, timestamp, items, true);
+  // Care Pause 期間的陪玩不計入體型。
+  const played =
+    command.type === 'PlayWithPet' && !pet.isCarePaused
+      ? applyPlay(cared, toLocalDateString(timestamp, timezoneOffsetMinutes))
+      : cared;
+  const settled = settleCommand(played, timestamp, items, true);
   const events: GameEvent[] = [];
   if (grant > 0) events.push(coinsChanged(timestamp, grant, balance, ECONOMY_COIN_REASONS.INTERACTION));
   events.push(...settled.events, executed(command.type, timestamp));
@@ -785,7 +795,9 @@ function consumeItem(
   // 如廁累計：Care Pause 期間比照貓碗以暫停起點計時，解除時再一併順延（PRD v2.1.41 §8.C.5）。
   const eatenAt = pet.isCarePaused ? pet.lastSimulatedAt : timestamp;
   const consumed: PetState = Object.freeze({ ...recordIntake(pet, pet.needs, needs, eatenAt), needs, inventory });
-  const settled = settleCommand(consumed, timestamp, items, true);
+  // 手動餵食不論飽食都計整份熱量；Care Pause 期間不計入體型。
+  const fed = command.type === 'FeedPet' && !pet.isCarePaused ? addFoodKcal(consumed, item, 1) : consumed;
+  const settled = settleCommand(fed, timestamp, items, true);
   return {
     pet: settled.pet,
     dailyLimits,

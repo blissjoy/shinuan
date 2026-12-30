@@ -157,7 +157,7 @@ describe('TC-DOOR-02 條件', () => {
     }
   });
 
-  it.each<[FeedingTraitLevel, number]>([['low', 60], ['normal', 70], ['high', 80]])(
+  it.each<[FeedingTraitLevel, number]>([['low', 60], ['normal', 70], ['high', 75]])(
     '食性 %s：數值恰為 %d 且碗裡有可吃的才擋；略高、或碗裡沒有可吃的不擋',
     (level, start) => {
       for (const kind of ['food', 'water'] as const) {

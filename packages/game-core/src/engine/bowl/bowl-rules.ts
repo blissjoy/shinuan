@@ -15,6 +15,7 @@ import type {
   PetState,
   SelfFeedingStats,
 } from '@shinuan/contracts';
+import { addFoodKcal, eatenPortion } from '../body/body-rules';
 import { recordIntake } from '../litter/litter-rules';
 import { TIME_ENGINE_CONSTANTS } from '../time/constants';
 import { BOWL_CAPACITY, createInitialSelfFeedingStats } from './constants';
@@ -48,7 +49,7 @@ export interface FeedingThresholds {
 const FEEDING_THRESHOLDS: Readonly<Record<FeedingTraitLevel, FeedingThresholds>> = Object.freeze({
   low: Object.freeze({ start: 60, stop: 80 }),
   normal: Object.freeze({ start: 70, stop: 85 }),
-  high: Object.freeze({ start: 80, stop: 95 }),
+  high: Object.freeze({ start: 75, stop: 95 }),
 });
 
 export type BowlRejectionReason =
@@ -187,9 +188,13 @@ export function settleBowl(
   const nextBowl: BowlState | null = remaining > 0 ? { ...bowl, servings: remaining } : null;
   // 每份各自以套用上下限後的實際增加量計入如廁累計（PRD v2.1.41 §8.C.5）。
   const digested = servings.reduce((acc, s) => recordIntake(acc, s.needsBefore, s.needsAfter, bowlNow), pet);
+  const fed =
+    bowlKind === 'food'
+      ? addFoodKcal(digested, item, servings.reduce((sum, s) => sum + eatenPortion(s.needsBefore, s.needsAfter, item), 0))
+      : digested;
   return {
     pet: {
-      ...digested,
+      ...fed,
       needs,
       ...(bowlKind === 'food' ? { foodBowl: nextBowl } : { waterBowl: nextBowl }),
       selfFeedingStats: countSelfFeeding(pet.selfFeedingStats, bowlKind, bowlNow),

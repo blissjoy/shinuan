@@ -120,8 +120,8 @@ describe('TC-BOWL-01：三種食性於門檻精確開始與停止', () => {
     ['normal', 70, 1, 95],
     ['normal', 70.001, 0, 70.001],
     ['normal', 35, 2, 85], // 恰達 85
-    ['high', 80, 1, 100],
-    ['high', 80.001, 0, 80.001],
+    ['high', 75, 1, 100],
+    ['high', 75.001, 0, 75.001],
     ['high', 45, 2, 95], // 恰達 95
   ];
   it.each(food)('食慾 %s：hunger %d 吃 %d 份至 %d', (level, hunger, servings, after) => {
@@ -140,9 +140,9 @@ describe('TC-BOWL-01：三種食性於門檻精確開始與停止', () => {
     ['normal', 70, 1, 100],
     ['normal', 21, 2, 85], // 21 → 53 → 85
     ['normal', 70.001, 0, 70.001],
-    ['high', 80, 1, 100],
+    ['high', 75, 1, 100],
     ['high', 31, 2, 95], // 31 → 63 → 95
-    ['high', 80.001, 0, 80.001],
+    ['high', 75.001, 0, 75.001],
   ];
   it.each(water)('愛喝水 %s：hydration %d 喝 %d 份至 %d', (level, hydration, servings, after) => {
     const engine = engineOf({ level, needs: { hydration }, waterBowl: full(WATER, 4) });

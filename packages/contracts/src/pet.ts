@@ -175,7 +175,8 @@ export interface LitterBoxState {
 export type PetLocation = 'home' | 'away';
 
 /** 體型等級：0 標準、1 微胖、2 胖。 */
-export type BodyLevel = 0 | 1 | 2;
+export const BODY_LEVELS = Object.freeze([0, 1, 2] as const);
+export type BodyLevel = (typeof BODY_LEVELS)[number];
 
 /** 體型（SHINUAN-HOME-LIFE-01 §2 選填增量）；只影響外觀，不影響需求、健康與積分。 */
 export interface PetBody {
