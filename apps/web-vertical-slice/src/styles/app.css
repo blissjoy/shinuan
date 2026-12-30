@@ -1747,7 +1747,7 @@ select {
   font-weight: 700;
 }
 .home-status-value { min-width: calc(var(--space-unit) * 8); text-align: right; font-weight: 700; }
-.home-status-traits { margin: 0; }
+.home-status-traits { margin: 0; white-space: pre-line; }
 .home-status-streak { margin: 0; white-space: pre-line; }
 /* 貓咪日記（PRD §8.D.1）。 */
 .home-diary[open] {
