@@ -9,7 +9,7 @@
  * - 純視覺開關：不呼叫 GameEngine.dispatch、不寫存檔；自己出門的判定與回家的記錄由呼叫端注入（#370）。
  */
 
-import type { HomeReturnReason } from '@shinuan/pet-session';
+import type { DiaryReturn, HomeReturnReason } from '@shinuan/pet-session';
 import type { KeyValueStorage } from '../platform/session-store';
 
 // tsconfig 為 `types: []`，自行宣告 Metro 的 require（僅用於延遲載入 react-native，使 Node 測試可載入本檔）。
@@ -62,6 +62,17 @@ export interface OverlayNative {
   submitBehaviorDecision?(replyJson: string): void;
   /** 放養通知內文（#380）。舊版 APK 可能不存在。 */
   updateStatusText?(text: string): void;
+  /** 取走原生暫存的回家紀錄（#421）。舊版 APK 可能不存在。 */
+  takePendingReturns?(): Promise<readonly { readonly kittenId: string; readonly reason: string; readonly at: number }[]>;
+}
+
+/** 取走 App 可能沒收到的回家紀錄（原生取出即刪除），供日記用實際時間補記；不影響需求結算與停留。 */
+export async function takePendingReturns(native: Pick<OverlayNative, 'takePendingReturns'> | null): Promise<readonly DiaryReturn[]> {
+  const stored = (await native?.takePendingReturns?.()) ?? [];
+  return stored.flatMap(({ kittenId, reason, at }) => {
+    const how = RETURN_REASONS[reason];
+    return how === undefined ? [] : [{ kittenId, how, at }];
+  });
 }
 
 export interface OverlayAssetPayload {

@@ -327,6 +327,24 @@ class OverlayModule(private val ctx: ReactApplicationContext) : ReactContextBase
     promise.resolve(m)
   }
 
+  /** 取走暫存的回家紀錄 `[{ kittenId, reason, at }]`；取出即刪除。 */
+  @ReactMethod
+  fun takePendingReturns(promise: Promise) {
+    try {
+      val list = Arguments.createArray()
+      for (e in PendingReturns.take(ctx)) {
+        val m = Arguments.createMap()
+        m.putString("kittenId", e.kittenId)
+        m.putString("reason", e.reason)
+        m.putDouble("at", e.at.toDouble())
+        list.pushMap(m)
+      }
+      promise.resolve(list)
+    } catch (e: Exception) {
+      promise.reject("E_OVERLAY", "takePendingReturns 失敗：${e.message}", e)
+    }
+  }
+
   /** App 端 Game Core 的回覆（JSON）；轉主執行緒交給執行中的 Service，不在或已停止時忽略。 */
   @ReactMethod
   fun submitBehaviorDecision(replyJson: String) {

@@ -134,3 +134,32 @@ describe('存取', () => {
     expect(await t.lines()).toHaveLength(1);
   });
 });
+
+describe('補記 App 沒收到的回家（PRD §8.D.1）', () => {
+  const at = T0 - 90 * MIN;
+
+  it('用實際時間記錄；別隻貓的丟棄', async () => {
+    const t = setup();
+    await t.diary.recordReturns('a', [
+      { kittenId: 'old', how: 'called', at },
+      { kittenId: 'a', how: 'self_feeding', at },
+    ]);
+    expect(await t.lines()).toEqual(['今天 10:30 自己回家吃喝']);
+  });
+
+  it('當下已記過的不重複，重複取到也只有一筆', async () => {
+    const t = setup();
+    await t.diary.record('a', [event({ type: 'PetReturnedHome', reason: 'called', timestamp: at + 200 })]);
+    await t.diary.recordReturns('a', [{ kittenId: 'a', how: 'called', at }]);
+    await t.diary.recordReturns('a', [{ kittenId: 'a', how: 'called', at }]);
+    expect(await t.lines()).toHaveLength(1);
+  });
+
+  it('沒有這隻貓的紀錄時不動既有日記', async () => {
+    const t = setup();
+    await t.diary.recordWentOut('a');
+    const before = t.store.get(CAT_DIARY_STORAGE_KEY);
+    await t.diary.recordReturns('a', [{ kittenId: 'old', how: 'called', at }]);
+    expect(t.store.get(CAT_DIARY_STORAGE_KEY)).toBe(before);
+  });
+});
