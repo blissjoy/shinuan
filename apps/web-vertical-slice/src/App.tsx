@@ -36,6 +36,7 @@ import {
 } from '@shinuan/pet-session';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { releaseComposeCaches } from './compositing/compose-service';
+import { createWebEarlyStage } from './compositing/early-stage';
 import { DiagnosticsPanel } from './components/DiagnosticsPanel';
 import { CorruptRecordNotice, AdoptedCard, TestModeBanner, ResetConfirmDialog, TestToolsSection } from './components/r1-ui';
 import { Button, ErrorBanner, PageActions, TopBar } from './components/ui';
@@ -289,6 +290,11 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
       if (homeRef.current === ctrl) homeRef.current = null;
     };
   }, [adoptedId, petCare, catPosition]);
+
+  // 進命名畫面就先在背景製作貓家用圖（TC-HOME-06）；返回或改選時取消，領養後交給貓家。
+  const earlyStage = useMemo(createWebEarlyStage, []);
+  useEffect(() => earlyStage.update(flow), [earlyStage, flow]);
+  useEffect(() => earlyStage.dispose, [earlyStage]);
 
   useEffect(() => petCare.start(), [petCare]);
   // 已領養貓的 Game Session：啟動用存檔的 GameState；新領養由共用流程建立並寫入存檔。

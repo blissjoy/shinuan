@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import type { KittenView } from '@shinuan/adoption-flow';
-import type { RgbaImage } from '@shinuan/cat-compositor';
+import { SIDE_WALK_LOAD_OPTIONS, type RgbaImage } from '@shinuan/cat-compositor';
 import pngjs from 'pngjs';
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -81,6 +81,8 @@ vi.stubGlobal('location', { href: 'http://app.test/index.html', search: '' });
 const WORKER_PATH: string = '../src/compositing/stage-worker';
 const SERVICE_PATH: string = '../src/compositing/compose-service';
 await import(WORKER_PATH);
+const EARLY_PATH: string = '../src/compositing/early-stage';
+const { createWebEarlyStage } = await import(EARLY_PATH);
 const { COMPOSE_LOG, getStageImages, releaseComposeCaches, releaseStageImages } = await import(SERVICE_PATH);
 afterAll(() => vi.unstubAllGlobals());
 
@@ -323,4 +325,52 @@ describe('退回主執行緒', () => {
     await expect(getStageImages(A)).rejects.toMatchObject({ phase: 'compose' });
     expect(workers).toEqual([]);
   }, 120_000);
+});
+
+describe('命名時提前製作（TC-HOME-06）', () => {
+  const naming = (view: KittenView) => ({ step: 'NAMING', litter: { kittens: [A, B] }, viewedKittenId: view.kitten.kittenId, adopted: null });
+  const adopted = (view: KittenView) => ({ ...naming(view), step: 'ADOPTED', adopted: { kitten: view } });
+  const back = { step: 'LITTER_RESULT', litter: { kittens: [A, B] }, viewedKittenId: null, adopted: null };
+
+  it('領養後貓家沿用同一次製作，之後結束也不釋放它的圖', async () => {
+    mode = 'hold';
+    const early = createWebEarlyStage();
+    early.update(naming(A));
+    early.update(naming(A));
+    expect(workers).toHaveLength(1);
+    early.update(adopted(A));
+    const home = getStageImages(A, SIDE_WALK_LOAD_OPTIONS);
+    early.dispose();
+    expect(workers).toHaveLength(1);
+    expect(workers[0]!.terminated).toBe(0);
+    expect(getStageImages(A, SIDE_WALK_LOAD_OPTIONS)).toBe(home);
+    releaseStageImages(A);
+    await settle(home);
+  });
+
+  it('返回與改選別隻會結束 Worker，再選回來才重新製作', async () => {
+    mode = 'hold';
+    const early = createWebEarlyStage();
+    early.update(naming(A));
+    early.update(back);
+    expect(workers[0]!.terminated).toBe(1);
+    early.update(naming(B));
+    early.update(naming(A));
+    expect(workers).toHaveLength(3);
+    expect(workers[1]!.terminated).toBe(1);
+    expect(workers[2]!.terminated).toBe(0);
+    early.dispose();
+    expect(workers[2]!.terminated).toBe(1);
+    await flush();
+    expect(COMPOSE_LOG).toHaveLength(0);
+  });
+
+  it('沒有 Worker 時不在命名畫面用主執行緒製作', async () => {
+    vi.stubGlobal('Worker', undefined);
+    const early = createWebEarlyStage();
+    early.update(naming(A));
+    await flush();
+    early.dispose();
+    expect(io.fetched).toEqual([]);
+  });
 });
