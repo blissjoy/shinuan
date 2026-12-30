@@ -5,8 +5,10 @@ import {
   BALL_PLAY_CAT_X,
   HISS_MS,
   HOME_CAT,
+  HOME_DOOR_CAT_X,
   PLAY_MS,
   SLEEPING_BLOCK_FEEDBACK,
+  TOY_AWAY_FEEDBACK,
   TOY_CALL_MS,
   createCatPosition,
   createHomeController,
@@ -19,6 +21,7 @@ import {
   resolveHomePose,
   type BehaviorSnapshot,
   type HomeController,
+  type HomeOuting,
   type HomePose,
   type InteractOutcome,
   type ToyThrowOutcome,
@@ -40,7 +43,7 @@ const pose = (animationId: BehaviorSnapshot['decision']['animationId'], category
   ).pose;
 
 /** 逐格與計時器共用同一個時鐘；`away` 為 true 時貓先被放到房間左側。 */
-async function rig(options: { toss?: () => Promise<ToyThrowOutcome>; base?: HomePose; outcome?: InteractOutcome; away?: boolean; reduced?: boolean } = {}) {
+async function rig(options: { toss?: () => Promise<ToyThrowOutcome>; base?: HomePose; outcome?: InteractOutcome; away?: boolean; reduced?: boolean; outing?: HomeOuting } = {}) {
   let time = 1000;
   let frame: (() => void) | null = null;
   let id = 0;
@@ -56,6 +59,7 @@ async function rig(options: { toss?: () => Promise<ToyThrowOutcome>; base?: Home
     motion: { now: () => time, requestFrame: (fn) => (frame = fn), cancelFrame: () => (frame = null), position, sideWalk: () => false },
     interact,
     ...(options.toss !== undefined && { throwToy: options.toss }),
+    ...(options.outing !== undefined && { outing: options.outing }),
     reducedMotion: () => options.reduced === true,
     setTimer: (fn, ms) => (timers.set(++id, { at: time + ms, fn }), id),
     clearTimer: (h) => void timers.delete(h as number),
@@ -433,5 +437,249 @@ describe('貓自己睡著時', () => {
     expect(r.interact).not.toHaveBeenCalled();
     await r.ctrl.play('yarn');
     expect(toss).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('貓在外面（#421）', () => {
+  const STAY = { returnedAt: 5000, stayMs: 60_000 };
+  const back = (hiss = false): ToyThrowOutcome => ({ ok: true, joined: true, situation: 'away', hiss, stay: STAY });
+  const stays = (hiss = false): ToyThrowOutcome => ({ ok: true, joined: false, situation: 'away', hiss });
+
+  /** 貓在家待過（可留下睡姿等狀態）後出門；`bringHome` 成功後 `phase` 變回在家。 */
+  async function out(options: { toss?: () => Promise<ToyThrowOutcome>; bring?: () => Promise<boolean>; base?: HomePose; reduced?: boolean; before?: (c: HomeController) => void } = {}) {
+    let phase: 'home' | 'out' | 'busy' = 'home';
+    const throwToy = vi.fn(options.toss ?? (async () => back()));
+    const bringHome = vi.fn(async (_stay: typeof STAY) => {
+      const ok = await (options.bring?.() ?? Promise.resolve(true));
+      if (ok) phase = 'home';
+      return ok;
+    });
+    const atHome = vi.fn(yes);
+    const r = await rig({ toss: atHome, outing: { phase: () => phase, throwToy, bringHome }, ...(options.base !== undefined && { base: options.base }), reduced: options.reduced === true });
+    options.before?.(r.ctrl);
+    r.ctrl.setVisible(false);
+    await r.flush();
+    phase = 'out';
+    /** 首頁重新顯示、舞台載入、收到新姿勢。 */
+    const arriveHome = async (next: HomePose = pose('idle')): Promise<void> => {
+      r.ctrl.setVisible(true);
+      await r.ctrl.syncStage();
+      r.ctrl.setBasePose(next);
+      await r.flush();
+    };
+    const plays = (): number => r.interact.mock.calls.filter(([kind]: unknown[]) => kind === 'play').length;
+    return { ...r, throwToy, bringHome, atHome, arriveHome, plays, setPhase: (p: typeof phase) => (phase = p) };
+  }
+
+  it('答應：球先滾，結束桌面顯示，從門口走到球旁才玩，只結算一次', async () => {
+    const r = await out();
+    await r.ctrl.play('yarn');
+    expect([r.state().toyRuns, isBallRolling(r.state()), r.state().feedback]).toEqual([1, true, null]);
+    expect(r.bringHome.mock.calls).toEqual([[STAY]]);
+    expect(r.atHome).not.toHaveBeenCalled();
+    expect(r.x()).toBeCloseTo(HOME_DOOR_CAT_X, 5);
+    await r.run(1000);
+    expect(r.plays()).toBe(0);
+    await r.arriveHome();
+    expect([r.plays(), r.state().toyCall]).toEqual([0, 'yarn']);
+    expect(Math.abs(r.x() - HOME_DOOR_CAT_X)).toBeLessThan(5);
+    await r.untilPlaying();
+    expect(Math.abs(r.x() - BALL_PLAY_CAT_X)).toBeLessThan(5);
+    await r.run(PLAY_MS + 200);
+    expect([r.plays(), r.throwToy.mock.calls.length, r.bringHome.mock.calls.length, r.state().toyRuns, isToyInUse(r.state())]).toEqual([1, 1, 1, 2, false]);
+    expect(r.timers.size).toBe(0);
+    await r.ctrl.play('wand'); // 之後照在家的規則
+    expect(r.atHome).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([['一般', false], ['生氣中', true]] as const)('不答應（%s）：留在外面，只顯示文字；毛線球照滾，逗貓棒不動；可再丟', async (_name, hiss) => {
+    for (const toy of ['yarn', 'wand'] as const) {
+      const r = await out({ toss: async () => stays(hiss) });
+      await r.ctrl.play(toy);
+      expect([r.state().feedback, movingToy(r.state()), r.state().hissing === true]).toEqual([TOY_AWAY_FEEDBACK, toy === 'yarn' ? 'yarn' : null, false]);
+      await r.ctrl.play(toy);
+      expect(r.throwToy).toHaveBeenCalledTimes(2);
+      await r.run(PLAY_MS + 3000);
+      expect([r.state().feedback, r.bringHome.mock.calls.length, r.plays(), r.timers.size]).toEqual([null, 0, 0, 0]);
+    }
+  });
+
+  it('答應但正在生氣：仍回家，不玩', async () => {
+    const r = await out({ toss: async () => back(true) });
+    await r.ctrl.play('yarn');
+    expect(r.bringHome).toHaveBeenCalledTimes(1);
+    await r.arriveHome();
+    await r.run(6000);
+    expect([r.plays(), r.timers.size]).toEqual([0, 0]);
+  });
+
+  it.each<[string, () => Promise<ToyThrowOutcome>, string | null]>([
+    ['存不進去', async () => ({ ok: false, message: '存不進去' }), '存不進去'],
+    ['拋出錯誤', async () => Promise.reject(new Error('x')), 'x'],
+    ['已停用', async () => ({ ok: false, message: '' }), null],
+  ])('丟出失敗（%s）：留在外面，有訊息才顯示', async (_name, toss, message) => {
+    const r = await out({ toss });
+    await r.ctrl.play('yarn');
+    expect([isBallRolling(r.state()), r.state().feedback, r.bringHome.mock.calls.length]).toEqual([true, message, 0]);
+    await r.ctrl.play('yarn');
+    expect(r.throwToy).toHaveBeenCalledTimes(2);
+  });
+
+  it.each<[string, () => Promise<boolean>, string | null]>([
+    ['回 false', async () => false, null],
+    ['拋出錯誤', async () => Promise.reject(new Error('x')), '動作失敗：x'],
+  ])('桌面顯示停不掉（%s）：不玩也不補玩，可再丟', async (_name, bring, message) => {
+    const r = await out({ bring });
+    await r.ctrl.play('yarn');
+    expect(r.state().feedback).toBe(message);
+    await r.ctrl.play('yarn');
+    expect(r.throwToy).toHaveBeenCalledTimes(2);
+    await r.arriveHome();
+    await r.run(6000);
+    expect([r.plays(), r.timers.size]).toEqual([0, 0]);
+  });
+
+  it('連點：問的時候、收桌面的時候、等進場的時候都不理會', async () => {
+    let answer!: (v: ToyThrowOutcome) => void;
+    let stopped!: (v: boolean) => void;
+    const r = await out({ toss: () => new Promise((resolve) => (answer = resolve)), bring: () => new Promise((resolve) => (stopped = resolve)) });
+    const first = r.ctrl.play('yarn');
+    await r.ctrl.play('wand');
+    answer(back());
+    await r.flush();
+    await r.ctrl.play('wand');
+    stopped(true);
+    await first;
+    await r.ctrl.play('wand');
+    await r.arriveHome();
+    await r.untilPlaying();
+    expect(playingToy(r.state())).toBe('yarn');
+    expect([r.throwToy.mock.calls.length, r.atHome.mock.calls.length, r.state().toyRuns, r.plays()]).toEqual([1, 0, 2, 1]);
+  });
+
+  it('正在出門或回家：不理會', async () => {
+    const r = await out();
+    r.setPhase('busy');
+    await r.ctrl.play('yarn');
+    expect([r.throwToy.mock.calls.length, r.atHome.mock.calls.length, movingToy(r.state())]).toEqual([0, 0, null]);
+  });
+
+  it.each<[string, Parameters<typeof out>[0]]>([
+    ['玩家按過睡覺', { before: (c) => void c.sleep() }],
+    ['貓自己睡著', { base: SLEEP }],
+    ['落地前按了睡覺', { before: (c) => (c.startDrag(), c.dragBy(0, -200), c.endDrag(false, true), void c.sleep()) }],
+  ])('出門前留下的睡覺狀態（%s）不影響', async (_name, options) => {
+    const r = await out(options);
+    await r.ctrl.play('yarn');
+    expect(isHomeSleeping(r.state())).toBe(false);
+    await r.arriveHome();
+    await r.untilPlaying();
+    expect([r.plays(), r.state().feedback]).toEqual([1, null]);
+  });
+
+  it('首頁、舞台、新姿勢、桌面顯示已結束，不論先後都等到齊才進場；出門前的舊姿勢不算', async () => {
+    type Step = 'stage' | 'pose' | 'stopped';
+    const orders: Step[][] = [
+      ['stage', 'pose', 'stopped'],
+      ['pose', 'stage', 'stopped'],
+      ['stage', 'stopped', 'pose'],
+      ['pose', 'stopped', 'stage'],
+      ['stopped', 'stage', 'pose'],
+      ['stopped', 'pose', 'stage'],
+    ];
+    for (const order of orders) {
+      let stopped!: (v: boolean) => void;
+      const r = await out({ bring: () => new Promise((resolve) => (stopped = resolve)) });
+      const thrown = r.ctrl.play('yarn');
+      await r.flush();
+      r.ctrl.setVisible(true);
+      for (const step of order) {
+        await r.run(500);
+        expect([r.state().toyCall, r.plays()], order.join()).toEqual([undefined, 0]);
+        if (step === 'stage') await r.ctrl.syncStage();
+        else if (step === 'pose') r.ctrl.setBasePose(pose('cat_loaf')); // 與出門前相同的姿勢也算新的
+        else {
+          stopped(true);
+          await thrown;
+        }
+      }
+      expect(r.state().toyCall, order.join()).toBe('yarn');
+      expect(Math.abs(r.x() - HOME_DOOR_CAT_X)).toBeLessThan(5);
+      await r.untilPlaying();
+      expect(r.plays()).toBe(1);
+    }
+  });
+
+  it('回來時還在醒來：站起來才走過去', async () => {
+    const r = await out();
+    await r.ctrl.play('yarn');
+    await r.arriveHome(WAKING);
+    await r.run(2000);
+    expect([r.plays(), r.state().toyCall]).toEqual([0, 'yarn']);
+    r.ctrl.setBasePose(pose('idle'));
+    await r.untilPlaying();
+    expect(r.plays()).toBe(1);
+  });
+
+  it('逗貓棒與減少動態：進門後在原地玩', async () => {
+    for (const [toy, reduced] of [['wand', false], ['yarn', true]] as const) {
+      const r = await out({ reduced });
+      await r.ctrl.play(toy);
+      await r.arriveHome();
+      expect([playingToy(r.state()), r.plays()]).toEqual([toy, 1]);
+      expect(r.x()).toBeCloseTo(HOME_DOOR_CAT_X, 5);
+    }
+  });
+
+  it('期限自答應起算，進場後不重新計時；到期不玩也不補玩', async () => {
+    const late = await out();
+    await late.ctrl.play('yarn');
+    await late.run(TOY_CALL_MS + 40);
+    await late.arriveHome();
+    await late.run(6000);
+    expect([late.plays(), late.timers.size]).toEqual([0, 0]);
+
+    const r = await out();
+    await r.ctrl.play('yarn');
+    await r.run(TOY_CALL_MS - 1000);
+    await r.arriveHome(WAKING);
+    expect(r.state().toyCall).toBe('yarn');
+    await r.run(1100);
+    expect(r.state().toyCall).toBeUndefined();
+    r.ctrl.setBasePose(pose('idle'));
+    await r.run(6000);
+    expect(r.plays()).toBe(0);
+  });
+
+  it.each<[string, (c: HomeController) => void]>([
+    ['切到背景', (c) => c.cancelQueuedToy()],
+    ['離開首頁', (c) => c.setVisible(false)],
+    ['餵食', (c) => void c.eat()],
+    ['銷毀', (c) => c.dispose()],
+  ])('等回覆、收桌面或等進場時%s：貓仍回家，不玩也不補玩', async (_name, act) => {
+    for (const when of ['asking', 'stopping', 'waiting'] as const) {
+      let answer!: (v: ToyThrowOutcome) => void;
+      let stopped!: (v: boolean) => void;
+      const r = await out({ toss: () => new Promise((resolve) => (answer = resolve)), bring: () => new Promise((resolve) => (stopped = resolve)) });
+      const thrown = r.ctrl.play('yarn');
+      if (when === 'asking') act(r.ctrl);
+      answer(back());
+      await r.flush();
+      if (when === 'stopping') act(r.ctrl);
+      stopped(true);
+      await thrown;
+      if (when === 'waiting') act(r.ctrl);
+      await r.arriveHome();
+      await r.run(6000);
+      expect([r.bringHome.mock.calls.length, r.plays(), isToyInUse(r.state()), r.timers.size], when).toEqual([1, 0, false, 0]);
+    }
+  });
+
+  it('進場前貓不會自己走去貓砂盆', async () => {
+    const r = await out();
+    await r.ctrl.play('yarn');
+    r.ctrl.setVisible(true);
+    await r.ctrl.syncStage();
+    expect(r.ctrl.visitLitterBox()).toBe(false);
   });
 });

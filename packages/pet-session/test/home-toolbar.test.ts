@@ -32,11 +32,11 @@ describe('工具列', () => {
     expect(HOME_TOYS.map((t) => t.label)).toEqual(['毛線球', '逗貓棒']);
   });
 
-  it('在家是貓門；出門後換成小房子並停用玩具，碗仍可用', () => {
+  it('在家是貓門；出門後換成小房子，玩具與碗仍可用', () => {
     const of = (away: boolean, disabled = false) => homeToolbarItems({ toy: 'yarn', futureLocked: false, roam: { away, disabled } });
     expect(of(false)[3]).toEqual({ id: 'door', icon: 'door', label: '出門玩', disabled: false });
     expect(of(true)[3]).toEqual({ id: 'door', icon: 'house', label: '叫牠回家', disabled: false });
-    expect(of(true).map((i) => i.disabled)).toEqual([false, false, true, false]);
+    expect(of(true).map((i) => i.disabled)).toEqual([false, false, false, false]);
     expect(of(false, true)[3]!.disabled).toBe(true);
   });
 
