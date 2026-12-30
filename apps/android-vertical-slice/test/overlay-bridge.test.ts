@@ -3,6 +3,7 @@ import {
   GRID_PRESET_STORAGE_KEY,
   createGridPresetStore,
   createOverlayController,
+  takePendingReturns,
   type GridPresetStore,
   type OutingTrigger,
   type OverlayController,
@@ -693,5 +694,21 @@ describe('TC-DOOR-07 吃完再出門（#405）', () => {
     expect(await t.attempt('background')).toBe(false);
     expect(await t.attempt('out_again')).toBe(true);
     expect(t.app).toMatchObject({ slot: 0, again: 2 });
+  });
+});
+
+describe('取走暫存的回家紀錄（#421）', () => {
+  it('原生原因轉成回家原因，不認得的丟棄', async () => {
+    const stored = ['self-feeding', 'drag-home', 'notification-stop', 'js-stop'].map((reason, at) => ({ kittenId: 'k-1', reason, at }));
+    expect(await takePendingReturns({ takePendingReturns: async () => stored })).toEqual([
+      { kittenId: 'k-1', how: 'self_feeding', at: 0 },
+      { kittenId: 'k-1', how: 'called', at: 1 },
+      { kittenId: 'k-1', how: 'called', at: 2 },
+    ]);
+  });
+
+  it('沒有原生模組或舊版 APK 時為空', async () => {
+    expect(await takePendingReturns(null)).toEqual([]);
+    expect(await takePendingReturns({})).toEqual([]);
   });
 });

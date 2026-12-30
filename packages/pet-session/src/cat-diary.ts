@@ -69,6 +69,14 @@ export interface DiaryEntry {
   readonly kind: DiaryKind;
 }
 
+/** 事後才拿到的回家紀錄（手機 App 程序不在時）。 */
+export interface DiaryReturn {
+  readonly kittenId: string;
+  readonly how: EventOf<'PetReturnedHome'>['reason'];
+  /** 實際回家時間。 */
+  readonly at: number;
+}
+
 export interface DiaryDay {
   /** 本地日期 `YYYY-MM-DD`。 */
   readonly key: string;
@@ -169,6 +177,8 @@ export interface CatDiary {
   record(petId: string, events: GameSessionEvents): Promise<void>;
   /** 貓真的出門了（自動、再出門與玩家手動放養）。 */
   recordWentOut(petId: string): Promise<void>;
+  /** 補記回家；別隻貓的丟棄，當下已記過的由同類合併去除。 */
+  recordReturns(petId: string, returns: readonly DiaryReturn[]): Promise<void>;
   read(petId: string): Promise<DiaryView>;
   setKeepDays(days: DiaryKeepDays): Promise<void>;
   /** 換貓或重置。 */
@@ -230,6 +240,12 @@ export function createCatDiary({ kv, sampleClock, log }: CatDiaryDeps): CatDiary
       if (added.length > 0) await add(petId, () => added);
     },
     recordWentOut: (petId) => add(petId, (at) => [{ at, kind: 'out' }]),
+    recordReturns: async (petId, returns) => {
+      const added = returns.flatMap((r): DiaryEntry[] =>
+        r.kittenId === petId && Number.isSafeInteger(r.at) && r.at >= 0 ? [{ at: r.at, kind: `home_${r.how}` }] : [],
+      );
+      if (added.length > 0) await add(petId, () => added);
+    },
     read: (petId) =>
       enqueue<DiaryView>('讀取', { keepDays: DEFAULT_KEEP_DAYS, days: [] }, async () => {
         const now = await sampleClock();

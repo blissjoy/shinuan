@@ -305,3 +305,19 @@ describe('回家通知（PRD §8.B.4 第 10 點）', () => {
     expect(notice).toContain('hourOfDay >= QUIET_FROM_HOUR || hourOfDay < QUIET_UNTIL_HOUR');
   });
 });
+
+describe('App 沒收到的回家紀錄（PRD §8.D.1）', () => {
+  const pending = readFileSync(join(overlayDir, 'PendingReturns.kt'), 'utf8');
+
+  it('服務結束時暫存；原因清單與 JS 一致，模組可取走', () => {
+    expect(service).toContain('PendingReturns.record(this, id, reason, System.currentTimeMillis())');
+    for (const reason of Object.keys(RETURN_REASONS)) expect(pending).toContain(`"${reason}"`);
+    expect(readFileSync(join(overlayDir, 'OverlayModule.kt'), 'utf8')).toMatch(/@ReactMethod\s+fun takePendingReturns\(promise: Promise\)/);
+  });
+
+  it('App 只把它補進日記，重置、換貓時取出丟棄', () => {
+    const app = readFileSync(join(import.meta.dirname, '..', 'src', 'App.tsx'), 'utf8');
+    expect(app).toMatch(/if \(previousId !== null\) \{\s+void takePendingReturns\(getRnOverlayNative\(\)\)\.catch\(pendingFailed\);/);
+    expect(app).toContain('.then((returns) => diary.recordReturns(adoptedId, returns))');
+  });
+});

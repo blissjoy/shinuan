@@ -19,8 +19,10 @@ import {
   createGridPresetStore,
   createOverlayController,
   createRnOverlayDeps,
+  getRnOverlayNative,
   rnSubscribeOutAgain,
   rnSubscribeOutingSlot,
+  takePendingReturns,
   type OutingTrigger,
   type OverlayController,
   type OverlayKitten,
@@ -465,15 +467,23 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
     const previousId = prevAdoptedIdRef.current;
     prevAdoptedIdRef.current = adoptedId;
     const adopted = flowRef.current.adopted;
+    // #421：App 沒收到的回家紀錄只補日記；重置、換貓時取出後丟棄（別隻貓的由日記濾掉）。
+    const pendingFailed = (e: unknown): void => logEvent('GAME_SESSION', { message: `補記回家失敗：${e instanceof Error ? e.message : String(e)}` });
     if (adoptedId === null || adopted === null) {
       // 本次掛載中離開領養（重置、換貓）才清除；剛掛載即無領養貓時保留持有者的 session。
-      if (previousId !== null) void petCare.forget();
+      if (previousId !== null) {
+        void takePendingReturns(getRnOverlayNative()).catch(pendingFailed);
+        void petCare.forget();
+      }
       return undefined;
     }
+    void takePendingReturns(getRnOverlayNative())
+      .then((returns) => diary.recordReturns(adoptedId, returns))
+      .catch(pendingFailed);
     const bootSave = bootSaveRef.current;
     bootSaveRef.current = null;
     return petCare.openAdopted({ adopted, bootSave, sample: clockRef.current });
-  }, [adoptedId, petCare]);
+  }, [adoptedId, petCare, diary]);
   // 提示文字數秒後自動清除。
   useEffect(() => {
     if (notice === null) return undefined;
