@@ -53,6 +53,8 @@ import {
   FUTURE_SAVE_NOTICE,
   createCatDiary,
   createHomeGuideSeen,
+  createRoamIntro,
+  INITIAL_ROAM_INTRO,
   createHomeController,
   isToyInUse,
   NO_AFFORDANCES,
@@ -114,6 +116,7 @@ import { AdoptedCard } from './screens/adopted-card';
 import { AdoptHubScreen } from './screens/hub-ui';
 import { HomeDiary } from './screens/home-diary';
 import { HomeGuide } from './screens/home-guide';
+import { RoamCard } from './screens/roam-card';
 import { HomeScreen } from './screens/screens';
 import type { MenuView } from './screens/home-toolbar';
 import { BirthTransition, LitterRoomScreen, NamingModal } from './screens/litter-room-ui';
@@ -571,6 +574,32 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
   }, [petCare, kv]);
 
   const canDrawOverlays = (): Promise<boolean> => canDrawOverlaysRef.current?.() ?? Promise.resolve(false);
+  /** 第一次放養的泡泡、說明卡與權限說明。 */
+  const [roamIntro, setRoamIntro] = useState(INITIAL_ROAM_INTRO);
+  const roam = useMemo(
+    () =>
+      createRoamIntro({
+        kv,
+        canRoam: () => canDrawOverlaysRef.current?.() ?? Promise.resolve(false),
+        openSettings: () => void overlayRef.current?.openPermissionSettings(),
+        start: () => {
+          const kitten = overlayKittenOf(flowRef.current);
+          if (kitten !== null) void overlayRef.current?.start(kitten);
+        },
+        onChange: setRoamIntro,
+        log: (message) => logEvent('ROAM_INTRO', { message }),
+      }),
+    [kv],
+  );
+  useEffect(() => {
+    if (overlayState.phase === 'running') void roam.wentOut();
+  }, [roam, overlayState.phase]);
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (st) => {
+      if (st === 'active') void roam.resumed();
+    });
+    return () => sub.remove();
+  }, [roam]);
   /** 開得了門就結束提醒；沒有權限則依 `otherwise` 引導或結束（維持上鎖）。 */
   const answerDoorPrompt = async (otherwise: 'PERMISSION' | null): Promise<void> => {
     const opened = await openDoorIfPermitted(canDrawOverlays, () => homeRef.current?.setDoor(false));
@@ -649,6 +678,7 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
   const act = (action: FlowAction): void => run([action]);
 
   const clearUiState = (): void => {
+    roam.cancel();
     releaseComposeCaches();
     CARDS_SHOWN.reset();
     setRoute('FLOW');
@@ -1150,10 +1180,8 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
             overlayRef.current
               ? {
                   state: overlayState,
-                  onStart: () => {
-                    const kitten = overlayKittenOf(flow);
-                    if (kitten !== null) void overlayRef.current?.start(kitten);
-                  },
+                  onStart: () => void roam.press(),
+                  hint: roamIntro.bubble && guide === null && !adoptedCard, // 放養泡泡排在新手引導之後
                   onStop: () => void overlayRef.current?.stop(),
                   onOpenSettings: () => void overlayRef.current?.openPermissionSettings(),
                   onGridPreset: (p) => void overlayRef.current?.setGridPreset(p),
@@ -1255,6 +1283,7 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
       </ScrollView>
       {adoptedCard ? <AdoptedCard reduceMotion={reduceMotion} catSettled={snap?.status === 'ready' || snap?.status === 'error'} onDone={() => setAdoptedCard(false)} /> : null}
       {guide === 'OPEN' && !adoptedCard && screen === 'ADOPTED' ? <HomeGuide roam={overlayRef.current !== null} onClose={() => setGuide(null)} /> : null}
+      {screen === 'ADOPTED' && (roamIntro.step === 'ASK' || roamIntro.step === 'PERMISSION') ? <RoamCard step={roamIntro.step} onOk={() => void roam.accept()} onLater={roam.cancel} /> : null}
       <ResetConfirmModal visible={resetAsking && !locked} safeSize={safeSize} onConfirm={() => resetAsk.confirm(runReset)} onCancel={resetAsk.cancel} />
     </View>
   );

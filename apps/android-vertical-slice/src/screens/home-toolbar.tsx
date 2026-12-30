@@ -9,6 +9,7 @@ import {
   LITTER_BOX_CLEAN_LABEL,
   MIN_TOUCH_SIZE,
   PLAY_MS,
+  ROAM_BUBBLE_TEXT,
   WAND_SWING,
   bowlMenu,
   bowlPanel,
@@ -115,17 +116,28 @@ export interface MenuAnchor {
 /** 選單的原生元件，用來量位置。 */
 export type MenuView = React.ComponentRef<typeof View>;
 
-/** 按鈕上方的氣泡，箭頭朝下；左右不超出內容區，太高時在氣泡內捲動。`bare` 只有內容，沒有底框與箭頭；`inPlace` 直接放在 `anchor` 上（`top` 為下緣），不留間距。 */
-function Bubble(props: { bare?: boolean; inPlace?: boolean; label?: string; onReveal?: ((menu: MenuView) => void) | undefined; anchor: MenuAnchor; width: number; containerWidth: number; testID: string; children: React.ReactNode }): React.JSX.Element {
+/** 按鈕上方的氣泡，箭頭朝下；左右不超出內容區，太高時在氣泡內捲動。`bare` 只有內容，沒有底框與箭頭；`inPlace` 直接放在 `anchor` 上（`top` 為下緣），不留間距；`hint` 只是提示，不擋住其他內容的報讀。 */
+function Bubble(props: { hint?: boolean; bare?: boolean; inPlace?: boolean; label?: string; onReveal?: ((menu: MenuView) => void) | undefined; anchor: MenuAnchor; width: number; containerWidth: number; testID: string; children: React.ReactNode }): React.JSX.Element {
   const ref = React.useRef<MenuView>(null);
   const { left, width, arrowX } = menuPlacement(props.anchor.x, props.width, props.containerWidth, props.inPlace === true ? 0 : undefined);
   return (
     <View pointerEvents="box-none" style={[s.bubbleArea, { left, width, height: Math.max(0, props.anchor.top - (props.inPlace === true ? 0 : ARROW_GAP)) }]}>
-      <View ref={ref} collapsable={false} onLayout={() => { if (ref.current) props.onReveal?.(ref.current); }} style={[s.bubble, props.bare !== true && s.bubbleFrame]} testID={props.testID} accessibilityLabel={props.label} accessibilityViewIsModal>
+      <View ref={ref} collapsable={false} onLayout={() => { if (ref.current) props.onReveal?.(ref.current); }} style={[s.bubble, props.bare !== true && s.bubbleFrame]} testID={props.testID} accessibilityLabel={props.label} accessibilityViewIsModal={props.hint !== true}>
         <ScrollView style={s.bubbleScroll} contentContainerStyle={props.inPlace === true ? undefined : s.bubbleContent} nestedScrollEnabled>{props.children}</ScrollView>
         {props.bare === true ? null : <View pointerEvents="none" style={[s.arrow, { left: arrowX - ARROW_SIZE / 2 }]} />}
       </View>
     </View>
+  );
+}
+
+/** 第一次放養前的小泡泡，指向放養圖示；點它等同點圖示。 */
+export function RoamBubble(props: { anchor: MenuAnchor; containerWidth: number; onPress: () => void }): React.JSX.Element {
+  return (
+    <Bubble hint anchor={props.anchor} width={190} containerWidth={props.containerWidth} testID="roam-bubble-frame">
+      <Pressable testID="roam-bubble" style={s.hint} accessibilityRole="button" accessibilityLabel={ROAM_BUBBLE_TEXT} onPress={props.onPress}>
+        <Text style={s.hintText}>{ROAM_BUBBLE_TEXT}</Text>
+      </Pressable>
+    </Bubble>
   );
 }
 
@@ -268,6 +280,8 @@ const s = StyleSheet.create({
   bubbleScroll: { flexGrow: 0, flexShrink: 1 },
   bubbleContent: { padding: PADDING },
   arrow: { position: 'absolute', bottom: -ARROW_SIZE / 2 - 1, width: ARROW_SIZE, height: ARROW_SIZE, backgroundColor: COLORS.card, borderRightWidth: 1, borderBottomWidth: 1, borderColor: `${COLORS.textSecondary}59`, transform: [{ rotate: '45deg' }] },
+  hint: { minHeight: MIN_TOUCH_SIZE, alignItems: 'center', justifyContent: 'center' },
+  hintText: { color: COLORS.text, fontSize: 16, fontWeight: '700', textAlign: 'center' },
   menuItems: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: PADDING },
   titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', marginBottom: 6 },
   title: { flexShrink: 1, fontSize: 16, fontWeight: '700', color: COLORS.text },
