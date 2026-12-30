@@ -91,6 +91,16 @@ describe('放養視窗貼齊貓身（#264）', () => {
     for (const [name, poses] of table) for (const k of ['c0', 'c1', 'c2', 'c4', 'c5']) if (!name.startsWith('body/')) expect(poses.has(k), `${name} ${k}`).toBe(true);
   });
 
+  it('體型等級 1、2 的身體另有每個姿勢的量測資料，左右不比原來窄', () => {
+    const fat = new Map([...data.matchAll(/"(body\/\w+\/[01])\/fat" to\s+"([^"]+)"/g)].map((m) => [m[1]!, new Map(m[2]!.split(';').map((p): [string, Box] => { const [key, ...n] = p.split(' '); return [key!, n.map(Number)]; }))]));
+    expect([...fat.keys()].sort()).toEqual(Object.entries(BODIES).map(([b, shape]) => `body/${b}/${shape}`).sort());
+    for (const [name, poses] of fat) {
+      const thin = table.get(name)!;
+      expect([...poses.keys()].sort(), name).toEqual([...thin.keys()].sort());
+      for (const key of ['c0', 'c1', 'c2']) expect(poses.get(key)![2]! - poses.get(key)![0]!, `${name} ${key}`).toBeGreaterThanOrEqual(thin.get(key)![2]! - thin.get(key)![0]!);
+    }
+  });
+
   it('整貓核對資料涵蓋全部體型 × 頭型、尾型、耳型、朝向與姿勢', () => {
     const cats = Object.keys(whole.cats).map((n) => n.split('/'));
     const pairs = (i: number, j: number) => new Set(cats.map((c) => `${c[i]}/${c[j]}`)).size;

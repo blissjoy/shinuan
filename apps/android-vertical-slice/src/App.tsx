@@ -147,10 +147,10 @@ const INITIAL_HOME: HomeState = { coreAnimIndex: 0, isSleeping: false, feedback:
 const NOTICE_CLEAR_MS = 4000;
 
 /** 目前領養的貓交給懸浮窗的資料；未領養時為 null。 */
-const overlayKittenOf = ({ adopted }: FlowState): OverlayKitten | null => {
+const overlayKittenOf = ({ adopted }: FlowState, level: BodyLevel): OverlayKitten | null => {
   if (!adopted) return null;
   const { kitten } = adopted.kitten;
-  return { kittenId: kitten.kittenId, kittenName: adopted.name, look: overlayLookOf(kitten.genetics.appearance), body: overlayBodyOf(kitten.genetics.appearance) };
+  return { kittenId: kitten.kittenId, kittenName: adopted.name, look: overlayLookOf(kitten.genetics.appearance, level), body: overlayBodyOf(kitten.genetics.appearance) };
 };
 
 type Parents = { fatherParentId: string; motherParentId: string };
@@ -554,7 +554,7 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
       prepareAssets: async (k) => {
         const v = adoptedViewRef.current;
         if (!v || v.kitten.kittenId !== k.kittenId) throw new Error('找不到目前領養的貓');
-        return prepareOverlayAssetsFor(v, bodyLevelRef.current);
+        return prepareOverlayAssetsFor(v, k.look.bodyLevel);
       },
       onDeparting: () => {
         homeRef.current?.cancelQueuedToy(); // 自己出門也算；只檢查、沒有出門時不取消
@@ -580,7 +580,7 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
     void ctrl.refresh();
     // #370：進入背景時、以及背景中每進入新的時段，判定貓要不要自己出門；#405：回家後停留時間到再出門。
     const tryOuting = (trigger: OutingTrigger): void => {
-      const kitten = overlayKittenOf(flowRef.current);
+      const kitten = overlayKittenOf(flowRef.current, bodyLevelRef.current);
       const kittenId = kitten?.kittenId ?? '';
       ctrl
         .tryOuting(trigger, kitten, {
@@ -621,7 +621,7 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
         canRoam: () => canDrawOverlaysRef.current?.() ?? Promise.resolve(false),
         openSettings: () => void overlayRef.current?.openPermissionSettings(),
         start: () => {
-          const kitten = overlayKittenOf(flowRef.current);
+          const kitten = overlayKittenOf(flowRef.current, bodyLevelRef.current);
           if (kitten === null) return;
           homeRef.current?.cancelQueuedToy();
           void overlayRef.current?.start(kitten);

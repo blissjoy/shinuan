@@ -56,10 +56,10 @@ export function overlayBodyOf(appearance: { readonly body?: unknown } | null | u
   return { shapeIndex: bodyShapeIndexOf(body), otherDy: o.otherDy / RIVE_ARTBOARD_SIZE.height, torsoDy: o.torsoDy / RIVE_ARTBOARD_SIZE.height };
 }
 
-/** 懸浮窗貼齊貓身所需的外觀名稱。 */
-export function overlayLookOf(appearance: { readonly body?: unknown; readonly head?: unknown; readonly tail?: unknown } | null | undefined): OverlayLook {
+/** 懸浮窗貼齊貓身所需的外觀名稱與體型等級。 */
+export function overlayLookOf(appearance: { readonly body?: unknown; readonly head?: unknown; readonly tail?: unknown } | null | undefined, level: BodyLevel = 0): OverlayLook {
   const text = (v: unknown): string => (typeof v === 'string' ? v : '');
-  return { body: text(appearance?.body), head: text(appearance?.head), tail: text(appearance?.tail) };
+  return { body: text(appearance?.body), head: text(appearance?.head), tail: text(appearance?.tail), ...(level !== 0 && { bodyLevel: level }) };
 }
 
 export interface OverlayAssetSources {
