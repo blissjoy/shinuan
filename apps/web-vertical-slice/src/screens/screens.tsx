@@ -264,6 +264,8 @@ interface HomeScreenProps {
   readonly care: HomeCareView | null;
   /** 狀態面板底部的日記入口。 */
   readonly diary: ReactNode;
+  /** 齒輪選單的聲音開關。 */
+  readonly audioSwitches: ReactNode;
   readonly onBowl: (bowl: BowlKind) => void;
   readonly onBowlButton: (button: BowlButtonId) => void;
   readonly onLitterBox: () => void;
@@ -514,6 +516,7 @@ export function HomeScreen(props: HomeScreenProps): React.JSX.Element {
       {settingsOpen && (
         <HomeMenu label={HOME_A11Y_LABELS.settings} anchor={settingsButton} onClose={() => setSettingsOpen(false)} testId="home-settings-panel">
           <div className="home-settings-items">
+            {props.audioSwitches}
             <Button kind="secondary" onClick={() => { setSettingsOpen(false); props.onGuide(); }} testId="btn-guide">
               {HOME_GUIDE_LABELS.title}
             </Button>
