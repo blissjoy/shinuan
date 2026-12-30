@@ -465,7 +465,7 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
       interact: petCare.interact,
       needsBowlConfirm: petCare.needsBowlConfirm,
       litterBox: petCare.litterBox,
-      joinsPlay: petCare.joinsPlay,
+      throwToy: () => petCare.throwToy(),
       reducedMotion: () => reduceMotionRef.current,
       setTimer: (fn, ms) => setTimeout(fn, ms),
       clearTimer: (h) => clearTimeout(h as ReturnType<typeof setTimeout>),

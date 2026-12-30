@@ -213,8 +213,8 @@ function Shadow({ layer }: { layer: ShadowLayer }): React.JSX.Element {
   return <div className="home-layer home-shadow" aria-hidden="true" style={{ ...at(layer.rect), backgroundColor: layer.color }} />;
 }
 
-/** 毛線球：影子跟著左右移動，球身另外旋轉。滾動路線由共用的 `BALL_ROLL` 決定。 */
-function YarnBall({ prop, rolling, night }: { prop: HomeProp; rolling: boolean; night: boolean }): React.JSX.Element {
+/** 毛線球：影子跟著左右移動，球身另外旋轉。滾動路線由共用的 `BALL_ROLL` 決定，`run` 改變時從頭滾。 */
+function YarnBall({ prop, rolling, run, night }: { prop: HomeProp; rolling: boolean; run: number; night: boolean }): React.JSX.Element {
   const box = useRef<HTMLDivElement>(null);
   const ball = useRef<HTMLImageElement>(null);
   useEffect(() => {
@@ -225,7 +225,7 @@ function YarnBall({ prop, rolling, night }: { prop: HomeProp; rolling: boolean; 
       ball.current?.animate(BALL_ROLL.map(({ at: offset, dx }) => ({ offset, easing: 'ease-in-out', transform: `rotate(${ballRollDegrees(dx)}deg)` })), timing),
     ];
     return () => runs.forEach((run) => run?.cancel());
-  }, [rolling]);
+  }, [rolling, run]);
   const rect = furnitureImageRect(prop);
   return (
     <div ref={box} className="home-layer home-ball" data-testid="home-prop-toy_ball_yarn" data-image="toy_ball_yarn">
@@ -471,9 +471,9 @@ export function HomeScreen(props: HomeScreenProps): React.JSX.Element {
             {/* 給鍵盤與螢幕報讀摸貓；滑鼠與觸控仍直接點到貓。 */}
             <button type="button" className="home-cat-button" aria-label={HOME_A11Y_LABELS.cat} disabled={locked} onClick={() => props.onPet()} data-testid="btn-home-cat" />
           </div>
-          {wandMoving && <FeatherWand position={props.catPosition} />}
+          {wandMoving && <FeatherWand key={home.toyRuns} position={props.catPosition} />}
         </CatLayer>
-        {HOME_BALLS.map((p) => <YarnBall key={p.id} prop={p} rolling={isBallRolling(home)} night={night} />)}
+        {HOME_BALLS.map((p) => <YarnBall key={p.id} prop={p} rolling={isBallRolling(home)} run={home.toyRuns ?? 0} night={night} />)}
         {care !== null && !locked && (Object.keys(BOWL_TAP_RECTS) as HomeBowlId[]).map((id) => (
           <button key={id} ref={bowlRefs[BOWL_KIND[id]]} type="button" className="home-prop-tap" style={at(BOWL_TAP_RECTS[id])} aria-label={bowlA11yLabel(care, BOWL_KIND[id])} aria-haspopup="dialog" aria-expanded={!bowlFromToolbar && openBowl?.bowl === BOWL_KIND[id]} onClick={(event) => tapProp(event, openRoomBowl(BOWL_KIND[id]))} data-testid={`btn-${id}`} />
         ))}
