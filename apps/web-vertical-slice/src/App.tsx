@@ -20,6 +20,7 @@ import {
   HOME_RESET_LABEL,
   FUTURE_SAVE_NOTICE,
   createCatDiary,
+  createHomeGuideSeen,
   createHomeController,
   isToyInUse,
   NO_AFFORDANCES,
@@ -48,6 +49,7 @@ import type { HomeStageHandle } from './rive-stage/RiveStage';
 import { HubScreen } from './screens/hub';
 import { BirthTransition, LeaveKittenImage, LitterRoomScreen, NamingModal } from './screens/litter-room';
 import { HomeDiary } from './screens/home-diary';
+import { HomeGuide } from './screens/home-guide';
 import { HomeScreen, PlaceholderScreen } from './screens/screens';
 import {
   abandonPendingLitter,
@@ -111,6 +113,8 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
   const [toy, setToy] = useState<HomeToyId>(DEFAULT_HOME_TOY);
   /** 剛領養完成，正在顯示「愛你，喵定了！」。 */
   const [adoptedCard, setAdoptedCard] = useState(false);
+  /** 新手引導：PENDING＝剛命名完成，正在確認是否看過。 */
+  const [guide, setGuide] = useState<'PENDING' | 'OPEN' | null>(null);
   /** 目前貓家的舞台已就緒或載入失敗。 */
   const [catSettled, setCatSettled] = useState(false);
   const [returnRoute, setReturnRoute] = useState<UiRoute>('FLOW');
@@ -143,6 +147,16 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
   const lastClockRef = useRef<ClockSample>(bootClock);
   // #338：養成流程（session、結算、補算、定時推進、危急旗標）與手機共用 `@shinuan/pet-session` 的同一份。
   const diary = useMemo(() => createCatDiary({ kv: toAsyncStorage(kv), sampleClock: async () => sampleClock(), log: logGameSession }), [kv, sampleClock]);
+  const guideSeen = useMemo(() => createHomeGuideSeen({ kv: toAsyncStorage(kv), log: logGameSession }), [kv]);
+  // 啟動時已有領養存檔的是既有玩家，之後重新領養也不自動出現。
+  useEffect(() => {
+    if (save.kind !== 'none') void guideSeen.markSeen();
+  }, [guideSeen, save]);
+  const onNamed = (): void => {
+    setAdoptedCard(true);
+    setGuide('PENDING');
+    void guideSeen.claimFirst().then((first) => setGuide((g) => (g === 'PENDING' ? (first ? 'OPEN' : null) : g)));
+  };
   const petCare = useMemo(
     () =>
       createPetCareHost({
@@ -369,6 +383,7 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
       setRoute('FLOW');
       setReturnRoute('FLOW');
       setConfirm(null);
+      setGuide(null);
       setPicking(null);
       setSeed('');
       setName('');
@@ -541,7 +556,7 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
                   error={error}
                   onName={setName}
                   onBack={() => act({ type: 'BACK' })}
-                  onConfirm={() => void run([{ type: 'CONFIRM_NAME', name }], () => setAdoptedCard(true))}
+                  onConfirm={() => void run([{ type: 'CONFIRM_NAME', name }], onNamed)}
                 />
               ) : null
             }
@@ -577,6 +592,7 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
             if (!isToyInUse(home)) setToy(next); // 玩具還在用時不換，圖示也不換
             void homeRef.current?.play(next);
           }}
+          onGuide={() => setGuide('OPEN')}
           onReset={() => setConfirm('reset')}
           onShop={() => openPlaceholder('SHOP')} onSettings={() => openPlaceholder('SETTINGS')}
         />
@@ -668,6 +684,7 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
       ) : null}
       {noTitleBar && <PageActions dataSource={dataSource} />}
       {adoptedCard && <AdoptedCard catSettled={catSettled} onDone={() => setAdoptedCard(false)} />}
+      {guide === 'OPEN' && !adoptedCard && screen === 'ADOPTED' && <HomeGuide onClose={() => setGuide(null)} />}
       {confirm === 'reset' && !locked ? (
         <ResetConfirmDialog
           onConfirm={() => {

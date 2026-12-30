@@ -79,7 +79,7 @@ const overlayState = (patch: Partial<OverlayState> = {}): OverlayState =>
   ({ phase: 'idle', kittenId: null, permissionRequired: false, notificationDenied: false, error: null, gridPreset: '4x6', ...patch }) as OverlayState;
 
 let root: { render(node: ReactNode): void; unmount(): void };
-const on = { onPet: vi.fn(), onPlay: vi.fn(), onReset: vi.fn(), onBowl: vi.fn(), onBowlButton: vi.fn(), onLitterBox: vi.fn(), onLitterBoxButton: vi.fn(), onDoor: vi.fn(), onStart: vi.fn(), onStop: vi.fn(), onGridPreset: vi.fn(), onPreviewGrid: vi.fn(), onOpenSettings: vi.fn() };
+const on = { onPet: vi.fn(), onPlay: vi.fn(), onGuide: vi.fn(), onReset: vi.fn(), onBowl: vi.fn(), onBowlButton: vi.fn(), onLitterBox: vi.fn(), onLitterBoxButton: vi.fn(), onDoor: vi.fn(), onStart: vi.fn(), onStop: vi.fn(), onGridPreset: vi.fn(), onPreviewGrid: vi.fn(), onOpenSettings: vi.fn() };
 
 async function show(patch: Partial<Props> = {}, state: Partial<OverlayState> | null = {}): Promise<void> {
   const props = {
@@ -455,6 +455,15 @@ describe('設定', () => {
       expect(on.onReset).toHaveBeenCalledOnce();
       expect(has('home-settings-panel')).toBe(false);
     }
+  });
+
+  it('「新手引導」在選單裡，按了先收選單再交給 App 打開（TC-HOME-04）', async () => {
+    await show();
+    expect(has('btn-guide')).toBe(false);
+    await press('btn-home-settings');
+    await press('btn-guide');
+    expect(on.onGuide).toHaveBeenCalledOnce();
+    expect(has('home-settings-panel')).toBe(false);
   });
 
   it('齒輪再按一次就關閉；與狀態面板、貓碗選單不會同時打開（D-UP-08）', async () => {
