@@ -510,3 +510,31 @@ describe('工具列的水與食物（D-UP-11）', () => {
     expect(toolbar().slice(0, 3)).toEqual([['換水', true], ['放食物', true], ['玩具', false]]);
   });
 });
+
+describe('第一次放養的泡泡（PRD §8.D.2）', () => {
+  const withHint = async (patch: Partial<Props> = {}, state: Partial<OverlayState> = {}, hint = true): Promise<void> => {
+    const next = { overlay: { state: overlayState(state), ...on, hint } as unknown as Props['overlay'], ...patch };
+    await show(next);
+    await act(async () => ui.layouts.forEach((fn) => fn({ nativeEvent: { layout: { x: 0, y: 400, width: 360, height: 60 } } })));
+  };
+
+  it('在家時指向放養圖示，點它等同點圖示', async () => {
+    await withHint();
+    expect(get('roam-bubble').accessibilityLabel).toBe('讓牠去手機桌面玩');
+    await press('roam-bubble');
+    expect(on.onStart).toHaveBeenCalledOnce();
+    await withHint({}, {}, false);
+    expect(has('roam-bubble')).toBe(false);
+  });
+
+  it('放養中、正在出門、有回饋文字、開門提醒或打開選單時不顯示', async () => {
+    const doorPrompt = { step: 'ASK', onOpen() {}, onLater() {}, onOpenSettings() {} } as unknown as Props['doorPrompt'];
+    for (const [patch, state] of [[{}, { phase: 'running' }], [{}, { phase: 'starting' }], [{ home: { ...idle, feedback: '好開心' } }, {}], [{ doorPrompt }, {}]] as [Partial<Props>, Partial<OverlayState>][]) {
+      await withHint(patch, state);
+      expect(has('roam-bubble')).toBe(false);
+    }
+    await withHint();
+    await press('btn-home-toy');
+    expect(has('roam-bubble')).toBe(false);
+  });
+});

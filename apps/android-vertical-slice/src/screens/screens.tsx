@@ -85,7 +85,7 @@ import { FoodSmell } from './food-smell';
 import { HomeDoorArt } from './home-door';
 import { DOOR_PROMPT_LATER, DOOR_PROMPT_OPEN, DOOR_PROMPT_TEXT, type DoorPrompt } from '../view-model/adoption-ux';
 import { HomeStatusFrame } from './home-status-bar';
-import { BowlPopup, FeatherWand, HomeToolbar, LitterBoxPopup, MenuBackdrop, SettingsButton, SettingsPanel, ToyMenu, toolbarItemCenter, type MenuView } from './home-toolbar';
+import { BowlPopup, FeatherWand, HomeToolbar, LitterBoxPopup, MenuBackdrop, RoamBubble, SettingsButton, SettingsPanel, ToyMenu, toolbarItemCenter, type MenuView } from './home-toolbar';
 import { useStageSlots, useStillCat } from './hooks';
 import { Button, COLORS, ErrorBox, styles as ui } from './ui';
 
@@ -516,6 +516,9 @@ export function HomeScreen(props: {
   const stageLeft = (contentWidth - stage.width) / 2;
   const phase = overlay?.state.phase;
   const items = homeToolbarItems({ toy: props.toy, futureLocked: props.futureLocked === true, noBowls: props.care === null, roam: overlay === undefined ? undefined : { away, disabled: phase === 'starting' || phase === 'stopping' } });
+  const feedback = away ? home.feedback ?? AWAY_TEXT : homeFeedbackText(home, props.care);
+  /** 泡泡會蓋到回饋文字與選單，那時先不顯示。 */
+  const roamHint = overlay?.hint === true && !away && items.some(item => item.id === 'door' && !item.disabled) && toolbarTop > 0 && !prompt && !menuOpen && !statusOpen && feedback === null;
   /** 選單指向工具列的圖示，或房間裡的碗與貓砂盆。 */
   const toolbarAnchor = (id: HomeToolbarItemId) => ({ x: stageLeft + toolbarItemCenter(items.findIndex(item => item.id === id), items.length, stage.width), top: toolbarTop });
   const roomAnchor = (rect: Parameters<typeof toStageRect>[0]) => {
@@ -542,7 +545,7 @@ export function HomeScreen(props: {
             drag={homeStageTapDisabled(props.futureLocked === true) ? undefined : drag}
             care={props.care} onBowl={locked ? undefined : bowl => { setBowlFromToolbar(false); props.onBowl(bowl); }} onLitterBox={locked ? undefined : props.onLitterBox} onPlay={locked || away ? undefined : () => props.onPlay('yarn')} door={door} />
           <Text style={s.feedback} testID="home-feedback" accessibilityLiveRegion="polite">
-            {(away ? home.feedback ?? AWAY_TEXT : homeFeedbackText(home, props.care)) ?? ' '}
+            {feedback ?? ' '}
           </Text>
           <HomeToolbar items={items} width={stage.width} openMenu={menu === 'toy' ? 'toy' : bowlFromToolbar ? openBowl?.bowl ?? null : null} onLayout={e => setToolbarTop(e.nativeEvent.layout.y)}
             onPress={{ water: openToolbarBowl('water'), food: openToolbarBowl('food'), toy: openToy, door: () => (away ? overlay?.onStop() : overlay?.onStart()) }} />
@@ -565,6 +568,7 @@ export function HomeScreen(props: {
             <Button label={DOOR_PROMPT_LATER} testID="btn-door-prompt-later" variant="secondary" onPress={prompt.onLater} style={s.actionBtn} />
           </View>
         ) : null}
+        {roamHint ? <RoamBubble anchor={toolbarAnchor('door')} containerWidth={contentWidth} onPress={() => overlay?.onStart()} /> : null}
         {menuOpen ? <MenuBackdrop onClose={closeMenus} /> : null}
         {menu === 'toy' ? <ToyMenu onReveal={props.onMenuLayout} toy={props.toy} anchor={toolbarAnchor('toy')} containerWidth={contentWidth} onSelect={toy => { setMenu(null); props.onPlay(toy); }} /> : null}
         {menu === 'settings' ? (
@@ -617,7 +621,10 @@ function GridControls(props: { overlay: HomeOverlayProps }): React.JSX.Element {
 /** HomeScreen 放養區塊所需（純展示，狀態由 App 的 overlay controller 提供）。 */
 export interface HomeOverlayProps {
   state: OverlayState;
+  /** 按下放養圖示或泡泡。 */
   onStart: () => void;
+  /** 第一次放養前，圖示上方的小泡泡。 */
+  hint?: boolean;
   onStop: () => void;
   onOpenSettings: () => void;
   onGridPreset: (preset: PerchGridPresetId) => void;
