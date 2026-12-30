@@ -50,9 +50,10 @@ async function rig(options: { toss?: () => Promise<ToyThrowOutcome>; base?: Home
   const timers = new Map<number, { at: number; fn: () => void }>();
   const position = createCatPosition();
   const interact = vi.fn(async () => options.outcome ?? ({ ok: true, hiss: false } as InteractOutcome));
+  const setSleeping = vi.fn(async (_value: boolean) => undefined);
   const ctrl: HomeController = createHomeController({
     apply: async () => undefined,
-    setSleeping: async () => undefined,
+    setSleeping,
     setHissing: async () => undefined,
     applyPose: async () => undefined,
     setSideWalk: async () => undefined,
@@ -107,7 +108,7 @@ async function rig(options: { toss?: () => Promise<ToyThrowOutcome>; base?: Home
     for (let i = 0; i < 1000 && playingToy(state()) === null; i++) await run(20);
     expect(playingToy(state())).not.toBeNull();
   };
-  return { ctrl, run, flush, x, feet, toCushion, state, interact, untilPlaying, timers };
+  return { ctrl, run, flush, x, feet, toCushion, state, interact, setSleeping, untilPlaying, timers };
 }
 const reply = (joined: boolean, situation: 'awake' | 'asleep' = 'awake', hiss = false): ToyThrowOutcome => ({ ok: true, joined, situation, hiss });
 const yes = async () => reply(true);
@@ -446,7 +447,7 @@ describe('貓在外面（#421）', () => {
   const stays = (hiss = false): ToyThrowOutcome => ({ ok: true, joined: false, situation: 'away', hiss });
 
   /** 貓在家待過（可留下睡姿等狀態）後出門；`bringHome` 成功後 `phase` 變回在家。 */
-  async function out(options: { toss?: () => Promise<ToyThrowOutcome>; bring?: () => Promise<boolean>; base?: HomePose; reduced?: boolean; before?: (c: HomeController) => void } = {}) {
+  async function out(options: { toss?: () => Promise<ToyThrowOutcome>; bring?: () => Promise<boolean>; base?: HomePose; reduced?: boolean; before?: (c: HomeController) => void; leave?: boolean } = {}) {
     let phase: 'home' | 'out' | 'busy' = 'home';
     const throwToy = vi.fn(options.toss ?? (async () => back()));
     const bringHome = vi.fn(async (_stay: typeof STAY) => {
@@ -457,7 +458,7 @@ describe('貓在外面（#421）', () => {
     const atHome = vi.fn(yes);
     const r = await rig({ toss: atHome, outing: { phase: () => phase, throwToy, bringHome }, ...(options.base !== undefined && { base: options.base }), reduced: options.reduced === true });
     options.before?.(r.ctrl);
-    r.ctrl.setVisible(false);
+    if (options.leave !== false) r.ctrl.setVisible(false);
     await r.flush();
     phase = 'out';
     /** 首頁重新顯示、舞台載入、收到新姿勢。 */
@@ -555,6 +556,32 @@ describe('貓在外面（#421）', () => {
     await r.untilPlaying();
     expect(playingToy(r.state())).toBe('yarn');
     expect([r.throwToy.mock.calls.length, r.atHome.mock.calls.length, r.state().toyRuns, r.plays()]).toEqual([1, 0, 2, 1]);
+  });
+
+  it('問的時候取消了（切到背景）再按：還沒回覆就不重問，球也不重滾；回覆後可再丟', async () => {
+    let answer!: (v: ToyThrowOutcome) => void;
+    const r = await out({ toss: () => new Promise((resolve) => (answer = resolve)) });
+    const first = r.ctrl.play('yarn');
+    r.ctrl.cancelQueuedToy();
+    const second = r.ctrl.play('yarn');
+    await r.flush();
+    expect([r.throwToy.mock.calls.length, r.state().toyRuns]).toEqual([1, 1]);
+    answer(stays());
+    await Promise.all([first, second]);
+    const third = r.ctrl.play('yarn');
+    expect(r.throwToy).toHaveBeenCalledTimes(2);
+    answer(stays());
+    await third;
+  });
+
+  it('首頁還沒換成沒有貓的畫面、落地前按的睡覺：放到門口時不會讓舞台睡著', async () => {
+    const r = await out({ leave: false, before: (c) => (c.startDrag(), c.dragBy(0, -200), c.endDrag(false, true), void c.sleep()) });
+    r.setSleeping.mockClear();
+    await r.ctrl.play('yarn');
+    await r.flush();
+    expect(r.bringHome).toHaveBeenCalledTimes(1);
+    expect(r.setSleeping).not.toHaveBeenCalledWith(true);
+    expect(isHomeSleeping(r.state())).toBe(false);
   });
 
   it('正在出門或回家：不理會', async () => {
