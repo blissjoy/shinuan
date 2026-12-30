@@ -240,6 +240,13 @@ describe('卡片靜態圖版面（scene.rml rest pose 推導）', () => {
     expect(layout.layers[0]!.slot).toBe('slot_tail');
     expect(layout.layers[layout.layers.length - 1]!.slot).toBe('slot_nose');
     expect(() => buildCardSnapshotLayout(0, 1024)).toThrow(RangeError);
+    // 體型等級 1、2 的身體圖較大：比例不變、中心不動；1×1 佔位圖照一般邊長。
+    const wide = buildCardSnapshotLayout(1024, 1024, undefined, undefined, (slot) => (slot === 'slot_body_torso' ? 1280 : 1));
+    const plain = buildCardSnapshotLayout(1024, 1024);
+    const at = (l: typeof plain, slot: string) => l.layers.find((x) => x.slot === slot)!;
+    expect(at(wide, 'slot_body_torso').scale).toBe(at(plain, 'slot_body_torso').scale);
+    expect(at(wide, 'slot_body_torso').dx).toBeCloseTo(at(plain, 'slot_body_torso').dx - 128 * 0.59);
+    expect(at(wide, 'slot_head')).toEqual(at(plain, 'slot_head'));
   });
 
   it('頭型分流：預設與 flat_face 逐值等同舊座標', () => {

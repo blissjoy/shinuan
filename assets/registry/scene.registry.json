@@ -787,6 +787,230 @@
       }
     },
     {
+      "assetId": "scene:furn_food_bowl__full_dull",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/scene/manifest.json",
+        "keyField": "path",
+        "key": "assets/scene/furniture/furn_food_bowl__full_dull.png"
+      },
+      "output": {
+        "file": "assets/scene/furniture/furn_food_bowl__full_dull.png",
+        "sha256": "bb3bb9409cbe5f9a17702ccffe79bdfbb2b345f430100fec66d9204a2cc70984"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "由登錄在案的碗圖以程式換算而得（非另行生圖或手繪）；schema 無程序化來源類別"
+        },
+        "rawPath": {
+          "state": "na",
+          "reason": "沒有外部原圖，全部輸入為 dependsOn 所列碗圖"
+        },
+        "rawSha256": {
+          "state": "na",
+          "reason": "沒有外部原圖，全部輸入為 dependsOn 所列碗圖"
+        },
+        "rawStage": {
+          "state": "na",
+          "reason": "沒有外部原圖"
+        },
+        "prompt": {
+          "state": "na",
+          "reason": "程式換算，無生圖提示詞"
+        },
+        "generator": {
+          "state": "na",
+          "reason": "程式換算，無生成式模型"
+        },
+        "references": {
+          "state": "na",
+          "reason": "全部輸入為 dependsOn 所列碗圖"
+        },
+        "retouch": {
+          "state": "na",
+          "reason": "程式換算，無人工修圖"
+        }
+      },
+      "processing": [
+        {
+          "stage": "build",
+          "tool": {
+            "name": "make-stale-bowls",
+            "version": "v1"
+          },
+          "parameters": {
+            "values": {
+              "content": "飼料",
+              "level": "full",
+              "tone": "dull"
+            }
+          },
+          "linkage": {
+            "method": "reproducible-rerun",
+            "basis": [
+              {
+                "type": "repo-file",
+                "path": "scripts/art-pipeline/make-stale-bowls.mjs"
+              }
+            ]
+          }
+        }
+      ],
+      "dependsOn": [
+        {
+          "assetId": "scene:furn_food_bowl__full",
+          "relation": "base-layer",
+          "boundSha256": "7d36704456aba99bf22a892184422b54051c5866009faaf5f3a51bb9287d5e04"
+        }
+      ],
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "衍生自碗圖，使用權同母片：依 ART-01 D9 記為暫定，條款版本、帳號方案與 Prompt 逐張紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "變色做法依 SHINUAN-HOME-LIFE-01 D-HL-18；本次換算成品尚未逐檔核可"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "scene:furn_food_bowl__full_spoiled",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/scene/manifest.json",
+        "keyField": "path",
+        "key": "assets/scene/furniture/furn_food_bowl__full_spoiled.png"
+      },
+      "output": {
+        "file": "assets/scene/furniture/furn_food_bowl__full_spoiled.png",
+        "sha256": "d1a4049144036e8120ed0b6b75dd298ee03ce94e14a8a2ea3035e7a785ae001e"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "由登錄在案的碗圖以程式換算而得（非另行生圖或手繪）；schema 無程序化來源類別"
+        },
+        "rawPath": {
+          "state": "na",
+          "reason": "沒有外部原圖，全部輸入為 dependsOn 所列碗圖"
+        },
+        "rawSha256": {
+          "state": "na",
+          "reason": "沒有外部原圖，全部輸入為 dependsOn 所列碗圖"
+        },
+        "rawStage": {
+          "state": "na",
+          "reason": "沒有外部原圖"
+        },
+        "prompt": {
+          "state": "na",
+          "reason": "程式換算，無生圖提示詞"
+        },
+        "generator": {
+          "state": "na",
+          "reason": "程式換算，無生成式模型"
+        },
+        "references": {
+          "state": "na",
+          "reason": "全部輸入為 dependsOn 所列碗圖"
+        },
+        "retouch": {
+          "state": "na",
+          "reason": "程式換算，無人工修圖"
+        }
+      },
+      "processing": [
+        {
+          "stage": "build",
+          "tool": {
+            "name": "make-stale-bowls",
+            "version": "v1"
+          },
+          "parameters": {
+            "values": {
+              "content": "飼料",
+              "level": "full",
+              "tone": "spoiled"
+            }
+          },
+          "linkage": {
+            "method": "reproducible-rerun",
+            "basis": [
+              {
+                "type": "repo-file",
+                "path": "scripts/art-pipeline/make-stale-bowls.mjs"
+              }
+            ]
+          }
+        }
+      ],
+      "dependsOn": [
+        {
+          "assetId": "scene:furn_food_bowl__full",
+          "relation": "base-layer",
+          "boundSha256": "7d36704456aba99bf22a892184422b54051c5866009faaf5f3a51bb9287d5e04"
+        }
+      ],
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "衍生自碗圖，使用權同母片：依 ART-01 D9 記為暫定，條款版本、帳號方案與 Prompt 逐張紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "變色做法依 SHINUAN-HOME-LIFE-01 D-HL-18；本次換算成品尚未逐檔核可"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
       "assetId": "scene:furn_food_bowl__half",
       "version": 1,
       "status": "processed",
@@ -897,6 +1121,230 @@
             "note": "PO 於 2026-12-24 驗收通過去背成品並授權入庫（D1）；雜湊綁定本次入庫位元組"
           }
         ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "scene:furn_food_bowl__half_dull",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/scene/manifest.json",
+        "keyField": "path",
+        "key": "assets/scene/furniture/furn_food_bowl__half_dull.png"
+      },
+      "output": {
+        "file": "assets/scene/furniture/furn_food_bowl__half_dull.png",
+        "sha256": "9f6bb9705360afa89501f97428b2243b4fc3ad25f6d86cbb724d46936218dd18"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "由登錄在案的碗圖以程式換算而得（非另行生圖或手繪）；schema 無程序化來源類別"
+        },
+        "rawPath": {
+          "state": "na",
+          "reason": "沒有外部原圖，全部輸入為 dependsOn 所列碗圖"
+        },
+        "rawSha256": {
+          "state": "na",
+          "reason": "沒有外部原圖，全部輸入為 dependsOn 所列碗圖"
+        },
+        "rawStage": {
+          "state": "na",
+          "reason": "沒有外部原圖"
+        },
+        "prompt": {
+          "state": "na",
+          "reason": "程式換算，無生圖提示詞"
+        },
+        "generator": {
+          "state": "na",
+          "reason": "程式換算，無生成式模型"
+        },
+        "references": {
+          "state": "na",
+          "reason": "全部輸入為 dependsOn 所列碗圖"
+        },
+        "retouch": {
+          "state": "na",
+          "reason": "程式換算，無人工修圖"
+        }
+      },
+      "processing": [
+        {
+          "stage": "build",
+          "tool": {
+            "name": "make-stale-bowls",
+            "version": "v1"
+          },
+          "parameters": {
+            "values": {
+              "content": "飼料",
+              "level": "half",
+              "tone": "dull"
+            }
+          },
+          "linkage": {
+            "method": "reproducible-rerun",
+            "basis": [
+              {
+                "type": "repo-file",
+                "path": "scripts/art-pipeline/make-stale-bowls.mjs"
+              }
+            ]
+          }
+        }
+      ],
+      "dependsOn": [
+        {
+          "assetId": "scene:furn_food_bowl__half",
+          "relation": "base-layer",
+          "boundSha256": "4d25ebf0011d375ac8736d9105e0f25d5b804082d83b657cded16f35bd38e148"
+        }
+      ],
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "衍生自碗圖，使用權同母片：依 ART-01 D9 記為暫定，條款版本、帳號方案與 Prompt 逐張紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "變色做法依 SHINUAN-HOME-LIFE-01 D-HL-18；本次換算成品尚未逐檔核可"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "scene:furn_food_bowl__half_spoiled",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/scene/manifest.json",
+        "keyField": "path",
+        "key": "assets/scene/furniture/furn_food_bowl__half_spoiled.png"
+      },
+      "output": {
+        "file": "assets/scene/furniture/furn_food_bowl__half_spoiled.png",
+        "sha256": "392fc65425865eb2066f87c59d1ef0c51ecd5df584376015f3c34ce5337e7382"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "由登錄在案的碗圖以程式換算而得（非另行生圖或手繪）；schema 無程序化來源類別"
+        },
+        "rawPath": {
+          "state": "na",
+          "reason": "沒有外部原圖，全部輸入為 dependsOn 所列碗圖"
+        },
+        "rawSha256": {
+          "state": "na",
+          "reason": "沒有外部原圖，全部輸入為 dependsOn 所列碗圖"
+        },
+        "rawStage": {
+          "state": "na",
+          "reason": "沒有外部原圖"
+        },
+        "prompt": {
+          "state": "na",
+          "reason": "程式換算，無生圖提示詞"
+        },
+        "generator": {
+          "state": "na",
+          "reason": "程式換算，無生成式模型"
+        },
+        "references": {
+          "state": "na",
+          "reason": "全部輸入為 dependsOn 所列碗圖"
+        },
+        "retouch": {
+          "state": "na",
+          "reason": "程式換算，無人工修圖"
+        }
+      },
+      "processing": [
+        {
+          "stage": "build",
+          "tool": {
+            "name": "make-stale-bowls",
+            "version": "v1"
+          },
+          "parameters": {
+            "values": {
+              "content": "飼料",
+              "level": "half",
+              "tone": "spoiled"
+            }
+          },
+          "linkage": {
+            "method": "reproducible-rerun",
+            "basis": [
+              {
+                "type": "repo-file",
+                "path": "scripts/art-pipeline/make-stale-bowls.mjs"
+              }
+            ]
+          }
+        }
+      ],
+      "dependsOn": [
+        {
+          "assetId": "scene:furn_food_bowl__half",
+          "relation": "base-layer",
+          "boundSha256": "4d25ebf0011d375ac8736d9105e0f25d5b804082d83b657cded16f35bd38e148"
+        }
+      ],
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "衍生自碗圖，使用權同母片：依 ART-01 D9 記為暫定，條款版本、帳號方案與 Prompt 逐張紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "變色做法依 SHINUAN-HOME-LIFE-01 D-HL-18；本次換算成品尚未逐檔核可"
+        }
       },
       "history": {
         "state": "na",
@@ -2197,6 +2645,230 @@
       }
     },
     {
+      "assetId": "scene:furn_water_bowl__full_dull",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/scene/manifest.json",
+        "keyField": "path",
+        "key": "assets/scene/furniture/furn_water_bowl__full_dull.png"
+      },
+      "output": {
+        "file": "assets/scene/furniture/furn_water_bowl__full_dull.png",
+        "sha256": "b3847be361e3ed0c78d786bd7560615c13bf43dfde5aead39155fecc905a72a4"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "由登錄在案的碗圖以程式換算而得（非另行生圖或手繪）；schema 無程序化來源類別"
+        },
+        "rawPath": {
+          "state": "na",
+          "reason": "沒有外部原圖，全部輸入為 dependsOn 所列碗圖"
+        },
+        "rawSha256": {
+          "state": "na",
+          "reason": "沒有外部原圖，全部輸入為 dependsOn 所列碗圖"
+        },
+        "rawStage": {
+          "state": "na",
+          "reason": "沒有外部原圖"
+        },
+        "prompt": {
+          "state": "na",
+          "reason": "程式換算，無生圖提示詞"
+        },
+        "generator": {
+          "state": "na",
+          "reason": "程式換算，無生成式模型"
+        },
+        "references": {
+          "state": "na",
+          "reason": "全部輸入為 dependsOn 所列碗圖"
+        },
+        "retouch": {
+          "state": "na",
+          "reason": "程式換算，無人工修圖"
+        }
+      },
+      "processing": [
+        {
+          "stage": "build",
+          "tool": {
+            "name": "make-stale-bowls",
+            "version": "v1"
+          },
+          "parameters": {
+            "values": {
+              "content": "水",
+              "level": "full",
+              "tone": "dull"
+            }
+          },
+          "linkage": {
+            "method": "reproducible-rerun",
+            "basis": [
+              {
+                "type": "repo-file",
+                "path": "scripts/art-pipeline/make-stale-bowls.mjs"
+              }
+            ]
+          }
+        }
+      ],
+      "dependsOn": [
+        {
+          "assetId": "scene:furn_water_bowl__full",
+          "relation": "base-layer",
+          "boundSha256": "602c7f2b41b11832dbb2bfdda9afa6b593f16f1719d53c69358afe7560580d5d"
+        }
+      ],
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "衍生自碗圖，使用權同母片：依 ART-01 D9 記為暫定，條款版本、帳號方案與 Prompt 逐張紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "變色做法依 SHINUAN-HOME-LIFE-01 D-HL-18；本次換算成品尚未逐檔核可"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "scene:furn_water_bowl__full_spoiled",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/scene/manifest.json",
+        "keyField": "path",
+        "key": "assets/scene/furniture/furn_water_bowl__full_spoiled.png"
+      },
+      "output": {
+        "file": "assets/scene/furniture/furn_water_bowl__full_spoiled.png",
+        "sha256": "9e56edacf2c59ca4e9a4c837826a3bfb74bc808b996d7a508f203cd87234b92d"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "由登錄在案的碗圖以程式換算而得（非另行生圖或手繪）；schema 無程序化來源類別"
+        },
+        "rawPath": {
+          "state": "na",
+          "reason": "沒有外部原圖，全部輸入為 dependsOn 所列碗圖"
+        },
+        "rawSha256": {
+          "state": "na",
+          "reason": "沒有外部原圖，全部輸入為 dependsOn 所列碗圖"
+        },
+        "rawStage": {
+          "state": "na",
+          "reason": "沒有外部原圖"
+        },
+        "prompt": {
+          "state": "na",
+          "reason": "程式換算，無生圖提示詞"
+        },
+        "generator": {
+          "state": "na",
+          "reason": "程式換算，無生成式模型"
+        },
+        "references": {
+          "state": "na",
+          "reason": "全部輸入為 dependsOn 所列碗圖"
+        },
+        "retouch": {
+          "state": "na",
+          "reason": "程式換算，無人工修圖"
+        }
+      },
+      "processing": [
+        {
+          "stage": "build",
+          "tool": {
+            "name": "make-stale-bowls",
+            "version": "v1"
+          },
+          "parameters": {
+            "values": {
+              "content": "水",
+              "level": "full",
+              "tone": "spoiled"
+            }
+          },
+          "linkage": {
+            "method": "reproducible-rerun",
+            "basis": [
+              {
+                "type": "repo-file",
+                "path": "scripts/art-pipeline/make-stale-bowls.mjs"
+              }
+            ]
+          }
+        }
+      ],
+      "dependsOn": [
+        {
+          "assetId": "scene:furn_water_bowl__full",
+          "relation": "base-layer",
+          "boundSha256": "602c7f2b41b11832dbb2bfdda9afa6b593f16f1719d53c69358afe7560580d5d"
+        }
+      ],
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "衍生自碗圖，使用權同母片：依 ART-01 D9 記為暫定，條款版本、帳號方案與 Prompt 逐張紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "變色做法依 SHINUAN-HOME-LIFE-01 D-HL-18；本次換算成品尚未逐檔核可"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
       "assetId": "scene:furn_water_bowl__half",
       "version": 1,
       "status": "processed",
@@ -2307,6 +2979,230 @@
             "note": "PO 於 2026-12-24 驗收通過去背成品並授權入庫（D1）；雜湊綁定本次入庫位元組"
           }
         ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "scene:furn_water_bowl__half_dull",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/scene/manifest.json",
+        "keyField": "path",
+        "key": "assets/scene/furniture/furn_water_bowl__half_dull.png"
+      },
+      "output": {
+        "file": "assets/scene/furniture/furn_water_bowl__half_dull.png",
+        "sha256": "e9058237211b2cb7dfdb9a0748d6119afc122aedb0c1bce982413fde67e1c37d"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "由登錄在案的碗圖以程式換算而得（非另行生圖或手繪）；schema 無程序化來源類別"
+        },
+        "rawPath": {
+          "state": "na",
+          "reason": "沒有外部原圖，全部輸入為 dependsOn 所列碗圖"
+        },
+        "rawSha256": {
+          "state": "na",
+          "reason": "沒有外部原圖，全部輸入為 dependsOn 所列碗圖"
+        },
+        "rawStage": {
+          "state": "na",
+          "reason": "沒有外部原圖"
+        },
+        "prompt": {
+          "state": "na",
+          "reason": "程式換算，無生圖提示詞"
+        },
+        "generator": {
+          "state": "na",
+          "reason": "程式換算，無生成式模型"
+        },
+        "references": {
+          "state": "na",
+          "reason": "全部輸入為 dependsOn 所列碗圖"
+        },
+        "retouch": {
+          "state": "na",
+          "reason": "程式換算，無人工修圖"
+        }
+      },
+      "processing": [
+        {
+          "stage": "build",
+          "tool": {
+            "name": "make-stale-bowls",
+            "version": "v1"
+          },
+          "parameters": {
+            "values": {
+              "content": "水",
+              "level": "half",
+              "tone": "dull"
+            }
+          },
+          "linkage": {
+            "method": "reproducible-rerun",
+            "basis": [
+              {
+                "type": "repo-file",
+                "path": "scripts/art-pipeline/make-stale-bowls.mjs"
+              }
+            ]
+          }
+        }
+      ],
+      "dependsOn": [
+        {
+          "assetId": "scene:furn_water_bowl__half",
+          "relation": "base-layer",
+          "boundSha256": "5cdbeb1b9ce30d5da2346bcec84d7b551f259df2e3de11db7b0d0d96d1387629"
+        }
+      ],
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "衍生自碗圖，使用權同母片：依 ART-01 D9 記為暫定，條款版本、帳號方案與 Prompt 逐張紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "變色做法依 SHINUAN-HOME-LIFE-01 D-HL-18；本次換算成品尚未逐檔核可"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "scene:furn_water_bowl__half_spoiled",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/scene/manifest.json",
+        "keyField": "path",
+        "key": "assets/scene/furniture/furn_water_bowl__half_spoiled.png"
+      },
+      "output": {
+        "file": "assets/scene/furniture/furn_water_bowl__half_spoiled.png",
+        "sha256": "89318469d525ec22fe696a7059703a3ff7bccb8f73134f2626d728d273e542f2"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "由登錄在案的碗圖以程式換算而得（非另行生圖或手繪）；schema 無程序化來源類別"
+        },
+        "rawPath": {
+          "state": "na",
+          "reason": "沒有外部原圖，全部輸入為 dependsOn 所列碗圖"
+        },
+        "rawSha256": {
+          "state": "na",
+          "reason": "沒有外部原圖，全部輸入為 dependsOn 所列碗圖"
+        },
+        "rawStage": {
+          "state": "na",
+          "reason": "沒有外部原圖"
+        },
+        "prompt": {
+          "state": "na",
+          "reason": "程式換算，無生圖提示詞"
+        },
+        "generator": {
+          "state": "na",
+          "reason": "程式換算，無生成式模型"
+        },
+        "references": {
+          "state": "na",
+          "reason": "全部輸入為 dependsOn 所列碗圖"
+        },
+        "retouch": {
+          "state": "na",
+          "reason": "程式換算，無人工修圖"
+        }
+      },
+      "processing": [
+        {
+          "stage": "build",
+          "tool": {
+            "name": "make-stale-bowls",
+            "version": "v1"
+          },
+          "parameters": {
+            "values": {
+              "content": "水",
+              "level": "half",
+              "tone": "spoiled"
+            }
+          },
+          "linkage": {
+            "method": "reproducible-rerun",
+            "basis": [
+              {
+                "type": "repo-file",
+                "path": "scripts/art-pipeline/make-stale-bowls.mjs"
+              }
+            ]
+          }
+        }
+      ],
+      "dependsOn": [
+        {
+          "assetId": "scene:furn_water_bowl__half",
+          "relation": "base-layer",
+          "boundSha256": "5cdbeb1b9ce30d5da2346bcec84d7b551f259df2e3de11db7b0d0d96d1387629"
+        }
+      ],
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "衍生自碗圖，使用權同母片：依 ART-01 D9 記為暫定，條款版本、帳號方案與 Prompt 逐張紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "變色做法依 SHINUAN-HOME-LIFE-01 D-HL-18；本次換算成品尚未逐檔核可"
+        }
       },
       "history": {
         "state": "na",
@@ -5315,12 +6211,8 @@
         "rawSha256": "36a8ba4e02e758bf1c810eead43dff2959fdf95f1c4130aaed9ecbc71c14e63f",
         "rawStage": "cutout",
         "prompt": {
-          "fidelity": "verbatim",
-          "ref": {
-            "type": "content-hash",
-            "sha256": "89c6b16ff7d2c1ea2a6ccd7f333a596d0975227ee4af3c1c19816eb0378756e2",
-            "label": "status_icons_sheet_8 合圖工具指令，見 #426 第 2 批與 D32"
-          }
+          "state": "unknown",
+          "reason": "D32 僅查得母圖指令與母圖像素對照，未重跑切圖，無法由成品雜湊證明對應呼叫。母圖紀錄不列為個別成品的指令證據。"
         },
         "generator": {
           "state": "unknown",
@@ -5411,7 +6303,7 @@
           },
           {
             "kind": "account-plan",
-            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。 ART-01 D9 為當時缺件紀錄。D32 補充方案及母圖日期，未補齊切圖對應或條款版本，仍為暫定授權。",
             "ref": {
               "type": "po-decision",
               "task": "SHINUAN-AUDIO-02",
@@ -5432,17 +6324,6 @@
             "recordedAt": "2026-12-30",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
-          },
-          {
-            "kind": "prompt-record",
-            "summary": "比對封存工具指令原文。記錄涵蓋整張母圖，未重跑切圖程序。",
-            "ref": {
-              "type": "content-hash",
-              "sha256": "89c6b16ff7d2c1ea2a6ccd7f333a596d0975227ee4af3c1c19816eb0378756e2",
-              "label": "status_icons_sheet_8 合圖工具指令，見 #426 第 2 批與 D32"
-            },
-            "recordedAt": "2026-12-07",
-            "capturedFrom": "archived-copy"
           }
         ]
       },
@@ -5585,12 +6466,8 @@
         "rawSha256": "c83ade37ad72386bc8aa983b8fdbd4db28bf3bbece450353e9d31592dfd05cb1",
         "rawStage": "cutout",
         "prompt": {
-          "fidelity": "verbatim",
-          "ref": {
-            "type": "content-hash",
-            "sha256": "89c6b16ff7d2c1ea2a6ccd7f333a596d0975227ee4af3c1c19816eb0378756e2",
-            "label": "status_icons_sheet_8 合圖工具指令，見 #426 第 2 批與 D32"
-          }
+          "state": "unknown",
+          "reason": "D32 僅查得母圖指令與母圖像素對照，未重跑切圖，無法由成品雜湊證明對應呼叫。母圖紀錄不列為個別成品的指令證據。"
         },
         "generator": {
           "state": "unknown",
@@ -5681,7 +6558,7 @@
           },
           {
             "kind": "account-plan",
-            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。 ART-01 D9 為當時缺件紀錄。D32 補充方案及母圖日期，未補齊切圖對應或條款版本，仍為暫定授權。",
             "ref": {
               "type": "po-decision",
               "task": "SHINUAN-AUDIO-02",
@@ -5702,17 +6579,6 @@
             "recordedAt": "2026-12-30",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
-          },
-          {
-            "kind": "prompt-record",
-            "summary": "比對封存工具指令原文。記錄涵蓋整張母圖，未重跑切圖程序。",
-            "ref": {
-              "type": "content-hash",
-              "sha256": "89c6b16ff7d2c1ea2a6ccd7f333a596d0975227ee4af3c1c19816eb0378756e2",
-              "label": "status_icons_sheet_8 合圖工具指令，見 #426 第 2 批與 D32"
-            },
-            "recordedAt": "2026-12-07",
-            "capturedFrom": "archived-copy"
           }
         ]
       },
@@ -5855,12 +6721,8 @@
         "rawSha256": "7764bace438adb044834bf071f673907528025fd8e0eb5c01239cf2329a4303e",
         "rawStage": "cutout",
         "prompt": {
-          "fidelity": "verbatim",
-          "ref": {
-            "type": "content-hash",
-            "sha256": "89c6b16ff7d2c1ea2a6ccd7f333a596d0975227ee4af3c1c19816eb0378756e2",
-            "label": "status_icons_sheet_8 合圖工具指令，見 #426 第 2 批與 D32"
-          }
+          "state": "unknown",
+          "reason": "D32 僅查得母圖指令與母圖像素對照，未重跑切圖，無法由成品雜湊證明對應呼叫。母圖紀錄不列為個別成品的指令證據。"
         },
         "generator": {
           "state": "unknown",
@@ -5951,7 +6813,7 @@
           },
           {
             "kind": "account-plan",
-            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。 ART-01 D9 為當時缺件紀錄。D32 補充方案及母圖日期，未補齊切圖對應或條款版本，仍為暫定授權。",
             "ref": {
               "type": "po-decision",
               "task": "SHINUAN-AUDIO-02",
@@ -5972,17 +6834,6 @@
             "recordedAt": "2026-12-30",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
-          },
-          {
-            "kind": "prompt-record",
-            "summary": "比對封存工具指令原文。記錄涵蓋整張母圖，未重跑切圖程序。",
-            "ref": {
-              "type": "content-hash",
-              "sha256": "89c6b16ff7d2c1ea2a6ccd7f333a596d0975227ee4af3c1c19816eb0378756e2",
-              "label": "status_icons_sheet_8 合圖工具指令，見 #426 第 2 批與 D32"
-            },
-            "recordedAt": "2026-12-07",
-            "capturedFrom": "archived-copy"
           }
         ]
       },
@@ -6125,12 +6976,8 @@
         "rawSha256": "e6044723d475fa50f73f52140e0bf20acdfd45e08a5cfd0d528353790245a5b7",
         "rawStage": "cutout",
         "prompt": {
-          "fidelity": "verbatim",
-          "ref": {
-            "type": "content-hash",
-            "sha256": "89c6b16ff7d2c1ea2a6ccd7f333a596d0975227ee4af3c1c19816eb0378756e2",
-            "label": "status_icons_sheet_8 合圖工具指令，見 #426 第 2 批與 D32"
-          }
+          "state": "unknown",
+          "reason": "D32 僅查得母圖指令與母圖像素對照，未重跑切圖，無法由成品雜湊證明對應呼叫。母圖紀錄不列為個別成品的指令證據。"
         },
         "generator": {
           "state": "unknown",
@@ -6221,7 +7068,7 @@
           },
           {
             "kind": "account-plan",
-            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。 ART-01 D9 為當時缺件紀錄。D32 補充方案及母圖日期，未補齊切圖對應或條款版本，仍為暫定授權。",
             "ref": {
               "type": "po-decision",
               "task": "SHINUAN-AUDIO-02",
@@ -6242,17 +7089,6 @@
             "recordedAt": "2026-12-30",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
-          },
-          {
-            "kind": "prompt-record",
-            "summary": "比對封存工具指令原文。記錄涵蓋整張母圖，未重跑切圖程序。",
-            "ref": {
-              "type": "content-hash",
-              "sha256": "89c6b16ff7d2c1ea2a6ccd7f333a596d0975227ee4af3c1c19816eb0378756e2",
-              "label": "status_icons_sheet_8 合圖工具指令，見 #426 第 2 批與 D32"
-            },
-            "recordedAt": "2026-12-07",
-            "capturedFrom": "archived-copy"
           }
         ]
       },
@@ -6395,12 +7231,8 @@
         "rawSha256": "8d321dfce7dd4f2f74e959bd2326f908e2aed7f5d41f2740d26ae881de213e67",
         "rawStage": "cutout",
         "prompt": {
-          "fidelity": "verbatim",
-          "ref": {
-            "type": "content-hash",
-            "sha256": "89c6b16ff7d2c1ea2a6ccd7f333a596d0975227ee4af3c1c19816eb0378756e2",
-            "label": "status_icons_sheet_8 合圖工具指令，見 #426 第 2 批與 D32"
-          }
+          "state": "unknown",
+          "reason": "D32 僅查得母圖指令與母圖像素對照，未重跑切圖，無法由成品雜湊證明對應呼叫。母圖紀錄不列為個別成品的指令證據。"
         },
         "generator": {
           "state": "unknown",
@@ -6491,7 +7323,7 @@
           },
           {
             "kind": "account-plan",
-            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。 ART-01 D9 為當時缺件紀錄。D32 補充方案及母圖日期，未補齊切圖對應或條款版本，仍為暫定授權。",
             "ref": {
               "type": "po-decision",
               "task": "SHINUAN-AUDIO-02",
@@ -6512,17 +7344,6 @@
             "recordedAt": "2026-12-30",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
-          },
-          {
-            "kind": "prompt-record",
-            "summary": "比對封存工具指令原文。記錄涵蓋整張母圖，未重跑切圖程序。",
-            "ref": {
-              "type": "content-hash",
-              "sha256": "89c6b16ff7d2c1ea2a6ccd7f333a596d0975227ee4af3c1c19816eb0378756e2",
-              "label": "status_icons_sheet_8 合圖工具指令，見 #426 第 2 批與 D32"
-            },
-            "recordedAt": "2026-12-07",
-            "capturedFrom": "archived-copy"
           }
         ]
       },
@@ -6665,12 +7486,8 @@
         "rawSha256": "d9ccd50c15282ab7b7e6266c9491fa5f46f58709a3eedeb9eb3c37d2f94f6da6",
         "rawStage": "cutout",
         "prompt": {
-          "fidelity": "verbatim",
-          "ref": {
-            "type": "content-hash",
-            "sha256": "89c6b16ff7d2c1ea2a6ccd7f333a596d0975227ee4af3c1c19816eb0378756e2",
-            "label": "status_icons_sheet_8 合圖工具指令，見 #426 第 2 批與 D32"
-          }
+          "state": "unknown",
+          "reason": "D32 僅查得母圖指令與母圖像素對照，未重跑切圖，無法由成品雜湊證明對應呼叫。母圖紀錄不列為個別成品的指令證據。"
         },
         "generator": {
           "state": "unknown",
@@ -6761,7 +7578,7 @@
           },
           {
             "kind": "account-plan",
-            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。 ART-01 D9 為當時缺件紀錄。D32 補充方案及母圖日期，未補齊切圖對應或條款版本，仍為暫定授權。",
             "ref": {
               "type": "po-decision",
               "task": "SHINUAN-AUDIO-02",
@@ -6782,17 +7599,6 @@
             "recordedAt": "2026-12-30",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
-          },
-          {
-            "kind": "prompt-record",
-            "summary": "比對封存工具指令原文。記錄涵蓋整張母圖，未重跑切圖程序。",
-            "ref": {
-              "type": "content-hash",
-              "sha256": "89c6b16ff7d2c1ea2a6ccd7f333a596d0975227ee4af3c1c19816eb0378756e2",
-              "label": "status_icons_sheet_8 合圖工具指令，見 #426 第 2 批與 D32"
-            },
-            "recordedAt": "2026-12-07",
-            "capturedFrom": "archived-copy"
           }
         ]
       },
@@ -6935,12 +7741,8 @@
         "rawSha256": "abb45a3d7b6333dacf590a42e929173cfe710fceeb716d9dfe032fe8e77247fa",
         "rawStage": "cutout",
         "prompt": {
-          "fidelity": "verbatim",
-          "ref": {
-            "type": "content-hash",
-            "sha256": "89c6b16ff7d2c1ea2a6ccd7f333a596d0975227ee4af3c1c19816eb0378756e2",
-            "label": "status_icons_sheet_8 合圖工具指令，見 #426 第 2 批與 D32"
-          }
+          "state": "unknown",
+          "reason": "D32 僅查得母圖指令與母圖像素對照，未重跑切圖，無法由成品雜湊證明對應呼叫。母圖紀錄不列為個別成品的指令證據。"
         },
         "generator": {
           "state": "unknown",
@@ -7031,7 +7833,7 @@
           },
           {
             "kind": "account-plan",
-            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。 ART-01 D9 為當時缺件紀錄。D32 補充方案及母圖日期，未補齊切圖對應或條款版本，仍為暫定授權。",
             "ref": {
               "type": "po-decision",
               "task": "SHINUAN-AUDIO-02",
@@ -7052,17 +7854,6 @@
             "recordedAt": "2026-12-30",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
-          },
-          {
-            "kind": "prompt-record",
-            "summary": "比對封存工具指令原文。記錄涵蓋整張母圖，未重跑切圖程序。",
-            "ref": {
-              "type": "content-hash",
-              "sha256": "89c6b16ff7d2c1ea2a6ccd7f333a596d0975227ee4af3c1c19816eb0378756e2",
-              "label": "status_icons_sheet_8 合圖工具指令，見 #426 第 2 批與 D32"
-            },
-            "recordedAt": "2026-12-07",
-            "capturedFrom": "archived-copy"
           }
         ]
       },
@@ -7205,12 +7996,8 @@
         "rawSha256": "a839d3157416179d1ef784a8fe73eededea85b4501dac7fb52192ff27bd14bc6",
         "rawStage": "cutout",
         "prompt": {
-          "fidelity": "verbatim",
-          "ref": {
-            "type": "content-hash",
-            "sha256": "89c6b16ff7d2c1ea2a6ccd7f333a596d0975227ee4af3c1c19816eb0378756e2",
-            "label": "status_icons_sheet_8 合圖工具指令，見 #426 第 2 批與 D32"
-          }
+          "state": "unknown",
+          "reason": "D32 僅查得母圖指令與母圖像素對照，未重跑切圖，無法由成品雜湊證明對應呼叫。母圖紀錄不列為個別成品的指令證據。"
         },
         "generator": {
           "state": "unknown",
@@ -7301,7 +8088,7 @@
           },
           {
             "kind": "account-plan",
-            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。 ART-01 D9 為當時缺件紀錄。D32 補充方案及母圖日期，未補齊切圖對應或條款版本，仍為暫定授權。",
             "ref": {
               "type": "po-decision",
               "task": "SHINUAN-AUDIO-02",
@@ -7322,17 +8109,6 @@
             "recordedAt": "2026-12-30",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
-          },
-          {
-            "kind": "prompt-record",
-            "summary": "比對封存工具指令原文。記錄涵蓋整張母圖，未重跑切圖程序。",
-            "ref": {
-              "type": "content-hash",
-              "sha256": "89c6b16ff7d2c1ea2a6ccd7f333a596d0975227ee4af3c1c19816eb0378756e2",
-              "label": "status_icons_sheet_8 合圖工具指令，見 #426 第 2 批與 D32"
-            },
-            "recordedAt": "2026-12-07",
-            "capturedFrom": "archived-copy"
           }
         ]
       },
@@ -7584,14 +8360,25 @@
           },
           {
             "kind": "terms-version",
-            "summary": "核對個人服務公開條款（2024-12-11 生效）及輸出權利條文。未據此推定排他權或發布許可。",
+            "summary": "OpenAI 個人條款 2024-12-11 生效，核對製作日的輸出權利，未推定排他性。 私存官方 HTML，SHA-256 25f7654cd760a53a4ce65b2dc3e403bf2fa751e819fdf41e140e4a21f0818ef8。",
             "ref": {
               "type": "url",
               "url": "https://openai.com/policies/row-terms-of-use/revisions/2024-12-11/",
-              "retrievedAt": "2026-12-30"
+              "retrievedAt": "2026-12-31"
             },
-            "recordedAt": "2026-12-30",
-            "capturedFrom": "original-record"
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "LINE Creators Market 2026-07-01 更新，§8.9 平台使用授權與 §8.10 合作條款分列。依 D34 為一般貼圖。僅供現行對照，未證實首次上架時版本。 私存官方 HTML，SHA-256 17421347de80fac33118ac9d6df479dde45c7468f0f24c98000aebc17ed67ac8。",
+            "ref": {
+              "type": "url",
+              "url": "https://creator.line.me/zh-hant/terms/",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
           }
         ]
       },
@@ -7643,12 +8430,8 @@
         "rawSha256": "c261d6afaf6e9204398aa276b44ec913fcf5c7e13f8dbdc399eb4bfaa8817830",
         "rawStage": "cutout",
         "prompt": {
-          "fidelity": "verbatim",
-          "ref": {
-            "type": "content-hash",
-            "sha256": "2459ab6a4a69ce614370e803ae0c61cb8e4e338d355f83893de5436dba9b2cda",
-            "label": "care_props_sheet_4 合圖工具指令，見 #426 第 2 批與 D32"
-          }
+          "state": "unknown",
+          "reason": "D32 僅查得母圖指令與母圖像素對照，未重跑切圖，無法由成品雜湊證明對應呼叫。母圖紀錄不列為個別成品的指令證據。"
         },
         "generator": {
           "state": "unknown",
@@ -7739,7 +8522,7 @@
           },
           {
             "kind": "account-plan",
-            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。 ART-01 D9 為當時缺件紀錄。D32 補充方案及母圖日期，未補齊切圖對應或條款版本，仍為暫定授權。",
             "ref": {
               "type": "po-decision",
               "task": "SHINUAN-AUDIO-02",
@@ -7760,17 +8543,6 @@
             "recordedAt": "2026-12-30",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
-          },
-          {
-            "kind": "prompt-record",
-            "summary": "比對封存工具指令原文。記錄涵蓋整張母圖，未重跑切圖程序。",
-            "ref": {
-              "type": "content-hash",
-              "sha256": "2459ab6a4a69ce614370e803ae0c61cb8e4e338d355f83893de5436dba9b2cda",
-              "label": "care_props_sheet_4 合圖工具指令，見 #426 第 2 批與 D32"
-            },
-            "recordedAt": "2026-12-07",
-            "capturedFrom": "archived-copy"
           }
         ]
       },
@@ -8031,12 +8803,8 @@
         "rawSha256": "a68e5db56f8517a44b4c40dafa2c79151f288ec1e03a7509b11190f1f5e247c4",
         "rawStage": "cutout",
         "prompt": {
-          "fidelity": "verbatim",
-          "ref": {
-            "type": "content-hash",
-            "sha256": "2459ab6a4a69ce614370e803ae0c61cb8e4e338d355f83893de5436dba9b2cda",
-            "label": "care_props_sheet_4 合圖工具指令，見 #426 第 2 批與 D32"
-          }
+          "state": "unknown",
+          "reason": "D32 僅查得母圖指令與母圖像素對照，未重跑切圖，無法由成品雜湊證明對應呼叫。母圖紀錄不列為個別成品的指令證據。"
         },
         "generator": {
           "state": "unknown",
@@ -8127,7 +8895,7 @@
           },
           {
             "kind": "account-plan",
-            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。 ART-01 D9 為當時缺件紀錄。D32 補充方案及母圖日期，未補齊切圖對應或條款版本，仍為暫定授權。",
             "ref": {
               "type": "po-decision",
               "task": "SHINUAN-AUDIO-02",
@@ -8148,17 +8916,6 @@
             "recordedAt": "2026-12-30",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
-          },
-          {
-            "kind": "prompt-record",
-            "summary": "比對封存工具指令原文。記錄涵蓋整張母圖，未重跑切圖程序。",
-            "ref": {
-              "type": "content-hash",
-              "sha256": "2459ab6a4a69ce614370e803ae0c61cb8e4e338d355f83893de5436dba9b2cda",
-              "label": "care_props_sheet_4 合圖工具指令，見 #426 第 2 批與 D32"
-            },
-            "recordedAt": "2026-12-07",
-            "capturedFrom": "archived-copy"
           }
         ]
       },
@@ -8559,12 +9316,8 @@
         "rawSha256": "e354b15e804de37e16c17bcde21db29efb735aa8348680195e61f115bab119e8",
         "rawStage": "cutout",
         "prompt": {
-          "fidelity": "verbatim",
-          "ref": {
-            "type": "content-hash",
-            "sha256": "2459ab6a4a69ce614370e803ae0c61cb8e4e338d355f83893de5436dba9b2cda",
-            "label": "care_props_sheet_4 合圖工具指令，見 #426 第 2 批與 D32"
-          }
+          "state": "unknown",
+          "reason": "D32 僅查得母圖指令與母圖像素對照，未重跑切圖，無法由成品雜湊證明對應呼叫。母圖紀錄不列為個別成品的指令證據。"
         },
         "generator": {
           "state": "unknown",
@@ -8655,7 +9408,7 @@
           },
           {
             "kind": "account-plan",
-            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。 ART-01 D9 為當時缺件紀錄。D32 補充方案及母圖日期，未補齊切圖對應或條款版本，仍為暫定授權。",
             "ref": {
               "type": "po-decision",
               "task": "SHINUAN-AUDIO-02",
@@ -8676,17 +9429,6 @@
             "recordedAt": "2026-12-30",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
-          },
-          {
-            "kind": "prompt-record",
-            "summary": "比對封存工具指令原文。記錄涵蓋整張母圖，未重跑切圖程序。",
-            "ref": {
-              "type": "content-hash",
-              "sha256": "2459ab6a4a69ce614370e803ae0c61cb8e4e338d355f83893de5436dba9b2cda",
-              "label": "care_props_sheet_4 合圖工具指令，見 #426 第 2 批與 D32"
-            },
-            "recordedAt": "2026-12-07",
-            "capturedFrom": "archived-copy"
           }
         ]
       },
@@ -8958,12 +9700,8 @@
         "rawSha256": "63782686b855da5a19153c60e1c0fd40c12635cc32a5225da6ed0d20a02aa980",
         "rawStage": "cutout",
         "prompt": {
-          "fidelity": "verbatim",
-          "ref": {
-            "type": "content-hash",
-            "sha256": "2459ab6a4a69ce614370e803ae0c61cb8e4e338d355f83893de5436dba9b2cda",
-            "label": "care_props_sheet_4 合圖工具指令，見 #426 第 2 批與 D32"
-          }
+          "state": "unknown",
+          "reason": "D32 僅查得母圖指令與母圖像素對照，未重跑切圖，無法由成品雜湊證明對應呼叫。母圖紀錄不列為個別成品的指令證據。"
         },
         "generator": {
           "state": "unknown",
@@ -9054,7 +9792,7 @@
           },
           {
             "kind": "account-plan",
-            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。 ART-01 D9 為當時缺件紀錄。D32 補充方案及母圖日期，未補齊切圖對應或條款版本，仍為暫定授權。",
             "ref": {
               "type": "po-decision",
               "task": "SHINUAN-AUDIO-02",
@@ -9075,17 +9813,6 @@
             "recordedAt": "2026-12-30",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
-          },
-          {
-            "kind": "prompt-record",
-            "summary": "比對封存工具指令原文。記錄涵蓋整張母圖，未重跑切圖程序。",
-            "ref": {
-              "type": "content-hash",
-              "sha256": "2459ab6a4a69ce614370e803ae0c61cb8e4e338d355f83893de5436dba9b2cda",
-              "label": "care_props_sheet_4 合圖工具指令，見 #426 第 2 批與 D32"
-            },
-            "recordedAt": "2026-12-07",
-            "capturedFrom": "archived-copy"
           }
         ]
       },

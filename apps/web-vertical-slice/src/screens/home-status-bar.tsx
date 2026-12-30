@@ -64,6 +64,8 @@ export function HomeStatusBar(props: {
   /** 尚無 GameState 時為 null，只留齒輪。 */
   readonly needs: NeedsAndCoins | null;
   readonly care: HomeCareView | null;
+  /** 面板底部的日記入口。 */
+  readonly diary: ReactNode;
   readonly open: boolean;
   readonly onToggle: () => void;
   /** 狀態列右邊的齒輪。 */
@@ -100,6 +102,7 @@ export function HomeStatusBar(props: {
           </div>
           {care !== null && <p className={`home-status-streak ${pairClass('card.textSecondary')}`} data-testid="home-streak">{formatStreakLine(care.streak)}</p>}
           {traits !== null && <p className={`home-status-traits ${pairClass('card.textSecondary')}`} data-testid="home-traits">{traits}</p>}
+          {props.diary}
         </div>
       )}
     </div>

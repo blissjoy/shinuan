@@ -158,6 +158,36 @@ describe('check', () => {
 });
 
 describe('人工維護集合的 coverageGlobs', () => {
+  it('以實際音訊清冊重建並攔截未登錄的 OGG 與 WAV', async () => {
+    const repo = freshRepo('manual-audio');
+    const root = resolve(__dirname, '../..');
+    const config = resolve(root, 'scripts/art-registry');
+    const source = JSON.parse(readFileSync(join(config, 'curated-sources.json'), 'utf8'));
+    const audio = source.index.collections.find((c: { collection: string }) => c.collection === 'audio');
+    const overrides = JSON.parse(readFileSync(resolve(config, source.overridesFile), 'utf8'));
+    expect(overrides.manualCollections).toContain('audio');
+    const overridesPath = join(work, 'manual-audio.json');
+    writeFileSync(overridesPath, JSON.stringify({ manualCollections: ['audio'], entries: {} }));
+    cpSync(join(root, 'assets/audio'), join(repo, 'assets/audio'), { recursive: true });
+    mkdirSync(join(repo, 'assets/registry'), { recursive: true });
+    cpSync(join(root, audio.registryFile), join(repo, audio.registryFile));
+    const curated = {
+      ...curatedNoS2b,
+      overridesFile: relative(config, overridesPath),
+      index: { ...curatedNoS2b.index, collections: [...curatedNoS2b.index.collections, audio] },
+    };
+    const invoke = (args: string[]) => run([...args, '--repo-root', repo], createRealIo(), { curated });
+    const built = await invoke(['build', '--as-of', AS_OF]);
+    expect(built.code, built.err).toBe(0);
+    expect(readFileSync(join(repo, audio.registryFile))).toEqual(readFileSync(join(root, audio.registryFile)));
+    const clean = await invoke(['check']);
+    expect(clean.code, clean.err).toBe(0);
+    for (const ext of ['ogg', 'wav']) writeFileSync(join(repo, 'assets/audio/unlisted.' + ext), 'extra');
+    const dirty = await invoke(['check']);
+    expect(dirty.code).toBe(1);
+    for (const ext of ['ogg', 'wav']) expect(dirty.err).toContain('assets/audio/unlisted.' + ext);
+  }, HEAVY_TIMEOUT);
+
   it.each(['side_walk', 'side_rig'])(
     '%s 目錄有未登錄圖時 check 回 1 並列出檔名',
     async (name) => {

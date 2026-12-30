@@ -20,14 +20,14 @@ describe('SHINUAN-ART-FIX-395 QA 非阻擋問題', () => {
     expect(rule('.hub-photo-frame')).toContain('max-width: 100%;');
   });
 
-  it('NB-5：首頁的載入與失敗訊息掛到房間舞台，不在跟著貓移動的圖層內', () => {
+  it('NB-5：首頁的失敗訊息掛到房間舞台，不在跟著貓移動的圖層內', () => {
     expect(read('../src/screens/screens.tsx')).toContain('<RiveStage kitten={kitten} messageHost={stageBox} ');
     const stage = read('../src/rive-stage/RiveStage.tsx');
-    expect(stage).toContain('createPortal(messages, host)');
+    expect(stage).toContain('createPortal(failure, host)');
     expect(stage).toContain('useEffect(() => setHost(messageHost?.current ?? null), [messageHost]);');
     expect(css).not.toContain('.home-cat .stage-error');
     expect(css).not.toContain('.home-cat .stage-status');
-    expect(css).toContain('.home-stage > .stage-status,\n.home-stage > .stage-error {\n  position: absolute;');
+    expect(css).toContain('.home-stage > .stage-error {\n  position: absolute;');
   });
 
   it('NB-6：長路徑可斷行，訊息蓋在家具之上', () => {

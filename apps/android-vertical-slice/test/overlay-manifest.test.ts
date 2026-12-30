@@ -26,13 +26,15 @@ describe('行為橋接原生接線（#325 PR-2c 批 6）', () => {
     for (const reason of Object.keys(RETURN_REASONS)) expect(service).toContain(`pendingStopReason = "${reason}"`);
   });
 
-  it('TC-DOOR-07 吃完再出門：事件名稱、60 秒與排程、取消的接線（#405）', () => {
+  it('TC-DOOR-07 吃完再出門：事件名稱，由 JS 指定停留時間排程與取消的接線（#405）', () => {
     expect(moduleSrc).toContain(`EVENT_OUT_AGAIN = "${OUT_AGAIN_EVENT}"`);
-    const slot = readFileSync(join(overlayDir, 'OutingSlot.kt'), 'utf8');
-    expect(Number(/OUT_AGAIN_DELAY_MS = ([\d_]+)L/.exec(slot)![1]!.replaceAll('_', ''))).toBe(60_000);
-    expect(moduleSrc).toContain('if (!running && reason == "self-feeding") outAgainHandler.postDelayed(outAgain, OutingSlot.OUT_AGAIN_DELAY_MS)');
-    // 新的放養狀態、Activity 銷毀、模組銷毀各取消一次。
-    expect(moduleSrc.match(/outAgainHandler\.removeCallbacks\(outAgain\)/g)).toHaveLength(3);
+    expect(moduleSrc).toMatch(/@ReactMethod\s+fun scheduleOutAgain\(delayMs: Double\)/);
+    // 時間只由 JS 傳入，原生沒有自己的固定秒數。
+    expect(moduleSrc.match(/outAgainHandler\.postDelayed\(.*/g)).toEqual(['outAgainHandler.postDelayed(outAgain, delayMs.toLong().coerceAtLeast(0L))']);
+    // 停止事件可能晚到，只有開始放養才取消。
+    expect(moduleSrc).toContain('if (running) outAgainHandler.removeCallbacks(outAgain)');
+    // 重新排定、開始放養、Activity 銷毀、模組銷毀各取消一次。
+    expect(moduleSrc.match(/outAgainHandler\.removeCallbacks\(outAgain\)/g)).toHaveLength(4);
   });
 
   it('Service 以 send 接上 React 端，鎖屏期間不送也不收觸碰', () => {
@@ -261,5 +263,63 @@ describe('桌面狀態圖示（#405）', () => {
     expect(service).toMatch(/ACTION_SCREEN_OFF -> \{[\s\S]*?cueIcon\?\.hide\(\)\s+engine\?\.clearCue\(\)[\s\S]*?ACTION_USER_PRESENT/);
     expect(/private fun goHomeByDrag\(\) \{[\s\S]*?\n {2}\}/.exec(service)![0]).toContain('cueIcon?.hide()');
     expect(/override fun onDestroy\(\) \{[\s\S]*?\n {2}\}/.exec(service)![0]).toContain('cueIcon?.hide()');
+  });
+});
+
+describe('App 在前景時收起桌面的貓（#421）', () => {
+  const activity = readFileSync(join(overlayDir, '..', 'MainActivity.kt'), 'utf8');
+  const body = (name: string): string => new RegExp(`private fun ${name}\\(\\) \\{[\\s\\S]*?\\n {2}\\}`).exec(service)![0];
+
+  it('App 看得到時收起、看不到時恢復', () => {
+    expect(activity).toMatch(/onStart\(\) \{\s+super\.onStart\(\)\s+CatOverlayService\.setAppInForeground\(true\)/);
+    expect(activity).toMatch(/onStop\(\) \{\s+CatOverlayService\.setAppInForeground\(false\)\s+super\.onStop\(\)/);
+  });
+
+  it('收起只藏畫面，不結束放養；螢幕關閉或 App 在前景時不恢復', () => {
+    const hide = body('onAppForegroundChanged');
+    expect(hide).toContain('rootView?.visibility = View.GONE');
+    expect(hide).toContain('touchController?.cancelGesture()');
+    expect(hide).not.toMatch(/stopSelf|pendingStopReason|emitState|engineActive/);
+    expect(body('resumeMotion')).toMatch(/if \(screenPaused \|\| appInForeground\) return\s+rootView\?\.visibility = View\.VISIBLE/);
+    expect(body('resumeAfterUnlock')).toContain('resumeMotion()');
+    expect(body('scheduleTick')).toContain('|| appInForeground) return');
+  });
+
+  it('收起期間看門狗改為詢問 App，自己吃喝仍會回家', () => {
+    expect(body('checkTickAlive')).toMatch(/if \(appInForeground\) return pollWhileHidden\(\)\s+val stalled/);
+    expect(body('pollWhileHidden')).toContain('if (e.shouldGoHome(pressed = false)) goHomeToFeed()');
+  });
+});
+
+describe('回家通知（PRD §8.B.4 第 10 點）', () => {
+  const notice = readFileSync(join(overlayDir, 'HomeNotice.kt'), 'utf8');
+
+  it('服務結束時依原因與前景狀態決定；沒有通知權限就不顯示，也不另外詢問', () => {
+    expect(service).toMatch(/if \(HomeNotice\.isNeeded\(reason, appInForeground\)\) \{\s+runCatching \{ HomeNotice\.show\(this, kittenName\) \}/);
+    expect(notice).toContain('stopReason == "self-feeding" && !appInForeground');
+    expect(notice).toContain('areNotificationsEnabled()) return');
+    expect(notice).not.toContain('requestPermissions');
+  });
+
+  it('文案與夜間靜音', () => {
+    expect(notice).toContain('"$kittenName 回家吃喝了"');
+    expect(notice).toContain('.setSilent(isQuiet(');
+    expect(notice).toContain('hourOfDay >= QUIET_FROM_HOUR || hourOfDay < QUIET_UNTIL_HOUR');
+  });
+});
+
+describe('App 沒收到的回家紀錄（PRD §8.D.1）', () => {
+  const pending = readFileSync(join(overlayDir, 'PendingReturns.kt'), 'utf8');
+
+  it('服務結束時暫存；原因清單與 JS 一致，模組可讀取與清除', () => {
+    expect(service).toContain('PendingReturns.record(this, id, reason, System.currentTimeMillis())');
+    for (const reason of Object.keys(RETURN_REASONS)) expect(pending).toContain(`"${reason}"`);
+    expect(readFileSync(join(overlayDir, 'OverlayModule.kt'), 'utf8')).toMatch(/@ReactMethod\s+fun getPendingReturns\(promise: Promise\)[\s\S]+@ReactMethod\s+fun clearPendingReturns\(through: Double, promise: Promise\)/);
+  });
+
+  it('App 只把它補進日記，重置、換貓時丟棄', () => {
+    const app = readFileSync(join(import.meta.dirname, '..', 'src', 'App.tsx'), 'utf8');
+    expect(app).toMatch(/if \(previousId !== null\) \{\s+void takePendingReturns\(getRnOverlayNative\(\), async \(\) => true\)\.catch\(pendingFailed\);/);
+    expect(app).toContain('takePendingReturns(getRnOverlayNative(), (returns) => diary.recordReturns(adoptedId, returns))');
   });
 });

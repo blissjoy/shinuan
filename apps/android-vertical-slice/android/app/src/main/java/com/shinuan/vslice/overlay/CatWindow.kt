@@ -40,15 +40,15 @@ private val TABLE: Map<String, Map<String, CatBounds>> by lazy {
   }
 }
 
-/** 決定貓身範圍的外觀（`appearance` 的體型、頭型、尾型）。 */
-internal data class CatLook(val body: String = "", val head: String = "", val tail: String = "")
+/** 決定貓身範圍的外觀（`appearance` 的體型、頭型、尾型）；[fat] 為體型等級 1、2，身體圖加寬。 */
+internal data class CatLook(val body: String = "", val head: String = "", val tail: String = "", val fat: Boolean = false)
 
 /** 一隻貓在各姿勢的範圍。外觀缺漏或沒有量測資料時，取同骨架全部款式的聯集，寧可大也不裁到貓。 */
 internal class CatOutline(look: CatLook = CatLook(), body: OverlayBody = OverlayBody.NORMAL) {
   private data class Pose(val core: Float, val local: Float, val facing: Int, val drooped: Boolean)
 
   private val parts: List<Map<String, CatBounds>> = listOf("body" to look.body, "head" to look.head, "tail" to look.tail).flatMap { (kind, name) ->
-    val shape = body.shapeIndex.toInt()
+    val shape = "${body.shapeIndex.toInt()}${if (look.fat && kind == "body") "/fat" else ""}"
     TABLE["$kind/$name/$shape"]?.let { listOf(it) }
       ?: TABLE.filterKeys { it.startsWith("$kind/") && it.endsWith("/$shape") }.values.toList()
   }

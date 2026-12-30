@@ -12,7 +12,7 @@
       "fields": {
         "source.prompt": {
           "state": "unknown",
-          "reason": "管線規格 §5.3–5.5 有對應製作指示，尚無法確認採用版的實際呼叫。"
+          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 只把本檔列為各章的參考圖（Ref B）供其他素材上傳，沒有以本檔為產出的 prompt。另查管線規格 §5.3–5.5 僅屬候選，未證實為本版實際生成指令。"
         },
         "license": {
           "status": "provisional",
@@ -52,18 +52,6 @@
               "recordedAt": "2026-12-30",
               "capturedFrom": "after-the-fact-statement",
               "statedBy": "PO"
-            },
-            {
-              "kind": "other",
-              "summary": "製作規格候選，未當作生成紀錄。",
-              "ref": {
-                "type": "repo-file",
-                "path": "docs/specs/PHASE-B-2D-ART-PIPELINE-SPEC.md",
-                "anchor": "ANCHOR_01_master_grayscale_cat.png（第 150 行）",
-                "commit": "f3ef2fa9635dac47e247a1a46e8d2a0599a2b5d4"
-              },
-              "recordedAt": "2026-12-30",
-              "capturedFrom": "original-record"
             }
           ]
         }
@@ -74,7 +62,7 @@
       "fields": {
         "source.prompt": {
           "state": "unknown",
-          "reason": "管線規格 §5.3–5.5 有對應製作指示，尚無法確認採用版的實際呼叫。"
+          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 沒有本檔的 prompt；只有側面頭 side_head__flat_face 的 prompt，不是本檔。另查管線規格 §5.3–5.5 僅屬候選，未證實為本版實際生成指令。"
         },
         "license": {
           "status": "provisional",
@@ -114,18 +102,6 @@
               "recordedAt": "2026-12-30",
               "capturedFrom": "after-the-fact-statement",
               "statedBy": "PO"
-            },
-            {
-              "kind": "other",
-              "summary": "製作規格候選，未當作生成紀錄。",
-              "ref": {
-                "type": "repo-file",
-                "path": "docs/specs/PHASE-B-2D-ART-PIPELINE-SPEC.md",
-                "anchor": "head__flat_face__fur_base.png（第 167 行）",
-                "commit": "f3ef2fa9635dac47e247a1a46e8d2a0599a2b5d4"
-              },
-              "recordedAt": "2026-12-30",
-              "capturedFrom": "original-record"
             }
           ]
         }
@@ -136,7 +112,7 @@
       "fields": {
         "source.prompt": {
           "state": "unknown",
-          "reason": "管線規格 §5.3–5.5 有對應製作指示，尚無法確認採用版的實際呼叫。"
+          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 沒有本檔的 prompt；只有側面頭 side_head__flat_face 的 prompt，不是本檔。另查管線規格 §5.3–5.5 僅屬候選，未證實為本版實際生成指令。"
         },
         "license": {
           "status": "provisional",
@@ -176,18 +152,6 @@
               "recordedAt": "2026-12-30",
               "capturedFrom": "after-the-fact-statement",
               "statedBy": "PO"
-            },
-            {
-              "kind": "other",
-              "summary": "製作規格候選，未當作生成紀錄。",
-              "ref": {
-                "type": "repo-file",
-                "path": "docs/specs/PHASE-B-2D-ART-PIPELINE-SPEC.md",
-                "anchor": "head__flat_face__linework.png（第 173 行）",
-                "commit": "f3ef2fa9635dac47e247a1a46e8d2a0599a2b5d4"
-              },
-              "recordedAt": "2026-12-30",
-              "capturedFrom": "original-record"
             }
           ]
         }
@@ -198,7 +162,7 @@
       "fields": {
         "source.prompt": {
           "state": "unknown",
-          "reason": "管線規格 §5.3–5.5 有對應製作指示，尚無法確認採用版的實際呼叫。"
+          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第七章（Issue #211）只把本檔列為風格參考圖（ImagePaths），沒有以本檔為產出的 prompt。另查管線規格 §5.3–5.5 僅屬候選，未證實為本版實際生成指令。"
         },
         "license": {
           "status": "provisional",
@@ -238,18 +202,6 @@
               "recordedAt": "2026-12-30",
               "capturedFrom": "after-the-fact-statement",
               "statedBy": "PO"
-            },
-            {
-              "kind": "other",
-              "summary": "製作規格候選，未當作生成紀錄。",
-              "ref": {
-                "type": "repo-file",
-                "path": "docs/specs/PHASE-B-2D-ART-PIPELINE-SPEC.md",
-                "anchor": "mask_colorpoint（第 280 行）",
-                "commit": "f3ef2fa9635dac47e247a1a46e8d2a0599a2b5d4"
-              },
-              "recordedAt": "2026-12-30",
-              "capturedFrom": "original-record"
             }
           ]
         }
@@ -260,7 +212,7 @@
       "fields": {
         "source.prompt": {
           "state": "unknown",
-          "reason": "管線規格 §5.3–5.5 有對應製作指示，尚無法確認採用版的實際呼叫。"
+          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第七章（Issue #211）只把本檔列為風格參考圖（ImagePaths），沒有以本檔為產出的 prompt。另查管線規格 §5.3–5.5 僅屬候選，未證實為本版實際生成指令。"
         },
         "license": {
           "status": "provisional",
@@ -300,18 +252,6 @@
               "recordedAt": "2026-12-30",
               "capturedFrom": "after-the-fact-statement",
               "statedBy": "PO"
-            },
-            {
-              "kind": "other",
-              "summary": "製作規格候選，未當作生成紀錄。",
-              "ref": {
-                "type": "repo-file",
-                "path": "docs/specs/PHASE-B-2D-ART-PIPELINE-SPEC.md",
-                "anchor": "mask_tabby_mackerel（第 281 行）",
-                "commit": "f3ef2fa9635dac47e247a1a46e8d2a0599a2b5d4"
-              },
-              "recordedAt": "2026-12-30",
-              "capturedFrom": "original-record"
             }
           ]
         }
@@ -322,7 +262,7 @@
       "fields": {
         "source.prompt": {
           "state": "unknown",
-          "reason": "管線規格 §5.3–5.5 有對應製作指示，尚無法確認採用版的實際呼叫。"
+          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第七章（Issue #211）只把本檔列為風格參考圖（ImagePaths），沒有以本檔為產出的 prompt。另查管線規格 §5.3–5.5 僅屬候選，未證實為本版實際生成指令。"
         },
         "license": {
           "status": "provisional",
@@ -362,18 +302,6 @@
               "recordedAt": "2026-12-30",
               "capturedFrom": "after-the-fact-statement",
               "statedBy": "PO"
-            },
-            {
-              "kind": "other",
-              "summary": "製作規格候選，未當作生成紀錄。",
-              "ref": {
-                "type": "repo-file",
-                "path": "docs/specs/PHASE-B-2D-ART-PIPELINE-SPEC.md",
-                "anchor": "mask_bicolor_tuxedo（第 282 行）",
-                "commit": "f3ef2fa9635dac47e247a1a46e8d2a0599a2b5d4"
-              },
-              "recordedAt": "2026-12-30",
-              "capturedFrom": "original-record"
             }
           ]
         }
@@ -384,7 +312,7 @@
       "fields": {
         "source.prompt": {
           "state": "unknown",
-          "reason": "管線規格 §5.3–5.5 有對應製作指示，尚無法確認採用版的實際呼叫。"
+          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第七章（Issue #211）只把本檔列為風格參考圖（ImagePaths），沒有以本檔為產出的 prompt。另查管線規格 §5.3–5.5 僅屬候選，未證實為本版實際生成指令。"
         },
         "license": {
           "status": "provisional",
@@ -424,18 +352,6 @@
               "recordedAt": "2026-12-30",
               "capturedFrom": "after-the-fact-statement",
               "statedBy": "PO"
-            },
-            {
-              "kind": "other",
-              "summary": "製作規格候選，未當作生成紀錄。",
-              "ref": {
-                "type": "repo-file",
-                "path": "docs/specs/PHASE-B-2D-ART-PIPELINE-SPEC.md",
-                "anchor": "mask_calico_patch_a（第 283 行）",
-                "commit": "f3ef2fa9635dac47e247a1a46e8d2a0599a2b5d4"
-              },
-              "recordedAt": "2026-12-30",
-              "capturedFrom": "original-record"
             }
           ]
         }
@@ -446,7 +362,7 @@
       "fields": {
         "source.prompt": {
           "state": "unknown",
-          "reason": "管線規格 §5.3–5.5 有對應製作指示，尚無法確認採用版的實際呼叫。"
+          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第七章（Issue #211）只把本檔列為風格參考圖（ImagePaths），沒有以本檔為產出的 prompt。另查管線規格 §5.3–5.5 僅屬候選，未證實為本版實際生成指令。"
         },
         "license": {
           "status": "provisional",
@@ -486,18 +402,6 @@
               "recordedAt": "2026-12-30",
               "capturedFrom": "after-the-fact-statement",
               "statedBy": "PO"
-            },
-            {
-              "kind": "other",
-              "summary": "製作規格候選，未當作生成紀錄。",
-              "ref": {
-                "type": "repo-file",
-                "path": "docs/specs/PHASE-B-2D-ART-PIPELINE-SPEC.md",
-                "anchor": "mask_calico_patch_b（第 283 行）",
-                "commit": "f3ef2fa9635dac47e247a1a46e8d2a0599a2b5d4"
-              },
-              "recordedAt": "2026-12-30",
-              "capturedFrom": "original-record"
             }
           ]
         }
@@ -508,7 +412,7 @@
       "fields": {
         "source.prompt": {
           "state": "unknown",
-          "reason": "管線規格 §5.3–5.5 有對應製作指示，尚無法確認採用版的實際呼叫。"
+          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第七章（Issue #211）只把本檔列為風格參考圖（ImagePaths），沒有以本檔為產出的 prompt。另查管線規格 §5.3–5.5 僅屬候選，未證實為本版實際生成指令。"
         },
         "license": {
           "status": "provisional",
@@ -548,18 +452,6 @@
               "recordedAt": "2026-12-30",
               "capturedFrom": "after-the-fact-statement",
               "statedBy": "PO"
-            },
-            {
-              "kind": "other",
-              "summary": "製作規格候選，未當作生成紀錄。",
-              "ref": {
-                "type": "repo-file",
-                "path": "docs/specs/PHASE-B-2D-ART-PIPELINE-SPEC.md",
-                "anchor": "mask_starry_rare（第 284 行）",
-                "commit": "f3ef2fa9635dac47e247a1a46e8d2a0599a2b5d4"
-              },
-              "recordedAt": "2026-12-30",
-              "capturedFrom": "original-record"
             }
           ]
         }
@@ -570,7 +462,7 @@
       "fields": {
         "source.prompt": {
           "state": "unknown",
-          "reason": "管線規格 §5.3–5.5 有對應製作指示，尚無法確認採用版的實際呼叫。"
+          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第十章（Issue #87）只把來源圖 ear_pair__small_round__fur_base 列為第 1 組的輪廓底圖，沒有以它為產出的 prompt。另查管線規格 §5.3–5.5 僅屬候選，未證實為本版實際生成指令。"
         },
         "license": {
           "status": "provisional",
@@ -610,18 +502,6 @@
               "recordedAt": "2026-12-30",
               "capturedFrom": "after-the-fact-statement",
               "statedBy": "PO"
-            },
-            {
-              "kind": "other",
-              "summary": "製作規格候選，未當作生成紀錄。",
-              "ref": {
-                "type": "repo-file",
-                "path": "docs/specs/PHASE-B-2D-ART-PIPELINE-SPEC.md",
-                "anchor": "ear_pair__small_round__fur_base.png（第 182 行）",
-                "commit": "f3ef2fa9635dac47e247a1a46e8d2a0599a2b5d4"
-              },
-              "recordedAt": "2026-12-30",
-              "capturedFrom": "original-record"
             }
           ]
         }
@@ -632,7 +512,7 @@
       "fields": {
         "source.prompt": {
           "state": "unknown",
-          "reason": "管線規格 §5.3–5.5 有對應製作指示，尚無法確認採用版的實際呼叫。"
+          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第十章（Issue #87）只把來源圖 ear_pair__small_round__fur_base 列為第 1 組的輪廓底圖，沒有以它為產出的 prompt。另查管線規格 §5.3–5.5 僅屬候選，未證實為本版實際生成指令。"
         },
         "license": {
           "status": "provisional",
@@ -672,18 +552,6 @@
               "recordedAt": "2026-12-30",
               "capturedFrom": "after-the-fact-statement",
               "statedBy": "PO"
-            },
-            {
-              "kind": "other",
-              "summary": "製作規格候選，未當作生成紀錄。",
-              "ref": {
-                "type": "repo-file",
-                "path": "docs/specs/PHASE-B-2D-ART-PIPELINE-SPEC.md",
-                "anchor": "ear_pair__small_round__fur_base.png（第 182 行）",
-                "commit": "f3ef2fa9635dac47e247a1a46e8d2a0599a2b5d4"
-              },
-              "recordedAt": "2026-12-30",
-              "capturedFrom": "original-record"
             }
           ]
         }
@@ -694,7 +562,7 @@
       "fields": {
         "source.prompt": {
           "state": "unknown",
-          "reason": "管線規格 §5.3–5.5 有對應製作指示，尚無法確認採用版的實際呼叫。"
+          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第十章（Issue #87）只在第 3、17～20 組把來源圖 eye_socket__big_round__linework 列為上傳底圖，沒有以它為產出的 prompt。另查管線規格 §5.3–5.5 僅屬候選，未證實為本版實際生成指令。"
         },
         "license": {
           "status": "provisional",
@@ -734,18 +602,6 @@
               "recordedAt": "2026-12-30",
               "capturedFrom": "after-the-fact-statement",
               "statedBy": "PO"
-            },
-            {
-              "kind": "other",
-              "summary": "製作規格候選，未當作生成紀錄。",
-              "ref": {
-                "type": "repo-file",
-                "path": "docs/specs/PHASE-B-2D-ART-PIPELINE-SPEC.md",
-                "anchor": "eye_socket__big_round__linework.png（第 192 行）",
-                "commit": "f3ef2fa9635dac47e247a1a46e8d2a0599a2b5d4"
-              },
-              "recordedAt": "2026-12-30",
-              "capturedFrom": "original-record"
             }
           ]
         }
@@ -756,7 +612,7 @@
       "fields": {
         "source.prompt": {
           "state": "unknown",
-          "reason": "管線規格 §5.3–5.5 有對應製作指示，尚無法確認採用版的實際呼叫。"
+          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第十章（Issue #87）只在第 3、17～20 組把來源圖 eye_socket__big_round__linework 列為上傳底圖，沒有以它為產出的 prompt。另查管線規格 §5.3–5.5 僅屬候選，未證實為本版實際生成指令。"
         },
         "license": {
           "status": "provisional",
@@ -796,18 +652,6 @@
               "recordedAt": "2026-12-30",
               "capturedFrom": "after-the-fact-statement",
               "statedBy": "PO"
-            },
-            {
-              "kind": "other",
-              "summary": "製作規格候選，未當作生成紀錄。",
-              "ref": {
-                "type": "repo-file",
-                "path": "docs/specs/PHASE-B-2D-ART-PIPELINE-SPEC.md",
-                "anchor": "eye_socket__big_round__linework.png（第 192 行）",
-                "commit": "f3ef2fa9635dac47e247a1a46e8d2a0599a2b5d4"
-              },
-              "recordedAt": "2026-12-30",
-              "capturedFrom": "original-record"
             }
           ]
         }
@@ -818,7 +662,7 @@
       "fields": {
         "source.prompt": {
           "state": "unknown",
-          "reason": "管線規格 §5.3–5.5 有對應製作指示，尚無法確認採用版的實際呼叫。"
+          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第十二章（Issue #313）只把本檔列為側面虹膜的上傳參考圖，沒有以本檔為產出的 prompt。另查管線規格 §5.3–5.5 僅屬候選，未證實為本版實際生成指令。"
         },
         "license": {
           "status": "provisional",
@@ -858,18 +702,6 @@
               "recordedAt": "2026-12-30",
               "capturedFrom": "after-the-fact-statement",
               "statedBy": "PO"
-            },
-            {
-              "kind": "other",
-              "summary": "製作規格候選，未當作生成紀錄。",
-              "ref": {
-                "type": "repo-file",
-                "path": "docs/specs/PHASE-B-2D-ART-PIPELINE-SPEC.md",
-                "anchor": "eye_iris__standard__base.png（第 198 行）",
-                "commit": "f3ef2fa9635dac47e247a1a46e8d2a0599a2b5d4"
-              },
-              "recordedAt": "2026-12-30",
-              "capturedFrom": "original-record"
             }
           ]
         }
@@ -880,7 +712,7 @@
       "fields": {
         "source.prompt": {
           "state": "unknown",
-          "reason": "管線規格 §5.3–5.5 有對應製作指示，尚無法確認採用版的實際呼叫。"
+          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第十章（Issue #87）只在第 4 組把本檔原圖列為上傳底圖，沒有以本檔為產出的 prompt。另查管線規格 §5.3–5.5 僅屬候選，未證實為本版實際生成指令。"
         },
         "license": {
           "status": "provisional",
@@ -920,18 +752,6 @@
               "recordedAt": "2026-12-30",
               "capturedFrom": "after-the-fact-statement",
               "statedBy": "PO"
-            },
-            {
-              "kind": "other",
-              "summary": "製作規格候選，未當作生成紀錄。",
-              "ref": {
-                "type": "repo-file",
-                "path": "docs/specs/PHASE-B-2D-ART-PIPELINE-SPEC.md",
-                "anchor": "nose__standard__base.png（第 216 行）",
-                "commit": "f3ef2fa9635dac47e247a1a46e8d2a0599a2b5d4"
-              },
-              "recordedAt": "2026-12-30",
-              "capturedFrom": "original-record"
             }
           ]
         }
@@ -942,7 +762,7 @@
       "fields": {
         "source.prompt": {
           "state": "unknown",
-          "reason": "管線規格 §5.3–5.5 有對應製作指示，尚無法確認採用版的實際呼叫。"
+          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 沒有出現本檔或其來源圖 mouth_expr__4pack__linework 的檔名。另查管線規格 §5.3–5.5 僅屬候選，未證實為本版實際生成指令。"
         },
         "license": {
           "status": "provisional",
@@ -982,18 +802,6 @@
               "recordedAt": "2026-12-30",
               "capturedFrom": "after-the-fact-statement",
               "statedBy": "PO"
-            },
-            {
-              "kind": "other",
-              "summary": "製作規格候選，未當作生成紀錄。",
-              "ref": {
-                "type": "repo-file",
-                "path": "docs/specs/PHASE-B-2D-ART-PIPELINE-SPEC.md",
-                "anchor": "mouth_expr__smile__linework.png（第 226 行）",
-                "commit": "f3ef2fa9635dac47e247a1a46e8d2a0599a2b5d4"
-              },
-              "recordedAt": "2026-12-30",
-              "capturedFrom": "original-record"
             }
           ]
         }
@@ -1004,7 +812,7 @@
       "fields": {
         "source.prompt": {
           "state": "unknown",
-          "reason": "管線規格 §5.3–5.5 有對應製作指示，尚無法確認採用版的實際呼叫。"
+          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 沒有出現本檔或其來源圖 mouth_expr__4pack__linework 的檔名。另查管線規格 §5.3–5.5 僅屬候選，未證實為本版實際生成指令。"
         },
         "license": {
           "status": "provisional",
@@ -1044,18 +852,6 @@
               "recordedAt": "2026-12-30",
               "capturedFrom": "after-the-fact-statement",
               "statedBy": "PO"
-            },
-            {
-              "kind": "other",
-              "summary": "製作規格候選，未當作生成紀錄。",
-              "ref": {
-                "type": "repo-file",
-                "path": "docs/specs/PHASE-B-2D-ART-PIPELINE-SPEC.md",
-                "anchor": "mouth_expr__blep_tongue__linework.png（第 227 行）",
-                "commit": "f3ef2fa9635dac47e247a1a46e8d2a0599a2b5d4"
-              },
-              "recordedAt": "2026-12-30",
-              "capturedFrom": "original-record"
             }
           ]
         }
@@ -1066,7 +862,7 @@
       "fields": {
         "source.prompt": {
           "state": "unknown",
-          "reason": "管線規格 §5.3–5.5 有對應製作指示，尚無法確認採用版的實際呼叫。"
+          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 沒有出現本檔或其來源圖 mouth_expr__4pack__linework 的檔名。另查管線規格 §5.3–5.5 僅屬候選，未證實為本版實際生成指令。"
         },
         "license": {
           "status": "provisional",
@@ -1106,18 +902,6 @@
               "recordedAt": "2026-12-30",
               "capturedFrom": "after-the-fact-statement",
               "statedBy": "PO"
-            },
-            {
-              "kind": "other",
-              "summary": "製作規格候選，未當作生成紀錄。",
-              "ref": {
-                "type": "repo-file",
-                "path": "docs/specs/PHASE-B-2D-ART-PIPELINE-SPEC.md",
-                "anchor": "mouth_expr__eat_open__linework.png（第 228 行）",
-                "commit": "f3ef2fa9635dac47e247a1a46e8d2a0599a2b5d4"
-              },
-              "recordedAt": "2026-12-30",
-              "capturedFrom": "original-record"
             }
           ]
         }
@@ -1128,7 +912,7 @@
       "fields": {
         "source.prompt": {
           "state": "unknown",
-          "reason": "管線規格 §5.3–5.5 有對應製作指示，尚無法確認採用版的實際呼叫。"
+          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 沒有出現本檔或其來源圖 mouth_expr__4pack__linework 的檔名。另查管線規格 §5.3–5.5 僅屬候選，未證實為本版實際生成指令。"
         },
         "license": {
           "status": "provisional",
@@ -1168,18 +952,6 @@
               "recordedAt": "2026-12-30",
               "capturedFrom": "after-the-fact-statement",
               "statedBy": "PO"
-            },
-            {
-              "kind": "other",
-              "summary": "製作規格候選，未當作生成紀錄。",
-              "ref": {
-                "type": "repo-file",
-                "path": "docs/specs/PHASE-B-2D-ART-PIPELINE-SPEC.md",
-                "anchor": "mouth_expr__grumpy_frown__linework.png（第 229 行）",
-                "commit": "f3ef2fa9635dac47e247a1a46e8d2a0599a2b5d4"
-              },
-              "recordedAt": "2026-12-30",
-              "capturedFrom": "original-record"
             }
           ]
         }
@@ -1190,7 +962,7 @@
       "fields": {
         "source.prompt": {
           "state": "unknown",
-          "reason": "管線規格 §5.3–5.5 有對應製作指示，尚無法確認採用版的實際呼叫。"
+          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 沒有出現本檔的檔名。另查管線規格 §5.3–5.5 僅屬候選，未證實為本版實際生成指令。"
         },
         "license": {
           "status": "provisional",
@@ -1230,18 +1002,6 @@
               "recordedAt": "2026-12-30",
               "capturedFrom": "after-the-fact-statement",
               "statedBy": "PO"
-            },
-            {
-              "kind": "other",
-              "summary": "製作規格候選，未當作生成紀錄。",
-              "ref": {
-                "type": "repo-file",
-                "path": "docs/specs/PHASE-B-2D-ART-PIPELINE-SPEC.md",
-                "anchor": "whiskers__standard__linework.png（第 232 行）",
-                "commit": "f3ef2fa9635dac47e247a1a46e8d2a0599a2b5d4"
-              },
-              "recordedAt": "2026-12-30",
-              "capturedFrom": "original-record"
             }
           ]
         }
@@ -1252,7 +1012,7 @@
       "fields": {
         "source.prompt": {
           "state": "unknown",
-          "reason": "管線規格 §5.3–5.5 有對應製作指示，尚無法確認採用版的實際呼叫。"
+          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第十章（Issue #87）只在第 5、9～13、15 組把本檔原圖列為上傳底圖，沒有以本檔為產出的 prompt。另查管線規格 §5.3–5.5 僅屬候選，未證實為本版實際生成指令。"
         },
         "license": {
           "status": "provisional",
@@ -1292,18 +1052,6 @@
               "recordedAt": "2026-12-30",
               "capturedFrom": "after-the-fact-statement",
               "statedBy": "PO"
-            },
-            {
-              "kind": "other",
-              "summary": "製作規格候選，未當作生成紀錄。",
-              "ref": {
-                "type": "repo-file",
-                "path": "docs/specs/PHASE-B-2D-ART-PIPELINE-SPEC.md",
-                "anchor": "body_torso__chubby__fur_base.png（第 238 行）",
-                "commit": "f3ef2fa9635dac47e247a1a46e8d2a0599a2b5d4"
-              },
-              "recordedAt": "2026-12-30",
-              "capturedFrom": "original-record"
             }
           ]
         }
@@ -1314,7 +1062,7 @@
       "fields": {
         "source.prompt": {
           "state": "unknown",
-          "reason": "管線規格 §5.3–5.5 有對應製作指示，尚無法確認採用版的實際呼叫。"
+          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第十章（Issue #87）只在第 6 組把來源圖 arm_pair__standard__fur_base 列為上傳底圖，沒有以它為產出的 prompt。另查管線規格 §5.3–5.5 僅屬候選，未證實為本版實際生成指令。"
         },
         "license": {
           "status": "provisional",
@@ -1354,18 +1102,6 @@
               "recordedAt": "2026-12-30",
               "capturedFrom": "after-the-fact-statement",
               "statedBy": "PO"
-            },
-            {
-              "kind": "other",
-              "summary": "製作規格候選，未當作生成紀錄。",
-              "ref": {
-                "type": "repo-file",
-                "path": "docs/specs/PHASE-B-2D-ART-PIPELINE-SPEC.md",
-                "anchor": "arm_pair__standard__fur_base.png（第 245 行）",
-                "commit": "f3ef2fa9635dac47e247a1a46e8d2a0599a2b5d4"
-              },
-              "recordedAt": "2026-12-30",
-              "capturedFrom": "original-record"
             }
           ]
         }
@@ -1376,7 +1112,7 @@
       "fields": {
         "source.prompt": {
           "state": "unknown",
-          "reason": "管線規格 §5.3–5.5 有對應製作指示，尚無法確認採用版的實際呼叫。"
+          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第十章（Issue #87）只在第 6 組把來源圖 arm_pair__standard__fur_base 列為上傳底圖，沒有以它為產出的 prompt。另查管線規格 §5.3–5.5 僅屬候選，未證實為本版實際生成指令。"
         },
         "license": {
           "status": "provisional",
@@ -1416,18 +1152,6 @@
               "recordedAt": "2026-12-30",
               "capturedFrom": "after-the-fact-statement",
               "statedBy": "PO"
-            },
-            {
-              "kind": "other",
-              "summary": "製作規格候選，未當作生成紀錄。",
-              "ref": {
-                "type": "repo-file",
-                "path": "docs/specs/PHASE-B-2D-ART-PIPELINE-SPEC.md",
-                "anchor": "arm_pair__standard__fur_base.png（第 245 行）",
-                "commit": "f3ef2fa9635dac47e247a1a46e8d2a0599a2b5d4"
-              },
-              "recordedAt": "2026-12-30",
-              "capturedFrom": "original-record"
             }
           ]
         }
@@ -1438,7 +1162,7 @@
       "fields": {
         "source.prompt": {
           "state": "unknown",
-          "reason": "管線規格 §5.3–5.5 有對應製作指示，尚無法確認採用版的實際呼叫。"
+          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第十章（Issue #87）只在第 14 組把本檔原圖列為上傳底圖，沒有以本檔為產出的 prompt。另查管線規格 §5.3–5.5 僅屬候選，未證實為本版實際生成指令。"
         },
         "license": {
           "status": "provisional",
@@ -1478,18 +1202,6 @@
               "recordedAt": "2026-12-30",
               "capturedFrom": "after-the-fact-statement",
               "statedBy": "PO"
-            },
-            {
-              "kind": "other",
-              "summary": "製作規格候選，未當作生成紀錄。",
-              "ref": {
-                "type": "repo-file",
-                "path": "docs/specs/PHASE-B-2D-ART-PIPELINE-SPEC.md",
-                "anchor": "paw_pad__standard__base.png（第 247 行）",
-                "commit": "f3ef2fa9635dac47e247a1a46e8d2a0599a2b5d4"
-              },
-              "recordedAt": "2026-12-30",
-              "capturedFrom": "original-record"
             }
           ]
         }
@@ -1500,7 +1212,7 @@
       "fields": {
         "source.prompt": {
           "state": "unknown",
-          "reason": "管線規格 §5.3–5.5 有對應製作指示，尚無法確認採用版的實際呼叫。"
+          "reason": "提示詞目錄第十章（Issue #87）第 7 組只把舊的 leg_pair__standard__fur_base 列為上傳底圖，沒有以它為產出的 prompt；現行原圖是 Issue #107 換上的新圖（SHINUAN-B1-01c 裁定 D6），該任務也沒有留下新圖的 prompt。另查管線規格 §5.3–5.5 僅屬候選，未證實為本版實際生成指令。"
         },
         "license": {
           "status": "provisional",
@@ -1540,18 +1252,6 @@
               "recordedAt": "2026-12-30",
               "capturedFrom": "after-the-fact-statement",
               "statedBy": "PO"
-            },
-            {
-              "kind": "other",
-              "summary": "製作規格候選，未當作生成紀錄。",
-              "ref": {
-                "type": "repo-file",
-                "path": "docs/specs/PHASE-B-2D-ART-PIPELINE-SPEC.md",
-                "anchor": "leg_pair__standard__fur_base.png（第 250 行）",
-                "commit": "f3ef2fa9635dac47e247a1a46e8d2a0599a2b5d4"
-              },
-              "recordedAt": "2026-12-30",
-              "capturedFrom": "original-record"
             }
           ]
         }
@@ -1562,7 +1262,7 @@
       "fields": {
         "source.prompt": {
           "state": "unknown",
-          "reason": "管線規格 §5.3–5.5 有對應製作指示，尚無法確認採用版的實際呼叫。"
+          "reason": "提示詞目錄第十章（Issue #87）第 7 組只把舊的 leg_pair__standard__fur_base 列為上傳底圖，沒有以它為產出的 prompt；現行原圖是 Issue #107 換上的新圖（SHINUAN-B1-01c 裁定 D6），該任務也沒有留下新圖的 prompt。另查管線規格 §5.3–5.5 僅屬候選，未證實為本版實際生成指令。"
         },
         "license": {
           "status": "provisional",
@@ -1602,18 +1302,6 @@
               "recordedAt": "2026-12-30",
               "capturedFrom": "after-the-fact-statement",
               "statedBy": "PO"
-            },
-            {
-              "kind": "other",
-              "summary": "製作規格候選，未當作生成紀錄。",
-              "ref": {
-                "type": "repo-file",
-                "path": "docs/specs/PHASE-B-2D-ART-PIPELINE-SPEC.md",
-                "anchor": "leg_pair__standard__fur_base.png（第 250 行）",
-                "commit": "f3ef2fa9635dac47e247a1a46e8d2a0599a2b5d4"
-              },
-              "recordedAt": "2026-12-30",
-              "capturedFrom": "original-record"
             }
           ]
         }
@@ -1624,7 +1312,7 @@
       "fields": {
         "source.prompt": {
           "state": "unknown",
-          "reason": "管線規格 §5.3–5.5 有對應製作指示，尚無法確認採用版的實際呼叫。"
+          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第十章（Issue #87）只在第 8 組把本檔原圖列為上傳底圖，沒有以本檔為產出的 prompt。另查管線規格 §5.3–5.5 僅屬候選，未證實為本版實際生成指令。"
         },
         "license": {
           "status": "provisional",
@@ -1664,18 +1352,6 @@
               "recordedAt": "2026-12-30",
               "capturedFrom": "after-the-fact-statement",
               "statedBy": "PO"
-            },
-            {
-              "kind": "other",
-              "summary": "製作規格候選，未當作生成紀錄。",
-              "ref": {
-                "type": "repo-file",
-                "path": "docs/specs/PHASE-B-2D-ART-PIPELINE-SPEC.md",
-                "anchor": "tail__short_bobtail__fur_base.png（第 273 行）",
-                "commit": "f3ef2fa9635dac47e247a1a46e8d2a0599a2b5d4"
-              },
-              "recordedAt": "2026-12-30",
-              "capturedFrom": "original-record"
             }
           ]
         }
@@ -2438,7 +2114,7 @@
       "fields": {
         "source.prompt": {
           "state": "unknown",
-          "reason": "管線規格 §5.3–5.5 有對應製作指示，尚無法確認採用版的實際呼叫。"
+          "reason": "提示詞目錄第十章（Issue #87）第 7 組對應的是已換掉的舊原圖；現行原圖是 Issue #107 換上的新圖（SHINUAN-B1-01c 裁定 D6），已查 #107 主文與該任務的裁定、派工包、交付摘要，沒有留下新圖的 prompt。另查管線規格 §5.3–5.5 僅屬候選，未證實為本版實際生成指令。"
         },
         "license": {
           "status": "provisional",
@@ -2478,18 +2154,6 @@
               "recordedAt": "2026-12-30",
               "capturedFrom": "after-the-fact-statement",
               "statedBy": "PO"
-            },
-            {
-              "kind": "other",
-              "summary": "製作規格候選，未當作生成紀錄。",
-              "ref": {
-                "type": "repo-file",
-                "path": "docs/specs/PHASE-B-2D-ART-PIPELINE-SPEC.md",
-                "anchor": "leg_pair__standard__linework.png（第 264 行）",
-                "commit": "f3ef2fa9635dac47e247a1a46e8d2a0599a2b5d4"
-              },
-              "recordedAt": "2026-12-30",
-              "capturedFrom": "original-record"
             }
           ]
         }
@@ -2500,7 +2164,7 @@
       "fields": {
         "source.prompt": {
           "state": "unknown",
-          "reason": "管線規格 §5.3–5.5 有對應製作指示，尚無法確認採用版的實際呼叫。"
+          "reason": "提示詞目錄第十章（Issue #87）第 7 組對應的是已換掉的舊原圖；現行原圖是 Issue #107 換上的新圖（SHINUAN-B1-01c 裁定 D6），已查 #107 主文與該任務的裁定、派工包、交付摘要，沒有留下新圖的 prompt。另查管線規格 §5.3–5.5 僅屬候選，未證實為本版實際生成指令。"
         },
         "license": {
           "status": "provisional",
@@ -2540,18 +2204,6 @@
               "recordedAt": "2026-12-30",
               "capturedFrom": "after-the-fact-statement",
               "statedBy": "PO"
-            },
-            {
-              "kind": "other",
-              "summary": "製作規格候選，未當作生成紀錄。",
-              "ref": {
-                "type": "repo-file",
-                "path": "docs/specs/PHASE-B-2D-ART-PIPELINE-SPEC.md",
-                "anchor": "leg_pair__standard__linework.png（第 264 行）",
-                "commit": "f3ef2fa9635dac47e247a1a46e8d2a0599a2b5d4"
-              },
-              "recordedAt": "2026-12-30",
-              "capturedFrom": "original-record"
             }
           ]
         }
@@ -28210,12 +27862,8 @@
       "outputSha256": "c261d6afaf6e9204398aa276b44ec913fcf5c7e13f8dbdc399eb4bfaa8817830",
       "fields": {
         "source.prompt": {
-          "fidelity": "verbatim",
-          "ref": {
-            "type": "content-hash",
-            "sha256": "2459ab6a4a69ce614370e803ae0c61cb8e4e338d355f83893de5436dba9b2cda",
-            "label": "care_props_sheet_4 合圖工具指令，見 #426 第 2 批與 D32"
-          }
+          "state": "unknown",
+          "reason": "D32 僅查得母圖指令與母圖像素對照，未重跑切圖，無法由成品雜湊證明對應呼叫。母圖紀錄不列為個別成品的指令證據。"
         },
         "license": {
           "status": "provisional",
@@ -28246,7 +27894,7 @@
             },
             {
               "kind": "account-plan",
-              "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+              "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。 ART-01 D9 為當時缺件紀錄。D32 補充方案及母圖日期，未補齊切圖對應或條款版本，仍為暫定授權。",
               "ref": {
                 "type": "po-decision",
                 "task": "SHINUAN-AUDIO-02",
@@ -28267,17 +27915,6 @@
               "recordedAt": "2026-12-30",
               "capturedFrom": "after-the-fact-statement",
               "statedBy": "PO"
-            },
-            {
-              "kind": "prompt-record",
-              "summary": "比對封存工具指令原文。記錄涵蓋整張母圖，未重跑切圖程序。",
-              "ref": {
-                "type": "content-hash",
-                "sha256": "2459ab6a4a69ce614370e803ae0c61cb8e4e338d355f83893de5436dba9b2cda",
-                "label": "care_props_sheet_4 合圖工具指令，見 #426 第 2 批與 D32"
-              },
-              "recordedAt": "2026-12-07",
-              "capturedFrom": "archived-copy"
             }
           ]
         },
@@ -28523,14 +28160,25 @@
             },
             {
               "kind": "terms-version",
-              "summary": "核對個人服務公開條款（2024-12-11 生效）及輸出權利條文。未據此推定排他權或發布許可。",
+              "summary": "OpenAI 個人條款 2024-12-11 生效，核對製作日的輸出權利，未推定排他性。 私存官方 HTML，SHA-256 25f7654cd760a53a4ce65b2dc3e403bf2fa751e819fdf41e140e4a21f0818ef8。",
               "ref": {
                 "type": "url",
                 "url": "https://openai.com/policies/row-terms-of-use/revisions/2024-12-11/",
-                "retrievedAt": "2026-12-30"
+                "retrievedAt": "2026-12-31"
               },
-              "recordedAt": "2026-12-30",
-              "capturedFrom": "original-record"
+              "recordedAt": "2026-12-31",
+              "capturedFrom": "archived-copy"
+            },
+            {
+              "kind": "terms-version",
+              "summary": "LINE Creators Market 2026-07-01 更新，§8.9 平台使用授權與 §8.10 合作條款分列。依 D34 為一般貼圖。僅供現行對照，未證實首次上架時版本。 私存官方 HTML，SHA-256 17421347de80fac33118ac9d6df479dde45c7468f0f24c98000aebc17ed67ac8。",
+              "ref": {
+                "type": "url",
+                "url": "https://creator.line.me/zh-hant/terms/",
+                "retrievedAt": "2026-12-31"
+              },
+              "recordedAt": "2026-12-31",
+              "capturedFrom": "archived-copy"
             }
           ]
         },
@@ -28793,12 +28441,8 @@
       "outputSha256": "a68e5db56f8517a44b4c40dafa2c79151f288ec1e03a7509b11190f1f5e247c4",
       "fields": {
         "source.prompt": {
-          "fidelity": "verbatim",
-          "ref": {
-            "type": "content-hash",
-            "sha256": "2459ab6a4a69ce614370e803ae0c61cb8e4e338d355f83893de5436dba9b2cda",
-            "label": "care_props_sheet_4 合圖工具指令，見 #426 第 2 批與 D32"
-          }
+          "state": "unknown",
+          "reason": "D32 僅查得母圖指令與母圖像素對照，未重跑切圖，無法由成品雜湊證明對應呼叫。母圖紀錄不列為個別成品的指令證據。"
         },
         "license": {
           "status": "provisional",
@@ -28829,7 +28473,7 @@
             },
             {
               "kind": "account-plan",
-              "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+              "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。 ART-01 D9 為當時缺件紀錄。D32 補充方案及母圖日期，未補齊切圖對應或條款版本，仍為暫定授權。",
               "ref": {
                 "type": "po-decision",
                 "task": "SHINUAN-AUDIO-02",
@@ -28850,17 +28494,6 @@
               "recordedAt": "2026-12-30",
               "capturedFrom": "after-the-fact-statement",
               "statedBy": "PO"
-            },
-            {
-              "kind": "prompt-record",
-              "summary": "比對封存工具指令原文。記錄涵蓋整張母圖，未重跑切圖程序。",
-              "ref": {
-                "type": "content-hash",
-                "sha256": "2459ab6a4a69ce614370e803ae0c61cb8e4e338d355f83893de5436dba9b2cda",
-                "label": "care_props_sheet_4 合圖工具指令，見 #426 第 2 批與 D32"
-              },
-              "recordedAt": "2026-12-07",
-              "capturedFrom": "archived-copy"
             }
           ]
         },
@@ -28878,12 +28511,8 @@
       "outputSha256": "e354b15e804de37e16c17bcde21db29efb735aa8348680195e61f115bab119e8",
       "fields": {
         "source.prompt": {
-          "fidelity": "verbatim",
-          "ref": {
-            "type": "content-hash",
-            "sha256": "2459ab6a4a69ce614370e803ae0c61cb8e4e338d355f83893de5436dba9b2cda",
-            "label": "care_props_sheet_4 合圖工具指令，見 #426 第 2 批與 D32"
-          }
+          "state": "unknown",
+          "reason": "D32 僅查得母圖指令與母圖像素對照，未重跑切圖，無法由成品雜湊證明對應呼叫。母圖紀錄不列為個別成品的指令證據。"
         },
         "license": {
           "status": "provisional",
@@ -28914,7 +28543,7 @@
             },
             {
               "kind": "account-plan",
-              "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+              "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。 ART-01 D9 為當時缺件紀錄。D32 補充方案及母圖日期，未補齊切圖對應或條款版本，仍為暫定授權。",
               "ref": {
                 "type": "po-decision",
                 "task": "SHINUAN-AUDIO-02",
@@ -28935,17 +28564,6 @@
               "recordedAt": "2026-12-30",
               "capturedFrom": "after-the-fact-statement",
               "statedBy": "PO"
-            },
-            {
-              "kind": "prompt-record",
-              "summary": "比對封存工具指令原文。記錄涵蓋整張母圖，未重跑切圖程序。",
-              "ref": {
-                "type": "content-hash",
-                "sha256": "2459ab6a4a69ce614370e803ae0c61cb8e4e338d355f83893de5436dba9b2cda",
-                "label": "care_props_sheet_4 合圖工具指令，見 #426 第 2 批與 D32"
-              },
-              "recordedAt": "2026-12-07",
-              "capturedFrom": "archived-copy"
             }
           ]
         },
@@ -28963,12 +28581,8 @@
       "outputSha256": "63782686b855da5a19153c60e1c0fd40c12635cc32a5225da6ed0d20a02aa980",
       "fields": {
         "source.prompt": {
-          "fidelity": "verbatim",
-          "ref": {
-            "type": "content-hash",
-            "sha256": "2459ab6a4a69ce614370e803ae0c61cb8e4e338d355f83893de5436dba9b2cda",
-            "label": "care_props_sheet_4 合圖工具指令，見 #426 第 2 批與 D32"
-          }
+          "state": "unknown",
+          "reason": "D32 僅查得母圖指令與母圖像素對照，未重跑切圖，無法由成品雜湊證明對應呼叫。母圖紀錄不列為個別成品的指令證據。"
         },
         "license": {
           "status": "provisional",
@@ -28999,7 +28613,7 @@
             },
             {
               "kind": "account-plan",
-              "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+              "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。 ART-01 D9 為當時缺件紀錄。D32 補充方案及母圖日期，未補齊切圖對應或條款版本，仍為暫定授權。",
               "ref": {
                 "type": "po-decision",
                 "task": "SHINUAN-AUDIO-02",
@@ -29020,17 +28634,6 @@
               "recordedAt": "2026-12-30",
               "capturedFrom": "after-the-fact-statement",
               "statedBy": "PO"
-            },
-            {
-              "kind": "prompt-record",
-              "summary": "比對封存工具指令原文。記錄涵蓋整張母圖，未重跑切圖程序。",
-              "ref": {
-                "type": "content-hash",
-                "sha256": "2459ab6a4a69ce614370e803ae0c61cb8e4e338d355f83893de5436dba9b2cda",
-                "label": "care_props_sheet_4 合圖工具指令，見 #426 第 2 批與 D32"
-              },
-              "recordedAt": "2026-12-07",
-              "capturedFrom": "archived-copy"
             }
           ]
         },
@@ -29048,12 +28651,8 @@
       "outputSha256": "36a8ba4e02e758bf1c810eead43dff2959fdf95f1c4130aaed9ecbc71c14e63f",
       "fields": {
         "source.prompt": {
-          "fidelity": "verbatim",
-          "ref": {
-            "type": "content-hash",
-            "sha256": "89c6b16ff7d2c1ea2a6ccd7f333a596d0975227ee4af3c1c19816eb0378756e2",
-            "label": "status_icons_sheet_8 合圖工具指令，見 #426 第 2 批與 D32"
-          }
+          "state": "unknown",
+          "reason": "D32 僅查得母圖指令與母圖像素對照，未重跑切圖，無法由成品雜湊證明對應呼叫。母圖紀錄不列為個別成品的指令證據。"
         },
         "license": {
           "status": "provisional",
@@ -29084,7 +28683,7 @@
             },
             {
               "kind": "account-plan",
-              "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+              "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。 ART-01 D9 為當時缺件紀錄。D32 補充方案及母圖日期，未補齊切圖對應或條款版本，仍為暫定授權。",
               "ref": {
                 "type": "po-decision",
                 "task": "SHINUAN-AUDIO-02",
@@ -29105,17 +28704,6 @@
               "recordedAt": "2026-12-30",
               "capturedFrom": "after-the-fact-statement",
               "statedBy": "PO"
-            },
-            {
-              "kind": "prompt-record",
-              "summary": "比對封存工具指令原文。記錄涵蓋整張母圖，未重跑切圖程序。",
-              "ref": {
-                "type": "content-hash",
-                "sha256": "89c6b16ff7d2c1ea2a6ccd7f333a596d0975227ee4af3c1c19816eb0378756e2",
-                "label": "status_icons_sheet_8 合圖工具指令，見 #426 第 2 批與 D32"
-              },
-              "recordedAt": "2026-12-07",
-              "capturedFrom": "archived-copy"
             }
           ]
         },
@@ -29133,12 +28721,8 @@
       "outputSha256": "c83ade37ad72386bc8aa983b8fdbd4db28bf3bbece450353e9d31592dfd05cb1",
       "fields": {
         "source.prompt": {
-          "fidelity": "verbatim",
-          "ref": {
-            "type": "content-hash",
-            "sha256": "89c6b16ff7d2c1ea2a6ccd7f333a596d0975227ee4af3c1c19816eb0378756e2",
-            "label": "status_icons_sheet_8 合圖工具指令，見 #426 第 2 批與 D32"
-          }
+          "state": "unknown",
+          "reason": "D32 僅查得母圖指令與母圖像素對照，未重跑切圖，無法由成品雜湊證明對應呼叫。母圖紀錄不列為個別成品的指令證據。"
         },
         "license": {
           "status": "provisional",
@@ -29169,7 +28753,7 @@
             },
             {
               "kind": "account-plan",
-              "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+              "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。 ART-01 D9 為當時缺件紀錄。D32 補充方案及母圖日期，未補齊切圖對應或條款版本，仍為暫定授權。",
               "ref": {
                 "type": "po-decision",
                 "task": "SHINUAN-AUDIO-02",
@@ -29190,17 +28774,6 @@
               "recordedAt": "2026-12-30",
               "capturedFrom": "after-the-fact-statement",
               "statedBy": "PO"
-            },
-            {
-              "kind": "prompt-record",
-              "summary": "比對封存工具指令原文。記錄涵蓋整張母圖，未重跑切圖程序。",
-              "ref": {
-                "type": "content-hash",
-                "sha256": "89c6b16ff7d2c1ea2a6ccd7f333a596d0975227ee4af3c1c19816eb0378756e2",
-                "label": "status_icons_sheet_8 合圖工具指令，見 #426 第 2 批與 D32"
-              },
-              "recordedAt": "2026-12-07",
-              "capturedFrom": "archived-copy"
             }
           ]
         },
@@ -29218,12 +28791,8 @@
       "outputSha256": "7764bace438adb044834bf071f673907528025fd8e0eb5c01239cf2329a4303e",
       "fields": {
         "source.prompt": {
-          "fidelity": "verbatim",
-          "ref": {
-            "type": "content-hash",
-            "sha256": "89c6b16ff7d2c1ea2a6ccd7f333a596d0975227ee4af3c1c19816eb0378756e2",
-            "label": "status_icons_sheet_8 合圖工具指令，見 #426 第 2 批與 D32"
-          }
+          "state": "unknown",
+          "reason": "D32 僅查得母圖指令與母圖像素對照，未重跑切圖，無法由成品雜湊證明對應呼叫。母圖紀錄不列為個別成品的指令證據。"
         },
         "license": {
           "status": "provisional",
@@ -29254,7 +28823,7 @@
             },
             {
               "kind": "account-plan",
-              "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+              "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。 ART-01 D9 為當時缺件紀錄。D32 補充方案及母圖日期，未補齊切圖對應或條款版本，仍為暫定授權。",
               "ref": {
                 "type": "po-decision",
                 "task": "SHINUAN-AUDIO-02",
@@ -29275,17 +28844,6 @@
               "recordedAt": "2026-12-30",
               "capturedFrom": "after-the-fact-statement",
               "statedBy": "PO"
-            },
-            {
-              "kind": "prompt-record",
-              "summary": "比對封存工具指令原文。記錄涵蓋整張母圖，未重跑切圖程序。",
-              "ref": {
-                "type": "content-hash",
-                "sha256": "89c6b16ff7d2c1ea2a6ccd7f333a596d0975227ee4af3c1c19816eb0378756e2",
-                "label": "status_icons_sheet_8 合圖工具指令，見 #426 第 2 批與 D32"
-              },
-              "recordedAt": "2026-12-07",
-              "capturedFrom": "archived-copy"
             }
           ]
         },
@@ -29303,12 +28861,8 @@
       "outputSha256": "e6044723d475fa50f73f52140e0bf20acdfd45e08a5cfd0d528353790245a5b7",
       "fields": {
         "source.prompt": {
-          "fidelity": "verbatim",
-          "ref": {
-            "type": "content-hash",
-            "sha256": "89c6b16ff7d2c1ea2a6ccd7f333a596d0975227ee4af3c1c19816eb0378756e2",
-            "label": "status_icons_sheet_8 合圖工具指令，見 #426 第 2 批與 D32"
-          }
+          "state": "unknown",
+          "reason": "D32 僅查得母圖指令與母圖像素對照，未重跑切圖，無法由成品雜湊證明對應呼叫。母圖紀錄不列為個別成品的指令證據。"
         },
         "license": {
           "status": "provisional",
@@ -29339,7 +28893,7 @@
             },
             {
               "kind": "account-plan",
-              "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+              "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。 ART-01 D9 為當時缺件紀錄。D32 補充方案及母圖日期，未補齊切圖對應或條款版本，仍為暫定授權。",
               "ref": {
                 "type": "po-decision",
                 "task": "SHINUAN-AUDIO-02",
@@ -29360,17 +28914,6 @@
               "recordedAt": "2026-12-30",
               "capturedFrom": "after-the-fact-statement",
               "statedBy": "PO"
-            },
-            {
-              "kind": "prompt-record",
-              "summary": "比對封存工具指令原文。記錄涵蓋整張母圖，未重跑切圖程序。",
-              "ref": {
-                "type": "content-hash",
-                "sha256": "89c6b16ff7d2c1ea2a6ccd7f333a596d0975227ee4af3c1c19816eb0378756e2",
-                "label": "status_icons_sheet_8 合圖工具指令，見 #426 第 2 批與 D32"
-              },
-              "recordedAt": "2026-12-07",
-              "capturedFrom": "archived-copy"
             }
           ]
         },
@@ -29388,12 +28931,8 @@
       "outputSha256": "8d321dfce7dd4f2f74e959bd2326f908e2aed7f5d41f2740d26ae881de213e67",
       "fields": {
         "source.prompt": {
-          "fidelity": "verbatim",
-          "ref": {
-            "type": "content-hash",
-            "sha256": "89c6b16ff7d2c1ea2a6ccd7f333a596d0975227ee4af3c1c19816eb0378756e2",
-            "label": "status_icons_sheet_8 合圖工具指令，見 #426 第 2 批與 D32"
-          }
+          "state": "unknown",
+          "reason": "D32 僅查得母圖指令與母圖像素對照，未重跑切圖，無法由成品雜湊證明對應呼叫。母圖紀錄不列為個別成品的指令證據。"
         },
         "license": {
           "status": "provisional",
@@ -29424,7 +28963,7 @@
             },
             {
               "kind": "account-plan",
-              "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+              "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。 ART-01 D9 為當時缺件紀錄。D32 補充方案及母圖日期，未補齊切圖對應或條款版本，仍為暫定授權。",
               "ref": {
                 "type": "po-decision",
                 "task": "SHINUAN-AUDIO-02",
@@ -29445,17 +28984,6 @@
               "recordedAt": "2026-12-30",
               "capturedFrom": "after-the-fact-statement",
               "statedBy": "PO"
-            },
-            {
-              "kind": "prompt-record",
-              "summary": "比對封存工具指令原文。記錄涵蓋整張母圖，未重跑切圖程序。",
-              "ref": {
-                "type": "content-hash",
-                "sha256": "89c6b16ff7d2c1ea2a6ccd7f333a596d0975227ee4af3c1c19816eb0378756e2",
-                "label": "status_icons_sheet_8 合圖工具指令，見 #426 第 2 批與 D32"
-              },
-              "recordedAt": "2026-12-07",
-              "capturedFrom": "archived-copy"
             }
           ]
         },
@@ -29473,12 +29001,8 @@
       "outputSha256": "d9ccd50c15282ab7b7e6266c9491fa5f46f58709a3eedeb9eb3c37d2f94f6da6",
       "fields": {
         "source.prompt": {
-          "fidelity": "verbatim",
-          "ref": {
-            "type": "content-hash",
-            "sha256": "89c6b16ff7d2c1ea2a6ccd7f333a596d0975227ee4af3c1c19816eb0378756e2",
-            "label": "status_icons_sheet_8 合圖工具指令，見 #426 第 2 批與 D32"
-          }
+          "state": "unknown",
+          "reason": "D32 僅查得母圖指令與母圖像素對照，未重跑切圖，無法由成品雜湊證明對應呼叫。母圖紀錄不列為個別成品的指令證據。"
         },
         "license": {
           "status": "provisional",
@@ -29509,7 +29033,7 @@
             },
             {
               "kind": "account-plan",
-              "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+              "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。 ART-01 D9 為當時缺件紀錄。D32 補充方案及母圖日期，未補齊切圖對應或條款版本，仍為暫定授權。",
               "ref": {
                 "type": "po-decision",
                 "task": "SHINUAN-AUDIO-02",
@@ -29530,17 +29054,6 @@
               "recordedAt": "2026-12-30",
               "capturedFrom": "after-the-fact-statement",
               "statedBy": "PO"
-            },
-            {
-              "kind": "prompt-record",
-              "summary": "比對封存工具指令原文。記錄涵蓋整張母圖，未重跑切圖程序。",
-              "ref": {
-                "type": "content-hash",
-                "sha256": "89c6b16ff7d2c1ea2a6ccd7f333a596d0975227ee4af3c1c19816eb0378756e2",
-                "label": "status_icons_sheet_8 合圖工具指令，見 #426 第 2 批與 D32"
-              },
-              "recordedAt": "2026-12-07",
-              "capturedFrom": "archived-copy"
             }
           ]
         },
@@ -29558,12 +29071,8 @@
       "outputSha256": "abb45a3d7b6333dacf590a42e929173cfe710fceeb716d9dfe032fe8e77247fa",
       "fields": {
         "source.prompt": {
-          "fidelity": "verbatim",
-          "ref": {
-            "type": "content-hash",
-            "sha256": "89c6b16ff7d2c1ea2a6ccd7f333a596d0975227ee4af3c1c19816eb0378756e2",
-            "label": "status_icons_sheet_8 合圖工具指令，見 #426 第 2 批與 D32"
-          }
+          "state": "unknown",
+          "reason": "D32 僅查得母圖指令與母圖像素對照，未重跑切圖，無法由成品雜湊證明對應呼叫。母圖紀錄不列為個別成品的指令證據。"
         },
         "license": {
           "status": "provisional",
@@ -29594,7 +29103,7 @@
             },
             {
               "kind": "account-plan",
-              "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+              "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。 ART-01 D9 為當時缺件紀錄。D32 補充方案及母圖日期，未補齊切圖對應或條款版本，仍為暫定授權。",
               "ref": {
                 "type": "po-decision",
                 "task": "SHINUAN-AUDIO-02",
@@ -29615,17 +29124,6 @@
               "recordedAt": "2026-12-30",
               "capturedFrom": "after-the-fact-statement",
               "statedBy": "PO"
-            },
-            {
-              "kind": "prompt-record",
-              "summary": "比對封存工具指令原文。記錄涵蓋整張母圖，未重跑切圖程序。",
-              "ref": {
-                "type": "content-hash",
-                "sha256": "89c6b16ff7d2c1ea2a6ccd7f333a596d0975227ee4af3c1c19816eb0378756e2",
-                "label": "status_icons_sheet_8 合圖工具指令，見 #426 第 2 批與 D32"
-              },
-              "recordedAt": "2026-12-07",
-              "capturedFrom": "archived-copy"
             }
           ]
         },
@@ -29643,12 +29141,8 @@
       "outputSha256": "a839d3157416179d1ef784a8fe73eededea85b4501dac7fb52192ff27bd14bc6",
       "fields": {
         "source.prompt": {
-          "fidelity": "verbatim",
-          "ref": {
-            "type": "content-hash",
-            "sha256": "89c6b16ff7d2c1ea2a6ccd7f333a596d0975227ee4af3c1c19816eb0378756e2",
-            "label": "status_icons_sheet_8 合圖工具指令，見 #426 第 2 批與 D32"
-          }
+          "state": "unknown",
+          "reason": "D32 僅查得母圖指令與母圖像素對照，未重跑切圖，無法由成品雜湊證明對應呼叫。母圖紀錄不列為個別成品的指令證據。"
         },
         "license": {
           "status": "provisional",
@@ -29679,7 +29173,7 @@
             },
             {
               "kind": "account-plan",
-              "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+              "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。 ART-01 D9 為當時缺件紀錄。D32 補充方案及母圖日期，未補齊切圖對應或條款版本，仍為暫定授權。",
               "ref": {
                 "type": "po-decision",
                 "task": "SHINUAN-AUDIO-02",
@@ -29700,17 +29194,6 @@
               "recordedAt": "2026-12-30",
               "capturedFrom": "after-the-fact-statement",
               "statedBy": "PO"
-            },
-            {
-              "kind": "prompt-record",
-              "summary": "比對封存工具指令原文。記錄涵蓋整張母圖，未重跑切圖程序。",
-              "ref": {
-                "type": "content-hash",
-                "sha256": "89c6b16ff7d2c1ea2a6ccd7f333a596d0975227ee4af3c1c19816eb0378756e2",
-                "label": "status_icons_sheet_8 合圖工具指令，見 #426 第 2 批與 D32"
-              },
-              "recordedAt": "2026-12-07",
-              "capturedFrom": "archived-copy"
             }
           ]
         },

@@ -28,7 +28,7 @@ import {
   type PickState,
 } from '../view-model/adoption-ux';
 import { PET_NAME_MAX_LENGTH_HINT, getPetNameErrorMessage, pickNextRandomPetName } from '../view-model/naming';
-import { personalityWords } from '../view-model/kitten-card';
+import { namingPersonalityText } from '@shinuan/pet-session';
 import { pairClass } from '../view-model/ui-tokens';
 import { LITTER_ROOM_ASSETS } from './litter-room-assets';
 
@@ -407,7 +407,7 @@ export function NamingModal({ kitten, name, error, onName, onBack, onConfirm }: 
           </span>
         </div>
         <p className={`caption ${pairClass('sheet.text')}`} data-testid="naming-personality">
-          個性：{personalityWords(kitten.kitten.basePersonality).join('・')}
+          個性：{namingPersonalityText(kitten.kitten.basePersonality)}
         </p>
         <label className={`field ${pairClass('sheet.text')}`}>
           <span className="caption">名字（{PET_NAME_MAX_LENGTH_HINT}）</span>

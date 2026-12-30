@@ -8,6 +8,7 @@
  *
  * 每張槽位圖只由體型、頭型、耳型、尾型其中之一決定（胸毛另受毛長、側面尾巴另受體型影響），所以分「軀幹、頭、尾」三部位各自量，
  * 使用時依貓的體型、頭型、尾型取聯集，涵蓋全部組合。耳型、毛長未傳給原生端，以疊圖一次涵蓋。
+ * 體型等級 1、2 只改變身體，另量一組 `body/<體型>/<骨架>/fat`（兩個等級疊圖），其他部位沿用。
  * 另以 20 隻未拆部位的整貓（5 體型 × 4 頭型）量同一批姿勢，由 `overlay-cat-window.test.ts` 核對拆部位的結果。
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -38,6 +39,7 @@ mkdirSync(workDir, { recursive: true });
 /** 部位清單：`cats` 為要疊在一起的外觀。 */
 function parts() {
   const list = BODIES.map((body) => ({ name: `body/${body}/${shapeOf(body)}`, kind: 'body', shape: shapeOf(body), cats: [0, 1].map((fur) => ({ body, fur })) }));
+  for (const body of BODIES) list.push({ name: `body/${body}/${shapeOf(body)}/fat`, kind: 'body', shape: shapeOf(body), cats: [1, 2].flatMap((level) => [0, 1].map((fur) => ({ body, fur, level }))) });
   for (const shape of [0, 1]) {
     const bodies = BODIES.filter((b) => shapeOf(b) === shape);
     for (const head of HEADS) list.push({ name: `head/${head}/${shape}`, kind: 'head', shape, cats: EARS.map((ears) => ({ body: bodies[0], head, ears })) });
@@ -143,10 +145,10 @@ async function compose() {
   const assets = (d) => join(ROOT, 'assets/cats', d);
   const pool = node.loadCatAssetPoolFromDirectories(CAT_IMAGE_DIRS.map(assets), { resolution: 1024 });
   const compositor = createCatCompositor(pool, { cacheCapacity: 0, sidePool: node.loadCatSideAssetPoolFromDirectory(assets(CAT_SIDE_DIR), { resolution: 512 }), onWarning: (w) => console.warn(JSON.stringify(w)) });
-  const slotsOf = ({ body, head = HEADS[0], ears = EARS[0], tail = TAILS[0], fur = 0 }) =>
+  const slotsOf = ({ body, head = HEADS[0], ears = EARS[0], tail = TAILS[0], fur = 0, level = 0 }) =>
     compositor.composeCatParts(
       { head, ears, eyes: 'big_round', pupilColor: 'amber', coatPattern: 'solid', tail, body, colorParams: { primaryHex: '#E89246', secondaryHex: null, lightnessDelta: 0, saturationDelta: 0 } },
-      { furLength: fur ? 'long' : 'short', includePoseSlots: true, includeSideSlots: true },
+      { furLength: fur ? 'long' : 'short', includePoseSlots: true, includeSideSlots: true, bodyLevel: level },
     ).slots;
 
   for (const part of targets()) {
@@ -234,7 +236,7 @@ internal const val CAT_BOUNDS_RIV_SHA256 = "${riv}"
 internal const val CAT_BOUNDS_SOURCES_SHA256 = "${sources}"
 
 /**
- * 部位 → 各姿勢的「左 上 右 下」（1024 畫布單位，右、下不含在內）。部位為 \`body/<體型>/<骨架>\`、\`head/<頭型>/<骨架>\`、\`tail/<尾型>/<骨架>\`，骨架 0 一般、1 短腿。
+ * 部位 → 各姿勢的「左 上 右 下」（1024 畫布單位，右、下不含在內）。部位為 \`body/<體型>/<骨架>\`、\`head/<頭型>/<骨架>\`、\`tail/<尾型>/<骨架>\`，骨架 0 一般、1 短腿；\`/fat\` 為體型等級 1、2 的身體。
  * 姿勢為 c＋coreAnimIndex 或 l＋localMotionIndex，側面動作加朝向 R／L；尾巴的垂尾（\`tailStateIndex\` 5）加 d。沒列出代表該部位在此姿勢看不見。
  */
 internal val CAT_BOUNDS_DATA: Map<String, String> = mapOf(

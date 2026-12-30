@@ -131,3 +131,36 @@ describe('走到指定位置：不移動的情況', () => {
     expect(jumping.motion.walkTo(HOME_WALK_RANGE.left)).toBe('blocked');
   });
 });
+
+describe.each([['正面走', false], ['側走', true]] as const)('直接放到地板：%s', (_name, side) => {
+  it.each<[string, (m: ReturnType<typeof rig>['motion']) => void]>([
+    ['站著', () => undefined],
+    ['走路途中', (m) => void m.walkTo(HOME_WALK_RANGE.left)],
+    ['跳躍途中', (m) => m.jump()],
+    ['拖曳途中', (m) => (m.grab(), m.dragTo(100, -200))],
+    ['看不到首頁', (m) => m.setActive(false)],
+  ])('%s：立刻站在該處、停止移動，不回報走到或落地；之後能走', (name, before) => {
+    const r = rig(side);
+    before(r.motion);
+    r.run(400);
+    r.motion.placeOnFloor(348);
+    expect(r.motion.roomX()).toBeCloseTo(348, 5);
+    expect(r.seen.at(-1)).toMatchObject({ y: 0, airborne: false, side: null });
+    expect([r.motion.isWalking(), r.motion.isHeld(), r.pending()]).toEqual([false, false, false]);
+    r.run(2000);
+    expect(r.motion.roomX()).toBeCloseTo(348, 5);
+    expect([r.onStopped.mock.calls.length, r.onLanded.mock.calls.length]).toEqual([0, 0]);
+    if (name === '看不到首頁') r.motion.setActive(true);
+    expect(r.motion.walkTo(HOME_CAT.roomCenterX)).toBe('walking');
+    r.run(FAR);
+    expect(Math.abs(r.motion.roomX() - HOME_CAT.roomCenterX)).toBeLessThan(5);
+  });
+
+  it('超出範圍時夾在可走範圍內', () => {
+    const r = rig(side);
+    r.motion.placeOnFloor(0);
+    expect(r.motion.roomX()).toBeCloseTo(HOME_WALK_RANGE.left, 5);
+    r.motion.placeOnFloor(9999);
+    expect(r.motion.roomX()).toBeCloseTo(HOME_WALK_RANGE.right, 5);
+  });
+});

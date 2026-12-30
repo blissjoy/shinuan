@@ -466,6 +466,8 @@ describe('ART-01 DEV-4｜整合驗證：現行 Repo 與 CLI --mode', () => {
     expect(files).toContain('assets/registry/audio.registry.json');
     const count = files.reduce((sum: number, file: string) =>
       sum + JSON.parse(readFileSync(resolve(REPO_ROOT, file), 'utf8')).assets.length, 0);
+    // #427 加入八張碗圖後的基準，避免索引漏列時兩側同時少算。
+    expect(count).toBeGreaterThanOrEqual(783);
     expect(devRes.lifecycle.checkedCount).toBe(count);
     expect(devRes.lifecycle.failedAssetIds).toEqual([]);
     expect(devRes.releaseGate.ok).toBe(true);

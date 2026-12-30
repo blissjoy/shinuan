@@ -171,6 +171,39 @@ export interface LitterBoxState {
 // PetState（PRD §8.A.1 第 2 點）
 // ---------------------------------------------------------------------------
 
+/** 貓的位置：在家或在外（放養）。由平台持有，不寫入存檔。 */
+export type PetLocation = 'home' | 'away';
+
+/** 體型等級：0 標準、1 微胖、2 胖。 */
+export const BODY_LEVELS = Object.freeze([0, 1, 2] as const);
+export type BodyLevel = (typeof BODY_LEVELS)[number];
+
+/** 體型（SHINUAN-HOME-LIFE-01 §2 選填增量）；只影響外觀，不影響需求、健康與積分。 */
+export interface PetBody {
+  /** 累積熱量（大卡），範圍 0~15000。 */
+  readonly fatKcal: number;
+  readonly level: BodyLevel;
+  /** 陪玩消耗最近一次計數之本地日期 YYYY-MM-DD；尚未計數為 `null`。 */
+  readonly playDate: string | null;
+  /** `playDate` 當日已計入的陪玩次數（每日最多 5 次）。 */
+  readonly playCount: number;
+}
+
+/** 可慢慢發掘的特徵（SHINUAN-HOME-LIFE-01 §5）；小怪癖另存於 `discoveredQuirks`。 */
+export const TRAIT_IDS = Object.freeze([
+  'affection',
+  'curiosity',
+  'laziness',
+  'tsundere',
+  'appetite',
+  'thirst',
+  'easy_gain',
+] as const);
+export type TraitId = (typeof TRAIT_IDS)[number];
+
+/** 各特徵被看到的本地日期 YYYY-MM-DD；同日只記一次，每項最多 3 個。 */
+export type TraitDays = Readonly<Partial<Record<TraitId, readonly string[]>>>;
+
 export interface PetState {
   readonly id: string;
   readonly name: string;
@@ -210,4 +243,8 @@ export interface PetState {
   readonly homeDoor?: HomeDoor;
   /** 貓砂盆（v2.1.41 選填增量；缺失視為乾淨、累計皆為 0）。 */
   readonly litterBox?: LitterBoxState;
+  /** 體型（SHINUAN-HOME-LIFE-01 選填增量；缺失視為 `{ fatKcal: 0, level: 0, playDate: null, playCount: 0 }`）。 */
+  readonly body?: PetBody;
+  /** 特徵發掘紀錄（SHINUAN-HOME-LIFE-01 選填增量；缺失視為 `{}`）。 */
+  readonly traitDays?: TraitDays;
 }

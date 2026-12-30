@@ -59,7 +59,10 @@ data class ComposeAppearance(
   val noseColor: ComposeFeatureColor?,
   @DoNotStrip
   @Keep
-  val pawPadColor: ComposeFeatureColor?
+  val pawPadColor: ComposeFeatureColor?,
+  @DoNotStrip
+  @Keep
+  val bodyLevel: Double?
 ) {
   /* primary constructor */
 
@@ -80,6 +83,7 @@ data class ComposeAppearance(
       && Objects.deepEquals(this.coatLength, other.coatLength)
       && Objects.deepEquals(this.noseColor, other.noseColor)
       && Objects.deepEquals(this.pawPadColor, other.pawPadColor)
+      && Objects.deepEquals(this.bodyLevel, other.bodyLevel)
   }
 
   override fun hashCode(): Int {
@@ -97,7 +101,8 @@ data class ComposeAppearance(
       saturationDelta,
       coatLength,
       noseColor,
-      pawPadColor
+      pawPadColor,
+      bodyLevel
     ).contentDeepHashCode()
   }
 
@@ -109,8 +114,8 @@ data class ComposeAppearance(
     @Keep
     @Suppress("unused")
     @JvmStatic
-    private fun fromCpp(head: String, ears: String, eyes: String, body: String, tail: String, coatPattern: String, pupilColor: String, primaryHex: String, secondaryHex: String?, lightnessDelta: Double?, saturationDelta: Double?, coatLength: String?, noseColor: ComposeFeatureColor?, pawPadColor: ComposeFeatureColor?): ComposeAppearance {
-      return ComposeAppearance(head, ears, eyes, body, tail, coatPattern, pupilColor, primaryHex, secondaryHex, lightnessDelta, saturationDelta, coatLength, noseColor, pawPadColor)
+    private fun fromCpp(head: String, ears: String, eyes: String, body: String, tail: String, coatPattern: String, pupilColor: String, primaryHex: String, secondaryHex: String?, lightnessDelta: Double?, saturationDelta: Double?, coatLength: String?, noseColor: ComposeFeatureColor?, pawPadColor: ComposeFeatureColor?, bodyLevel: Double?): ComposeAppearance {
+      return ComposeAppearance(head, ears, eyes, body, tail, coatPattern, pupilColor, primaryHex, secondaryHex, lightnessDelta, saturationDelta, coatLength, noseColor, pawPadColor, bodyLevel)
     }
   }
 }
