@@ -32,10 +32,11 @@ const torso: Fit = {
   y: [[0, 0], [500, 510], [939, 972], [1024, 1057]],
   s: [[95, 1], [230, 1.04], [430, 1.27], [660, 1.38], [860, 1.38], [972, 1.3]],
 };
+/** 腳掌（y 740 以下）幾乎不加寬：正面坐姿的腳掌會蓋到尾巴根部。 */
 const leg = (ax: number): Fit => ({
   ax, pad: 128,
   y: [[60, -53], [188, 82], [500, 460], [836, 836], [1024, 1024]],
-  s: [[80, 1.24], [540, 1.26], [700, 1.2], [836, 1.1]],
+  s: [[80, 1.24], [540, 1.26], [650, 1.2], [760, 1.02]],
 });
 const arm = (ax: number, dx: number): Fit => ({ ax, dx, y: still, s: [[105, 1.1], [700, 1.1], [926, 1.05]] });
 const sideTorso: Fit = {
@@ -86,17 +87,22 @@ interface BodyLimit {
   /** 左右加寬的比例：正面身體與胸毛、姿勢圖。原圖越寬，離畫布邊越近，可加寬的比例越小。 */
   readonly torsoWiden: number;
   readonly poseWiden: number;
-  /** 往下移動的比例：正面、側面的身體與胸毛。 */
+  /**
+   * 往下移動的比例：正面、側面的身體與胸毛；負值是往上收。
+   * 同一張圖也用於走路與奔跑，肚子不可低於抬起的前腳，也不可碰到地面。
+   */
   readonly frontDrop: number;
   readonly sideDrop: number;
+  /** 兩條後腿各往外移多少：短腿的腿細，須外移才蓋得住加寬後的身體。 */
+  readonly legOut: number;
 }
-const NORMAL_LIMIT: BodyLimit = { torsoWiden: 1, poseWiden: 1, frontDrop: 1, sideDrop: 1 };
+const NORMAL_LIMIT: BodyLimit = { torsoWiden: 1, poseWiden: 1, frontDrop: -0.15, sideDrop: 0.45, legOut: 0 };
 const LIMITS: ReadonlyMap<string, BodyLimit> = new Map([
   ['normal', NORMAL_LIMIT],
-  ['short_legs', { torsoWiden: 0.9, poseWiden: 1, frontDrop: -0.2, sideDrop: 0.25 }],
-  ['chubby', { torsoWiden: 0.6, poseWiden: 0.6, frontDrop: 1, sideDrop: 0.45 }],
-  ['large_fluffy', { torsoWiden: 0.64, poseWiden: 0.7, frontDrop: 1, sideDrop: 0.7 }],
-  ['giant_fluffy', { torsoWiden: 0.9, poseWiden: 0.5, frontDrop: 1, sideDrop: 0.8 }],
+  ['short_legs', { torsoWiden: 0.55, poseWiden: 1, frontDrop: -0.2, sideDrop: 0, legOut: 45 }],
+  ['chubby', { torsoWiden: 0.6, poseWiden: 0.6, frontDrop: -0.15, sideDrop: 0.35, legOut: 0 }],
+  ['large_fluffy', { torsoWiden: 0.64, poseWiden: 0.7, frontDrop: -0.15, sideDrop: 0.35, legOut: 0 }],
+  ['giant_fluffy', { torsoWiden: 0.9, poseWiden: 0.5, frontDrop: -0.15, sideDrop: 0.35, legOut: 0 }],
 ]);
 
 /** 變形規則的版本；改動上面任何數值時必須更新，讓舊快取失效。 */
@@ -167,7 +173,8 @@ export function fitBodyLevel(src: RgbaImage, slot: RivSlotName, level: BodyLevel
   const bytes = src.data.byteOffset % 4 === 0 ? src.data : new Uint8Array(src.data);
   const from = new Uint32Array(bytes.buffer, bytes.byteOffset, width * height);
   const to = new Uint32Array(data.buffer);
-  const center = (fit.ax + (fit.dx ?? 0) * k) * unit;
+  const dx = slot === 'slot_leg_L' ? -limit.legOut : slot === 'slot_leg_R' ? limit.legOut : (fit.dx ?? 0);
+  const center = (fit.ax + dx * k) * unit;
 
   for (let y = 0; y < outHeight; y++) {
     const v = (y - pad + 0.5) / unit;

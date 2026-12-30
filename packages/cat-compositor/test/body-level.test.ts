@@ -42,6 +42,14 @@ function box(image: RgbaImage, unit: number): { left: number; right: number; bot
 /** 逐位元比對；大圖用 toEqual 很慢。 */
 const same = (a: RgbaImage, b: RgbaImage): boolean => a.width === b.width && a.height === b.height && Buffer.compare(a.data, b.data) === 0;
 
+/** 右後腳掌（y 780～830）的最右端。 */
+function pawRight({ slots: { slot_leg_R: image } }: ComposedCatParts): number {
+  const data = image.data.slice();
+  const middle = image.height / 2;
+  data.fill(0, 0, Math.round(middle + (780 - 512) / 2) * image.width * 4);
+  return box({ ...image, data }, 0.5).right;
+}
+
 /** 四邊最外圈的不透明像素數。 */
 function edgePixels(image: RgbaImage): number {
   let n = 0;
@@ -101,7 +109,7 @@ describe('composeCatParts 的體型等級', () => {
 
   it.each(BODIES)('%s：只改指定圖層，四張加大畫布，逐級變寬且沒有切邊', (body) => {
     const levels = ([0, 1, 2] as const).map((bodyLevel) => compositor.composeCatParts(cat(body), { ...ALL, bodyLevel }));
-    const [plain, , two] = levels as [ComposedCatParts, ComposedCatParts, ComposedCatParts];
+    const [plain, one, two] = levels as [ComposedCatParts, ComposedCatParts, ComposedCatParts];
     expect(two.resolved.bodyLevel).toBe(2);
     for (const name of Object.keys(plain.slots)) {
       const images = levels.map((parts) => slot(parts, name));
@@ -118,6 +126,11 @@ describe('composeCatParts 的體型等級', () => {
       const width = levels.map((parts) => { const b = box(slot(parts, name), 0.5); return b.right - b.left; });
       expect(width[1], name).toBeGreaterThan(width[0]!);
       expect(width[2], name).toBeGreaterThan(width[1]!);
+    }
+    // 走路、奔跑也用這張身體圖，肚子不可變低；腳掌往外超過 10 會多遮尾巴根部（短腿例外：整條腿外移）。
+    for (const image of [one, two]) {
+      expect(box(image.slots.slot_body_torso, 0.5).bottom).toBeLessThanOrEqual(box(plain.slots.slot_body_torso, 0.5).bottom);
+      if (body !== 'short_legs') expect(pawRight(image)).toBeLessThanOrEqual(pawRight(plain) + 10);
     }
   }, 120_000);
 });
