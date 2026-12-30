@@ -26,7 +26,7 @@ import type { CatDiary } from './cat-diary';
 import { createDecisionPlayer, type DecisionPlayer, type PolledPose } from './decision-player';
 import { createDoubleTap } from './double-tap';
 import { createCriticalPusher, createForegroundTicker, createTickRunner, type TickerAppState } from './foreground-ticker';
-import { SAVE_FAILED_MESSAGE, createGameSession, type GameSession, type GameSessionEvents, type HomeReturnReason, type NeedsAndCoins } from './game-session';
+import { SAVE_FAILED_MESSAGE, createGameSession, type GameSession, type GameSessionEvents, type HomeReturnReason, type NeedsAndCoins, type ToyLocation, type ToySituation } from './game-session';
 import { outcomeFromSession, type HeadTap, type InteractKind, type InteractOutcome } from './home-controller';
 import { createLitterWalks, type LitterWalkStage, type LitterWalks } from './litter-walks';
 import { bowlActionNeedsConfirm, homeCareView, type BowlAction, type BowlKind, type HomeCareView, type LitterBoxView } from './home-care';
@@ -81,6 +81,11 @@ export interface OpenAdoptedInput {
   readonly sample: SaveClockSample;
 }
 
+/** 丟玩具的結果。`hiss`：貓正在生氣（例如睡覺一直被吵），與 `InteractOutcome` 同義。 */
+export type ToyThrowOutcome =
+  | { readonly ok: true; readonly joined: boolean; readonly situation: ToySituation; readonly hiss: boolean }
+  | { readonly ok: false; readonly message: string };
+
 export interface PetCareHost {
   /** 開始前景事件、定時推進與橋接結算的訂閱；回傳的函式全部解除。 */
   start(): () => void;
@@ -96,6 +101,11 @@ export interface PetCareHost {
   needsBowlConfirm(bowl: BowlKind, action: BowlAction): boolean;
   /** 目前的貓砂盆；還沒有照護資料為 null。 */
   litterBox(): LitterBoxView | null;
+  /**
+   * 玩家丟出玩具：由 Game Core 判定貓答不答應（含醒來、打擾、從外面回家）並存檔，預設貓在家。
+   * 不套用陪玩；答應後，貓開始玩時再呼叫 `interact('play')`。失敗時回 `ok:false` 與提示文字，視為不玩。
+   */
+  throwToy(location?: ToyLocation): Promise<ToyThrowOutcome>;
   /** 玩家拿出玩具時，貓這次要不要過來玩；不改狀態、不寫存檔。 */
   joinsPlay(): Promise<boolean>;
   /** 立即補算到現在並寫回（回前景與冷啟動共用）。 */
@@ -301,6 +311,30 @@ export function createPetCareHost(deps: PetCareHostDeps): PetCareHost {
     });
   };
 
+  const throwToy = (location: ToyLocation = 'home'): Promise<ToyThrowOutcome> =>
+    runSerial(async (): Promise<ToyThrowOutcome> => {
+      const sess = sessions.getSession();
+      if (sess === null || !(await pullExternal(sess))) return { ok: false, message: futureLocked ? FUTURE_SAVE_NOTICE : SAVE_FAILED_MESSAGE };
+      let sample: SaveClockSample;
+      try {
+        sample = await deps.sampleClock();
+      } catch (e) {
+        return { ok: false, message: `無法取得裝置時鐘：${errorText(e)}` };
+      }
+      if (sessions.getSession() !== sess) return { ok: false, message: '' }; // 取樣途中已重置或換貓，不是存檔失敗
+      // 已經答應、正等著玩：不再判定
+      if (location === 'home' && isQueued(sess, 'play', sample.wallMs)) return { ok: true, joined: true, situation: 'awake', hiss: false };
+      const r = await sess.throwToy(sample, location);
+      const base = outcomeFromSession(r);
+      const outcome: ToyThrowOutcome = r.ok ? { ok: true, joined: r.joined, situation: r.situation, hiss: base.ok && base.hiss } : { ok: false, message: r.message };
+      if (sessions.getSession() !== sess) return outcome; // 結算途中已重置或換貓，不顯示舊數值
+      showNeeds(r.needsAndCoins);
+      showCare(sess, sample);
+      syncCritical();
+      idlePlayer?.pollNow(); // 醒來、站著等或生氣由決策播放
+      return outcome;
+    });
+
   /** 補算到現在（D-263-36、38；不設上限、不限制時間調快）；`write` 為 false 時只更新記憶體。 */
   const catchUp = (write: boolean): Promise<void> =>
     runSerial(async () => {
@@ -420,6 +454,7 @@ export function createPetCareHost(deps: PetCareHostDeps): PetCareHost {
     interact,
     needsBowlConfirm: (bowl, action) => bowlActionNeedsConfirm(care, bowl, action),
     litterBox: () => care?.litterBox ?? null,
+    throwToy,
     joinsPlay: () =>
       runSerial(async () => {
         const sess = sessions.getSession();

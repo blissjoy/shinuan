@@ -65,6 +65,16 @@ export type SessionActionResult =
 
 export type GameSessionEvents = GameSessionEngineResult['events'];
 
+/** 丟玩具時貓在家或在外；型別由 game-core 推導（D-263-38）。 */
+export type ToyLocation = Extract<GameSessionCommand, { readonly type: 'PlayToy' }>['location'];
+type ToyThrown = Extract<GameSessionEvents[number], { readonly type: 'ToyThrown' }>;
+/** 丟玩具當下貓的狀況：在家醒著、在家睡覺、在外面。 */
+export type ToySituation = ToyThrown['situation'];
+
+export type ToyThrowResult =
+  | (Extract<SessionActionResult, { readonly ok: true }> & Pick<ToyThrown, 'joined' | 'situation'>)
+  | Extract<SessionActionResult, { readonly ok: false }>;
+
 export interface GameSessionOptions {
   readonly config: AdoptedGameConfig;
   readonly initialState: AdoptedGameState;
@@ -101,6 +111,8 @@ export interface BridgeOps {
 export interface GameSession {
   /** `gesture` 只用於摸頭。 */
   applyInteraction(kind: InteractionKind, sample: SaveClockSample, gesture?: 'double_tap'): Promise<SessionActionResult>;
+  /** 丟玩具（PRD §8.D）：只判定貓答不答應並存檔，不套用陪玩；貓開始玩時另以 `applyInteraction('play')` 套用一次。 */
+  throwToy(sample: SaveClockSample, location: ToyLocation): Promise<ToyThrowResult>;
   advanceToForeground(sample: SaveClockSample): Promise<SessionActionResult>;
   /** 前景定時推進（P-7 T1）：只推進記憶體狀態，不寫存檔；經同一佇列並更新時鐘樣本。 */
   advanceInMemory(sample: SaveClockSample, affordances?: SessionAffordances): Promise<SessionActionResult>;
@@ -375,6 +387,16 @@ export function createGameSession(opts: GameSessionOptions): GameSession {
       enqueue(() => {
         const sample = clampSample(raw);
         return settleInteraction(commandFor(kind, sample.wallMs, gesture), sample);
+      }),
+
+    throwToy: (raw, location) =>
+      enqueue(async (): Promise<ToyThrowResult> => {
+        const sample = clampSample(raw);
+        const r = await settleInteraction({ type: 'PlayToy', timestamp: sample.wallMs, location }, sample);
+        if (!r.ok) return r;
+        const thrown = r.result.events.find((ev): ev is ToyThrown => ev.type === 'ToyThrown');
+        if (thrown === undefined) throw new Error('game-session: PlayToy 沒有判定結果');
+        return { ...r, joined: thrown.joined, situation: thrown.situation };
       }),
 
     advanceToForeground: (raw) =>

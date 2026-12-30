@@ -1,11 +1,12 @@
 /** #338：手機與網頁共用養成流程（建立、結算、補算、兩分頁、清除還原、危急旗標、沒互動姿勢）。開發自測不等於獨立 QA 驗收。 */
 import type { KittenView } from '@shinuan/adoption-flow';
-import { HOME_DOOR_SLOT_MS, createInitialDailyLimits, homeDoorSlot, moodHeartSlot, requestDailyLitter, rollMoodHeart, rollOuting } from '@shinuan/game-core';
+import { HOME_DOOR_SLOT_MS, createInitialDailyLimits, homeDoorSlot, moodHeartSlot, requestDailyLitter, rollMoodHeart, rollOuting, rollToyAway, rollToyJoin, rollToySleep } from '@shinuan/game-core';
 import { describe, expect, it, vi } from 'vitest';
 import { BUILT_IN_DEFAULT_CONFIG } from '../../config-loader/src/defaults';
 import { BUILT_IN_DEFAULT_PRESET_PARENTS } from '../../config-loader/src/defaults-preset-parents';
 import {
   ADOPTED_STORAGE_KEY,
+  CLOCK_ROLLBACK_MESSAGE,
   FUTURE_SAVE_NOTICE,
   NO_AFFORDANCES,
   SAVE_FAILED_MESSAGE,
@@ -1136,5 +1137,165 @@ describe('貓咪日記（PRD §8.D.1）', () => {
     expect(await p.texts()).toEqual(['出門玩']);
     await p.host.forget();
     expect(await p.texts()).toEqual([]);
+  });
+});
+
+describe('丟玩具（PRD §8.D；SHINUAN-HOME-LIFE-01 球 A）', () => {
+  /** 台北時間 02:00，貓在睡覺。 */
+  const NIGHT = T0 + 14 * HOUR;
+  const who = (at: number, curiosity: number, laziness: number) =>
+    stateOf(catA, (s) => ({
+      ...s,
+      pet: { ...s.pet, lastSimulatedAt: at, basePersonality: { ...s.pet.basePersonality, curiosity, laziness }, needs: { hunger: 90, hydration: 90, mood: 60 } },
+    }));
+  type Pet = AdoptedGameState['pet'];
+  const awake = rollToyJoin;
+  const asleep = (pet: Pet, t: number) => rollToySleep(pet, t, TZ);
+  /** 自 `from` 起第一個判定結果為 `joined` 的時間。 */
+  const find = (pet: Pet, roll: (pet: Pet, t: number) => boolean, from: number, joined: boolean): number => {
+    for (let t = from; t < from + 2_000; t++) if (roll(pet, t) === joined) return t;
+    throw new Error('找不到符合的時間');
+  };
+  const bootAt = async (state: AdoptedGameState, opt: Parameters<typeof page>[1] = {}) => {
+    const store = new Map([[ADOPTED_STORAGE_KEY, saved(catA, state)]]);
+    const types: string[] = [];
+    const diary = { record: async (_id: string, events: readonly { readonly type: string }[]) => void types.push(...events.map((e) => e.type)), recordWentOut: async () => undefined, clear: async () => undefined };
+    const p = page(store, { diary, ...opt });
+    p.io.now = state.pet.lastSimulatedAt;
+    await p.boot();
+    p.io.sets = 0;
+    types.length = 0;
+    return { ...p, store, types, count: (type: string) => types.filter((t) => t === type).length };
+  };
+
+  it('在家醒著：照 Game Core 判定回報並存檔；答應本身不加心情與積分，開始玩才套用一次', async () => {
+    const state = who(T0, 50, 50);
+    const p = await bootAt(state);
+    p.io.now = find(state.pet, awake, T0 + 1, false);
+    expect(await p.host.throwToy()).toEqual({ ok: true, joined: false, situation: 'awake', hiss: false });
+    p.io.now = find(state.pet, awake, p.io.now + 1, true);
+    expect(await p.host.throwToy()).toEqual({ ok: true, joined: true, situation: 'awake', hiss: false });
+    expect(p.io.sets).toBe(2);
+    expect(p.pet()!.needs.mood).toBeCloseTo(60, 2);
+    expect(p.pet()!.coins).toBe(state.pet.coins);
+    expect(p.seen.care!.streak.interacted).toBe(false);
+    expect(p.count('PetPlayed')).toBe(0);
+    p.io.now += 2_000;
+    expect((await p.host.interact('play')).ok).toBe(true);
+    expect(p.count('PetPlayed')).toBe(1);
+    expect(p.pet()!.needs.mood).toBeGreaterThan(60);
+    expect(p.seen.care!.streak.interacted).toBe(true);
+  });
+
+  it('睡著答應：立即播醒來的姿勢，隨後的陪玩有效；已排入陪玩時不再判定、不存檔', async () => {
+    const state = who(NIGHT, 100, 0);
+    const p = await bootAt(state);
+    const stop = p.host.playIdle((pose) => p.seen.poses.push(pose));
+    await settle();
+    expect(p.seen.poses.at(-1)!.isSleeping).toBe(true);
+    p.io.now = find(state.pet, asleep, NIGHT + 1, true);
+    expect(await p.host.throwToy()).toEqual({ ok: true, joined: true, situation: 'asleep', hiss: false });
+    await settle();
+    expect(p.seen.poses.at(-1)!.isSleeping).toBe(false);
+    p.io.now += 100; // 還在醒來：陪玩排在後面播
+    expect((await p.host.interact('play')).ok).toBe(true);
+    expect(p.count('PetPlayed')).toBe(1);
+    const sets = p.io.sets;
+    p.io.now += 1;
+    expect(await p.host.throwToy()).toMatchObject({ ok: true, joined: true });
+    expect(p.io.sets).toBe(sets);
+    expect(p.count('ToyThrown')).toBe(1);
+    stop();
+  });
+
+  it('睡著一直被吵：第 4 次生氣並回報哈氣，心情 -3，只生氣一次', async () => {
+    const state = who(NIGHT, 0, 100);
+    const p = await bootAt(state);
+    const hisses: boolean[] = [];
+    for (let i = 0; i < 4; i++) {
+      p.io.now = find(state.pet, asleep, NIGHT + 1 + i * 1_000, false);
+      const r = await p.host.throwToy();
+      if (!r.ok) throw new Error(r.message);
+      expect(r).toMatchObject({ joined: false, situation: 'asleep' });
+      hisses.push(r.hiss);
+    }
+    expect(hisses).toEqual([false, false, false, true]);
+    expect(p.pet()!.needs.mood).toBeCloseTo(57, 1);
+    expect(p.seen.needs!.mood).toBe(p.pet()!.needs.mood);
+    expect(p.count('SleepDisturbed')).toBe(1);
+  });
+
+  it('在外面：依在外的機率判定；答應才有因玩球回家的事件，出門時段不變', async () => {
+    const state = who(T0, 50, 50);
+    const p = await bootAt(state);
+    const door = p.pet()!.homeDoor;
+    p.io.now = find(state.pet, rollToyAway, T0 + 1, false);
+    expect(await p.host.throwToy('away')).toMatchObject({ ok: true, joined: false, situation: 'away' });
+    expect(p.count('PetReturnedHome')).toBe(0);
+    p.io.now = find(state.pet, rollToyAway, p.io.now + 1, true);
+    expect(await p.host.throwToy('away')).toMatchObject({ ok: true, joined: true, situation: 'away' });
+    expect(p.count('PetReturnedHome')).toBe(1);
+    expect(p.pet()!.homeDoor).toEqual(door);
+  });
+
+  it('存檔失敗、時鐘回撥：回報訊息、狀態不變、沒有事件', async () => {
+    const state = who(T0, 100, 0);
+    const p = await bootAt(state);
+    const before = p.pet();
+    p.io.now = T0 + 1_000;
+    p.io.fail = true;
+    expect(await p.host.throwToy()).toEqual({ ok: false, message: SAVE_FAILED_MESSAGE });
+    p.io.fail = false;
+    p.io.now = T0 - HOUR;
+    expect(await p.host.throwToy()).toEqual({ ok: false, message: CLOCK_ROLLBACK_MESSAGE });
+    expect(p.pet()).toEqual(before);
+    expect(p.io.sets).toBe(0);
+    expect(p.count('ToyThrown')).toBe(0);
+  });
+
+  it('取不到時鐘：回報訊息、不存檔', async () => {
+    let broken = false;
+    const p = await bootAt(who(T0, 100, 0), { clock: async () => (broken ? Promise.reject(new Error('no clock')) : undefined) });
+    broken = true;
+    expect(await p.host.throwToy()).toEqual({ ok: false, message: '無法取得裝置時鐘：no clock' });
+    expect(p.io.sets).toBe(0);
+  });
+
+  it('取樣途中重置：回空訊息，不寫入舊貓', async () => {
+    let gate: Promise<void> | undefined;
+    let open: () => void = () => undefined;
+    const p = await bootAt(who(T0, 100, 0), { clock: async () => gate });
+    gate = new Promise<void>((r) => (open = r));
+    const pending = p.host.throwToy();
+    await settle();
+    const released = p.host.release();
+    open();
+    await released;
+    expect(await pending).toEqual({ ok: false, message: '' });
+    expect(p.io.sets).toBe(0);
+  });
+
+  it('存檔版本較新：不判定、不寫入', async () => {
+    const text = JSON.stringify({ ...JSON.parse(saved(catA)), adoptedSaveVersion: 99 });
+    const store = new Map([[ADOPTED_STORAGE_KEY, text]]);
+    const p = page(store);
+    await p.boot();
+    expect(await p.host.throwToy()).toEqual({ ok: false, message: FUTURE_SAVE_NOTICE });
+    expect(store.get(ADOPTED_STORAGE_KEY)).toBe(text);
+  });
+
+  it('網頁另一分頁剛互動：先載入最新進度再判定，不蓋掉', async () => {
+    const store = new Map([[ADOPTED_STORAGE_KEY, saved(catA, who(T0, 50, 50))]]);
+    const a = page(store, { web: true });
+    const b = page(store, { web: true });
+    await a.boot();
+    await b.boot();
+    a.io.now = b.io.now = T0 + 1_000;
+    await b.host.interact('water');
+    const servings = b.seen.care!.bowls.water.servings;
+    a.io.now = T0 + 2_000;
+    expect((await a.host.throwToy()).ok).toBe(true);
+    expect(a.seen.care!.bowls.water.servings).toBe(servings);
+    expect(JSON.parse(store.get(ADOPTED_STORAGE_KEY)!).gameState.pet.waterBowl.servings).toBe(servings);
   });
 });
