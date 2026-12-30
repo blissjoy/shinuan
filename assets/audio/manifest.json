@@ -105,6 +105,126 @@
       "license": {
         "status": "provisional"
       }
+    },
+    {
+      "id": "sfx_cat_happy_meow__v01",
+      "event": "sfx_cat_happy_meow",
+      "variant": 1,
+      "revision": 1,
+      "file": "sfx_cat_happy_meow__v01__r001.wav",
+      "sha256": "60ba863674ff34f7e2c6429a5b7e202286627d6c632d01965426add1aa2a7b93",
+      "loop": false,
+      "channels": 1,
+      "sampleRate": 44100,
+      "samplesPerChannel": 24696,
+      "license": {
+        "status": "provisional"
+      }
+    },
+    {
+      "id": "sfx_cat_content_purr__v01",
+      "event": "sfx_cat_content_purr",
+      "variant": 1,
+      "revision": 1,
+      "file": "sfx_cat_content_purr__v01__r001.wav",
+      "sha256": "27c39671b9f273ea90819c55adab180ba9f389cee5f969e3478290fb4133716b",
+      "loop": false,
+      "channels": 1,
+      "sampleRate": 44100,
+      "samplesPerChannel": 44100,
+      "license": {
+        "status": "provisional"
+      }
+    },
+    {
+      "id": "sfx_cat_protest__v01",
+      "event": "sfx_cat_protest",
+      "variant": 1,
+      "revision": 1,
+      "file": "sfx_cat_protest__v01__r001.wav",
+      "sha256": "db003613f4ac271f558222facb06c07394d1408456beca67d07bfedfeaa83124",
+      "loop": false,
+      "channels": 1,
+      "sampleRate": 44100,
+      "samplesPerChannel": 38808,
+      "license": {
+        "status": "provisional"
+      }
+    },
+    {
+      "id": "sfx_cat_food_anticipation__v01",
+      "event": "sfx_cat_food_anticipation",
+      "variant": 1,
+      "revision": 1,
+      "file": "sfx_cat_food_anticipation__v01__r001.wav",
+      "sha256": "0752c7a9782d8fbf8eb7487845809873a663929086312af3888b777c92d39132",
+      "loop": false,
+      "channels": 1,
+      "sampleRate": 44100,
+      "samplesPerChannel": 43659,
+      "license": {
+        "status": "provisional"
+      }
+    },
+    {
+      "id": "sfx_cat_play_invite__v01",
+      "event": "sfx_cat_play_invite",
+      "variant": 1,
+      "revision": 1,
+      "file": "sfx_cat_play_invite__v01__r001.wav",
+      "sha256": "bde4cc911cec7250870cd0cde9273e326a73de1ec2dd2258b8d76010d8eb7a6a",
+      "loop": false,
+      "channels": 1,
+      "sampleRate": 44100,
+      "samplesPerChannel": 36162,
+      "license": {
+        "status": "provisional"
+      }
+    },
+    {
+      "id": "sfx_cat_wake_up__v01",
+      "event": "sfx_cat_wake_up",
+      "variant": 1,
+      "revision": 1,
+      "file": "sfx_cat_wake_up__v01__r001.wav",
+      "sha256": "b45ce6ffb2e8ead2f46731d54b88b22eeb8b78870a65ee66f2bb46e8e9ff5415",
+      "loop": false,
+      "channels": 1,
+      "sampleRate": 44100,
+      "samplesPerChannel": 52038,
+      "license": {
+        "status": "provisional"
+      }
+    },
+    {
+      "id": "sfx_cat_curious__v01",
+      "event": "sfx_cat_curious",
+      "variant": 1,
+      "revision": 1,
+      "file": "sfx_cat_curious__v01__r001.wav",
+      "sha256": "0f44870f826860865d6f5843367ad71f11d008cf4edb2637eb8566ae1a03e1a7",
+      "loop": false,
+      "channels": 1,
+      "sampleRate": 44100,
+      "samplesPerChannel": 35280,
+      "license": {
+        "status": "provisional"
+      }
+    },
+    {
+      "id": "sfx_cat_angry__v01",
+      "event": "sfx_cat_angry",
+      "variant": 1,
+      "revision": 1,
+      "file": "sfx_cat_angry__v01__r001.wav",
+      "sha256": "7f73d496efb85d5ac36a3593d8a7347851e3e176898ed0e96849f7f3564495d8",
+      "loop": false,
+      "channels": 1,
+      "sampleRate": 44100,
+      "samplesPerChannel": 21609,
+      "license": {
+        "status": "provisional"
+      }
     }
   ]
 }

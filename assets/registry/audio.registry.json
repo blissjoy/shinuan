@@ -509,6 +509,549 @@
       "notes": "AU-04 拋毛線球，四次漸弱的三頻木地板共鳴。"
     },
     {
+      "assetId": "audio:sfx_cat_angry__v01",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/audio/manifest.json",
+        "keyField": "id",
+        "key": "sfx_cat_angry__v01"
+      },
+      "output": {
+        "file": "assets/audio/sfx_cat_angry__v01__r001.wav",
+        "sha256": "7f73d496efb85d5ac36a3593d8a7347851e3e176898ed0e96849f7f3564495d8"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": {
+          "state": "na",
+          "reason": "原始 PCM 由合成程式重建，母檔及程式以雜湊定位，見 SOURCE.md。"
+        },
+        "rawSha256": "7f73d496efb85d5ac36a3593d8a7347851e3e176898ed0e96849f7f3564495d8",
+        "rawStage": "generated-raw",
+        "prompt": {
+          "fidelity": "verbatim",
+          "ref": {
+            "type": "repo-file",
+            "path": "assets/audio/SOURCE.md"
+          }
+        },
+        "generator": {
+          "service": "other",
+          "serviceDetail": "Codex 撰寫 JavaScript，Node.js 離線合成，未使用生成音訊服務。",
+          "model": "GPT-6",
+          "parameters": {
+            "values": {
+              "channels": 1,
+              "master": "masters/sfx_cat_angry__v01__r001.wav",
+              "node": "v24.22.3",
+              "originalOutput": "cat_angry.wav",
+              "rate": 44100,
+              "script": "source/cats-v4.cjs",
+              "scriptSha256": "fb54bc8e4bf5adac2d2d9d1e0e5bba76b385ed80e4061eb6abfc00a47f6d791a"
+            }
+          },
+          "basis": [
+            {
+              "type": "repo-file",
+              "path": "assets/audio/SOURCE.md"
+            },
+            {
+              "type": "content-hash",
+              "sha256": "fb54bc8e4bf5adac2d2d9d1e0e5bba76b385ed80e4061eb6abfc00a47f6d791a",
+              "label": "source/cats-v4.cjs"
+            },
+            {
+              "type": "content-hash",
+              "sha256": "7f73d496efb85d5ac36a3593d8a7347851e3e176898ed0e96849f7f3564495d8",
+              "label": "masters/sfx_cat_angry__v01__r001.wav"
+            }
+          ]
+        },
+        "references": {
+          "state": "na",
+          "reason": "無外部參考音檔或取樣。"
+        },
+        "retouch": {
+          "state": "na",
+          "reason": "無人工修音。"
+        }
+      },
+      "processing": [
+        {
+          "stage": "build",
+          "tool": {
+            "name": "node",
+            "version": "v24.22.3"
+          },
+          "parameters": {
+            "values": {
+              "master": "masters/sfx_cat_angry__v01__r001.wav",
+              "script": "source/cats-v4.cjs"
+            }
+          },
+          "linkage": {
+            "method": "reproducible-rerun",
+            "basis": [
+              {
+                "type": "repo-file",
+                "path": "assets/audio/SOURCE.md"
+              },
+              {
+                "type": "content-hash",
+                "sha256": "fb54bc8e4bf5adac2d2d9d1e0e5bba76b385ed80e4061eb6abfc00a47f6d791a",
+                "label": "source/cats-v4.cjs"
+              },
+              {
+                "type": "content-hash",
+                "sha256": "7f73d496efb85d5ac36a3593d8a7347851e3e176898ed0e96849f7f3564495d8",
+                "label": "masters/sfx_cat_angry__v01__r001.wav"
+              }
+            ],
+            "note": "重建比對對象為 PCM 母檔。"
+          }
+        },
+        {
+          "stage": "import-copy",
+          "tool": {
+            "name": "node",
+            "version": "v24.22.3"
+          },
+          "parameters": {
+            "values": {
+              "copy": true
+            }
+          },
+          "linkage": {
+            "method": "byte-identical",
+            "basis": [
+              {
+                "type": "repo-file",
+                "path": "assets/audio/SOURCE.md"
+              },
+              {
+                "type": "content-hash",
+                "sha256": "fb54bc8e4bf5adac2d2d9d1e0e5bba76b385ed80e4061eb6abfc00a47f6d791a",
+                "label": "source/cats-v4.cjs"
+              },
+              {
+                "type": "content-hash",
+                "sha256": "7f73d496efb85d5ac36a3593d8a7347851e3e176898ed0e96849f7f3564495d8",
+                "label": "masters/sfx_cat_angry__v01__r001.wav"
+              }
+            ]
+          }
+        }
+      ],
+      "dependsOn": {
+        "state": "na",
+        "reason": "無其他入庫音檔依賴。"
+      },
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "generation-date",
+            "summary": "2026-12-30 製作及重建。",
+            "ref": {
+              "type": "repo-file",
+              "path": "assets/audio/SOURCE.md"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "original-record"
+          },
+          {
+            "kind": "prompt-record",
+            "summary": "PO 創作需求、聽感回饋及製作方法。",
+            "ref": {
+              "type": "repo-file",
+              "path": "assets/audio/SOURCE.md"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "original-record"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "待獨立 QA。"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "僅送審，尚未取得逐檔核准。"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次登錄。"
+      },
+      "notes": "AU-13 生氣，程式合成候選，非動物實錄。"
+    },
+    {
+      "assetId": "audio:sfx_cat_content_purr__v01",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/audio/manifest.json",
+        "keyField": "id",
+        "key": "sfx_cat_content_purr__v01"
+      },
+      "output": {
+        "file": "assets/audio/sfx_cat_content_purr__v01__r001.wav",
+        "sha256": "27c39671b9f273ea90819c55adab180ba9f389cee5f969e3478290fb4133716b"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": {
+          "state": "na",
+          "reason": "原始 PCM 由合成程式重建，母檔及程式以雜湊定位，見 SOURCE.md。"
+        },
+        "rawSha256": "27c39671b9f273ea90819c55adab180ba9f389cee5f969e3478290fb4133716b",
+        "rawStage": "generated-raw",
+        "prompt": {
+          "fidelity": "verbatim",
+          "ref": {
+            "type": "repo-file",
+            "path": "assets/audio/SOURCE.md"
+          }
+        },
+        "generator": {
+          "service": "other",
+          "serviceDetail": "Codex 撰寫 JavaScript，Node.js 離線合成，未使用生成音訊服務。",
+          "model": "GPT-6",
+          "parameters": {
+            "values": {
+              "channels": 1,
+              "master": "masters/sfx_cat_content_purr__v01__r001.wav",
+              "node": "v24.22.3",
+              "originalOutput": "cat_purr.wav",
+              "rate": 44100,
+              "script": "source/cats-v4.cjs",
+              "scriptSha256": "fb54bc8e4bf5adac2d2d9d1e0e5bba76b385ed80e4061eb6abfc00a47f6d791a"
+            }
+          },
+          "basis": [
+            {
+              "type": "repo-file",
+              "path": "assets/audio/SOURCE.md"
+            },
+            {
+              "type": "content-hash",
+              "sha256": "fb54bc8e4bf5adac2d2d9d1e0e5bba76b385ed80e4061eb6abfc00a47f6d791a",
+              "label": "source/cats-v4.cjs"
+            },
+            {
+              "type": "content-hash",
+              "sha256": "27c39671b9f273ea90819c55adab180ba9f389cee5f969e3478290fb4133716b",
+              "label": "masters/sfx_cat_content_purr__v01__r001.wav"
+            }
+          ]
+        },
+        "references": {
+          "state": "na",
+          "reason": "無外部參考音檔或取樣。"
+        },
+        "retouch": {
+          "state": "na",
+          "reason": "無人工修音。"
+        }
+      },
+      "processing": [
+        {
+          "stage": "build",
+          "tool": {
+            "name": "node",
+            "version": "v24.22.3"
+          },
+          "parameters": {
+            "values": {
+              "master": "masters/sfx_cat_content_purr__v01__r001.wav",
+              "script": "source/cats-v4.cjs"
+            }
+          },
+          "linkage": {
+            "method": "reproducible-rerun",
+            "basis": [
+              {
+                "type": "repo-file",
+                "path": "assets/audio/SOURCE.md"
+              },
+              {
+                "type": "content-hash",
+                "sha256": "fb54bc8e4bf5adac2d2d9d1e0e5bba76b385ed80e4061eb6abfc00a47f6d791a",
+                "label": "source/cats-v4.cjs"
+              },
+              {
+                "type": "content-hash",
+                "sha256": "27c39671b9f273ea90819c55adab180ba9f389cee5f969e3478290fb4133716b",
+                "label": "masters/sfx_cat_content_purr__v01__r001.wav"
+              }
+            ],
+            "note": "重建比對對象為 PCM 母檔。"
+          }
+        },
+        {
+          "stage": "import-copy",
+          "tool": {
+            "name": "node",
+            "version": "v24.22.3"
+          },
+          "parameters": {
+            "values": {
+              "copy": true
+            }
+          },
+          "linkage": {
+            "method": "byte-identical",
+            "basis": [
+              {
+                "type": "repo-file",
+                "path": "assets/audio/SOURCE.md"
+              },
+              {
+                "type": "content-hash",
+                "sha256": "fb54bc8e4bf5adac2d2d9d1e0e5bba76b385ed80e4061eb6abfc00a47f6d791a",
+                "label": "source/cats-v4.cjs"
+              },
+              {
+                "type": "content-hash",
+                "sha256": "27c39671b9f273ea90819c55adab180ba9f389cee5f969e3478290fb4133716b",
+                "label": "masters/sfx_cat_content_purr__v01__r001.wav"
+              }
+            ]
+          }
+        }
+      ],
+      "dependsOn": {
+        "state": "na",
+        "reason": "無其他入庫音檔依賴。"
+      },
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "generation-date",
+            "summary": "2026-12-30 製作及重建。",
+            "ref": {
+              "type": "repo-file",
+              "path": "assets/audio/SOURCE.md"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "original-record"
+          },
+          {
+            "kind": "prompt-record",
+            "summary": "PO 創作需求、聽感回饋及製作方法。",
+            "ref": {
+              "type": "repo-file",
+              "path": "assets/audio/SOURCE.md"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "original-record"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "待獨立 QA。"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "僅送審，尚未取得逐檔核准。"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次登錄。"
+      },
+      "notes": "AU-07b 舒服呼嚕，程式合成候選，非動物實錄。"
+    },
+    {
+      "assetId": "audio:sfx_cat_curious__v01",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/audio/manifest.json",
+        "keyField": "id",
+        "key": "sfx_cat_curious__v01"
+      },
+      "output": {
+        "file": "assets/audio/sfx_cat_curious__v01__r001.wav",
+        "sha256": "0f44870f826860865d6f5843367ad71f11d008cf4edb2637eb8566ae1a03e1a7"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": {
+          "state": "na",
+          "reason": "原始 PCM 由合成程式重建，母檔及程式以雜湊定位，見 SOURCE.md。"
+        },
+        "rawSha256": "0f44870f826860865d6f5843367ad71f11d008cf4edb2637eb8566ae1a03e1a7",
+        "rawStage": "generated-raw",
+        "prompt": {
+          "fidelity": "verbatim",
+          "ref": {
+            "type": "repo-file",
+            "path": "assets/audio/SOURCE.md"
+          }
+        },
+        "generator": {
+          "service": "other",
+          "serviceDetail": "Codex 撰寫 JavaScript，Node.js 離線合成，未使用生成音訊服務。",
+          "model": "GPT-6",
+          "parameters": {
+            "values": {
+              "channels": 1,
+              "master": "masters/sfx_cat_curious__v01__r001.wav",
+              "node": "v24.22.3",
+              "originalOutput": "cat_curious.wav",
+              "rate": 44100,
+              "script": "source/cats-v4.cjs",
+              "scriptSha256": "fb54bc8e4bf5adac2d2d9d1e0e5bba76b385ed80e4061eb6abfc00a47f6d791a"
+            }
+          },
+          "basis": [
+            {
+              "type": "repo-file",
+              "path": "assets/audio/SOURCE.md"
+            },
+            {
+              "type": "content-hash",
+              "sha256": "fb54bc8e4bf5adac2d2d9d1e0e5bba76b385ed80e4061eb6abfc00a47f6d791a",
+              "label": "source/cats-v4.cjs"
+            },
+            {
+              "type": "content-hash",
+              "sha256": "0f44870f826860865d6f5843367ad71f11d008cf4edb2637eb8566ae1a03e1a7",
+              "label": "masters/sfx_cat_curious__v01__r001.wav"
+            }
+          ]
+        },
+        "references": {
+          "state": "na",
+          "reason": "無外部參考音檔或取樣。"
+        },
+        "retouch": {
+          "state": "na",
+          "reason": "無人工修音。"
+        }
+      },
+      "processing": [
+        {
+          "stage": "build",
+          "tool": {
+            "name": "node",
+            "version": "v24.22.3"
+          },
+          "parameters": {
+            "values": {
+              "master": "masters/sfx_cat_curious__v01__r001.wav",
+              "script": "source/cats-v4.cjs"
+            }
+          },
+          "linkage": {
+            "method": "reproducible-rerun",
+            "basis": [
+              {
+                "type": "repo-file",
+                "path": "assets/audio/SOURCE.md"
+              },
+              {
+                "type": "content-hash",
+                "sha256": "fb54bc8e4bf5adac2d2d9d1e0e5bba76b385ed80e4061eb6abfc00a47f6d791a",
+                "label": "source/cats-v4.cjs"
+              },
+              {
+                "type": "content-hash",
+                "sha256": "0f44870f826860865d6f5843367ad71f11d008cf4edb2637eb8566ae1a03e1a7",
+                "label": "masters/sfx_cat_curious__v01__r001.wav"
+              }
+            ],
+            "note": "重建比對對象為 PCM 母檔。"
+          }
+        },
+        {
+          "stage": "import-copy",
+          "tool": {
+            "name": "node",
+            "version": "v24.22.3"
+          },
+          "parameters": {
+            "values": {
+              "copy": true
+            }
+          },
+          "linkage": {
+            "method": "byte-identical",
+            "basis": [
+              {
+                "type": "repo-file",
+                "path": "assets/audio/SOURCE.md"
+              },
+              {
+                "type": "content-hash",
+                "sha256": "fb54bc8e4bf5adac2d2d9d1e0e5bba76b385ed80e4061eb6abfc00a47f6d791a",
+                "label": "source/cats-v4.cjs"
+              },
+              {
+                "type": "content-hash",
+                "sha256": "0f44870f826860865d6f5843367ad71f11d008cf4edb2637eb8566ae1a03e1a7",
+                "label": "masters/sfx_cat_curious__v01__r001.wav"
+              }
+            ]
+          }
+        }
+      ],
+      "dependsOn": {
+        "state": "na",
+        "reason": "無其他入庫音檔依賴。"
+      },
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "generation-date",
+            "summary": "2026-12-30 製作及重建。",
+            "ref": {
+              "type": "repo-file",
+              "path": "assets/audio/SOURCE.md"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "original-record"
+          },
+          {
+            "kind": "prompt-record",
+            "summary": "PO 創作需求、聽感回饋及製作方法。",
+            "ref": {
+              "type": "repo-file",
+              "path": "assets/audio/SOURCE.md"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "original-record"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "待獨立 QA。"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "僅送審，尚未取得逐檔核准。"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次登錄。"
+      },
+      "notes": "AU-12 疑惑，程式合成候選，非動物實錄。"
+    },
+    {
       "assetId": "audio:sfx_cat_door_open__v01",
       "version": 1,
       "status": "processed",
@@ -688,6 +1231,911 @@
         "reason": "首次登錄。"
       },
       "notes": "AU-06 小貓門，兩次門扣及兩次門片回彈。"
+    },
+    {
+      "assetId": "audio:sfx_cat_food_anticipation__v01",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/audio/manifest.json",
+        "keyField": "id",
+        "key": "sfx_cat_food_anticipation__v01"
+      },
+      "output": {
+        "file": "assets/audio/sfx_cat_food_anticipation__v01__r001.wav",
+        "sha256": "0752c7a9782d8fbf8eb7487845809873a663929086312af3888b777c92d39132"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": {
+          "state": "na",
+          "reason": "原始 PCM 由合成程式重建，母檔及程式以雜湊定位，見 SOURCE.md。"
+        },
+        "rawSha256": "0752c7a9782d8fbf8eb7487845809873a663929086312af3888b777c92d39132",
+        "rawStage": "generated-raw",
+        "prompt": {
+          "fidelity": "verbatim",
+          "ref": {
+            "type": "repo-file",
+            "path": "assets/audio/SOURCE.md"
+          }
+        },
+        "generator": {
+          "service": "other",
+          "serviceDetail": "Codex 撰寫 JavaScript，Node.js 離線合成，未使用生成音訊服務。",
+          "model": "GPT-6",
+          "parameters": {
+            "values": {
+              "channels": 1,
+              "master": "masters/sfx_cat_food_anticipation__v01__r001.wav",
+              "node": "v24.22.3",
+              "originalOutput": "cat_food.wav",
+              "rate": 44100,
+              "script": "source/cats-v4.cjs",
+              "scriptSha256": "fb54bc8e4bf5adac2d2d9d1e0e5bba76b385ed80e4061eb6abfc00a47f6d791a"
+            }
+          },
+          "basis": [
+            {
+              "type": "repo-file",
+              "path": "assets/audio/SOURCE.md"
+            },
+            {
+              "type": "content-hash",
+              "sha256": "fb54bc8e4bf5adac2d2d9d1e0e5bba76b385ed80e4061eb6abfc00a47f6d791a",
+              "label": "source/cats-v4.cjs"
+            },
+            {
+              "type": "content-hash",
+              "sha256": "0752c7a9782d8fbf8eb7487845809873a663929086312af3888b777c92d39132",
+              "label": "masters/sfx_cat_food_anticipation__v01__r001.wav"
+            }
+          ]
+        },
+        "references": {
+          "state": "na",
+          "reason": "無外部參考音檔或取樣。"
+        },
+        "retouch": {
+          "state": "na",
+          "reason": "無人工修音。"
+        }
+      },
+      "processing": [
+        {
+          "stage": "build",
+          "tool": {
+            "name": "node",
+            "version": "v24.22.3"
+          },
+          "parameters": {
+            "values": {
+              "master": "masters/sfx_cat_food_anticipation__v01__r001.wav",
+              "script": "source/cats-v4.cjs"
+            }
+          },
+          "linkage": {
+            "method": "reproducible-rerun",
+            "basis": [
+              {
+                "type": "repo-file",
+                "path": "assets/audio/SOURCE.md"
+              },
+              {
+                "type": "content-hash",
+                "sha256": "fb54bc8e4bf5adac2d2d9d1e0e5bba76b385ed80e4061eb6abfc00a47f6d791a",
+                "label": "source/cats-v4.cjs"
+              },
+              {
+                "type": "content-hash",
+                "sha256": "0752c7a9782d8fbf8eb7487845809873a663929086312af3888b777c92d39132",
+                "label": "masters/sfx_cat_food_anticipation__v01__r001.wav"
+              }
+            ],
+            "note": "重建比對對象為 PCM 母檔。"
+          }
+        },
+        {
+          "stage": "import-copy",
+          "tool": {
+            "name": "node",
+            "version": "v24.22.3"
+          },
+          "parameters": {
+            "values": {
+              "copy": true
+            }
+          },
+          "linkage": {
+            "method": "byte-identical",
+            "basis": [
+              {
+                "type": "repo-file",
+                "path": "assets/audio/SOURCE.md"
+              },
+              {
+                "type": "content-hash",
+                "sha256": "fb54bc8e4bf5adac2d2d9d1e0e5bba76b385ed80e4061eb6abfc00a47f6d791a",
+                "label": "source/cats-v4.cjs"
+              },
+              {
+                "type": "content-hash",
+                "sha256": "0752c7a9782d8fbf8eb7487845809873a663929086312af3888b777c92d39132",
+                "label": "masters/sfx_cat_food_anticipation__v01__r001.wav"
+              }
+            ]
+          }
+        }
+      ],
+      "dependsOn": {
+        "state": "na",
+        "reason": "無其他入庫音檔依賴。"
+      },
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "generation-date",
+            "summary": "2026-12-30 製作及重建。",
+            "ref": {
+              "type": "repo-file",
+              "path": "assets/audio/SOURCE.md"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "original-record"
+          },
+          {
+            "kind": "prompt-record",
+            "summary": "PO 創作需求、聽感回饋及製作方法。",
+            "ref": {
+              "type": "repo-file",
+              "path": "assets/audio/SOURCE.md"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "original-record"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "待獨立 QA。"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "僅送審，尚未取得逐檔核准。"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次登錄。"
+      },
+      "notes": "AU-09 期待食物，程式合成候選，非動物實錄。"
+    },
+    {
+      "assetId": "audio:sfx_cat_happy_meow__v01",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/audio/manifest.json",
+        "keyField": "id",
+        "key": "sfx_cat_happy_meow__v01"
+      },
+      "output": {
+        "file": "assets/audio/sfx_cat_happy_meow__v01__r001.wav",
+        "sha256": "60ba863674ff34f7e2c6429a5b7e202286627d6c632d01965426add1aa2a7b93"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": {
+          "state": "na",
+          "reason": "原始 PCM 由合成程式重建，母檔及程式以雜湊定位，見 SOURCE.md。"
+        },
+        "rawSha256": "60ba863674ff34f7e2c6429a5b7e202286627d6c632d01965426add1aa2a7b93",
+        "rawStage": "generated-raw",
+        "prompt": {
+          "fidelity": "verbatim",
+          "ref": {
+            "type": "repo-file",
+            "path": "assets/audio/SOURCE.md"
+          }
+        },
+        "generator": {
+          "service": "other",
+          "serviceDetail": "Codex 撰寫 JavaScript，Node.js 離線合成，未使用生成音訊服務。",
+          "model": "GPT-6",
+          "parameters": {
+            "values": {
+              "channels": 1,
+              "master": "masters/sfx_cat_happy_meow__v01__r001.wav",
+              "node": "v24.22.3",
+              "originalOutput": "cat_happy.wav",
+              "rate": 44100,
+              "script": "source/cats-v4.cjs",
+              "scriptSha256": "fb54bc8e4bf5adac2d2d9d1e0e5bba76b385ed80e4061eb6abfc00a47f6d791a"
+            }
+          },
+          "basis": [
+            {
+              "type": "repo-file",
+              "path": "assets/audio/SOURCE.md"
+            },
+            {
+              "type": "content-hash",
+              "sha256": "fb54bc8e4bf5adac2d2d9d1e0e5bba76b385ed80e4061eb6abfc00a47f6d791a",
+              "label": "source/cats-v4.cjs"
+            },
+            {
+              "type": "content-hash",
+              "sha256": "60ba863674ff34f7e2c6429a5b7e202286627d6c632d01965426add1aa2a7b93",
+              "label": "masters/sfx_cat_happy_meow__v01__r001.wav"
+            }
+          ]
+        },
+        "references": {
+          "state": "na",
+          "reason": "無外部參考音檔或取樣。"
+        },
+        "retouch": {
+          "state": "na",
+          "reason": "無人工修音。"
+        }
+      },
+      "processing": [
+        {
+          "stage": "build",
+          "tool": {
+            "name": "node",
+            "version": "v24.22.3"
+          },
+          "parameters": {
+            "values": {
+              "master": "masters/sfx_cat_happy_meow__v01__r001.wav",
+              "script": "source/cats-v4.cjs"
+            }
+          },
+          "linkage": {
+            "method": "reproducible-rerun",
+            "basis": [
+              {
+                "type": "repo-file",
+                "path": "assets/audio/SOURCE.md"
+              },
+              {
+                "type": "content-hash",
+                "sha256": "fb54bc8e4bf5adac2d2d9d1e0e5bba76b385ed80e4061eb6abfc00a47f6d791a",
+                "label": "source/cats-v4.cjs"
+              },
+              {
+                "type": "content-hash",
+                "sha256": "60ba863674ff34f7e2c6429a5b7e202286627d6c632d01965426add1aa2a7b93",
+                "label": "masters/sfx_cat_happy_meow__v01__r001.wav"
+              }
+            ],
+            "note": "重建比對對象為 PCM 母檔。"
+          }
+        },
+        {
+          "stage": "import-copy",
+          "tool": {
+            "name": "node",
+            "version": "v24.22.3"
+          },
+          "parameters": {
+            "values": {
+              "copy": true
+            }
+          },
+          "linkage": {
+            "method": "byte-identical",
+            "basis": [
+              {
+                "type": "repo-file",
+                "path": "assets/audio/SOURCE.md"
+              },
+              {
+                "type": "content-hash",
+                "sha256": "fb54bc8e4bf5adac2d2d9d1e0e5bba76b385ed80e4061eb6abfc00a47f6d791a",
+                "label": "source/cats-v4.cjs"
+              },
+              {
+                "type": "content-hash",
+                "sha256": "60ba863674ff34f7e2c6429a5b7e202286627d6c632d01965426add1aa2a7b93",
+                "label": "masters/sfx_cat_happy_meow__v01__r001.wav"
+              }
+            ]
+          }
+        }
+      ],
+      "dependsOn": {
+        "state": "na",
+        "reason": "無其他入庫音檔依賴。"
+      },
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "generation-date",
+            "summary": "2026-12-30 製作及重建。",
+            "ref": {
+              "type": "repo-file",
+              "path": "assets/audio/SOURCE.md"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "original-record"
+          },
+          {
+            "kind": "prompt-record",
+            "summary": "PO 創作需求、聽感回饋及製作方法。",
+            "ref": {
+              "type": "repo-file",
+              "path": "assets/audio/SOURCE.md"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "original-record"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "待獨立 QA。"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "僅送審，尚未取得逐檔核准。"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次登錄。"
+      },
+      "notes": "AU-07a 開心撒嬌，程式合成候選，非動物實錄。"
+    },
+    {
+      "assetId": "audio:sfx_cat_play_invite__v01",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/audio/manifest.json",
+        "keyField": "id",
+        "key": "sfx_cat_play_invite__v01"
+      },
+      "output": {
+        "file": "assets/audio/sfx_cat_play_invite__v01__r001.wav",
+        "sha256": "bde4cc911cec7250870cd0cde9273e326a73de1ec2dd2258b8d76010d8eb7a6a"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": {
+          "state": "na",
+          "reason": "原始 PCM 由合成程式重建，母檔及程式以雜湊定位，見 SOURCE.md。"
+        },
+        "rawSha256": "bde4cc911cec7250870cd0cde9273e326a73de1ec2dd2258b8d76010d8eb7a6a",
+        "rawStage": "generated-raw",
+        "prompt": {
+          "fidelity": "verbatim",
+          "ref": {
+            "type": "repo-file",
+            "path": "assets/audio/SOURCE.md"
+          }
+        },
+        "generator": {
+          "service": "other",
+          "serviceDetail": "Codex 撰寫 JavaScript，Node.js 離線合成，未使用生成音訊服務。",
+          "model": "GPT-6",
+          "parameters": {
+            "values": {
+              "channels": 1,
+              "master": "masters/sfx_cat_play_invite__v01__r001.wav",
+              "node": "v24.22.3",
+              "originalOutput": "cat_play.wav",
+              "rate": 44100,
+              "script": "source/cats-v4.cjs",
+              "scriptSha256": "fb54bc8e4bf5adac2d2d9d1e0e5bba76b385ed80e4061eb6abfc00a47f6d791a"
+            }
+          },
+          "basis": [
+            {
+              "type": "repo-file",
+              "path": "assets/audio/SOURCE.md"
+            },
+            {
+              "type": "content-hash",
+              "sha256": "fb54bc8e4bf5adac2d2d9d1e0e5bba76b385ed80e4061eb6abfc00a47f6d791a",
+              "label": "source/cats-v4.cjs"
+            },
+            {
+              "type": "content-hash",
+              "sha256": "bde4cc911cec7250870cd0cde9273e326a73de1ec2dd2258b8d76010d8eb7a6a",
+              "label": "masters/sfx_cat_play_invite__v01__r001.wav"
+            }
+          ]
+        },
+        "references": {
+          "state": "na",
+          "reason": "無外部參考音檔或取樣。"
+        },
+        "retouch": {
+          "state": "na",
+          "reason": "無人工修音。"
+        }
+      },
+      "processing": [
+        {
+          "stage": "build",
+          "tool": {
+            "name": "node",
+            "version": "v24.22.3"
+          },
+          "parameters": {
+            "values": {
+              "master": "masters/sfx_cat_play_invite__v01__r001.wav",
+              "script": "source/cats-v4.cjs"
+            }
+          },
+          "linkage": {
+            "method": "reproducible-rerun",
+            "basis": [
+              {
+                "type": "repo-file",
+                "path": "assets/audio/SOURCE.md"
+              },
+              {
+                "type": "content-hash",
+                "sha256": "fb54bc8e4bf5adac2d2d9d1e0e5bba76b385ed80e4061eb6abfc00a47f6d791a",
+                "label": "source/cats-v4.cjs"
+              },
+              {
+                "type": "content-hash",
+                "sha256": "bde4cc911cec7250870cd0cde9273e326a73de1ec2dd2258b8d76010d8eb7a6a",
+                "label": "masters/sfx_cat_play_invite__v01__r001.wav"
+              }
+            ],
+            "note": "重建比對對象為 PCM 母檔。"
+          }
+        },
+        {
+          "stage": "import-copy",
+          "tool": {
+            "name": "node",
+            "version": "v24.22.3"
+          },
+          "parameters": {
+            "values": {
+              "copy": true
+            }
+          },
+          "linkage": {
+            "method": "byte-identical",
+            "basis": [
+              {
+                "type": "repo-file",
+                "path": "assets/audio/SOURCE.md"
+              },
+              {
+                "type": "content-hash",
+                "sha256": "fb54bc8e4bf5adac2d2d9d1e0e5bba76b385ed80e4061eb6abfc00a47f6d791a",
+                "label": "source/cats-v4.cjs"
+              },
+              {
+                "type": "content-hash",
+                "sha256": "bde4cc911cec7250870cd0cde9273e326a73de1ec2dd2258b8d76010d8eb7a6a",
+                "label": "masters/sfx_cat_play_invite__v01__r001.wav"
+              }
+            ]
+          }
+        }
+      ],
+      "dependsOn": {
+        "state": "na",
+        "reason": "無其他入庫音檔依賴。"
+      },
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "generation-date",
+            "summary": "2026-12-30 製作及重建。",
+            "ref": {
+              "type": "repo-file",
+              "path": "assets/audio/SOURCE.md"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "original-record"
+          },
+          {
+            "kind": "prompt-record",
+            "summary": "PO 創作需求、聽感回饋及製作方法。",
+            "ref": {
+              "type": "repo-file",
+              "path": "assets/audio/SOURCE.md"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "original-record"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "待獨立 QA。"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "僅送審，尚未取得逐檔核准。"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次登錄。"
+      },
+      "notes": "AU-10 想玩，程式合成候選，非動物實錄。"
+    },
+    {
+      "assetId": "audio:sfx_cat_protest__v01",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/audio/manifest.json",
+        "keyField": "id",
+        "key": "sfx_cat_protest__v01"
+      },
+      "output": {
+        "file": "assets/audio/sfx_cat_protest__v01__r001.wav",
+        "sha256": "db003613f4ac271f558222facb06c07394d1408456beca67d07bfedfeaa83124"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": {
+          "state": "na",
+          "reason": "原始 PCM 由合成程式重建，母檔及程式以雜湊定位，見 SOURCE.md。"
+        },
+        "rawSha256": "db003613f4ac271f558222facb06c07394d1408456beca67d07bfedfeaa83124",
+        "rawStage": "generated-raw",
+        "prompt": {
+          "fidelity": "verbatim",
+          "ref": {
+            "type": "repo-file",
+            "path": "assets/audio/SOURCE.md"
+          }
+        },
+        "generator": {
+          "service": "other",
+          "serviceDetail": "Codex 撰寫 JavaScript，Node.js 離線合成，未使用生成音訊服務。",
+          "model": "GPT-6",
+          "parameters": {
+            "values": {
+              "channels": 1,
+              "master": "masters/sfx_cat_protest__v01__r001.wav",
+              "node": "v24.22.3",
+              "originalOutput": "cat_protest.wav",
+              "rate": 44100,
+              "script": "source/cats-v4.cjs",
+              "scriptSha256": "fb54bc8e4bf5adac2d2d9d1e0e5bba76b385ed80e4061eb6abfc00a47f6d791a"
+            }
+          },
+          "basis": [
+            {
+              "type": "repo-file",
+              "path": "assets/audio/SOURCE.md"
+            },
+            {
+              "type": "content-hash",
+              "sha256": "fb54bc8e4bf5adac2d2d9d1e0e5bba76b385ed80e4061eb6abfc00a47f6d791a",
+              "label": "source/cats-v4.cjs"
+            },
+            {
+              "type": "content-hash",
+              "sha256": "db003613f4ac271f558222facb06c07394d1408456beca67d07bfedfeaa83124",
+              "label": "masters/sfx_cat_protest__v01__r001.wav"
+            }
+          ]
+        },
+        "references": {
+          "state": "na",
+          "reason": "無外部參考音檔或取樣。"
+        },
+        "retouch": {
+          "state": "na",
+          "reason": "無人工修音。"
+        }
+      },
+      "processing": [
+        {
+          "stage": "build",
+          "tool": {
+            "name": "node",
+            "version": "v24.22.3"
+          },
+          "parameters": {
+            "values": {
+              "master": "masters/sfx_cat_protest__v01__r001.wav",
+              "script": "source/cats-v4.cjs"
+            }
+          },
+          "linkage": {
+            "method": "reproducible-rerun",
+            "basis": [
+              {
+                "type": "repo-file",
+                "path": "assets/audio/SOURCE.md"
+              },
+              {
+                "type": "content-hash",
+                "sha256": "fb54bc8e4bf5adac2d2d9d1e0e5bba76b385ed80e4061eb6abfc00a47f6d791a",
+                "label": "source/cats-v4.cjs"
+              },
+              {
+                "type": "content-hash",
+                "sha256": "db003613f4ac271f558222facb06c07394d1408456beca67d07bfedfeaa83124",
+                "label": "masters/sfx_cat_protest__v01__r001.wav"
+              }
+            ],
+            "note": "重建比對對象為 PCM 母檔。"
+          }
+        },
+        {
+          "stage": "import-copy",
+          "tool": {
+            "name": "node",
+            "version": "v24.22.3"
+          },
+          "parameters": {
+            "values": {
+              "copy": true
+            }
+          },
+          "linkage": {
+            "method": "byte-identical",
+            "basis": [
+              {
+                "type": "repo-file",
+                "path": "assets/audio/SOURCE.md"
+              },
+              {
+                "type": "content-hash",
+                "sha256": "fb54bc8e4bf5adac2d2d9d1e0e5bba76b385ed80e4061eb6abfc00a47f6d791a",
+                "label": "source/cats-v4.cjs"
+              },
+              {
+                "type": "content-hash",
+                "sha256": "db003613f4ac271f558222facb06c07394d1408456beca67d07bfedfeaa83124",
+                "label": "masters/sfx_cat_protest__v01__r001.wav"
+              }
+            ]
+          }
+        }
+      ],
+      "dependsOn": {
+        "state": "na",
+        "reason": "無其他入庫音檔依賴。"
+      },
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "generation-date",
+            "summary": "2026-12-30 製作及重建。",
+            "ref": {
+              "type": "repo-file",
+              "path": "assets/audio/SOURCE.md"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "original-record"
+          },
+          {
+            "kind": "prompt-record",
+            "summary": "PO 創作需求、聽感回饋及製作方法。",
+            "ref": {
+              "type": "repo-file",
+              "path": "assets/audio/SOURCE.md"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "original-record"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "待獨立 QA。"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "僅送審，尚未取得逐檔核准。"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次登錄。"
+      },
+      "notes": "AU-08 委屈抗議，程式合成候選，非動物實錄。"
+    },
+    {
+      "assetId": "audio:sfx_cat_wake_up__v01",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/audio/manifest.json",
+        "keyField": "id",
+        "key": "sfx_cat_wake_up__v01"
+      },
+      "output": {
+        "file": "assets/audio/sfx_cat_wake_up__v01__r001.wav",
+        "sha256": "b45ce6ffb2e8ead2f46731d54b88b22eeb8b78870a65ee66f2bb46e8e9ff5415"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": {
+          "state": "na",
+          "reason": "原始 PCM 由合成程式重建，母檔及程式以雜湊定位，見 SOURCE.md。"
+        },
+        "rawSha256": "b45ce6ffb2e8ead2f46731d54b88b22eeb8b78870a65ee66f2bb46e8e9ff5415",
+        "rawStage": "generated-raw",
+        "prompt": {
+          "fidelity": "verbatim",
+          "ref": {
+            "type": "repo-file",
+            "path": "assets/audio/SOURCE.md"
+          }
+        },
+        "generator": {
+          "service": "other",
+          "serviceDetail": "Codex 撰寫 JavaScript，Node.js 離線合成，未使用生成音訊服務。",
+          "model": "GPT-6",
+          "parameters": {
+            "values": {
+              "channels": 1,
+              "master": "masters/sfx_cat_wake_up__v01__r001.wav",
+              "node": "v24.22.3",
+              "originalOutput": "cat_wake.wav",
+              "rate": 44100,
+              "script": "source/cats-v4.cjs",
+              "scriptSha256": "fb54bc8e4bf5adac2d2d9d1e0e5bba76b385ed80e4061eb6abfc00a47f6d791a"
+            }
+          },
+          "basis": [
+            {
+              "type": "repo-file",
+              "path": "assets/audio/SOURCE.md"
+            },
+            {
+              "type": "content-hash",
+              "sha256": "fb54bc8e4bf5adac2d2d9d1e0e5bba76b385ed80e4061eb6abfc00a47f6d791a",
+              "label": "source/cats-v4.cjs"
+            },
+            {
+              "type": "content-hash",
+              "sha256": "b45ce6ffb2e8ead2f46731d54b88b22eeb8b78870a65ee66f2bb46e8e9ff5415",
+              "label": "masters/sfx_cat_wake_up__v01__r001.wav"
+            }
+          ]
+        },
+        "references": {
+          "state": "na",
+          "reason": "無外部參考音檔或取樣。"
+        },
+        "retouch": {
+          "state": "na",
+          "reason": "無人工修音。"
+        }
+      },
+      "processing": [
+        {
+          "stage": "build",
+          "tool": {
+            "name": "node",
+            "version": "v24.22.3"
+          },
+          "parameters": {
+            "values": {
+              "master": "masters/sfx_cat_wake_up__v01__r001.wav",
+              "script": "source/cats-v4.cjs"
+            }
+          },
+          "linkage": {
+            "method": "reproducible-rerun",
+            "basis": [
+              {
+                "type": "repo-file",
+                "path": "assets/audio/SOURCE.md"
+              },
+              {
+                "type": "content-hash",
+                "sha256": "fb54bc8e4bf5adac2d2d9d1e0e5bba76b385ed80e4061eb6abfc00a47f6d791a",
+                "label": "source/cats-v4.cjs"
+              },
+              {
+                "type": "content-hash",
+                "sha256": "b45ce6ffb2e8ead2f46731d54b88b22eeb8b78870a65ee66f2bb46e8e9ff5415",
+                "label": "masters/sfx_cat_wake_up__v01__r001.wav"
+              }
+            ],
+            "note": "重建比對對象為 PCM 母檔。"
+          }
+        },
+        {
+          "stage": "import-copy",
+          "tool": {
+            "name": "node",
+            "version": "v24.22.3"
+          },
+          "parameters": {
+            "values": {
+              "copy": true
+            }
+          },
+          "linkage": {
+            "method": "byte-identical",
+            "basis": [
+              {
+                "type": "repo-file",
+                "path": "assets/audio/SOURCE.md"
+              },
+              {
+                "type": "content-hash",
+                "sha256": "fb54bc8e4bf5adac2d2d9d1e0e5bba76b385ed80e4061eb6abfc00a47f6d791a",
+                "label": "source/cats-v4.cjs"
+              },
+              {
+                "type": "content-hash",
+                "sha256": "b45ce6ffb2e8ead2f46731d54b88b22eeb8b78870a65ee66f2bb46e8e9ff5415",
+                "label": "masters/sfx_cat_wake_up__v01__r001.wav"
+              }
+            ]
+          }
+        }
+      ],
+      "dependsOn": {
+        "state": "na",
+        "reason": "無其他入庫音檔依賴。"
+      },
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "generation-date",
+            "summary": "2026-12-30 製作及重建。",
+            "ref": {
+              "type": "repo-file",
+              "path": "assets/audio/SOURCE.md"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "original-record"
+          },
+          {
+            "kind": "prompt-record",
+            "summary": "PO 創作需求、聽感回饋及製作方法。",
+            "ref": {
+              "type": "repo-file",
+              "path": "assets/audio/SOURCE.md"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "original-record"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "待獨立 QA。"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "僅送審，尚未取得逐檔核准。"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次登錄。"
+      },
+      "notes": "AU-11 剛睡醒，程式合成候選，非動物實錄。"
     },
     {
       "assetId": "audio:sfx_feather_wand__v01",

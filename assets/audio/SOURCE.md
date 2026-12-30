@@ -4,7 +4,7 @@
 
 ## 收錄範圍與來源
 
-PO 提供使用情境與聽感回饋，Codex（GPT-6）撰寫旋律、聲部事件、音色及取樣合成程式。AI 參與編曲和程式撰寫。音訊由 JavaScript 數值運算產生。未呼叫音樂或音效生成服務，未匯入第三方旋律、音檔、實錄、音色庫、MIDI、CC0 或 Gemini 試聽素材。此批不含貓叫。所有樂器名稱均描述合成音色。
+PO 提供使用情境與聽感回饋，Codex（GPT-6）撰寫旋律、聲部事件、音色及取樣合成程式。AI 參與編曲和程式撰寫。音訊由 JavaScript 數值運算產生。未呼叫音樂或音效生成服務，未匯入第三方旋律、音檔、實錄、音色庫、MIDI、CC0 或 Gemini 試聽素材。貓聲為數值合成，沒有使用真貓實錄。所有樂器名稱均描述合成音色。
 
 [初版原始需求與方法](https://github.com/blissjoy/shinuan/issues/418#issuecomment-8207177613) 僅涵蓋第一版。後續 PO 指示「晨光我覺得不錯，可以分 白天與晚上的音樂嗎?」及「倒水前面那段聲音很像噪音，同樣的狀況也出現在 拋毛線球、逗貓棒 跟貓門」。道具第三版收到「感覺可以~」的回饋，僅作選版依據。
 
@@ -46,6 +46,10 @@ V1、V2 與 V3 混用，音量並未統一。0.116 指 V3 編碼前的峰值上�
 
 依 event 選取變體。id 為事件加 __v01 等固定變體鍵，換聲音保留 id 並遞增 revision 與檔名 __r001，舊版留存於歷史。新增輪播聲使用 __v02，新事件另立 event。音檔暫列 provisional，未核准上架。
 
+## 貓咪情緒試聽版 07
+
+PO 回饋「期待食物、想玩、剛睡醒 聽起來像狗叫聲」、「疑惑的 尾音要拉高」、「剛睡醒的聲音應該再弱一點」、「開心的聲音應該比較輕快」。使用 cats-v4.cjs 的連續音高與母音共鳴，避免雙短聲及悶箱感。疑惑尾音約 795 Hz，睡醒在正規化後衰減 4 dB，原撒嬌改為 0.49 秒生氣，另製 0.56 秒輕快撒嬌。AU-07 至 AU-13 為合成候選，與原訂實錄不同，須另行試聽核准。
+
 |編號|聲音|事件|程式原始輸出|
 |---|---|---|---|
 |AU-01D|晨光|bgm_home_warm_day|source/v1.cjs → 01_morning.wav|
@@ -55,3 +59,11 @@ V1、V2 與 V3 混用，音量並未統一。0.116 指 V3 編碼前的峰值上�
 |AU-04|拋毛線球|sfx_ball_toss|source/v3.cjs → 06_ball_soft.wav|
 |AU-05|逗貓棒|sfx_feather_wand|source/v3.cjs → 07_feather_soft.wav|
 |AU-06|小貓門|sfx_cat_door_open|source/v3.cjs → 08_door_soft.wav|
+|AU-07a|開心撒嬌|sfx_cat_happy_meow|source/cats-v4.cjs → cat_happy.wav|
+|AU-07b|舒服呼嚕|sfx_cat_content_purr|source/cats-v4.cjs → cat_purr.wav|
+|AU-08|委屈抗議|sfx_cat_protest|source/cats-v4.cjs → cat_protest.wav|
+|AU-09|期待食物|sfx_cat_food_anticipation|source/cats-v4.cjs → cat_food.wav|
+|AU-10|想玩|sfx_cat_play_invite|source/cats-v4.cjs → cat_play.wav|
+|AU-11|剛睡醒|sfx_cat_wake_up|source/cats-v4.cjs → cat_wake.wav|
+|AU-12|疑惑|sfx_cat_curious|source/cats-v4.cjs → cat_curious.wav|
+|AU-13|生氣|sfx_cat_angry|source/cats-v4.cjs → cat_angry.wav|

@@ -14,7 +14,7 @@ const ROOT = resolve(__dirname, '..', '..');
 const REG = join(ROOT, 'assets', 'registry');
 
 type Doc = { kind: string; collection?: string; assets?: any[] };
-const AUDIO_COUNT = 7; // #418 配樂與道具
+const AUDIO_COUNT = 15; // #418 配樂 2、道具 5、貓聲 8
 let schema: any;
 let validate: any;
 let canon: any;
