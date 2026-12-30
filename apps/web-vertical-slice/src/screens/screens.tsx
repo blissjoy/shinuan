@@ -57,7 +57,6 @@ import {
   homeWandPlacement,
   isBallRolling,
   movingToy,
-  isHomeSleeping,
   onDragStart,
   propShadowLayers,
   toStagePercent,
@@ -114,6 +113,7 @@ import icon_water from '../../../../assets/scene/status-icons/icon_water.png?url
 import { Button, ErrorBanner } from '../components/ui';
 import { HomeIconButton, HomeMenu, HomeSettingsButton } from './home-menu';
 import { HomeStatusBar } from './home-status-bar';
+import { useLocalNight } from '../platform/local-night';
 import { attachCatDrag, type CatDragOptions } from '../platform/cat-drag';
 import { RiveStage, type HomeStageHandle } from '../rive-stage/RiveStage';
 import { BODY_LAYOUT_OFFSETS, resolveBodyVariant } from '../view-model/snapshot-layout';
@@ -167,7 +167,7 @@ function at(rect: RoomRect): CSSProperties {
   return { left: `${left}%`, top: `${top}%`, width: `${width}%`, height: `${height}%` };
 }
 
-/** 睡覺時疊在家具或道具上的同圖剪影。 */
+/** 晚上疊在家具或道具上的同圖剪影。 */
 function NightTint({ rect, url }: { rect: RoomRect; url: string }): React.JSX.Element {
   return (
     <div
@@ -195,7 +195,7 @@ function Shadow({ layer }: { layer: ShadowLayer }): React.JSX.Element {
 }
 
 /** 毛線球：影子跟著左右移動，球身另外旋轉。滾動路線由共用的 `BALL_ROLL` 決定。 */
-function YarnBall({ prop, rolling, sleeping }: { prop: HomeProp; rolling: boolean; sleeping: boolean }): React.JSX.Element {
+function YarnBall({ prop, rolling, night }: { prop: HomeProp; rolling: boolean; night: boolean }): React.JSX.Element {
   const box = useRef<HTMLDivElement>(null);
   const ball = useRef<HTMLImageElement>(null);
   useEffect(() => {
@@ -212,7 +212,7 @@ function YarnBall({ prop, rolling, sleeping }: { prop: HomeProp; rolling: boolea
     <div ref={box} className="home-layer home-ball" data-testid="home-prop-toy_ball_yarn" data-image="toy_ball_yarn">
       {propShadowLayers(prop).map((layer, i) => <Shadow key={i} layer={layer} />)}
       <img ref={ball} className="home-layer" style={at(rect)} src={toy_ball_yarn} alt="" aria-hidden="true" />
-      {sleeping && <NightTint rect={rect} url={toy_ball_yarn} />}
+      {night && <NightTint rect={rect} url={toy_ball_yarn} />}
     </div>
   );
 }
@@ -330,7 +330,7 @@ function LitterBoxPopup({ anchor, scooping, onButton }: { anchor: RefObject<HTML
 
 export function HomeScreen(props: HomeScreenProps): React.JSX.Element {
   const { name, kitten, home, needs, care, notice, onShop, onSettings } = props;
-  const sleeping = isHomeSleeping(home);
+  const night = useLocalNight();
   const cueId = homeCueIcon(home);
   const bowlLevels = homeBowls(care);
   const openBowl = home.bowlPanel;
@@ -396,7 +396,7 @@ export function HomeScreen(props: HomeScreenProps): React.JSX.Element {
       <div ref={stageBox} className="home-stage" style={ROOM_STYLE} data-testid="home-stage">
         {/* 日夜兩張都先載入、只切換顯示，換圖時才不會閃一下空白。 */}
         {[homeBgDayUrl, homeBgNightUrl].map((url) => {
-          const shown = (url === homeBgNightUrl) === sleeping;
+          const shown = (url === homeBgNightUrl) === night;
           return <img key={url} className="home-layer" style={{ ...at(HOME_BACKGROUND_RECT), opacity: shown ? 1 : 0 }} src={url} alt="" aria-hidden="true" data-testid={shown ? 'home-bg' : undefined} />;
         })}
         {HOME_FURNITURE.map((f) => {
@@ -404,7 +404,7 @@ export function HomeScreen(props: HomeScreenProps): React.JSX.Element {
           return (
             <Fragment key={f.id}>
               <img className="home-layer" style={at(rect)} src={FURNITURE_URLS[f.id]} alt="" aria-hidden="true" data-testid={`home-furniture-${f.id}`} />
-              {sleeping && <NightTint rect={rect} url={FURNITURE_URLS[f.id]} />}
+              {night && <NightTint rect={rect} url={FURNITURE_URLS[f.id]} />}
             </Fragment>
           );
         })}
@@ -421,7 +421,7 @@ export function HomeScreen(props: HomeScreenProps): React.JSX.Element {
                 <img key={image} className="home-layer" style={{ ...at(rect), opacity: image === visible ? 1 : 0 }} src={PROP_URLS[image]} alt="" aria-hidden="true" />
               ))}
               {stale !== null && <Shadow layer={stale} />}
-              {sleeping && <NightTint rect={rect} url={PROP_URLS[visible]} />}
+              {night && <NightTint rect={rect} url={PROP_URLS[visible]} />}
               {alerts[BOWL_KIND[p.id]] && <AlertCue id={p.id} />}
             </div>
           );
@@ -431,7 +431,7 @@ export function HomeScreen(props: HomeScreenProps): React.JSX.Element {
           {LITTER_BOX_LEVELS.map((level) => (
             <img key={level} className="home-layer" style={{ ...at(litterRect), opacity: level === litterLevel ? 1 : 0 }} src={LITTER_BOX_URLS[level]} alt="" aria-hidden="true" />
           ))}
-          {sleeping && <NightTint rect={litterRect} url={LITTER_BOX_URLS[litterLevel]} />}
+          {night && <NightTint rect={litterRect} url={LITTER_BOX_URLS[litterLevel]} />}
         </div>
         {alerts.litterBox === 'alert' && <AlertCue id="litter_box" />}
         <CatLayer position={props.catPosition} grounded>
@@ -445,7 +445,7 @@ export function HomeScreen(props: HomeScreenProps): React.JSX.Element {
           </div>
           {wandMoving && <FeatherWand position={props.catPosition} />}
         </CatLayer>
-        {HOME_BALLS.map((p) => <YarnBall key={p.id} prop={p} rolling={isBallRolling(home)} sleeping={sleeping} />)}
+        {HOME_BALLS.map((p) => <YarnBall key={p.id} prop={p} rolling={isBallRolling(home)} night={night} />)}
         {care !== null && !locked && (Object.keys(BOWL_TAP_RECTS) as HomeBowlId[]).map((id) => (
           <button key={id} ref={bowlRefs[BOWL_KIND[id]]} type="button" className="home-prop-tap" style={at(BOWL_TAP_RECTS[id])} aria-label={bowlA11yLabel(care, BOWL_KIND[id])} aria-haspopup="dialog" aria-expanded={!bowlFromToolbar && openBowl?.bowl === BOWL_KIND[id]} onClick={(event) => tapProp(event, openRoomBowl(BOWL_KIND[id]))} data-testid={`btn-${id}`} />
         ))}

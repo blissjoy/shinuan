@@ -41,7 +41,7 @@ describe('網頁首頁房間', () => {
     expect(order).not.toContain(-1);
     expect(order).toEqual([...order].sort((a, b) => a - b));
     expect(uiSource).toContain('{LITTER_BOX_LEVELS.map((level) => (');
-    expect(uiSource).toContain('{sleeping && <NightTint rect={litterRect} url={LITTER_BOX_URLS[litterLevel]} />}');
+    expect(uiSource).toContain('{night && <NightTint rect={litterRect} url={LITTER_BOX_URLS[litterLevel]} />}');
     expect(uiSource).toContain('onClick={(event) => tapProp(event, props.onLitterBox)}');
   });
 

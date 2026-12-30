@@ -1,6 +1,7 @@
 /** @shinuan/pet-session — 手機與網頁共用的養成程式與首頁房間版面（#338、#350）；純 TypeScript，不依賴平台 API。 */
 export * from './adopted-save';
 export * from './behavior-rive';
+export * from './day-night';
 export * from './decision-player';
 export * from './double-tap';
 export * from './foreground-ticker';

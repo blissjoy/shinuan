@@ -11,7 +11,7 @@ import { catRoomRect, HOME_ROOM_SIZE, HOME_ROOM_VIEW, type HomeBowlId, type Home
 
 export const SLEEPING_FEEDBACK = '😴 呼嚕呼嚕…';
 
-/** 正在睡（玩家按的趴睡，或 Game Core 決定的睡眠）：夜間背景與 Zzz。 */
+/** 正在睡（玩家按的趴睡，或 Game Core 決定的睡眠）：顯示 Zzz；窗外日夜另看當地時間（D-HL-06）。 */
 export function isHomeSleeping(home: HomeState): boolean {
   return home.isSleeping || home.pose?.isSleeping === true;
 }

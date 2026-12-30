@@ -49,7 +49,6 @@ import {
   homeToolbarItems,
   isBallRolling,
   movingToy,
-  isHomeSleeping,
   isOnCat,
   onDragStart,
   propShadowLayers,
@@ -74,6 +73,7 @@ import {
   type ShadowLayer,
 } from '@shinuan/pet-session';
 import type { OverlayState, PerchGridPresetId } from '../overlay/overlay-bridge';
+import { useLocalNight } from '../platform/local-night';
 import { BODY_LAYOUT_OFFSETS, resolveBodyVariant } from '../view-model/snapshot-layout';
 import { HomeDoorArt } from './home-door';
 import { DOOR_PROMPT_LATER, DOOR_PROMPT_OPEN, DOOR_PROMPT_TEXT, type DoorPrompt } from '../view-model/adoption-ux';
@@ -123,7 +123,7 @@ const ICON_SOURCES: Record<NonNullable<ReturnType<typeof homeCueIcon>>, number> 
 };
 
 /** 毛線球：影子跟著左右移動，球身另外旋轉。滾動路線由共用的 `BALL_ROLL` 決定。 */
-function YarnBall(props: { prop: HomeProp; rolling: boolean; sleeping: boolean; stageWidth: number; shadow: (layer: ShadowLayer, key: string) => React.JSX.Element }): React.JSX.Element {
+function YarnBall(props: { prop: HomeProp; rolling: boolean; night: boolean; stageWidth: number; shadow: (layer: ShadowLayer, key: string) => React.JSX.Element }): React.JSX.Element {
   const { prop, rolling, stageWidth } = props;
   const progress = React.useRef(new Animated.Value(0)).current;
   React.useEffect(() => {
@@ -149,7 +149,7 @@ function YarnBall(props: { prop: HomeProp; rolling: boolean; sleeping: boolean; 
     <Animated.View pointerEvents="none" testID="home-ball" style={[StyleSheet.absoluteFill, { transform: [{ translateX }] }]}>
       {propShadowLayers(prop).map((layer, i) => props.shadow(layer, `ball-${i}`))}
       <Animated.Image style={[...rect, { transform: [{ rotate }] }]} resizeMethod="resize" fadeDuration={0} source={source} />
-      {props.sleeping ? <Image style={[...rect, s.nightTint]} resizeMethod="resize" fadeDuration={0} source={source} /> : null}
+      {props.night ? <Image style={[...rect, s.nightTint]} resizeMethod="resize" fadeDuration={0} source={source} /> : null}
     </Animated.View>
   );
 }
@@ -250,7 +250,7 @@ export function StageBox(props: {
       return props.stageRef.current?.tailStateIndex;
     },
   };
-  const sleeping = home !== undefined && !away && isHomeSleeping(home);
+  const night = useLocalNight();
   const cueId = home === undefined || away ? null : homeCueIcon(home);
   const cue = cueId === null ? null : ICON_SOURCES[cueId];
   const care = props.care ?? null;
@@ -297,19 +297,19 @@ export function StageBox(props: {
     <View onLayout={e => setContentWidth(e.nativeEvent.layout.width)}>
       <View style={[s.stage, stage]} testID="stage" collapsable={false}>
         {/* 日夜兩張都先掛載、只切換透明度，換圖時才不會閃一下空白。 */}
-        <Image style={[...at(HOME_BACKGROUND_RECT), sleeping && s.hidden]} resizeMethod="resize" fadeDuration={0} source={require('../../../../assets/scene/backgrounds/room_bg__warm_day_empty.png')} />
-        <Image style={[...at(HOME_BACKGROUND_RECT), !sleeping && s.hidden]} resizeMethod="resize" fadeDuration={0} source={require('../../../../assets/scene/backgrounds/room_bg__cozy_night_empty.png')} />
+        <Image style={[...at(HOME_BACKGROUND_RECT), night && s.hidden]} resizeMethod="resize" fadeDuration={0} source={require('../../../../assets/scene/backgrounds/room_bg__warm_day_empty.png')} />
+        <Image style={[...at(HOME_BACKGROUND_RECT), !night && s.hidden]} resizeMethod="resize" fadeDuration={0} source={require('../../../../assets/scene/backgrounds/room_bg__cozy_night_empty.png')} />
         {HOME_FURNITURE.map(f => (
           <React.Fragment key={f.id}>
             <Image style={at(furnitureImageRect(f))} resizeMethod="resize" fadeDuration={0} source={FURNITURE_SOURCES[f.id]} />
-            {sleeping ? (
+            {night ? (
               <Image style={[...at(furnitureImageRect(f)), s.nightTint]} resizeMethod="resize" fadeDuration={0} source={FURNITURE_SOURCES[f.id]} />
             ) : null}
           </React.Fragment>
         ))}
         {door ? (
           <View pointerEvents="none" style={at(furnitureImageRect(HOME_DOOR_SPRITE))}>
-            <HomeDoorArt locked={door.locked} night={sleeping} />
+            <HomeDoorArt locked={door.locked} night={night} />
           </View>
         ) : null}
         {HOME_BOWLS.flatMap(p => propShadowLayers(p).map((layer, i) => shadow(layer, `${p.id}-${i}`)))}
@@ -324,7 +324,7 @@ export function StageBox(props: {
                 <Image key={image} style={[...rect, image !== visible && s.hidden]} resizeMethod="resize" fadeDuration={0} source={PROP_SOURCES[image]} />
               ))}
               {stale === null ? null : shadow(stale, 'freshness')}
-              {sleeping ? (
+              {night ? (
                 <Image style={[...rect, s.nightTint]} resizeMethod="resize" fadeDuration={0} source={PROP_SOURCES[visible]} />
               ) : null}
               {alerts[BOWL_KIND[p.id]] ? <AlertCue id={p.id} style={at(ALERT_CUE_RECTS[p.id])} /> : null}
@@ -335,7 +335,7 @@ export function StageBox(props: {
         {LITTER_BOX_LEVELS.map(level => (
           <Image key={level} testID={`litter-box-${level}`} style={[...litterBoxRect, level !== litterBox.level && s.hidden]} resizeMethod="resize" fadeDuration={0} source={LITTER_BOX_SOURCES[level]} />
         ))}
-        {sleeping ? (
+        {night ? (
           <Image testID="litter-box-night" style={[...litterBoxRect, s.nightTint]} resizeMethod="resize" fadeDuration={0} source={LITTER_BOX_SOURCES[litterBox.level]} />
         ) : null}
         {alerts.litterBox === 'alert' ? <AlertCue id="litter_box" style={at(ALERT_CUE_RECTS.litter_box)} /> : null}
@@ -354,7 +354,7 @@ export function StageBox(props: {
           </>
         )}
         {HOME_BALLS.map(p => (
-          <YarnBall key={p.id} prop={p} rolling={home !== undefined && isBallRolling(home)} sleeping={sleeping} stageWidth={stage.width} shadow={shadow} />
+          <YarnBall key={p.id} prop={p} rolling={home !== undefined && isBallRolling(home)} night={night} stageWidth={stage.width} shadow={shadow} />
         ))}
         {care !== null && props.onBowl ? (Object.keys(BOWL_TAP_RECTS) as HomeBowlId[]).map(id => (
           <CatGrab key={id} style={at(BOWL_TAP_RECTS[id])} drag={props.drag} stageWidth={stage.width} onCat={(x, y) => catIn(BOWL_TAP_RECTS[id], x, y) !== null} onTap={(x, y) => catFirst(BOWL_TAP_RECTS[id], x, y, () => props.onBowl?.(BOWL_KIND[id]))}>

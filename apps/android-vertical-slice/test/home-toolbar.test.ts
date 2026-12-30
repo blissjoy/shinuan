@@ -11,7 +11,7 @@ import { ANIM_PLAY, HOME_CAT, HOME_ICON_PATHS, HOME_ROOM_SIZE, HOME_WALK_RANGE, 
 import type { OverlayState } from '../src/overlay/overlay-bridge';
 
 /** 目前掛載中、有 testID 的元件；`back` 為返回鍵的處理函式；`texts` 為畫面上的文字元件。 */
-const ui = vi.hoisted(() => ({ byId: new Map<string, Record<string, any>>(), back: [] as (() => boolean)[], cats: 0, layouts: new Set<(e: unknown) => void>(), texts: new Set<Record<string, any>>() }));
+const ui = vi.hoisted(() => ({ byId: new Map<string, Record<string, any>>(), back: [] as (() => boolean)[], cats: 0, night: false, layouts: new Set<(e: unknown) => void>(), texts: new Set<Record<string, any>>() }));
 
 vi.mock('react-native', () => {
   const host = (leaf: boolean) => function Host(props: Record<string, any>): ReactNode {
@@ -55,6 +55,7 @@ vi.mock('../src/rive-stage/CatStage', () => ({
     return null;
   },
 }));
+vi.mock('../src/platform/local-night', () => ({ useLocalNight: () => ui.night }));
 vi.mock('../src/screens/hooks', () => ({ useStageSlots: () => ({ slots: null, error: null }) }));
 
 // Metro 的圖檔 require 在 Node 讀不到，改成回傳檔案路徑。
@@ -115,6 +116,7 @@ beforeEach(() => {
   root = createRoot({ nodeType: 1, tagName: 'DIV', addEventListener() {}, ownerDocument: { addEventListener() {} } });
 });
 afterEach(async () => {
+  ui.night = false;
   await act(async () => root.unmount());
   vi.unstubAllGlobals();
 });
@@ -248,13 +250,16 @@ describe('貓砂盆（#416）', () => {
   const levels = ['clean', 'pee', 'poop', 'both'] as const;
   const shown = () => levels.filter((level) => ![get(`litter-box-${level}`).style].flat(3).some((s) => s && s.opacity === 0));
 
-  it('四張圖都先掛載，只顯示目前那張；睡覺時套夜色', async () => {
+  it('四張圖都先掛載，只顯示目前那張；晚上套夜色，與貓睡醒無關', async () => {
     for (const level of levels) {
       await show({ care: box(level) });
       expect(shown()).toEqual([level]);
       expect(has('litter-box-night')).toBe(false);
     }
     await show({ care: box('poop'), home: { ...idle, isSleeping: true } });
+    expect(has('litter-box-night')).toBe(false);
+    ui.night = true;
+    await show({ care: box('poop') });
     expect(get('litter-box-night').source).toContain('furn_litter_box__poop');
     await show({ care: null });
     expect(shown()).toEqual(['clean']);
