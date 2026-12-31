@@ -4,7 +4,7 @@
 
 > **導覽與追溯：** [← 回到規格入口](README.md#phase-b) ｜ [參考圖集中目錄（`docs/art-references/`）](../art-references/README.md) ｜ [2D 美術管線規格書](PHASE-B-2D-ART-PIPELINE-SPEC.md) ｜ [手機 UI/UX 與桌面 App 跳台設計](PHASE-B-MOBILE-UIUX-OVERLAY-DESIGN.md) ｜ [領養繁育 UX 規格書](SPEC-ADOPT-01-adoption-breeding-ux.md)
 >
-> **文件性質：** Phase B / C 美術與 UI 產圖 Prompt **單一最終確定版**（涵蓋全部現行有效定稿批次，版本基準：**Master PRD v2.1.38**，定稿批次整編日期：**2026-12-29**）
+> **文件性質：** Phase B / C 美術與 UI 產圖 Prompt 單一總表。定稿批次依 Master PRD **v2.1.38** 於 2026-12-29 整編。2026-12-31 整併工具紀錄時的主線基準為 `f3d26c1`（Master PRD **v2.1.42**）。
 >
 > **路徑約定：** 本文件已移除所有本機絕對路徑；`docs/...` 與 `assets/...` 為本 Repo 相對路徑，`art-assets/...` 與 `tasks/...` 為內部交接目錄相對路徑。
 
