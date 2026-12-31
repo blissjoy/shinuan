@@ -46,7 +46,7 @@ describe('#418 音訊清冊與登錄冊', () => {
     const { audio, registry } = fixture();
     const asset = registry.assets[0];
     if (field === 'version') asset.version++;
-    else if (field === 'license') asset.license.status = 'verified';
+    else if (field === 'license') asset.license.status = 'provisional';
     else if (field === 'runtimeRef') asset.runtimeRef.manifest = 'assets/other.json';
     else asset.output[field] = 'mismatch';
     expect(() => assertAudioManifest(audio, registry)).toThrow('不一致');

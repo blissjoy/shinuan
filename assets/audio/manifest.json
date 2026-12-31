@@ -13,7 +13,7 @@
       "sampleRate": 44100,
       "samplesPerChannel": 1323000,
       "license": {
-        "status": "provisional"
+        "status": "verified"
       }
     },
     {
@@ -28,7 +28,7 @@
       "sampleRate": 44100,
       "samplesPerChannel": 1556471,
       "license": {
-        "status": "provisional"
+        "status": "verified"
       }
     },
     {
@@ -43,7 +43,7 @@
       "sampleRate": 44100,
       "samplesPerChannel": 62622,
       "license": {
-        "status": "provisional"
+        "status": "verified"
       }
     },
     {
@@ -58,7 +58,7 @@
       "sampleRate": 44100,
       "samplesPerChannel": 74970,
       "license": {
-        "status": "provisional"
+        "status": "verified"
       }
     },
     {
@@ -73,7 +73,7 @@
       "sampleRate": 44100,
       "samplesPerChannel": 49392,
       "license": {
-        "status": "provisional"
+        "status": "verified"
       }
     },
     {
@@ -88,7 +88,7 @@
       "sampleRate": 44100,
       "samplesPerChannel": 52038,
       "license": {
-        "status": "provisional"
+        "status": "verified"
       }
     },
     {
@@ -103,7 +103,7 @@
       "sampleRate": 44100,
       "samplesPerChannel": 39249,
       "license": {
-        "status": "provisional"
+        "status": "verified"
       }
     },
     {
@@ -118,7 +118,7 @@
       "sampleRate": 44100,
       "samplesPerChannel": 24696,
       "license": {
-        "status": "provisional"
+        "status": "verified"
       }
     },
     {
@@ -133,7 +133,7 @@
       "sampleRate": 44100,
       "samplesPerChannel": 44100,
       "license": {
-        "status": "provisional"
+        "status": "verified"
       }
     },
     {
@@ -148,7 +148,7 @@
       "sampleRate": 44100,
       "samplesPerChannel": 38808,
       "license": {
-        "status": "provisional"
+        "status": "verified"
       }
     },
     {
@@ -163,7 +163,7 @@
       "sampleRate": 44100,
       "samplesPerChannel": 43659,
       "license": {
-        "status": "provisional"
+        "status": "verified"
       }
     },
     {
@@ -178,7 +178,7 @@
       "sampleRate": 44100,
       "samplesPerChannel": 36162,
       "license": {
-        "status": "provisional"
+        "status": "verified"
       }
     },
     {
@@ -193,7 +193,7 @@
       "sampleRate": 44100,
       "samplesPerChannel": 52038,
       "license": {
-        "status": "provisional"
+        "status": "verified"
       }
     },
     {
@@ -208,7 +208,7 @@
       "sampleRate": 44100,
       "samplesPerChannel": 35280,
       "license": {
-        "status": "provisional"
+        "status": "verified"
       }
     },
     {
@@ -223,7 +223,7 @@
       "sampleRate": 44100,
       "samplesPerChannel": 21609,
       "license": {
-        "status": "provisional"
+        "status": "verified"
       }
     }
   ]
