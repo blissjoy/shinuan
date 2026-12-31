@@ -290,9 +290,9 @@ class HybridShinuanPngCodec : HybridShinuanPngCodecSpec() {
       // 側面未啟用時為 null：不檢查參數、不解碼，輸出與檔名都和只有正面時相同
       val sidePool = ComposeBridge.sidePool(side) { sources -> AndroidMasterDecoder(ctx, sources)::decode }
       val fileKey = ComposeBridge.stageFileKey(cacheKey, sidePool?.resolution)
-      // 母片池含 7 組姿勢母片（傳入姿勢素材路徑）→ 24 槽；全缺 → 17 槽；部分缺漏由 hasPoseMasters 拋 ASSET_MISSING
+      // 母片池含 7 組姿勢與 3 組理毛母片（傳入素材路徑）→ 27 槽；全缺 → 17 槽；部分缺漏由 hasPoseMasters 拋 ASSET_MISSING
       val includePose = eng.hasPoseMasters()
-      val expected = if (includePose) CompositorConstants.ALL_STAGE_SLOT_NAMES.size else CompositorConstants.SLOT_NAMES.size
+      val expected = if (includePose) CompositorConstants.POSED_STAGE_SLOT_NAMES.size else CompositorConstants.SLOT_NAMES.size
       val output = StageOutput(expected, sidePool != null)
       eng.submitStageSlots(
         groupId,

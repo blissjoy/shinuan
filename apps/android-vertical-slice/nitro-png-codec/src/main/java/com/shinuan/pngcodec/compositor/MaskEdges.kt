@@ -57,9 +57,16 @@ internal object MaskEdges {
     }
   }
 
-  /** 三花與玳瑁趴成吐司時，色塊是邊界俐落的橢圓，像浮在身上。 */
-  fun fraysPose(coatPattern: String, variant: String): Boolean =
-    (coatPattern == "calico" || coatPattern == "tortoiseshell") && variant == "pose_loaf"
+  /**
+   * 三花與玳瑁趴成吐司、理毛時，色塊是邊界平滑的橢圓，像浮在身上。值為毛邊處理到的高度（1024 座標）：
+   * 舔胸口、抬後腿的下方色塊緊貼腿的輪廓，錯開會漏到隔壁。
+   */
+  private val POSE_FRAY_UNTIL =
+    mapOf("pose_loaf" to 9999, "pose_groom_face" to 9999, "pose_groom_chest" to 740, "pose_groom_leg" to 790)
+
+  /** 姿勢圖色塊的毛邊處理到哪個高度；0 為不處理。 */
+  fun fraysPose(coatPattern: String, variant: String): Int =
+    if (coatPattern == "calico" || coatPattern == "tortoiseshell") POSE_FRAY_UNTIL[variant] ?: 0 else 0
 
   /** 側面臉頰的色塊本來就是毛邊，再錯開會糊掉：頭部只處理到這個高度（1024 座標）。 */
   const val HEAD_FRAY_UNTIL = 570

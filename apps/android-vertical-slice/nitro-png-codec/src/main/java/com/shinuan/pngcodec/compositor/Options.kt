@@ -181,7 +181,7 @@ fun resolveCompositorVariants(
     val missing = C.PATTERN_APPLICABLE_PARTS.getValue(maskPattern).any { part ->
       val variant = partVariants.getValue(part)
       maskNames.any { layer -> !has(part, variant, layer) } ||
-        (part == "body_torso" && includePoseSlots && C.POSE_SLOT_VARIANTS.values.any { pose ->
+        (part == "body_torso" && includePoseSlots && C.POSED_BODY_SLOTS.values.any { pose ->
           maskNames.any { layer -> !has(part, pose, layer) }
         })
     }

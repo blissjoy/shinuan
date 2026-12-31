@@ -96,7 +96,7 @@ object SideComposeBenchmark {
     readMemory: () -> ComposeMemory,
     write: (slot: String, image: RgbaImage) -> Long,
   ): SideComposeMeasurement {
-    val frontCount = if (includePose) CompositorConstants.ALL_STAGE_SLOT_NAMES.size else CompositorConstants.SLOT_NAMES.size
+    val frontCount = if (includePose) CompositorConstants.POSED_STAGE_SLOT_NAMES.size else CompositorConstants.SLOT_NAMES.size
     val before = readMemory()
     val sampler = PeakSampler(readMemory)
     var frontDone = 0

@@ -91,7 +91,8 @@ class CatCompositorCore(val pool: CatAssetPool) {
   private fun shownMask(plan: TintPlan, pattern: String, part: String, variant: String, layer: String): ByteArray? {
     val mask = plan.masks[layer] ?: return null
     if (part == "head" && MaskEdges.fadesChin(pattern, variant)) return MaskEdges.chinFadeMask(plan, mask)
-    if (part == "body_torso" && MaskEdges.fraysPose(pattern, variant)) return MaskEdges.furEdgeMask(plan, mask)
+    val until = if (part == "body_torso") MaskEdges.fraysPose(pattern, variant) else 0
+    if (until != 0) return MaskEdges.furEdgeMask(plan, mask, until = until)
     return mask
   }
 
@@ -179,10 +180,9 @@ class CatCompositorCore(val pool: CatAssetPool) {
       "slot_leg_L" -> composeFur(p, "leg_L", p.limbVariant, token)
       "slot_leg_R" -> composeFur(p, "leg_R", p.limbVariant, token)
       "slot_tail" -> fitSlot(composeFur(p, "tail", v.tail, token), v.tail, true, token)
-      // 專用姿勢槽（assetId 18..24）：沿用 composeFur 與該貓毛色／花色（不可略過，缺母片由 furPlan 以 ASSET_MISSING 拋出）
-      "slot_pose_sleep_curl", "slot_pose_jump_leap", "slot_pose_belly_roll",
-      "slot_pose_loaf", "slot_pose_play", "slot_pose_side_sleep", "slot_pose_stretch" ->
-        fitSlot(composeFur(p, "body_torso", C.POSE_SLOT_VARIANTS.getValue(slot), token), v.body, false, token)
+      // 專用姿勢槽（assetId 18..24）與理毛槽（54..56）：沿用 composeFur 與該貓毛色／花色（不可略過，缺母片由 furPlan 以 ASSET_MISSING 拋出）
+      in C.POSED_BODY_SLOTS ->
+        fitSlot(composeFur(p, "body_torso", C.POSED_BODY_SLOTS.getValue(slot), token), v.body, false, token)
       else -> throw CompositorException(CompositorErrorCodes.INVALID_INPUT, "未知槽位 $slot")
     }
   }
@@ -248,6 +248,9 @@ private val posePaws = mapOf(
   "pose_play" to arrayOf(intArrayOf(32, 215, 24, 18), intArrayOf(85, 223, 26, 19), intArrayOf(235, 215, 24, 22), intArrayOf(192, 208, 18, 12)),
   "pose_side_sleep" to arrayOf(intArrayOf(25, 187, 22, 16), intArrayOf(65, 200, 24, 16), intArrayOf(272, 185, 20, 16), intArrayOf(245, 195, 22, 16)),
   "pose_stretch" to arrayOf(intArrayOf(40, 252, 26, 19), intArrayOf(102, 265, 28, 19), intArrayOf(242, 215, 24, 22)),
+  "pose_groom_face" to arrayOf(intArrayOf(96, 164, 20, 18), intArrayOf(89, 231, 26, 18), intArrayOf(129, 226, 17, 12), intArrayOf(199, 231, 28, 17)),
+  "pose_groom_chest" to arrayOf(intArrayOf(92, 258, 22, 18), intArrayOf(127, 264, 26, 19), intArrayOf(188, 259, 27, 17)),
+  "pose_groom_leg" to arrayOf(intArrayOf(56, 235, 24, 17), intArrayOf(111, 247, 26, 18), intArrayOf(189, 250, 28, 22), intArrayOf(201, 70, 24, 28)),
 )
 
 private fun pawMask(plan: TintPlan, socks: ByteArray, paws: Array<IntArray>): ByteArray =
