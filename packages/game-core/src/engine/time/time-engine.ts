@@ -14,6 +14,7 @@
  *   新鮮度交點。兩碗皆空時流程與結果不變。
  * - 貓砂盆（PRD v2.1.41 §8.C.5）：每個區段終點以 `settleLitterAt` 將到期的如廁移入貓砂盆，事件時間為各自的 `dueAt`；
  *   不新增交點，也不影響任何數值。
+ * - 體型（SHINUAN-HOME-LIFE-01 §2）：每個區段終點以 `burnKcal` 扣除該區段消耗的熱量，不需要商品目錄、不新增交點。
  * - 事件順序（PO 決策 S2-02 §2 #2）：`DayRolledOver`／`RecoveryStateChanged` 依時間順序在前，結尾固定 `TimeSimulated` → `NeedsUpdated`。
  */
 import type {
@@ -28,6 +29,7 @@ import type {
   TimeSimulatedEvent,
 } from '@shinuan/contracts';
 import { BOWL_STALE_FRESHNESS, bowlFreshness, effectiveFeedingLevel, feedingThresholds } from '../bowl/bowl-rules';
+import { burnKcal } from '../body/body-rules';
 import { settleLitterAt } from '../litter/litter-rules';
 import {
   assertBowlItems,
@@ -447,7 +449,7 @@ export function advancePetStateTo(
   const iterationLimit =
     computeIterationLimit(targetTimestamp - fromTimestamp) + (hasBowlServings(pet) ? BOWL_EXTRA_ITERATIONS : 0);
   let iterations = 0;
-  // 兩碗、`selfFeedingStats` 與 `litterBox` 之目前值；其餘數值以 `s` 為準。
+  // 兩碗、`selfFeedingStats`、`litterBox` 與 `body` 之目前值；其餘數值以 `s` 為準。
   let bowlPet = pet;
 
   /** 於 `at` 結算自動吃喝；兩碗皆空時不做任何事。 */
@@ -538,8 +540,9 @@ export function advancePetStateTo(
 
     // 本區段內到期的如廁；吃喝只發生在區段起點，新排入的項目不會漏掉。
     const used = settleLitterAt(bowlPet, tNext);
-    bowlPet = used.pet;
-    timeline.push(...used.events);
+    const burned = burnKcal(used.pet, t, tNext);
+    bowlPet = burned.pet;
+    timeline.push(...[...used.events, ...burned.events].sort((a, b) => a.timestamp - b.timestamp));
 
     // 跨日：以子區段起訖本地日期是否改變判定（PO 決策 S2-01 §4 Q2）。
     const nextLocalDate = getLocalDateForTimeEngine(tNext, timezoneOffsetMinutes);

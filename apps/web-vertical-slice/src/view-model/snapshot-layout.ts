@@ -150,7 +150,7 @@ function placeForBody(p: PlacedSlot, body: BodyVariant): PlacedSlot {
 
 /**
  * 產生 `composeStaticWidgetSnapshot` 版面：輸出 `outputSize`×`outputSize`，涵蓋整個 Artboard。
- * `slotResolution` 為槽位圖片實際邊長（本 App 一律 1024）。
+ * `slotResolution` 為槽位圖片的一般邊長（本 App 一律 1024）；`slotWidth` 回報各槽實際邊長，體型等級 1、2 的身體與後腿較大，仍以圖片中心對齊原位。
  * `headVariant` 預設 `flat_face`（與舊版座標逐值相同）。
  * `bodyVariant` 預設 `normal`；僅 `short_legs` 依 C2 位移（前腳 +95、後腳 +61、軀幹／胸毛 +35、其餘 +95），其餘體型與未傳入時逐值相同，未知值退回預設。
  */
@@ -159,6 +159,7 @@ export function buildCardSnapshotLayout(
   slotResolution: number,
   headVariant: HeadVariant = DEFAULT_HEAD_VARIANT,
   bodyVariant: BodyVariant = DEFAULT_BODY_VARIANT,
+  slotWidth?: (slot: SlotName) => number,
 ): SnapshotLayout {
   if (!Number.isInteger(outputSize) || outputSize <= 0) throw new RangeError('outputSize 必須為正整數');
   if (!(slotResolution > 0)) throw new RangeError('slotResolution 必須為正數');
@@ -170,8 +171,8 @@ export function buildCardSnapshotLayout(
     height: outputSize,
     layers: REST_POSE_SLOTS.map((base) => {
       const p = placeForBody(placeForHead(base, face), body);
-      // Rive 以圖片原生像素排版：Artboard 中之寬度 = slotResolution × scale
-      const half = (slotResolution * p.scale) / 2;
+      // Rive 以圖片原生像素排版：Artboard 中之寬度 = 圖片邊長 × scale。1×1 透明佔位圖仍照一般邊長計算。
+      const half = (Math.max(slotResolution, slotWidth?.(p.slot) ?? 0) * p.scale) / 2;
       return { slot: p.slot, scale: k * p.scale, dx: k * (p.cx - half), dy: k * (p.cy - half) };
     }),
   };

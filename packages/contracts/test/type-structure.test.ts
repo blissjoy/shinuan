@@ -118,7 +118,7 @@ describe('PetViewModel（PRD §5.2）', () => {
   it('頂層與 needs / display 欄位完整', () => {
     expectTypeOf<keyof PetViewModel>().toEqualTypeOf<
       'petId' | 'name' | 'microchipId' | 'appearance' | 'needs' | 'behavior' | 'display' | 'updatedAt'
-      | 'bowls' | 'revealedFeedingTraits' | 'homeDoorLocked' | 'litterBox'
+      | 'bowls' | 'revealedFeedingTraits' | 'homeDoorLocked' | 'litterBox' | 'bodyLevel' | 'revealedTraits'
     >();
     expectTypeOf<keyof PetViewModel['needs']>().toEqualTypeOf<
       'hunger' | 'hydration' | 'mood' | 'health'
@@ -210,6 +210,8 @@ describe('PetState（PRD §8.A.1）', () => {
       | 'selfFeedingStats'
       | 'homeDoor'
       | 'litterBox'
+      | 'body'
+      | 'traitDays'
     >();
     expect(pet.coins).toBe(200);
   });

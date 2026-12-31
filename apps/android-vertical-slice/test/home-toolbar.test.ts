@@ -7,11 +7,11 @@ import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { act, createElement, useLayoutEffect, type ComponentProps, type ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ANIM_PLAY, HOME_CAT, HOME_ICON_PATHS, HOME_ROOM_SIZE, HOME_WALK_RANGE, LITTER_BOX_TAP_RECT, createCatPosition, toStageRect, type HomeCareView, type HomeState } from '@shinuan/pet-session';
+import { ANIM_PLAY, HOME_CAT, HOME_ICON_PATHS, HOME_ROOM_SIZE, HOME_WALK_RANGE, LITTER_BOX_TAP_RECT, TOY_AWAY_FEEDBACK, createCatPosition, createAudioController, toStageRect, type HomeCareView, type HomeState } from '@shinuan/pet-session';
 import type { OverlayState } from '../src/overlay/overlay-bridge';
 
 /** 目前掛載中、有 testID 的元件；`back` 為返回鍵的處理函式；`texts` 為畫面上的文字元件。 */
-const ui = vi.hoisted(() => ({ byId: new Map<string, Record<string, any>>(), back: [] as (() => boolean)[], cats: 0, layouts: new Set<(e: unknown) => void>(), texts: new Set<Record<string, any>>() }));
+const ui = vi.hoisted(() => ({ byId: new Map<string, Record<string, any>>(), back: [] as (() => boolean)[], cats: 0, catMounts: 0, night: false, still: null as string | null, composeError: null as string | null, stage: {} as Record<string, unknown>, layouts: new Set<(e: unknown) => void>(), texts: new Set<Record<string, any>>() }));
 
 vi.mock('react-native', () => {
   const host = (leaf: boolean) => function Host(props: Record<string, any>): ReactNode {
@@ -51,23 +51,27 @@ vi.mock('react-native', () => {
 });
 vi.mock('../src/rive-stage/CatStage', () => ({
   CatStage: () => {
-    useLayoutEffect(() => { ui.cats += 1; return () => { ui.cats -= 1; }; }, []);
+    useLayoutEffect(() => { ui.cats += 1; ui.catMounts += 1; return () => { ui.cats -= 1; }; }, []);
     return null;
   },
 }));
-vi.mock('../src/screens/hooks', () => ({ useStageSlots: () => ({ slots: null, error: null }) }));
+vi.mock('../src/platform/local-night', () => ({ useLocalNight: () => ui.night }));
+vi.mock('../src/screens/hooks', () => ({ useStageSlots: () => ({ slots: null, error: ui.composeError, ...ui.stage }), useStillCat: () => ui.still }));
 
 // Metro 的圖檔 require 在 Node 讀不到，改成回傳檔案路徑。
 const require = createRequire(import.meta.url);
 (require('node:module') as { _extensions: Record<string, (m: { exports: unknown }, file: string) => void> })._extensions['.png'] = (m, file) => { m.exports = file; };
 
 const { HomeScreen } = await import('../src/screens/screens');
+const { HomeAudioSwitches } = await import('../src/screens/home-audio');
 const { createRoot } = createRequire(new URL('../../web-vertical-slice/package.json', import.meta.url))('react-dom/client');
 type Props = ComponentProps<typeof HomeScreen>;
 
 const care: HomeCareView = {
   bowls: { food: { itemId: 'free_basic_kibble', servings: 2, fill: 'half', freshness: 'fresh' }, water: { itemId: null, servings: 0, fill: 'empty', freshness: null } },
   traits: { appetite: null, thirst: null },
+  revealed: [],
+  quirks: [],
   streak: { days: 0, fed: false, watered: false, interacted: false },
   valuable: { food: false, water: false },
   doorLocked: true,
@@ -78,7 +82,7 @@ const overlayState = (patch: Partial<OverlayState> = {}): OverlayState =>
   ({ phase: 'idle', kittenId: null, permissionRequired: false, notificationDenied: false, error: null, gridPreset: '4x6', ...patch }) as OverlayState;
 
 let root: { render(node: ReactNode): void; unmount(): void };
-const on = { onPet: vi.fn(), onPlay: vi.fn(), onReset: vi.fn(), onBowl: vi.fn(), onBowlButton: vi.fn(), onLitterBox: vi.fn(), onLitterBoxButton: vi.fn(), onDoor: vi.fn(), onStart: vi.fn(), onStop: vi.fn(), onGridPreset: vi.fn(), onPreviewGrid: vi.fn(), onOpenSettings: vi.fn() };
+const on = { onPet: vi.fn(), onPlay: vi.fn(), onGuide: vi.fn(), onReset: vi.fn(), onBowl: vi.fn(), onBowlButton: vi.fn(), onLitterBox: vi.fn(), onLitterBoxButton: vi.fn(), onDoor: vi.fn(), onStart: vi.fn(), onStop: vi.fn(), onGridPreset: vi.fn(), onPreviewGrid: vi.fn(), onOpenSettings: vi.fn() };
 
 async function show(patch: Partial<Props> = {}, state: Partial<OverlayState> | null = {}): Promise<void> {
   const props = {
@@ -115,8 +119,71 @@ beforeEach(() => {
   root = createRoot({ nodeType: 1, tagName: 'DIV', addEventListener() {}, ownerDocument: { addEventListener() {} } });
 });
 afterEach(async () => {
+  ui.night = false;
+  ui.still = null;
+  ui.composeError = null;
+  ui.stage = {};
   await act(async () => root.unmount());
   vi.unstubAllGlobals();
+});
+
+describe('動畫就緒前的畫面（SHINUAN-HOME-LIFE-01 B-2）', () => {
+  const snapshot = (status: string, error: unknown = null) => ({ snapshot: { kittenKey: 'k-1', status, coreAnimIndex: 0, isSleeping: false, error } as unknown as Props['snapshot'] });
+  const stageHidden = (): boolean => [get('home-cat-stage').style].flat(3).some((x) => x?.opacity === 0);
+  const texts = (): string => JSON.stringify([...ui.texts].map(({ children }) => children));
+
+  it('還沒有靜態圖時留空，不顯示載入文字', async () => {
+    for (const patch of [{}, snapshot('idle'), snapshot('loading')]) {
+      await show(patch);
+      expect(has('home-cat-still')).toBe(false);
+      expect(stageHidden()).toBe(true);
+      expect(texts()).not.toContain('載入');
+    }
+  });
+
+  it('先顯示靜態圖，就緒時換成動畫；兩者不同時可見，舞台不重新掛載', async () => {
+    ui.still = 'file:///cache/card/still.png';
+    await show(snapshot('loading'));
+    expect(get('home-cat-still').source).toEqual({ uri: ui.still });
+    expect(stageHidden()).toBe(true);
+    await show(snapshot('ready'));
+    expect(has('home-cat-still')).toBe(false);
+    expect(stageHidden()).toBe(false);
+    expect(ui.cats).toBe(1);
+  });
+
+  it('在家時體型等級改變：不重新掛載舞台，也不顯示靜態圖；出門與回家會通知換圖', async () => {
+    ui.still = 'file:///cache/card/still.png';
+    const swap = { setLevel: vi.fn(), setAway: vi.fn() };
+    ui.stage = { swap, level: 0, nextLevel: 0 };
+    await show({ ...snapshot('ready'), bodyLevel: 0 });
+    const mounts = ui.catMounts;
+    ui.stage = { swap, level: 0, nextLevel: 1 };
+    await show({ ...snapshot('ready'), bodyLevel: 1 });
+    expect(swap.setLevel).toHaveBeenLastCalledWith(1);
+    expect(has('home-cat-still')).toBe(false);
+    expect(stageHidden()).toBe(false);
+    expect(ui.catMounts).toBe(mounts);
+    await show({ ...snapshot('ready'), bodyLevel: 1 }, { phase: 'running' });
+    expect(ui.cats).toBe(0);
+    expect(swap.setAway).toHaveBeenLastCalledWith(true);
+    await show({ ...snapshot('ready'), bodyLevel: 1 });
+    expect(swap.setAway).toHaveBeenLastCalledWith(false);
+    expect(ui.catMounts).toBe(mounts + 1);
+  });
+
+  it('載入失敗仍顯示既有錯誤，不留靜態圖', async () => {
+    ui.still = 'file:///cache/card/still.png';
+    await show(snapshot('error', { phase: 'mount', message: '壞了' }));
+    expect(has('home-cat-still')).toBe(false);
+    expect(has('stage-error')).toBe(true);
+    await show();
+    expect(has('stage-error')).toBe(false);
+    ui.composeError = '合成壞了';
+    await show();
+    expect(has('stage-error')).toBe(true);
+    expect(has('home-cat-still')).toBe(false);
+  });
 });
 
 describe('圖示工具列', () => {
@@ -248,13 +315,16 @@ describe('貓砂盆（#416）', () => {
   const levels = ['clean', 'pee', 'poop', 'both'] as const;
   const shown = () => levels.filter((level) => ![get(`litter-box-${level}`).style].flat(3).some((s) => s && s.opacity === 0));
 
-  it('四張圖都先掛載，只顯示目前那張；睡覺時套夜色', async () => {
+  it('四張圖都先掛載，只顯示目前那張；晚上套夜色，與貓睡醒無關', async () => {
     for (const level of levels) {
       await show({ care: box(level) });
       expect(shown()).toEqual([level]);
       expect(has('litter-box-night')).toBe(false);
     }
     await show({ care: box('poop'), home: { ...idle, isSleeping: true } });
+    expect(has('litter-box-night')).toBe(false);
+    ui.night = true;
+    await show({ care: box('poop') });
     expect(get('litter-box-night').source).toContain('furn_litter_box__poop');
     await show({ care: null });
     expect(shown()).toEqual(['clean']);
@@ -341,13 +411,13 @@ describe('貓砂盆（#416）', () => {
 });
 
 describe('放養中的房間', () => {
-  it('同一個房間但沒有貓；玩具停用，貓門變小房子叫貓回家；碗仍可用', async () => {
+  it('同一個房間但沒有貓；貓門變小房子叫貓回家；碗與玩具仍可用', async () => {
     await show();
     expect(ui.cats).toBe(1);
     await show({}, { phase: 'running' });
     expect(ui.cats).toBe(0);
-    expect([has('stage'), has('btn-home-cat'), has('btn-toy_ball_yarn'), has('home-ball')]).toEqual([true, false, false, true]);
-    expect(toolbar()).toEqual([['換水', false], ['放食物', false], ['玩具', true], ['叫牠回家', false]]);
+    expect([has('stage'), has('btn-home-cat'), has('btn-toy_ball_yarn'), has('home-ball')]).toEqual([true, false, true, true]);
+    expect(toolbar()).toEqual([['換水', false], ['放食物', false], ['玩具', false], ['叫牠回家', false]]);
     await press('btn-home-door');
     await press('btn-food_bowl');
     await press('btn-home-water');
@@ -355,6 +425,31 @@ describe('放養中的房間', () => {
     expect(on.onBowl.mock.calls).toEqual([['food'], ['water']]);
     await show({}, { phase: 'stopping' });
     expect([ui.cats, get('btn-home-door').disabled]).toEqual([0, true]);
+  });
+
+  it('點毛線球或從選單選玩具都會丟出；不答應的文字蓋過「牠在手機桌面玩」；唯讀時不能丟（#421）', async () => {
+    await show({}, { phase: 'running' });
+    await press('btn-toy_ball_yarn');
+    await press('btn-home-toy');
+    await press('btn-toy-wand');
+    expect(on.onPlay.mock.calls).toEqual([['yarn'], ['wand']]);
+    await show({ home: { ...idle, feedback: TOY_AWAY_FEEDBACK } }, { phase: 'running' });
+    expect(get('home-feedback').children).toBe(TOY_AWAY_FEEDBACK);
+    await show({ futureLocked: true }, { phase: 'running' });
+    expect([has('btn-toy_ball_yarn'), get('btn-home-toy').disabled]).toEqual([false, true]);
+  });
+
+  it('顯示「牠在手機桌面玩」；貓門仍可點，標籤跟著改（#421）', async () => {
+    await show({}, { phase: 'running' });
+    expect(get('home-feedback').children).toBe('牠在手機桌面玩');
+    const locked = get('btn-room-door').accessibilityLabel;
+    await press('btn-room-door');
+    await show({ care: { ...care, doorLocked: false } }, { phase: 'running' });
+    expect(get('btn-room-door').accessibilityLabel).not.toBe(locked);
+    await press('btn-room-door');
+    expect(on.onDoor.mock.calls).toEqual([[false], [true]]);
+    await show({ futureLocked: true }, { phase: 'running' });
+    expect(get('btn-room-door').disabled).toBe(true);
   });
 
   it('回饋、通知被拒、錯誤與唯讀提示都保留；確認仍可用', async () => {
@@ -398,6 +493,15 @@ describe('設定', () => {
     }
   });
 
+  it('「新手引導」在選單裡，按了先收選單再交給 App 打開（TC-HOME-04）', async () => {
+    await show();
+    expect(has('btn-guide')).toBe(false);
+    await press('btn-home-settings');
+    await press('btn-guide');
+    expect(on.onGuide).toHaveBeenCalledOnce();
+    expect(has('home-settings-panel')).toBe(false);
+  });
+
   it('齒輪再按一次就關閉；與狀態面板、貓碗選單不會同時打開（D-UP-08）', async () => {
     const needs = { hunger: 50, hydration: 50, mood: 50, health: 50, coins: 225.9 };
     await show({ needs });
@@ -438,5 +542,62 @@ describe('工具列的水與食物（D-UP-11）', () => {
   it('還沒有貓碗資料時停用，不會按了沒反應', async () => {
     await show({ care: null });
     expect(toolbar().slice(0, 3)).toEqual([['換水', true], ['放食物', true], ['玩具', false]]);
+  });
+});
+
+describe('第一次放養的泡泡（PRD §8.D.2）', () => {
+  const withHint = async (patch: Partial<Props> = {}, state: Partial<OverlayState> = {}, hint = true): Promise<void> => {
+    const next = { overlay: { state: overlayState(state), ...on, hint } as unknown as NonNullable<Props['overlay']>, ...patch };
+    await show(next);
+    await act(async () => ui.layouts.forEach((fn) => fn({ nativeEvent: { layout: { x: 0, y: 400, width: 360, height: 60 } } })));
+  };
+
+  it('在家時指向放養圖示，點它等同點圖示', async () => {
+    await withHint();
+    expect(get('roam-bubble').accessibilityLabel).toBe('讓牠去手機桌面玩');
+    await press('roam-bubble');
+    expect(on.onStart).toHaveBeenCalledOnce();
+    await withHint({}, {}, false);
+    expect(has('roam-bubble')).toBe(false);
+  });
+
+  it('放養中、正在出門、有回饋文字、開門提醒或打開選單時不顯示', async () => {
+    const doorPrompt = { step: 'ASK', onOpen() {}, onLater() {}, onOpenSettings() {} } as unknown as Props['doorPrompt'];
+    for (const [patch, state] of [[{}, { phase: 'running' }], [{}, { phase: 'starting' }], [{ home: { ...idle, feedback: '好開心' } }, {}], [{ doorPrompt }, {}]] as [Partial<Props>, Partial<OverlayState>][]) {
+      await withHint(patch, state);
+      expect(has('roam-bubble')).toBe(false);
+    }
+    await withHint();
+    await press('btn-home-toy');
+    expect(has('roam-bubble')).toBe(false);
+  });
+});
+
+describe('聲音開關（D-HL-23）', () => {
+  /** 實際的共用控制器；播放器與儲存用替身。 */
+  const controller = () => createAudioController({
+    bgm: { play() {}, setVolume() {}, pause() {} }, sfx: { play() {}, stop() {} },
+    kv: { getItem: async () => null, setItem: async () => {}, removeItem: async () => {} },
+    appState: { currentState: 'active', addEventListener: () => ({ remove() {} }) },
+    readNow: () => ({ epochMs: 0, offsetMinutes: 0, timeZone: 'Asia/Taipei' }),
+    setTimer: () => 0, clearTimer() {},
+  });
+
+  it('在齒輪選單最上方，背景音樂在前、預設開，有開關角色與狀態，切換立即更新', async () => {
+    const audio = controller();
+    const audioSwitches = createElement(HomeAudioSwitches, { audio });
+    await show({ audioSwitches });
+    await press('btn-home-settings');
+    expect(get('home-settings-panel').children.props.children[0]).toBe(audioSwitches);
+    const labels = (): unknown[] => [...ui.texts].map(({ children }) => children).filter((text) => /^(背景音樂|音效)：/.test(String(text)));
+    expect(labels()).toEqual(['背景音樂：開', '音效：開']);
+    expect(get('switch-audio-bgm')).toMatchObject({ accessibilityRole: 'switch', accessibilityLabel: '背景音樂', accessibilityState: { checked: true } });
+    await press('switch-audio-bgm');
+    expect(audio.getSettings()).toEqual({ bgm: false, sfx: true });
+    expect(get('switch-audio-bgm').accessibilityState).toEqual({ checked: false });
+    expect(get('switch-audio-sfx').accessibilityState).toEqual({ checked: true });
+    expect(labels().sort()).toEqual(['背景音樂：關', '音效：開'].sort());
+    await press('switch-audio-sfx');
+    expect(audio.getSettings()).toEqual({ bgm: false, sfx: false });
   });
 });

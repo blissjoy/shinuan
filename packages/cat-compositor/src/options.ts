@@ -9,12 +9,14 @@ import {
   PUPIL_COLOR_TRAITS,
 } from '../../contracts/src/index';
 import type {
+  BodyLevel,
   CoatLengthPhenotype,
   CoatPatternTrait,
   PetAppearance,
   PigmentedFeatureColor,
   PupilColorTrait,
 } from '../../contracts/src/index';
+import { BODY_FIT_TAG, normalizeBodyLevel } from './body-level';
 import { canonicalJson } from './canonical-json';
 import {
   COMPOSITOR_VERSION,
@@ -46,6 +48,8 @@ export interface ExtendedVisualOptions {
   readonly includePoseSlots?: boolean | undefined;
   /** 為 `true` 時額外合成 20 張側面槽（`assetId` 25..44）；須提供齊全的側面資產池；預設 `false`。 */
   readonly includeSideSlots?: boolean | undefined;
+  /** 體型等級（D-HL-24）：1、2 會加寬身體；省略、0 或其他值與原輸出相同。 */
+  readonly bodyLevel?: BodyLevel | undefined;
 }
 
 /** 正規化後之鼻頭／肉球色（`secondaryHex` 恆為 `string | null`）。 */
@@ -84,6 +88,8 @@ export interface ResolvedVisualOptions {
   readonly includePoseSlots: boolean;
   /** 是否額外合成 20 張側面槽（僅 `options.includeSideSlots === true` 時為 `true`）。 */
   readonly includeSideSlots: boolean;
+  /** 實際套用的體型等級。 */
+  readonly bodyLevel: BodyLevel;
 }
 
 function includes<T extends string>(list: readonly T[], value: unknown): value is T {
@@ -174,6 +180,7 @@ export function resolveVisualOptions(
     warnings,
     includePoseSlots: options?.includePoseSlots === true,
     includeSideSlots: options?.includeSideSlots === true,
+    bodyLevel: normalizeBodyLevel(options?.bodyLevel),
   };
 }
 
@@ -204,10 +211,12 @@ export function buildCacheKeyPayload(appearance: PetAppearance, resolved: Resolv
     ...(appearance.tail === 'fluffy_plume' ? { tailFit: 'plume-2' } : {}),
     ...(resolved.includePoseSlots ? { includePoseSlots: true } : {}),
     ...(resolved.includeSideSlots ? { includeSideSlots: true } : {}),
+    // 等級 0 的快取鍵不變。
+    ...(resolved.bodyLevel ? { bodyLevel: resolved.bodyLevel, bodyFit: BODY_FIT_TAG } : {}),
   };
 }
 
-/** `cacheKey = sha256(canonicalJson({ appearance, coatLength, noseColor, pawPadColor, compositorVersion: 'v1' }))`；鼻頭有提亮時另含 `displayNoseHex`，嘴線、閉眼線有換色時另含 `displayMouthLineHex`、`displayEyeLineHex`，遮罩邊緣有修整時另含 `maskEdges`；淺色頭部有提亮時另含 `headTone`；蓬鬆長尾另含 `tailFit`。 */
+/** `cacheKey = sha256(canonicalJson({ appearance, coatLength, noseColor, pawPadColor, compositorVersion: 'v1' }))`；鼻頭有提亮時另含 `displayNoseHex`，嘴線、閉眼線有換色時另含 `displayMouthLineHex`、`displayEyeLineHex`，遮罩邊緣有修整時另含 `maskEdges`；淺色頭部有提亮時另含 `headTone`；蓬鬆長尾另含 `tailFit`；體型等級 1、2 另含 `bodyLevel`、`bodyFit`。 */
 export function computeCacheKey(appearance: PetAppearance, options?: ExtendedVisualOptions): string {
   const resolved = resolveVisualOptions(appearance, options);
   return sha256Utf8(canonicalJson(buildCacheKeyPayload(appearance, resolved)));

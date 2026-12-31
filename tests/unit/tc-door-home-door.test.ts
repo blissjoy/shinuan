@@ -11,6 +11,9 @@ import {
   deriveFeedingTraits,
   deserializeAndMigrateGameState,
   homeDoorSlot,
+  homeStayMinutesRange,
+  homeStayMs,
+  isOutingBlocked,
   isValidGameState,
   outingChance,
   rollOuting,
@@ -143,15 +146,38 @@ describe('TC-DOOR-02 條件', () => {
   it.each<[FeedingTraitLevel, number, boolean]>([
     ['low', 40, false],
     ['low', 39.999, true],
-    ['normal', 45, true],
-    ['normal', 45.001, false],
-    ['high', 55, true],
-    ['high', 55.001, false],
-  ])('食性 %s、數值 %d：不能出門=%s', (level, value, blocked) => {
+    ['normal', 40, false],
+    ['normal', 39.999, true],
+    ['high', 40, false],
+    ['high', 39.999, true],
+  ])('碗是空的，食性 %s、數值 %d：不能出門=%s', (level, value, blocked) => {
     for (const key of ['hunger', 'hydration'] as const) {
       const engine = engineOf({ seed: seedOf(level), needs: { [key]: value } });
       expect(engine.checkOuting(NOON, true).kind === 'blocked').toBe(blocked);
     }
+  });
+
+  it.each<[FeedingTraitLevel, number]>([['low', 60], ['normal', 70], ['high', 75]])(
+    '食性 %s：數值恰為 %d 且碗裡有可吃的才擋；略高、或碗裡沒有可吃的不擋',
+    (level, start) => {
+      for (const kind of ['food', 'water'] as const) {
+        const petOf = (value: number) =>
+          engineOf({ seed: seedOf(level), needs: { [kind === 'food' ? 'hunger' : 'hydration']: value } }).getState().pet;
+        expect(isOutingBlocked(petOf(start), true, (k) => k === kind)).toBe(true);
+        expect(isOutingBlocked(petOf(start), true, (k) => k !== kind)).toBe(false);
+        expect(isOutingBlocked(petOf(start + 0.001), true, () => true)).toBe(false);
+      }
+    },
+  );
+
+  it('生病的貓一律採 low 門檻，但本來就不出門', () => {
+    const { pet } = engineOf({ seed: seedOf('high'), health: 40 }).getState();
+    expect(isOutingBlocked(pet, true, () => false)).toBe(true);
+  });
+
+  it('碗裡不新鮮：到開始門檻仍可出門', () => {
+    const engine = engineOf({ seed: seedOf('normal'), needs: { hydration: 60 }, waterBowl: water(NOON - 29 * HOUR) });
+    expect(['go', 'stay']).toContain(engine.checkOuting(NOON, true).kind);
   });
 
   it('先推進到當下：離開後才變餓，以推進後的狀態為準', () => {
@@ -274,6 +300,79 @@ describe('TC-DOOR-07 吃完再出門（核心條件）', () => {
     const before = engine.getState();
     expect(engine.canGoOutAgain(NOON - HOUR, true)).toBe(false);
     expect(engine.getState()).toBe(before);
+  });
+});
+
+describe('出門與回家事件（SHINUAN-HOME-LIFE-01）', () => {
+  const kinds = (events: readonly { type: string }[]) => events.map((e) => e.type).filter((t) => t === 'PetWentOut' || t === 'PetReturnedHome');
+
+  it('自己出門：只有 go 才在最後附 1 筆 PetWentOut', () => {
+    const go = engineOf({ seed: seedRolling(true, homeDoorSlot(NOON)) }).checkOuting(NOON, true);
+    expect(go.kind).toBe('go');
+    expect(go.result.events.at(-1)).toEqual({ type: 'PetWentOut', timestamp: NOON });
+    expect(kinds(go.result.events)).toEqual(['PetWentOut']);
+
+    const stayer = engineOf({ seed: seedRolling(false, homeDoorSlot(NOON)) });
+    for (const [kind, t, permitted] of [['stay', NOON, true], ['slot_used', NOON + 1, true], ['blocked', NOON + HOUR, false], ['clock_rollback', NOON, true]] as const) {
+      const check = stayer.checkOuting(t, permitted);
+      expect(check.kind).toBe(kind);
+      expect(kinds(check.result.events)).toEqual([]);
+    }
+  });
+
+  it('回家後再出門：checkOutingAgain 的結果與 canGoOutAgain 一致，go 才有事件', () => {
+    const again = engineOf().checkOutingAgain(NOON, true);
+    expect(again.kind).toBe('go');
+    expect(kinds(again.result.events)).toEqual(['PetWentOut']);
+    expect(engineOf().canGoOutAgain(NOON, true)).toBe(true);
+
+    const blocked = engineOf().checkOutingAgain(NOON, false);
+    expect(blocked.kind).toBe('blocked');
+    expect(kinds(blocked.result.events)).toEqual([]);
+
+    const engine = engineOf();
+    const before = engine.getState();
+    const rollback = engine.checkOutingAgain(NOON - HOUR, true);
+    expect(rollback.kind).toBe('clock_rollback');
+    expect(rollback.result.events).toEqual([]);
+    expect(engine.getState()).toBe(before);
+  });
+
+  it.each(['self_feeding', 'called'] as const)('回家（%s）：回傳 1 筆 PetReturnedHome；回撥時沒有事件', (reason) => {
+    const engine = engineOf();
+    expect(engine.recordHomeReturn(NOON, reason).events).toEqual([{ type: 'PetReturnedHome', timestamp: NOON, reason }]);
+    expect(engine.recordHomeReturn(NOON - HOUR, reason).events).toEqual([]);
+  });
+});
+
+describe('回家停留時間（SHINUAN-HOME-LIFE-01 §4）', () => {
+  const petOf = (curiosity: number, laziness: number, seed = 'stay'): PetState =>
+    engineOf({ basePersonality: { affection: 50, tsundere: 50, curiosity, laziness }, seed }).getState().pet;
+
+  it.each([
+    [70, 50, 3, 10],
+    [69.9, 50, 5, 20],
+    [50, 50, 5, 20],
+    [50, 69.9, 5, 20],
+    [50, 70, 10, 30],
+  ])('好奇 %d、慵懶 %d：%d～%d 分鐘，均勻分布且同一回家時間結果恆定', (curiosity, laziness, min, max) => {
+    const pet = petOf(curiosity, laziness);
+    expect(homeStayMinutesRange(pet)).toEqual([min, max]);
+    const minutes = Array.from({ length: 4_000 }, (_, i) => homeStayMs(pet, NOON + i * 977) / 60_000);
+    expect(Math.min(...minutes)).toBeGreaterThanOrEqual(min);
+    expect(Math.max(...minutes)).toBeLessThanOrEqual(max);
+    const quarter = (max - min) / 4;
+    for (let q = 0; q < 4; q += 1) {
+      const share = minutes.filter((m) => m >= min + q * quarter && m < min + (q + 1) * quarter).length / minutes.length;
+      expect(Math.abs(share - 0.25)).toBeLessThan(0.03);
+    }
+    expect(homeStayMs(pet, NOON)).toBe(homeStayMs(petOf(curiosity, laziness), NOON));
+  });
+
+  it('不同的貓或不同回家時間，停留時間不同', () => {
+    const pet = petOf(50, 50);
+    expect(homeStayMs(pet, NOON + 1)).not.toBe(homeStayMs(pet, NOON));
+    expect(homeStayMs(petOf(50, 50, 'other'), NOON)).not.toBe(homeStayMs(pet, NOON));
   });
 });
 

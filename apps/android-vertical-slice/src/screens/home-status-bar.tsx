@@ -67,6 +67,8 @@ export function HomeStatusFrame(props: {
   name: string;
   needs: NeedsAndCoins | null;
   care: HomeCareView | null;
+  /** 面板底部的日記入口。 */
+  diary: React.ReactNode;
   open: boolean;
   onToggle: () => void;
   /** 狀態列右邊的齒輪；沒有需求資料時仍顯示。 */
@@ -108,6 +110,7 @@ export function HomeStatusFrame(props: {
             <Text style={s.streak} testID="home-streak" maxFontSizeMultiplier={MAX_FONT_SCALE}>{formatStreakLine(props.care.streak)}</Text>
           )}
           {traits === null ? null : <Text style={s.traits} testID="home-traits" maxFontSizeMultiplier={MAX_FONT_SCALE}>{traits}</Text>}
+          {props.diary}
         </View>
       ) : null}
     </View>

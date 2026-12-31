@@ -8,7 +8,7 @@
 import type { AnimationId, IconId, SoundId, TailState } from './behavior';
 import type { ItemId } from './catalog';
 import type { PetAppearance } from './genetics';
-import type { FeedingTraitLevel, RecoveryState } from './pet';
+import type { BodyLevel, FeedingTraitLevel, RecoveryState, TraitId } from './pet';
 
 export interface PetViewModelNeeds {
   readonly hunger: number;
@@ -47,6 +47,8 @@ export interface PetViewModelBowl {
   readonly fill: BowlFillLevel;
   /** 空碗為 `null`。 */
   readonly freshness: BowlFreshnessLevel | null;
+  /** 新鮮度 `< 50` 時為 `true`，其餘不輸出（SHINUAN-HOME-LIFE-01 補充規則 5）。 */
+  readonly dull?: boolean;
 }
 
 export interface PetViewModelBowls {
@@ -87,6 +89,10 @@ export interface PetViewModel {
   readonly homeDoorLocked?: boolean;
   /** 貓砂盆（v2.1.41 選填增量）。 */
   readonly litterBox?: PetViewModelLitterBox;
+  /** 體型等級（SHINUAN-HOME-LIFE-01 選填增量）。 */
+  readonly bodyLevel?: BodyLevel;
+  /** 可顯示的特徵，含一開始就知道的最高個性（SHINUAN-HOME-LIFE-01 選填增量）；未列出者顯示「？？？」。 */
+  readonly revealedTraits?: readonly TraitId[];
   /** Unix timestamp (ms)。 */
   readonly updatedAt: number;
 }

@@ -450,6 +450,38 @@
       }
     },
     {
+      "path": "assets/scene/furniture/furn_food_bowl__full_dull.png",
+      "category": "furniture",
+      "sha256": "bb3bb9409cbe5f9a17702ccffe79bdfbb2b345f430100fec66d9204a2cc70984",
+      "bytes": 104911,
+      "width": 512,
+      "height": 320,
+      "bitDepth": 8,
+      "colorType": 6,
+      "hasTrns": false,
+      "hasAlpha": true,
+      "source": {
+        "path": "assets/scene/furniture/furn_food_bowl__full_dull.png",
+        "sha256": "bb3bb9409cbe5f9a17702ccffe79bdfbb2b345f430100fec66d9204a2cc70984"
+      }
+    },
+    {
+      "path": "assets/scene/furniture/furn_food_bowl__full_spoiled.png",
+      "category": "furniture",
+      "sha256": "d1a4049144036e8120ed0b6b75dd298ee03ce94e14a8a2ea3035e7a785ae001e",
+      "bytes": 93527,
+      "width": 512,
+      "height": 320,
+      "bitDepth": 8,
+      "colorType": 6,
+      "hasTrns": false,
+      "hasAlpha": true,
+      "source": {
+        "path": "assets/scene/furniture/furn_food_bowl__full_spoiled.png",
+        "sha256": "d1a4049144036e8120ed0b6b75dd298ee03ce94e14a8a2ea3035e7a785ae001e"
+      }
+    },
+    {
       "path": "assets/scene/furniture/furn_food_bowl__half.png",
       "category": "furniture",
       "sha256": "4d25ebf0011d375ac8736d9105e0f25d5b804082d83b657cded16f35bd38e148",
@@ -463,6 +495,38 @@
       "source": {
         "path": "art-assets/batches/batch-room-props-01/cutouts/furn_food_bowl__half.png",
         "sha256": "4d25ebf0011d375ac8736d9105e0f25d5b804082d83b657cded16f35bd38e148"
+      }
+    },
+    {
+      "path": "assets/scene/furniture/furn_food_bowl__half_dull.png",
+      "category": "furniture",
+      "sha256": "9f6bb9705360afa89501f97428b2243b4fc3ad25f6d86cbb724d46936218dd18",
+      "bytes": 55731,
+      "width": 512,
+      "height": 320,
+      "bitDepth": 8,
+      "colorType": 6,
+      "hasTrns": false,
+      "hasAlpha": true,
+      "source": {
+        "path": "assets/scene/furniture/furn_food_bowl__half_dull.png",
+        "sha256": "9f6bb9705360afa89501f97428b2243b4fc3ad25f6d86cbb724d46936218dd18"
+      }
+    },
+    {
+      "path": "assets/scene/furniture/furn_food_bowl__half_spoiled.png",
+      "category": "furniture",
+      "sha256": "392fc65425865eb2066f87c59d1ef0c51ecd5df584376015f3c34ce5337e7382",
+      "bytes": 50088,
+      "width": 512,
+      "height": 320,
+      "bitDepth": 8,
+      "colorType": 6,
+      "hasTrns": false,
+      "hasAlpha": true,
+      "source": {
+        "path": "assets/scene/furniture/furn_food_bowl__half_spoiled.png",
+        "sha256": "392fc65425865eb2066f87c59d1ef0c51ecd5df584376015f3c34ce5337e7382"
       }
     },
     {
@@ -626,6 +690,38 @@
       }
     },
     {
+      "path": "assets/scene/furniture/furn_water_bowl__full_dull.png",
+      "category": "furniture",
+      "sha256": "b3847be361e3ed0c78d786bd7560615c13bf43dfde5aead39155fecc905a72a4",
+      "bytes": 51365,
+      "width": 512,
+      "height": 320,
+      "bitDepth": 8,
+      "colorType": 6,
+      "hasTrns": false,
+      "hasAlpha": true,
+      "source": {
+        "path": "assets/scene/furniture/furn_water_bowl__full_dull.png",
+        "sha256": "b3847be361e3ed0c78d786bd7560615c13bf43dfde5aead39155fecc905a72a4"
+      }
+    },
+    {
+      "path": "assets/scene/furniture/furn_water_bowl__full_spoiled.png",
+      "category": "furniture",
+      "sha256": "9e56edacf2c59ca4e9a4c837826a3bfb74bc808b996d7a508f203cd87234b92d",
+      "bytes": 36835,
+      "width": 512,
+      "height": 320,
+      "bitDepth": 8,
+      "colorType": 6,
+      "hasTrns": false,
+      "hasAlpha": true,
+      "source": {
+        "path": "assets/scene/furniture/furn_water_bowl__full_spoiled.png",
+        "sha256": "9e56edacf2c59ca4e9a4c837826a3bfb74bc808b996d7a508f203cd87234b92d"
+      }
+    },
+    {
       "path": "assets/scene/furniture/furn_water_bowl__half.png",
       "category": "furniture",
       "sha256": "5cdbeb1b9ce30d5da2346bcec84d7b551f259df2e3de11db7b0d0d96d1387629",
@@ -639,6 +735,38 @@
       "source": {
         "path": "art-assets/batches/batch-room-props-01/cutouts/furn_water_bowl__half.png",
         "sha256": "5cdbeb1b9ce30d5da2346bcec84d7b551f259df2e3de11db7b0d0d96d1387629"
+      }
+    },
+    {
+      "path": "assets/scene/furniture/furn_water_bowl__half_dull.png",
+      "category": "furniture",
+      "sha256": "e9058237211b2cb7dfdb9a0748d6119afc122aedb0c1bce982413fde67e1c37d",
+      "bytes": 42192,
+      "width": 512,
+      "height": 320,
+      "bitDepth": 8,
+      "colorType": 6,
+      "hasTrns": false,
+      "hasAlpha": true,
+      "source": {
+        "path": "assets/scene/furniture/furn_water_bowl__half_dull.png",
+        "sha256": "e9058237211b2cb7dfdb9a0748d6119afc122aedb0c1bce982413fde67e1c37d"
+      }
+    },
+    {
+      "path": "assets/scene/furniture/furn_water_bowl__half_spoiled.png",
+      "category": "furniture",
+      "sha256": "89318469d525ec22fe696a7059703a3ff7bccb8f73134f2626d728d273e542f2",
+      "bytes": 30399,
+      "width": 512,
+      "height": 320,
+      "bitDepth": 8,
+      "colorType": 6,
+      "hasTrns": false,
+      "hasAlpha": true,
+      "source": {
+        "path": "assets/scene/furniture/furn_water_bowl__half_spoiled.png",
+        "sha256": "89318469d525ec22fe696a7059703a3ff7bccb8f73134f2626d728d273e542f2"
       }
     },
     {
