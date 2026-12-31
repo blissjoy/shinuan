@@ -50,6 +50,7 @@ import {
 import { applyQuirkModifiers, discoverQuirks } from '../personality/quirk-modifiers';
 import { assertPetState, isPlainObject } from '../time/pet-guard';
 import {
+  begDelayAfterAnger,
   begProbability,
   begSlot,
   bowlWatchProbability,
@@ -190,6 +191,8 @@ export interface AutonomousMemory {
   readonly selfPlayEndedAt?: readonly number[];
   /** 已判定過的撒嬌時段。 */
   readonly begSlot?: number;
+  /** 剛生過氣：此時間前不判定撒嬌。 */
+  readonly begReadyAt?: number;
   readonly lastIgnoredAt?: number;
   /** 上次不理人之後撒嬌過。 */
   readonly begged?: boolean;
@@ -353,7 +356,7 @@ function assertRuntimeState(value: unknown): asserts value is BehaviorRuntimeSta
   const memory = value['autonomous'];
   if (memory !== undefined) {
     if (!isPlainObject(memory)) fail('INVALID_STATE', 'state.autonomous must be an object when present.');
-    for (const key of ['napReadyAt', 'groomReadyAt', 'chaseReadyAt', 'selfPlayReadyAt', 'lastIgnoredAt', 'pettedForeground', 'foodPouredAt'] as const) {
+    for (const key of ['napReadyAt', 'groomReadyAt', 'chaseReadyAt', 'selfPlayReadyAt', 'begReadyAt', 'lastIgnoredAt', 'pettedForeground', 'foodPouredAt'] as const) {
       if (memory[key] !== undefined) assertTimestamp(memory[key], `state.autonomous.${key}`);
     }
   }
@@ -752,7 +755,7 @@ export function evaluateBehavior(input: EvaluateBehaviorInput): BehaviorEvaluati
   const memory: AutonomousMemory = state.autonomous ?? {};
   let foodPouredAt = memory.foodPouredAt !== undefined && now - memory.foodPouredAt < A.FOOD_POURED_WINDOW_MS ? memory.foodPouredAt : undefined;
   if (input.foodPoured !== undefined) foodPouredAt = now;
-  let { begSlot: lastBegSlot, lastIgnoredAt, begged = false, pettedForeground } = memory;
+  let { begSlot: lastBegSlot, begReadyAt, lastIgnoredAt, begged = false, pettedForeground } = memory;
   let eatingFood = memory.eatingFood === true;
   const beginSelfFeeding = (item: QueuedSelfFeeding, at: number): Active => {
     if (item.foodItemIds.length > 0) eatingFood = true;
@@ -1128,7 +1131,8 @@ export function evaluateBehavior(input: EvaluateBehaviorInput): BehaviorEvaluati
           break;
       }
       const slot = begSlot(now);
-      if (state.lastEvaluatedAt !== null && lastBegSlot !== slot && pet.needs.mood >= A.BEG_MIN_MOOD && !uncomfortable) {
+      const calm = begReadyAt === undefined || now >= begReadyAt;
+      if (state.lastEvaluatedAt !== null && calm && lastBegSlot !== slot && pet.needs.mood >= A.BEG_MIN_MOOD && !uncomfortable) {
         lastBegSlot = slot;
         if (rollBeg(pet.genetics.seed, slot, begProbability(pet, foodPouredAt !== undefined))) {
           const spot = pet.quirks.includes('shy_observer') ? 'aside' : 'front';
@@ -1180,8 +1184,10 @@ export function evaluateBehavior(input: EvaluateBehaviorInput): BehaviorEvaluati
   }
 
   if (foregroundSince !== null && interactions.some((s) => s.type === 'PetCat')) pettedForeground = foregroundSince;
+  if (next.category === 'NEGATIVE_REACTION' && next.endsAt !== null) begReadyAt = next.endsAt + begDelayAfterAnger(pet);
   const autonomous = rememberAutonomous(activeOf(state), next, now, memory, {
     ...(lastBegSlot === begSlot(now) ? { begSlot: lastBegSlot } : {}),
+    ...(begReadyAt !== undefined && begReadyAt > now ? { begReadyAt } : {}),
     ...(lastIgnoredAt !== undefined && now - lastIgnoredAt < A.IGNORE_COOLDOWN_MS ? { lastIgnoredAt } : {}),
     ...(begged ? { begged } : {}),
     ...(pettedForeground !== undefined && pettedForeground === foregroundSince ? { pettedForeground } : {}),

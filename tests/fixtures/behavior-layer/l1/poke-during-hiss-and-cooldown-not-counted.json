@@ -210,16 +210,16 @@
         ]
       },
       "expect": {
-        "animationId": "sit",
-        "tailState": "slow_sway",
+        "animationId": "cat_loaf",
+        "tailState": "neutral",
         "iconIds": [],
         "soundId": null,
-        "durationMs": 10000,
+        "durationMs": 51127,
         "priority": 10,
         "changed": true,
         "negativeTriggered": null,
-        "endsAt": 1796097620000,
-        "rngDraws": 2
+        "endsAt": 1796097661127,
+        "rngDraws": 5
       }
     },
     {
@@ -232,16 +232,16 @@
         ]
       },
       "expect": {
-        "animationId": "sit",
-        "tailState": "slow_sway",
+        "animationId": "cat_loaf",
+        "tailState": "neutral",
         "iconIds": [],
         "soundId": null,
-        "durationMs": 10000,
+        "durationMs": 51127,
         "priority": 10,
         "changed": false,
         "negativeTriggered": null,
-        "endsAt": 1796097620000,
-        "rngDraws": 2
+        "endsAt": 1796097661127,
+        "rngDraws": 5
       }
     },
     {
@@ -254,16 +254,16 @@
         ]
       },
       "expect": {
-        "animationId": "sit",
-        "tailState": "slow_sway",
+        "animationId": "cat_loaf",
+        "tailState": "neutral",
         "iconIds": [],
         "soundId": null,
-        "durationMs": 10000,
+        "durationMs": 51127,
         "priority": 10,
         "changed": false,
         "negativeTriggered": null,
-        "endsAt": 1796097620000,
-        "rngDraws": 2
+        "endsAt": 1796097661127,
+        "rngDraws": 5
       }
     },
     {
@@ -276,16 +276,16 @@
         ]
       },
       "expect": {
-        "animationId": "sit",
-        "tailState": "slow_sway",
+        "animationId": "cat_loaf",
+        "tailState": "neutral",
         "iconIds": [],
         "soundId": null,
-        "durationMs": 10000,
+        "durationMs": 51127,
         "priority": 10,
         "changed": false,
         "negativeTriggered": null,
-        "endsAt": 1796097620000,
-        "rngDraws": 2
+        "endsAt": 1796097661127,
+        "rngDraws": 5
       }
     },
     {
@@ -298,16 +298,16 @@
         ]
       },
       "expect": {
-        "animationId": "sit",
-        "tailState": "slow_sway",
+        "animationId": "cat_loaf",
+        "tailState": "neutral",
         "iconIds": [],
         "soundId": null,
-        "durationMs": 10000,
+        "durationMs": 51127,
         "priority": 10,
         "changed": false,
         "negativeTriggered": null,
-        "endsAt": 1796097620000,
-        "rngDraws": 2
+        "endsAt": 1796097661127,
+        "rngDraws": 6
       }
     },
     {
@@ -326,10 +326,10 @@
         "soundId": null,
         "durationMs": 51127,
         "priority": 10,
-        "changed": true,
+        "changed": false,
         "negativeTriggered": null,
-        "endsAt": 1796097673126,
-        "rngDraws": 5
+        "endsAt": 1796097661127,
+        "rngDraws": 6
       }
     },
     {
@@ -350,8 +350,8 @@
         "priority": 10,
         "changed": false,
         "negativeTriggered": null,
-        "endsAt": 1796097673126,
-        "rngDraws": 5
+        "endsAt": 1796097661127,
+        "rngDraws": 6
       }
     },
     {
@@ -372,8 +372,8 @@
         "priority": 10,
         "changed": false,
         "negativeTriggered": null,
-        "endsAt": 1796097673126,
-        "rngDraws": 5
+        "endsAt": 1796097661127,
+        "rngDraws": 6
       }
     },
     {
@@ -394,8 +394,8 @@
         "priority": 10,
         "changed": false,
         "negativeTriggered": null,
-        "endsAt": 1796097673126,
-        "rngDraws": 5
+        "endsAt": 1796097661127,
+        "rngDraws": 6
       }
     }
   ]

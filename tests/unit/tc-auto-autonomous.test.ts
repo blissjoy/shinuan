@@ -257,6 +257,25 @@ describe('TC-AUTO-04 主動撒嬌', () => {
     }
     expect(idleAt(at(2, 1)).decision.animationId).not.toBe('sit');
   });
+
+  it.each([[0, 120_000], [50, 210_000], [100, 300_000]])('傲嬌 %i：生完氣 %i 毫秒內不判定、不用掉時段，滿了才判定（D-CB-10）', (tsundere, delay) => {
+    const pet = personality({ tsundere });
+    const ready = begTime(pet) + 60_000;
+    const calmAt = ready - delay;
+    const hiss = act(doing({ startedAt: calmAt - 9_000, endsAt: calmAt - 3_999 }), [], {
+      pet,
+      now: calmAt - 4_000,
+      stimuli: [{ type: 'TriggerLanding', timestamp: calmAt - 4_000, dropHeightRatio: 0.9 }],
+    });
+    expect([hiss.variant, hiss.endsAt, hiss.state.autonomous?.begReadyAt]).toEqual(['LANDING', calmAt, ready]);
+    const memory = hiss.state.autonomous!;
+    const early = idleAt(ready - 1, { pet }, memory);
+    expect(early.variant).not.toBe('IDLE_BEG');
+    expect(early.state.autonomous?.begSlot).toBeUndefined();
+    const calm = idleAt(ready, { pet }, memory);
+    expect(calm.variant).toBe('IDLE_BEG');
+    expect(calm.state.autonomous?.begReadyAt).toBeUndefined();
+  });
 });
 
 describe('TC-AUTO-05 不想理你', () => {

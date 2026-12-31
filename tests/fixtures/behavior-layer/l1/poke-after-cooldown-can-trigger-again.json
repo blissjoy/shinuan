@@ -138,16 +138,16 @@
         ]
       },
       "expect": {
-        "animationId": "sit",
-        "tailState": "slow_sway",
+        "animationId": "cat_loaf",
+        "tailState": "neutral",
         "iconIds": [],
         "soundId": null,
-        "durationMs": 10000,
+        "durationMs": 51127,
         "priority": 10,
         "changed": true,
         "negativeTriggered": null,
-        "endsAt": 1796097632000,
-        "rngDraws": 2
+        "endsAt": 1796097673127,
+        "rngDraws": 5
       }
     },
     {
@@ -160,16 +160,16 @@
         ]
       },
       "expect": {
-        "animationId": "sit",
-        "tailState": "slow_sway",
+        "animationId": "cat_loaf",
+        "tailState": "neutral",
         "iconIds": [],
         "soundId": null,
-        "durationMs": 10000,
+        "durationMs": 51127,
         "priority": 10,
         "changed": false,
         "negativeTriggered": null,
-        "endsAt": 1796097632000,
-        "rngDraws": 2
+        "endsAt": 1796097673127,
+        "rngDraws": 5
       }
     },
     {
@@ -182,16 +182,16 @@
         ]
       },
       "expect": {
-        "animationId": "sit",
-        "tailState": "slow_sway",
+        "animationId": "cat_loaf",
+        "tailState": "neutral",
         "iconIds": [],
         "soundId": null,
-        "durationMs": 10000,
+        "durationMs": 51127,
         "priority": 10,
         "changed": false,
         "negativeTriggered": null,
-        "endsAt": 1796097632000,
-        "rngDraws": 2
+        "endsAt": 1796097673127,
+        "rngDraws": 5
       }
     },
     {
@@ -215,7 +215,7 @@
         "changed": true,
         "negativeTriggered": "POKE",
         "endsAt": 1796097627500,
-        "rngDraws": 2
+        "rngDraws": 5
       }
     }
   ]

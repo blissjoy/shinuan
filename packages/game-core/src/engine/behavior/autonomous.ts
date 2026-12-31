@@ -35,6 +35,11 @@ export function rollBeg(seed: string, slot: number, probability: number): boolea
   return nextRandom(createSeededRandom(`${seed}:beg:v1:${slot}`)) < probability;
 }
 
+/** 生氣結束後多久內不撒嬌（毫秒）。 */
+export function begDelayAfterAnger(pet: PetState): number {
+  return A.BEG_AFTER_ANGER_MS + Math.round(pet.basePersonality.tsundere * A.BEG_AFTER_ANGER_MS_PER_TSUNDERE);
+}
+
 export function ignoreProbability(pet: Personality): number {
   return A.IGNORE_BASE_PROBABILITY + A.IGNORE_PROBABILITY_PER_TSUNDERE * pet.basePersonality.tsundere;
 }
