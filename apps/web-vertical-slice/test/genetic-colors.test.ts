@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import type { KittenView } from '@shinuan/adoption-flow';
-import { ALL_STAGE_SLOT_NAMES, FACE_LINE_SLOT_NAMES, SIDE_SLOT_NAMES, geneticCacheId, geneticVisualOptions, type RgbaImage } from '@shinuan/cat-compositor';
+import { ALL_STAGE_SLOT_NAMES, FACE_LINE_SLOT_NAMES, GROOM_SLOT_NAMES, SIDE_SLOT_NAMES, geneticCacheId, geneticVisualOptions, type RgbaImage } from '@shinuan/cat-compositor';
 import { resolveNoseAndPawPadColors } from '@shinuan/game-core';
 import pngjs from 'pngjs';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -89,7 +89,7 @@ beforeEach(() => {
   native.card = vi.fn(async (_g: string, key: string) => ({ cacheKey: key, uri: `file:///c/${key}.png`, warnings: [] }));
   native.stage = vi.fn(async (_g: string, key: string, _a: unknown, side?: unknown) => ({
     cacheKey: key,
-    slotUris: [...ALL_STAGE_SLOT_NAMES, ...FACE_LINE_SLOT_NAMES].map((s) => slotFile(key, s)),
+    slotUris: [...ALL_STAGE_SLOT_NAMES, ...GROOM_SLOT_NAMES, ...FACE_LINE_SLOT_NAMES].map((s) => slotFile(key, s)),
     sideSlots: side ? SIDE_SLOT_NAMES.map((slot) => ({ slot, uri: slotFile(key, slot) })) : [],
     warnings: [],
   }));

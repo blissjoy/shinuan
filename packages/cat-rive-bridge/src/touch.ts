@@ -1,4 +1,4 @@
-import { CORE_ANIM_INDEX_MAP, LOCAL_MOTION_INDEX_MAP, RIVE_ARTBOARD_SIZE } from './constants';
+import { CORE_ANIM_INDEX_MAP, GROOM_CORE_ANIM_INDEX, LOCAL_MOTION_INDEX_MAP, RIVE_ARTBOARD_SIZE } from './constants';
 
 /** Local visual feedback only. Fit.Contain places the square artboard in the centre. */
 export type TouchRegion = 'head' | 'back' | 'tail';
@@ -30,6 +30,9 @@ const POSE_CORE: ReadonlySet<number> = new Set([
   CORE_ANIM_INDEX_MAP.cat_loaf,
   CORE_ANIM_INDEX_MAP.play,
   CORE_ANIM_INDEX_MAP.side_sleep,
+  CORE_ANIM_INDEX_MAP.nap,
+  CORE_ANIM_INDEX_MAP.stretch,
+  ...Object.values(GROOM_CORE_ANIM_INDEX),
 ]);
 const POSE_LOCAL: ReadonlySet<number> = new Set([LOCAL_MOTION_INDEX_MAP.jump_air, LOCAL_MOTION_INDEX_MAP.belly_roll]);
 
@@ -45,6 +48,8 @@ const SLEEP_REGIONS: ReadonlyMap<number, readonly Ellipse[]> = new Map([
     ['back', 0.66, 0.755, 0.25, 0.17], ['tail', 0.9, 0.775, 0.11, 0.135],
   ]],
 ]);
+// 打盹沿用睡覺動畫，範圍相同。
+const NAP_REGIONS = new Map([...SLEEP_REGIONS, [CORE_ANIM_INDEX_MAP.nap, SLEEP_REGIONS.get(CORE_ANIM_INDEX_MAP.sleep)!]]);
 
 type SideGroup = 'turn_to_side' | 'side_crouch' | 'side_stand' | 'turn_to_front';
 /**
@@ -164,6 +169,7 @@ const FAT_BY_CORE: ReadonlyMap<number, keyof typeof FAT_BODY> = new Map<number, 
   [CORE_ANIM_INDEX_MAP.sit, 'sit'],
   [CORE_ANIM_INDEX_MAP.sleep, 'sleep'],
   [CORE_ANIM_INDEX_MAP.side_sleep, 'side_sleep'],
+  [CORE_ANIM_INDEX_MAP.nap, 'sleep'],
   [CORE_ANIM_INDEX_MAP.cat_loaf, 'loaf'],
   [CORE_ANIM_INDEX_MAP.play, 'play'],
 ]);
@@ -200,7 +206,7 @@ export function touchRegion(x: number, y: number, width: number, height: number,
     return firstHit(pose.facing === -1 ? 1 - u : u, (short ? SIDE_REGIONS_SHORT : SIDE_REGIONS)[side], short ? `${fat}_short` : fat);
   }
   const isLocal = local !== LOCAL_MOTION_INDEX_MAP.none;
-  const sleeping = isLocal ? undefined : SLEEP_REGIONS.get(core);
+  const sleeping = isLocal ? undefined : NAP_REGIONS.get(core);
   const fat = isLocal ? (POSE_LOCAL.has(local) ? null : 'front') : (FAT_BY_CORE.get(core) ?? 'front');
   if (sleeping) return firstHit(u, sleeping, fat);
   const dy = regionOffsets(pose);

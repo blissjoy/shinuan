@@ -10,8 +10,7 @@ import {
   MASTER_RESOLUTION,
   PATTERN_APPLICABLE_PARTS,
   PATTERN_MASK_LAYERS,
-  POSE_SLOT_NAMES,
-  POSE_SLOT_VARIANTS,
+  POSED_BODY_SLOTS,
   assertRgbaImage,
   createTransparentPixel,
   geneticVisualOptions,
@@ -114,10 +113,10 @@ export function listStageLayers(
   addFur('body_torso', variants.body);
   for (const part of LIMBS) addFur(part, limbVariant);
   addFur('tail', variants.tail);
-  for (const slot of POSE_SLOT_NAMES) {
-    addFur('body_torso', POSE_SLOT_VARIANTS[slot]);
+  for (const [, variant] of POSED_BODY_SLOTS) {
+    addFur('body_torso', variant);
     // 重點色的姿勢圖借用白襪遮罩畫腳掌。
-    if (pattern === 'colorpoint') addOptional('body_torso', POSE_SLOT_VARIANTS[slot], 'mask_bicolor_tuxedo');
+    if (pattern === 'colorpoint') addOptional('body_torso', variant, 'mask_bicolor_tuxedo');
   }
   for (const part of SOCKETS) load.add(layerKey(part, variants.eyes, 'linework'));
   load.add(layerKey('eye_iris', FIXED_VARIANTS.iris, 'base'));

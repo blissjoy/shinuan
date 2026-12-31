@@ -7,6 +7,7 @@
  */
 import {
   ALL_STAGE_SLOT_NAMES,
+  GROOM_SLOT_NAMES,
   FACE_LINE_SLOT_NAMES,
   SIDE_SLOT_NAMES,
   composeStaticWidgetSnapshot,
@@ -25,6 +26,7 @@ import {
   type CompositorWarning,
   type ExtendedVisualOptions,
   type FaceLineSlotName,
+  type GroomSlotName,
   type PoseSlotName,
   type Rgb255,
   type RgbaImage,
@@ -180,7 +182,7 @@ export async function loadSidePool(
 
 export interface ComposedKitten {
   readonly cacheKey: string;
-  readonly slots: Readonly<Record<SlotName, RgbaImage>> & Readonly<Partial<Record<PoseSlotName | SideSlotName, RgbaImage>>>;
+  readonly slots: Readonly<Record<SlotName, RgbaImage>> & Readonly<Partial<Record<PoseSlotName | GroomSlotName | SideSlotName, RgbaImage>>>;
   readonly warnings: readonly CompositorWarning[];
   readonly composeMs: number;
   /** 體型（取自 `appearance.body`，供卡片版面調整前後腳；缺值視為預設 `normal`）。 */
@@ -204,7 +206,7 @@ export function createKittenCompositor(pool: CatAssetPool, sidePool?: CatSideAss
 export type BodyLevel = NonNullable<ExtendedVisualOptions['bodyLevel']>;
 
 /**
- * 以 `appearance` 合成（預設 17 槽；`includePoseSlots` 加 7 張姿勢槽，`includeSideSlots` 加 20 張側面槽）。
+ * 以 `appearance` 合成（預設 17 槽；`includePoseSlots` 加 7 張姿勢槽與 3 張理毛槽，`includeSideSlots` 加 20 張側面槽）。
  * `bodyLevel` 1、2 時身體變胖，軀幹、胸毛與左右後腿的圖比其他槽大（四邊等量加寬）。
  */
 export function composeKitten(
@@ -285,18 +287,18 @@ export function composeCardSnapshot(
 }
 
 export interface EncodedSlot {
-  readonly slot: StageSlotName;
+  readonly slot: StageSlotName | GroomSlotName;
   readonly pngBytes: Uint8Array;
   readonly origin: string;
 }
 
-/** 17 槽或 20 槽（含 `poseSlots`）編碼為 PNG（供 Rive 注入）。 */
+/** 17 槽或 27 槽（含姿勢與理毛槽）編碼為 PNG（供 Rive 注入）。 */
 export async function encodeSlots(
   kitten: ComposedKitten,
   encodePng: (img: RgbaImage) => Promise<Uint8Array>,
 ): Promise<EncodedSlot[]> {
   const out: EncodedSlot[] = [];
-  for (const slot of ALL_STAGE_SLOT_NAMES) {
+  for (const slot of [...ALL_STAGE_SLOT_NAMES, ...GROOM_SLOT_NAMES]) {
     const img = kitten.slots[slot];
     if (!img) continue;
     try {

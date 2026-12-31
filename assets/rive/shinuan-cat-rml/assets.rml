@@ -67,4 +67,9 @@
     <ImageAsset file="../../cats/shared_variants/eyelid_expr__sleepy_half__linework.png" exportTypeValue="referenced" assetId="53" name="eyelid_expr__sleepy_half__linework" id="0:1030"/>
     <ImageAsset file="../../cats/shared_variants/mouth_expr__hiss_angry__linework.png" exportTypeValue="referenced" assetId="49" name="mouth_expr__hiss_angry__linework" id="0:1031"/>
     <ImageAsset file="../../cats/shared_variants/mouth_expr__yawn__linework.png" exportTypeValue="referenced" assetId="50" name="mouth_expr__yawn__linework" id="0:1032"/>
+
+    <!-- #431：3 個理毛姿勢槽位（assetId 54..56；接在最後，既有編號不變） -->
+    <ImageAsset file="../../cats/poses/body_torso__pose_groom_face__fur_base.png" exportTypeValue="referenced" assetId="54" name="slot_pose_groom_face" id="0:1057"/>
+    <ImageAsset file="../../cats/poses/body_torso__pose_groom_chest__fur_base.png" exportTypeValue="referenced" assetId="55" name="slot_pose_groom_chest" id="0:1058"/>
+    <ImageAsset file="../../cats/poses/body_torso__pose_groom_leg__fur_base.png" exportTypeValue="referenced" assetId="56" name="slot_pose_groom_leg" id="0:1059"/>
 </Rive>

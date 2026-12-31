@@ -799,7 +799,7 @@ export function checkFaceLineFiles(repoRoot) {
 /**
  * 核對 `assets/rive/shinuan_cat_core.manifest.json` 與其對應的實體 `.riv`（`file`、`versionedFile`）：
  * manifest 必須存在且可解析；sha256 為 64 碼小寫十六進位；version 為 sha256 前 12 碼；
- * 兩個實體檔皆存在且 size／SHA-256 逐一相符；53 槽 assetId 為 1..53、uniqueName 為 `<name>-<assetId>`，最後 9 槽依序為 FACE_LINE_FILES。
+ * 兩個實體檔皆存在且 size／SHA-256 逐一相符；56 槽 assetId 為 1..56、uniqueName 為 `<name>-<assetId>`，assetId 45..53 依序為 FACE_LINE_FILES。
  * 任一不符一律失敗（fail-closed）。
  * @param {string} repoRoot
  * @returns {{ check: string, ok: boolean, details: string[] }}
@@ -834,8 +834,8 @@ export function checkRivManifest(repoRoot) {
     details.push('versionedFile must be "shinuan_cat_core.<version>.riv".');
   }
   const slots = manifest.slots;
-  if (!Array.isArray(slots) || slots.length !== 53) {
-    details.push('slots must contain exactly 53 entries (17 base + 7 pose + 20 side + 9 face line slots; #252, #262, #292, #395).');
+  if (!Array.isArray(slots) || slots.length !== 56) {
+    details.push('slots must contain exactly 56 entries (17 base + 7 pose + 20 side + 9 face line + 3 groom slots; #252, #262, #292, #395).');
   } else {
     slots.forEach((s, i) => {
       if (!s || s.assetId !== i + 1 || s.uniqueName !== `${s.name}-${i + 1}`) {

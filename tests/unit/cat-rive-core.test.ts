@@ -73,7 +73,7 @@ const DYNAMIC_SLOTS: ReadonlyArray<readonly [string, string, string]> = [
   ['slot_leg_R', 'leg_R__standard__fur_base.png', 'leg_R'],
   ['slot_tail', 'tail__short_bobtail__fur_base.png', 'tail_1'],
 ];
-/** 3 個姿勢槽位（Stage 1 命名，PIT-015）→ cats/poses 母片。 */
+/** 姿勢槽位（PIT-015 命名；含 3 個理毛）→ cats/poses 母片。 */
 const POSE_SLOTS: ReadonlyArray<readonly [string, string]> = [
   ['slot_pose_sleep_curl', 'body_torso__pose_sleep_curl__fur_base.png'],
   ['slot_pose_jump_leap', 'body_torso__pose_jump_leap__fur_base.png'],
@@ -82,6 +82,9 @@ const POSE_SLOTS: ReadonlyArray<readonly [string, string]> = [
   ['slot_pose_play', 'body_torso__pose_play__fur_base.png'],
   ['slot_pose_side_sleep', 'body_torso__pose_side_sleep__fur_base.png'],
   ['slot_pose_stretch', 'body_torso__pose_stretch__fur_base.png'],
+  ['slot_pose_groom_face', 'body_torso__pose_groom_face__fur_base.png'],
+  ['slot_pose_groom_chest', 'body_torso__pose_groom_chest__fur_base.png'],
+  ['slot_pose_groom_leg', 'body_torso__pose_groom_leg__fur_base.png'],
 ];
 const EYELIDS = ['neutral', 'happy_squint', 'sleep_closed', 'angry_brow', 'sad_droopy', 'sleepy_half'] as const;
 const MOUTHS = ['smile', 'blep_tongue', 'eat_open', 'grumpy_frown', 'hiss_angry', 'yawn'] as const;
@@ -157,6 +160,9 @@ const STAGE_ANCHORS: ReadonlyArray<readonly [string, number, number]> = [
 const CORE_ANIMS = ['idle', 'walk', 'sit', 'sleep', 'eat', 'pet'];
 /** #262 PR-B 啟用之主軌動作（coreAnimIndex → 動畫名）。 */
 const CORE_EXTRA: ReadonlyArray<readonly [number, string]> = [[6, 'cat_loaf'], [7, 'play'], [14, 'side_sleep']];
+/** 自發行為（21..25）；小憩沿用 sleep、伸懶腰沿用 idle_stretch。 */
+const CORE_AUTONOMOUS: ReadonlyArray<readonly [number, string]> = [[21, 'sleep'], [22, 'idle_stretch'], [23, 'groom_face'], [24, 'groom_chest'], [25, 'groom_leg']];
+const GROOM_ANIMS = ['groom_face', 'groom_chest', 'groom_leg'];
 const TAIL_ANIMS = ['neutral', 'question_mark', 'question_mark_tremble', 'slow_sway', 'fast_whip', 'tucked_drooped', 'curled_sleep', 'puffed_alert'].map((n) => `tail_${n}`);
 const LOCAL_ANIMS = ['local_none', 'local_run_chase', 'local_jump_prep', 'local_jump_air', 'local_land_squash', 'local_belly_roll'];
 const NO_FLIP_NODES = ['root', 'pelvis', 'torso', 'head'];
@@ -333,7 +339,16 @@ function vmCond(c: RNode): VmCond {
   const val = (c.children ?? []).find((k) => /^TransitionValue\w+Comparator$/.test(k.type));
   return { kind: bind.type.replace('BindableProperty', ''), prop: vmBindName(c), op: String((c.enums as Record<string, string>).opValue), value: val?.value };
 }
-const vmConds = (t: RNode): VmCond[] => (t.children ?? []).filter((c) => c.type === 'TransitionViewModelCondition').map(vmCond);
+// 逐值走訪會重複解析同一批轉移條件，不快取會超過單一測試逾時。
+const vmCondsCache = new WeakMap<RNode, VmCond[]>();
+const vmConds = (t: RNode): VmCond[] => {
+  let conds = vmCondsCache.get(t);
+  if (!conds) {
+    conds = (t.children ?? []).filter((c) => c.type === 'TransitionViewModelCondition').map(vmCond);
+    vmCondsCache.set(t, conds);
+  }
+  return conds;
+};
 const states = (l: RNode): RNode[] => (l.children ?? []).filter((c) => c.type === 'AnimationState' || c.type.startsWith('BlendState'));
 const transitions = (s: RNode): RNode[] => (s.children ?? []).filter((c) => c.type === 'StateTransition');
 const entryTarget = (l: RNode): RNode => {
@@ -596,7 +611,7 @@ describe('AC-2｜Artboard、CatMainSM、Image Asset 槽位與骨架樹命名', (
     }
   });
 
-  it('3 個姿勢槽位為 referenced ImageAsset、指向 cats/poses 母片並掛於 torso（Stage 2）', () => {
+  it('姿勢槽位為 referenced ImageAsset、指向 cats/poses 母片並掛於 torso（Stage 2）', () => {
     const assets = inspectJson.roots.filter((r) => r.type === 'ImageAsset');
     const rml = readFileSync(join(RML_PROJECT_DIR, 'assets.rml'), 'utf8');
     for (const [slot, file] of POSE_SLOTS) {
@@ -611,7 +626,7 @@ describe('AC-2｜Artboard、CatMainSM、Image Asset 槽位與骨架樹命名', (
     }
   });
 
-  it('4 個線稿 embedded、9 個嘴線與閉眼線 referenced（assetId 45～53），且全部 Asset 恰為 57 個（17 動態＋7 姿勢＋20 側面＋13 線稿；#262 PR-B 新增 4 姿勢、#292 新增側面）', () => {
+  it('4 個線稿 embedded、9 個嘴線與閉眼線 referenced（assetId 45～53），且全部 Asset 恰為 60 個（17 動態＋10 姿勢＋20 側面＋13 線稿）', () => {
     const assets = inspectJson.roots.filter((r) => r.type === 'ImageAsset');
     expect(assets).toHaveLength(DYNAMIC_SLOTS.length + POSE_SLOTS.length + 20 + STATIC_ASSETS.length);
     for (const name of STATIC_ASSETS) {
@@ -620,7 +635,7 @@ describe('AC-2｜Artboard、CatMainSM、Image Asset 槽位與骨架樹命名', (
       expect((a[0]?.enums as Record<string, string>).exportTypeValue, name).toBe(FACE_LINES.includes(name) ? 'referenced' : 'embedded');
     }
     const manifest = JSON.parse(readFileSync(join(REPO_ROOT, 'assets', 'rive', 'shinuan_cat_core.manifest.json'), 'utf8')) as { slots: { name: string; assetId: number }[] };
-    expect(manifest.slots.slice(44).map((s) => [s.name, s.assetId])).toEqual(FACE_LINES.map((n, i) => [n, 45 + i]));
+    expect(manifest.slots.slice(44, 53).map((s) => [s.name, s.assetId])).toEqual(FACE_LINES.map((n, i) => [n, 45 + i]));
     const group = (prefix: string, parent: string): void => {
       for (const n of STATIC_ASSETS.filter((s) => s.startsWith(prefix))) expect(parentOf.get(component(n))?.name, n).toBe(parent);
     };
@@ -889,12 +904,12 @@ describe('AC-4｜鐵律 B：2.5D 視差、零翻面、異色瞳不互換與跨�
 
 describe('AC-5｜CoreMotion 6 支 P0-B、TailTrack 8 態、LocalPhysics 0..4 與安全回退', () => {
   useRiveCli();
-  it('CoreMotion：6 支循環動畫 idle／walk／sit／sleep／eat／pet＋待機伸懶腰 idle_stretch，入口為 idle', () => {
+  it('CoreMotion：idle／walk／sit／sleep／eat／pet＋待機伸懶腰 idle_stretch、主軌擴充、小憩與 3 支理毛，入口為 idle', () => {
     const l = layer('CoreMotion');
-    expect(states(l).map(stateAnimName)).toEqual(['idle', 'idle_stretch', ...CORE_ANIMS.slice(1), ...CORE_EXTRA.map(([, n]) => n)]);
+    expect(states(l).map(stateAnimName)).toEqual(['idle', 'idle_stretch', ...CORE_ANIMS.slice(1), ...CORE_EXTRA.map(([, n]) => n), 'sleep', ...GROOM_ANIMS]);
     expect((animByName('idle_stretch').enums as Record<string, string>).loopValue).not.toBe('loop');
     expect(stateAnimName(entryTarget(l))).toBe('idle');
-    for (const n of [...CORE_ANIMS, ...CORE_EXTRA.map(([, x]) => x)]) expect((animByName(n).enums as Record<string, string>).loopValue, n).toBe('loop');
+    for (const n of [...CORE_ANIMS, ...CORE_EXTRA.map(([, x]) => x), ...GROOM_ANIMS]) expect((animByName(n).enums as Record<string, string>).loopValue, n).toBe('loop');
   });
 
   it('CoreMotion：每個非 idle 狀態皆具 coreAnimIndex < 0 回退 idle 之轉移（超界與 8..13 由下一則確定性回退測試涵蓋）', () => {
@@ -906,11 +921,11 @@ describe('AC-5｜CoreMotion 6 支 P0-B、TailTrack 8 態、LocalPhysics 0..4 與
     }
   });
 
-  it('CoreMotion：0..5 對應 6 支動作，6／7／14 對應 cat_loaf／play／side_sleep（#262 PR-B）；8..13、負值、超界與非整數一律確定性回退 idle（任一起始狀態）', () => {
+  it('CoreMotion：0..5 對應 6 支動作，6／7／14 對應 cat_loaf／play／side_sleep（#262 PR-B）；21..25 對應小憩／伸懶腰／理毛；8..13、負值、超界與非整數一律確定性回退 idle（任一起始狀態）', () => {
     const l = layer('CoreMotion');
     for (const [i, n] of CORE_ANIMS.entries()) expect(settleIndexLayer(l, 'coreAnimIndex', i)).toBe(n);
-    for (const start of states(l)) for (const [i, n] of CORE_EXTRA) expect(settleIndexLayer(l, 'coreAnimIndex', i, start), `${stateAnimName(start)} → ${i}`).toBe(n);
-    const invalid = [-1, -5, 8, 9, 10, 11, 12, 13, 15, 99, 2.5];
+    for (const start of states(l)) for (const [i, n] of [...CORE_EXTRA, ...CORE_AUTONOMOUS]) expect(settleIndexLayer(l, 'coreAnimIndex', i, start), `${stateAnimName(start)} → ${i}`).toBe(n);
+    const invalid = [-1, -5, 8, 9, 10, 11, 12, 13, 15, 20, 26, 99, 2.5];
     for (const start of states(l)) for (const v of invalid) expect(settleIndexLayer(l, 'coreAnimIndex', v, start), `${stateAnimName(start)} → ${v}`).toBe('idle');
   });
 
@@ -1051,7 +1066,7 @@ describe('#260 pose transitions', () => {
       .map(n => n.id));
     const states = ofType('AnimationState');
     const cut = new Set(states.filter(n => ids.has(str(n, 'animationId'))).map(n => n.id));
-    expect(cut.size).toBe(7);
+    expect(cut.size).toBe(9);
     let checked = 0;
     for (const state of states) {
       for (const t of state.children ?? []) {

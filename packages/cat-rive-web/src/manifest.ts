@@ -44,7 +44,7 @@ export class RivIntegrityError extends Error {
 
 const VERSIONED_RE = /^shinuan_cat_core\.[0-9a-f]{12}\.riv$/;
 
-/** 解析並驗證 manifest 結構（含 53 槽〔17 基本＋7 姿勢＋20 側面＋9 嘴線與閉眼線〕與 14 VM 屬性與單一真相來源常數逐一相符）；不符拋 {@link RivIntegrityError}。 */
+/** 解析並驗證 manifest 結構（含 56 槽〔17 基本＋7 姿勢＋20 側面＋9 嘴線與閉眼線＋3 理毛〕與 14 VM 屬性與單一真相來源常數逐一相符）；不符拋 {@link RivIntegrityError}。 */
 export function parseRivManifest(json: unknown): RivManifest {
   if (typeof json !== 'object' || json === null) throw new RivIntegrityError('manifest 不是物件');
   const m = json as Record<string, unknown>;

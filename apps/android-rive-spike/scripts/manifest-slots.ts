@@ -1,4 +1,4 @@
-/** manifest `slots` 與 `@shinuan/cat-compositor` 公開匯出比對（#292 B2-10、#395：槽數必須正好 53）。 */
+/** manifest `slots` 與 `@shinuan/cat-compositor` 公開匯出比對（#292 B2-10、#395：槽數必須正好 56）。 */
 import {
   RIV_SLOT_ASSET_IDS,
   RIV_SLOT_NAMES,
