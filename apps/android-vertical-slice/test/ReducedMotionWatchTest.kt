@@ -2,7 +2,6 @@ package com.shinuan.vslice.overlay
 
 import com.shinuan.vslice.overlay.motion.MotionRandom
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -134,7 +133,7 @@ class ReducedMotionWatchTest {
 
   // ---- 接上引擎 ----
 
-  @Test fun turningOnShowsFrontAtOnceInEverySideStageThenWalksFront() {
+  @Test fun turningOnShowsFrontAtOnceInEverySideStageThenStaysPut() {
     for (stage in SIDE_LOCALS) {
       val r = Rig().untilLocal("local $stage", stage)
       val x = r.e.centerX
@@ -147,10 +146,11 @@ class ReducedMotionWatchTest {
       assertEquals(label, y, r.e.footY, 0f)
 
       val mark = r.rec.log.size
-      r.until("$label 之後以正面走路") { r.e.state == BehaviorState.WALK && r.core == 1f }
       r.run(3f)
+      assertEquals("$label 之後站著不走", BehaviorState.IDLE, r.e.state)
       assertTrue("$label 不得再出現側面", r.rec.values("localMotionIndex", mark).none { it in SIDE_LOCALS })
-      assertNotEquals("$label 有在走", x, r.e.centerX)
+      assertTrue("$label 不得原地踏步", r.rec.values("coreAnimIndex", mark).none { it == 1f })
+      assertEquals(label, x, r.e.centerX, 0f)
       assertEquals(label, y, r.e.footY, 0f)
     }
   }
@@ -158,11 +158,9 @@ class ReducedMotionWatchTest {
   @Test fun turningOffAllowsSideWalkAgain() {
     val r = Rig().untilLocal("側走", 9f)
     r.setting.set(true)
-    r.until("正面走") { r.core == 1f }
+    r.run(1f)
+    assertEquals(BehaviorState.IDLE, r.e.state)
     r.setting.set(false)
-    r.say(FakeBridge.SIT)
-    r.until("坐下") { r.core == 2f }
-    r.say(FakeBridge.WALK.copy(startedAt = 20))
     r.untilLocal("恢復側走", 9f)
   }
 
@@ -202,8 +200,10 @@ class ReducedMotionWatchTest {
     drag.setting.set(true)
     drag.e.onDragMove(300f, 900f)
     drag.e.onDragEnd()
-    drag.until("落地後以正面走路") { drag.e.state == BehaviorState.WALK }
-    assertEquals(1f, drag.core)
+    drag.until("落地") { drag.e.state == BehaviorState.IDLE }
+    drag.run(1f)
+    assertEquals("落地後站著不走", BehaviorState.IDLE, drag.e.state)
+    assertEquals(0f, drag.core)
     assertEquals(0f, drag.local)
   }
 
