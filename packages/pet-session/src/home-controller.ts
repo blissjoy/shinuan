@@ -25,18 +25,21 @@
  *   要玩時，選毛線球會先走到球旁（貓在坐墊、窗台、跳台上時先跳下來；不是閒著或減少動態時，在原地玩），到了才結算並播玩耍；睡著的貓等醒來才過來。
  *   途中有其他互動、拖曳、睡覺或離開首頁就不玩，也不補玩。
  * 貓在外面時丟玩具（#421，`outing`）：答應就先結束桌面顯示，等首頁、舞台與回家後的新姿勢都到齊，再從門口走進來玩；不答應只顯示文字。
+ * 走去某處（§8.B.5）：姿勢帶 `go` 時走過去或跳上去，以 `onDestination` 回報到了沒（同一趟只回報一次）。互動、拖曳、睡覺或離開首頁就放棄，
+ *   不補走也不回報；走貓砂盆途中先記住，結束後才處理。減少動態時不走、不跳。
  * 側走（#292）：側走期間舞台只由 `setSideWalk` 寫入，姿勢只先記住；離開側面後才補寫目前姿勢，之後才輪到新動作。
  */
 
 import { LOCAL_MOTION_INDEX_MAP, type SideWalkView, type TouchRegion } from '@shinuan/cat-rive-bridge';
-import { BEHAVIOR_CONSTANTS } from '@shinuan/game-core';
+import { BEHAVIOR_CONSTANTS, type FavoriteSpot } from '@shinuan/game-core';
 import { mapTouchToStimulus } from '@shinuan/motion-physics/orchestration';
 import type { CatCue, PropSfxId } from './audio';
+import type { BehaviorDestination } from './behavior-rive';
 import type { HomeStay, InteractionKind, SessionActionResult } from './game-session';
 import { bowlFeedback, careOutcome, litterBoxFeedback, rewardFeedback, type BowlAction, type BowlButtonId, type BowlKind, type CareOutcome, type LitterBoxButtonId, type LitterBoxView } from './home-care';
-import { createHomeMotion, HOME_WALK_RANGE, NO_AFFORDANCES, type HomeAffordances, type HomeMotionDeps, type JumpPhase } from './home-motion';
+import { createHomeMotion, HOME_WALK_RANGE, NO_AFFORDANCES, type HomeAffordances, type HomeMotionDeps, type HomePerch, type JumpPhase } from './home-motion';
 import { resolveHomePose, type HomePose } from './home-pose';
-import { HOME_CAT, HOME_DOOR_RECT } from './home-room';
+import { BOWL_TAP_RECTS, HOME_CAT, HOME_DOOR_RECT } from './home-room';
 import { movingToy, playingToy } from './home-view';
 import { SCOOP_SWING_MS, DEFAULT_HOME_TOY, type HomeToyId } from './home-toolbar';
 import type { ToyThrowOutcome } from './pet-care-host';
@@ -55,6 +58,11 @@ export const LITTER_SIT_MS = 4000;
 export const BALL_PLAY_CAT_X = HOME_CAT.roomCenterX;
 /** 貓從外面回來時出現的位置（房間座標）：門口中央。 */
 export const HOME_DOOR_CAT_X = HOME_DOOR_RECT.left + HOME_DOOR_RECT.width / 2;
+/** 走到飼料碗旁時貓的位置（房間座標）：碗的中央，走不到那麼邊時停在可走範圍內。 */
+export const BOWL_CAT_X = Math.max(HOME_WALK_RANGE.left, BOWL_TAP_RECTS.food_bowl.left + BOWL_TAP_RECTS.food_bowl.width / 2);
+/** 停下時離目標多遠以內算走到（房間座標）。 */
+const ARRIVE_NEAR = 20;
+const SPOT_PERCH: Partial<Record<FavoriteSpot, HomePerch['id']>> = { windowsill: 'sill', shelf: 'shelf' };
 /** 貓答應玩之後，最多等這麼久讓牠醒來或從外面回來；短於 Game Core 站著等的 30 秒，留時間走過去。 */
 export const TOY_CALL_MS = 15_000;
 /** 互動失敗提示（儲存失敗、時鐘回撥）的顯示時間。 */
@@ -136,6 +144,12 @@ export interface HomeControllerDeps {
   motion?: Omit<HomeMotionDeps, 'onSideWalk' | 'onTurn' | 'onJumpPhase' | 'mayJump' | 'onLanded' | 'onStopped'>;
   /** 跳躍結束，或目前無法跳：Game Core 的跳躍決策可以結束了。[afterDrag]：玩家拖曳放下後站穩。 */
   onLanded?: (afterDrag: boolean) => void;
+  /** 姿勢要求的目的地走到了（true），或到不了（false）。App 接 `PetCareHost.reachDestination`。 */
+  onDestination?: (reached: boolean) => void;
+  /** 玩家點了地板且這一下算數。App 接 `PetCareHost.tapFloor`。 */
+  onTapFloor?: () => void;
+  /** 這隻貓最愛的位置；App 接 `PetCareHost.favoriteSpot`。 */
+  favoriteSpot?: () => FavoriteSpot | null;
   /** 互動結算入口（App 接 Game Session；#325 橋接亦經同一入口）。未提供時只做動畫。[once]：同一種互動已結算、還在等貓醒來或吃喝完才播時，這一下不算。 */
   interact?: (kind: InteractKind, headTap?: HeadTap, once?: boolean) => Promise<InteractOutcome>;
   /** 此操作會倒掉還能吃的背包食物，須先確認；未提供視為不必。 */
@@ -189,13 +203,15 @@ export interface HomeController {
   endDrag(instant?: boolean, byPlayer?: boolean): void;
   /** 首頁是否顯示中；離開首頁時停止走動，位置保留，拖曳中則直接放下。 */
   setVisible(visible: boolean): void;
+  /** 點首頁地板空白處；[roomX] 為房間座標（寬 768）。選單或面板開著、拖曳中、睡覺中、貓不在家或減少動態時不算。 */
+  tapFloor(roomX: number): void;
   /** 取消還沒開始的玩具：跳躍途中選好、落地後才要玩的（#408），以及等貓從外面回來才要玩的（貓仍會回家）。App 切到背景、送貓出門、重置時呼叫；其他動作不受影響。 */
   cancelQueuedToy(): void;
   /** 走到貓砂盆坐一會兒再走回原位；貓不是閒著站在地板上時回 false，什麼都不做。 */
   visitLitterBox(): boolean;
   /** 立即中止走到貓砂盆或毛線球的演出，也不再等貓醒來玩（App 切到背景、開啟減少動態）；沒在演出時不做事。 */
   cancelLitterVisit(): void;
-  /** 貓目前的位置能不能走、能不能跳。 */
+  /** 貓目前的位置能不能走、能不能跳，以及到得了哪些地方。 */
   affordances(): HomeAffordances;
   dispose(): void;
 }
@@ -214,7 +230,7 @@ function poseOfJump(phase: JumpPhase): HomePose {
 }
 
 /** 走到貓砂盆或毛線球途中的姿勢，與閒置走路、坐下相同。 */
-const visitPose = (animationId: 'walk' | 'sit'): HomePose =>
+const visitPose = (animationId: 'walk' | 'sit' | 'idle'): HomePose =>
   resolveHomePose(
     {
       decision: { animationId, tailState: 'neutral', iconIds: [], soundId: null, durationMs: 0 },
@@ -230,6 +246,7 @@ const visitPose = (animationId: 'walk' | 'sit'): HomePose =>
   ).pose;
 const VISIT_WALK = visitPose('walk');
 const VISIT_SIT = visitPose('sit');
+const STAND = visitPose('idle');
 
 /** 沒有睡姿、動作、尾巴與表情的站立姿勢。 */
 const isPlainStanding = ({ rive }: HomePose): boolean =>
@@ -270,9 +287,96 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
     coming = null;
   };
 
+  /** 正走去 `go` 指定的地方；`perch` 有值為跳上去，否則走到 `x`。 */
+  let trip: { readonly at: number; readonly x: number; readonly perch: HomePerch['id'] | undefined } | null = null;
+  /** 已處理過的 `go.at`：同一趟不重走、不重複回報。 */
+  let handledGo: number | null = null;
+  /** 為了走去某處而起跳、還沒落地：這次落地不是跳躍決策結束。 */
+  let hopping = false;
+  /** 玩家最後一次點地板的位置。 */
+  let tapX: number | null = null;
+  const reduced = (): boolean => deps.reducedMotion?.() === true;
+  /** 放棄這一趟（含還記著沒走的）：不補走、不回報。 */
+  const dropTrip = (): void => {
+    if (basePose?.go !== undefined) handledGo = basePose.go.at;
+    trip = null;
+  };
+  const report = (reached: boolean): void => {
+    trip = null;
+    deps.onDestination?.(reached);
+  };
+  const destinationX = (to: BehaviorDestination, spot: FavoriteSpot | null): number | null => {
+    if (to === 'toy') return BALL_PLAY_CAT_X;
+    if (to === 'front') return HOME_CAT.roomCenterX;
+    // 畫面旁邊：就近的一側。
+    if (to === 'aside') return (motion?.roomX() ?? 0) < HOME_CAT.roomCenterX ? HOME_WALK_RANGE.left : HOME_WALK_RANGE.right;
+    if (to === 'bowl' || spot === 'bowl') return BOWL_CAT_X;
+    if (spot === 'door') return HOME_DOOR_CAT_X;
+    return to === 'tap' ? tapX : null;
+  };
+  /** 目前姿勢要求走去某處時出發；走不了就回報。跳躍或貓砂盆演出中先不處理。 */
+  const startTrip = (): void => {
+    const go = basePose?.go;
+    if (go === undefined || disposed) return;
+    if (trip?.at === go.at) {
+      if (reduced() || (trip.perch === undefined && basePose?.motion === 'hold')) report(false);
+      return;
+    }
+    if (handledGo === go.at || visit !== null) return;
+    if (!isFree() || !visible || state.toyCall !== undefined || motion?.isHeld() === true) {
+      dropTrip();
+      return;
+    }
+    if (jumpPose !== null) return;
+    handledGo = go.at;
+    if (motion === null || deps.applyPose === undefined || reduced() || basePose?.motion === 'hold') {
+      report(false);
+      return;
+    }
+    const spot = go.to === 'favorite' ? (deps.favoriteSpot?.() ?? null) : null;
+    const perch = spot === null ? undefined : SPOT_PERCH[spot];
+    if (perch !== undefined) {
+      if (motion.platformId() === perch) {
+        report(true);
+        return;
+      }
+      trip = { at: go.at, x: 0, perch };
+      stoppingPose = null;
+      motion.setMode('hold');
+      const next = nextHop(perch);
+      if (next !== null && motion.hopTo(next)) hopping = true;
+      else report(false);
+      return;
+    }
+    const x = destinationX(go.to, spot);
+    if (x === null) {
+      report(false);
+      return;
+    }
+    trip = { at: go.at, x, perch };
+    stoppingPose = null;
+    const start = motion.walkTo(x); // 起步時就會回報側走
+    if (start !== 'walking') report(start === 'there');
+  };
+  /** 往 `perch` 的下一跳；層板從地板一次跳不到，經窗台。跳不到回傳 null。 */
+  const nextHop = (perch: HomePerch['id']): HomePerch['id'] | null => {
+    if (motion?.canHopTo(perch) === true) return perch;
+    return perch === 'shelf' && motion?.canHopTo('sill') === true ? 'sill' : null;
+  };
+  const destinations = (): BehaviorDestination[] => {
+    if (motion === null || !visible || !isFree() || motion.isHeld() || jumpPose !== null || visit !== null || state.toyCall !== undefined || coming !== null) return [];
+    if (motion.platformId() !== 'home-floor') return [];
+    const list: BehaviorDestination[] = ['toy', 'front', 'aside', 'bowl'];
+    const spot = deps.favoriteSpot?.() ?? null;
+    const perch = spot === null ? undefined : SPOT_PERCH[spot];
+    if (spot !== null && (perch === undefined || nextHop(perch) !== null)) list.push('favorite');
+    if (tapX !== null) list.push('tap');
+    return list;
+  };
+
   const syncMotion = (): void => {
-    if (visit !== null) return; // 由 walkTo 移動
-    const wanted = state.pose?.motion;
+    if (visit !== null || trip !== null) return; // 由 walkTo／hopTo 移動
+    const wanted = reduced() ? 'hold' : state.pose?.motion;
     const moving = stoppingPose === null && (wanted === 'walk' || wanted === 'run');
     motion?.setMode(moving ? wanted : 'hold', stoppingPose !== null && state.pose?.key === stoppingPose.key);
   };
@@ -293,7 +397,10 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
     const isPlayingToy = playingToy(state) !== null;
     if (isPlayingToy && !wasPlaying) deps.onCat?.('sfx_cat_play_invite');
     wasPlaying = isPlayingToy;
-    if (!isFree()) dropVisit();
+    if (!isFree()) {
+      dropVisit();
+      dropTrip();
+    }
     syncMotion();
     deps.onChange(state);
   };
@@ -343,8 +450,11 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
   let jumpPose: HomePose | null = null;
   /** 走路正在減速：停穩前維持走路的樣子，再換成 basePose（#291）。 */
   let stoppingPose: HomePose | null = null;
+  /** 走完、放棄或正要用跳的時，帶 `go` 的姿勢不能原地踏步，改站著。 */
+  const settledBase = (): HomePose | null =>
+    basePose?.go !== undefined && (trip === null || trip.perch !== undefined) ? { ...STAND, iconId: basePose.iconId } : basePose;
   const shownPose = (): HomePose | null =>
-    jumpPose ?? (visit === null ? stoppingPose ?? basePose : { ...(visit.step === 'sit' ? VISIT_SIT : VISIT_WALK), iconId: basePose?.iconId ?? null });
+    jumpPose ?? (visit === null ? stoppingPose ?? settledBase() : { ...(visit.step === 'sit' ? VISIT_SIT : VISIT_WALK), iconId: basePose?.iconId ?? null });
   /** 跳躍途中按了睡覺，落地後執行。 */
   let sleepOnLanding = false;
   /** 跳躍途中選的玩具，落地後用它玩。 */
@@ -404,6 +514,7 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
         arrive();
         return;
       }
+      startTrip();
       showPose();
       if (state.toyCall !== undefined) void comeOver();
       else if (toy !== null) void play(toy);
@@ -411,18 +522,31 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
     mayJump: () => mayJump(),
     onLanded: (afterDrag) => {
       if (disposed) return;
+      if (hopping) {
+        // 停在窗台（中途）就接著往上跳。
+        if (trip?.perch !== undefined && motion?.platformId() === 'sill' && trip.perch !== 'sill' && motion.hopTo(trip.perch)) return;
+        hopping = false;
+        if (trip?.perch !== undefined) {
+          report(motion?.platformId() === trip.perch);
+          showPose();
+        }
+        return;
+      }
       if (visit?.step === 'hop') endVisit(); // 沒有跳成
       deps.onLanded?.(afterDrag);
     },
     onStopped: () => {
-      if (visit?.step === 'go') sitAtLitterBox(visit.homeX);
+      if (trip !== null && trip.perch === undefined) {
+        report(Math.abs((motion?.roomX() ?? 0) - trip.x) <= ARRIVE_NEAR);
+        showPose();
+      } else if (visit?.step === 'go') sitAtLitterBox(visit.homeX);
       else if (visit?.step === 'ball') arrive();
       else if (visit !== null) endVisit();
       else if (stoppingPose !== null) enterBasePose();
     },
   });
   const isFree = (): boolean => state.coreAnimIndex === ANIM_IDLE && actionTimer === null && !state.isSleeping && state.hissing !== true;
-  const mayJump = (): boolean => isFree() && settlingCount === 0 && (visit === null || visit.step === 'hop') && motion?.isHeld() !== true;
+  const mayJump = (): boolean => !reduced() && !(hopping && trip === null) && isFree() && settlingCount === 0 && (visit === null || visit.step === 'hop') && motion?.isHeld() !== true;
   const canDrag = (): boolean =>
     !disposed && motion !== null && visible && stageReady && isFree() && settlingCount === 0 && state.pose?.isSleeping !== true && state.pose?.reaction === undefined;
   /** 沒有互動時，把目前姿勢（跳躍優先）送到畫面與舞台。 */
@@ -434,8 +558,10 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
   /** 換成目前決策的姿勢；決策是跳躍時開始跳。 */
   const enterBasePose = (): void => {
     stoppingPose = null;
+    startTrip();
     showPose();
     if (basePose?.motion === 'jump') {
+      if (jumpPose === null) hopping = false; // 還沒起跳就換成跳躍決策
       if (motion !== null && mayJump()) motion.jump();
       else deps.onLanded?.(false);
     }
@@ -453,6 +579,7 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
     if (motion === null || !canDrag() || deps.applyPose === undefined || jumpPose !== null || basePose?.idle === undefined) return 'blocked';
     if (step === 'go' && basePose.idle !== 'calm') return 'blocked';
     dropVisit();
+    dropTrip();
     const homeX = motion.roomX();
     if (step === 'ball') {
       visit = { step: 'hop', homeX };
@@ -758,6 +885,8 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
     sleepOnLanding = false;
     toyOnLanding = null;
     stoppingPose = null;
+    trip = null;
+    hopping = false;
     basePose = null; // 舊姿勢不算，等回家後的新姿勢
     motion?.placeOnFloor(HOME_DOOR_CAT_X);
     emit({ coreAnimIndex: ANIM_IDLE, isSleeping: false, hissing: false, region: undefined, pose: undefined });
@@ -962,6 +1091,7 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
       }
       const previous = shownPose();
       basePose = pose;
+      if (trip !== null && pose.go?.at !== trip.at) trip = null; // 決策換了，這一趟作廢
       if (pose.reaction !== undefined && state.coreAnimIndex !== ANIM_IDLE && !state.isSleeping && deps.applyPose !== undefined) {
         clearAction();
         state = { ...state, coreAnimIndex: ANIM_IDLE, region: undefined }; // 由下面的 enterBasePose 一次更新畫面，不閃回站姿
@@ -980,6 +1110,8 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
       if (!canDrag()) return false;
       cancelComing();
       dropVisit();
+      dropTrip();
+      hopping = false; // 放下後的落地照一般拖曳回報
       motion?.grab();
       return true;
     },
@@ -993,11 +1125,18 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
         toyOnLanding = null;
         cancelComing();
         stopScoop();
+        dropTrip();
       }
       const cut = !value && dropVisit();
       motion?.setActive(value);
       if (cut) emit(restState()); // 舞台會重建，不必補寫
       enterFromDoor();
+    },
+    tapFloor(roomX) {
+      if (disposed || !visible || !Number.isFinite(roomX) || reduced() || state.isSleeping || motion?.isHeld() === true) return;
+      if (state.bowlPanel !== undefined || state.litterBoxOpen === true || (deps.outing?.phase() ?? 'home') !== 'home') return;
+      tapX = roomX;
+      deps.onTapFloor?.();
     },
     cancelQueuedToy() {
       toyOnLanding = null;
@@ -1015,13 +1154,16 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
     cancelLitterVisit: endVisit,
     affordances() {
       const now = motion?.affordances() ?? NO_AFFORDANCES;
-      return (jumpPose !== null && motion?.isHeld() !== true) || mayJump() ? now : { ...now, canJump: false };
+      if (reduced()) return { ...now, canWalk: false, canJump: false, destinations: [] };
+      const canJump = now.canJump && ((jumpPose !== null && motion?.isHeld() !== true) || mayJump());
+      return { ...now, canJump, destinations: destinations() };
     },
     dispose() {
       disposed = true;
       stopScoop();
       cancelComing();
       dropVisit();
+      trip = null;
       if (toyTimer !== null) deps.clearTimer(toyTimer);
       motion?.dispose();
       clearAction();

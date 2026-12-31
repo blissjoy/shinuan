@@ -1,6 +1,6 @@
 /** #338：手機與網頁共用養成流程（建立、結算、補算、兩分頁、清除還原、危急旗標、沒互動姿勢）。開發自測不等於獨立 QA 驗收。 */
 import type { KittenView } from '@shinuan/adoption-flow';
-import { BEHAVIOR_CONSTANTS, HOME_DOOR_SLOT_MS, createInitialDailyLimits, homeDoorSlot, homeStayMs, moodHeartSlot, requestDailyLitter, rollMoodHeart, rollOuting, rollToyAway, rollToyJoin, rollToySleep } from '@shinuan/game-core';
+import { BEHAVIOR_CONSTANTS, HOME_DOOR_SLOT_MS, createInitialDailyLimits, favoriteSpotOf, homeDoorSlot, homeStayMs, moodHeartSlot, requestDailyLitter, rollMoodHeart, rollOuting, rollToyAway, rollToyJoin, rollToySleep } from '@shinuan/game-core';
 import { describe, expect, it, vi } from 'vitest';
 import { BUILT_IN_DEFAULT_CONFIG } from '../../config-loader/src/defaults';
 import { BUILT_IN_DEFAULT_PRESET_PARENTS } from '../../config-loader/src/defaults-preset-parents';
@@ -27,6 +27,12 @@ import {
   type HomePose,
   type NeedsAndCoins,
 } from '../src/index';
+
+/** Game Core 的引擎是凍結物件；測試要在上面加 spy，換成可寫的同一組方法。 */
+vi.mock('@shinuan/game-core', async (original) => {
+  const core = await original<typeof import('@shinuan/game-core')>();
+  return { ...core, createGameEngine: (...args: Parameters<typeof core.createGameEngine>) => ({ ...core.createGameEngine(...args) }) };
+});
 
 const TZ = 480;
 /** 台北時間 12:00。 */
@@ -61,7 +67,7 @@ const settle = async (): Promise<void> => {
 };
 
 /** 一個分頁（或一支手機）；多個分頁共用同一份 `store`。 */
-function page(store: Map<string, string>, opt: { diary?: Pick<CatDiary, 'record' | 'recordWentOut' | 'clear'>; reducedMotion?: () => boolean; web?: boolean; affordances?: () => HomeAffordances; clock?: () => Promise<void>; beforeSet?: () => Promise<void> } = {}) {
+function page(store: Map<string, string>, opt: { diary?: Pick<CatDiary, 'record' | 'recordWentOut' | 'countHabit' | 'clear'>; reducedMotion?: () => boolean; web?: boolean; affordances?: () => HomeAffordances; clock?: () => Promise<void>; beforeSet?: () => Promise<void> } = {}) {
   const io = { now: T0, sets: 0, fail: false };
   const kv: AsyncKeyValueStorage = {
     getItem: async (k) => store.get(k) ?? null,
@@ -576,7 +582,7 @@ describe('走去貓砂盆的時機', () => {
     expect(p.seen.visits).toBe(1);
   });
 
-  it('開啟減少動態：停止正在進行的走動；之後的如廁照樣走', async () => {
+  it('開啟減少動態：停止正在進行的走動，之後如廁也不走過去；關閉後恢復', async () => {
     let reduced = false;
     const p = await litterPage({ reducedMotion: () => reduced });
     const cancels = p.seen.cancels;
@@ -585,6 +591,10 @@ describe('走去貓砂盆的時機', () => {
     await settle();
     await p.after(1000);
     expect(p.seen.cancels).toBe(cancels + 1);
+    p.fake.usedAt = p.io.now + 500;
+    await p.after(1000);
+    expect(p.seen.visits).toBe(0);
+    reduced = false;
     p.fake.usedAt = p.io.now + 500;
     await p.after(1000);
     expect(p.seen.visits).toBe(1);
@@ -819,23 +829,20 @@ describe('首頁跳躍（#333）', () => {
     stop();
   });
 
-  it('落地後的下一個決策也可能是跳（PRD §8.B.1-A 的權重照常套用）', async () => {
+  it('落地後的下一個決策不會又是跳（PRD §8.B.5：同一動作不連續）；之後仍會再跳', async () => {
     const p = page(new Map([[ADOPTED_STORAGE_KEY, saved(catA)]]), { affordances: () => ({ canWalk: true, canJump: true, onPlatform: true }) });
     await p.boot();
     const stop = p.host.playIdle((pose) => p.seen.poses.push(pose));
     await settle();
     const last = () => p.seen.poses.at(-1)!;
-    let again = false;
-    let before = '';
-    for (let landings = 0; landings < 40 && !again; landings++) {
+    for (let landings = 0; landings < 8; landings++) {
       expect(await until(p, () => last().motion === 'jump')).toBe(true);
-      before = last().key;
+      const before = last().key;
       p.host.finishJump(); // 時間沒有前進，下一個決策與上一個同一毫秒開始
       await settle();
-      again = last().motion === 'jump';
+      expect(last().motion).not.toBe('jump');
+      expect(last().key).not.toBe(before);
     }
-    expect(again).toBe(true);
-    expect(last().key).not.toBe(before); // 相同的話首頁會忽略第二次跳躍
     stop();
   });
 
@@ -1182,7 +1189,7 @@ describe('丟玩具（PRD §8.D；SHINUAN-HOME-LIFE-01 球 A）', () => {
   const bootAt = async (state: AdoptedGameState, opt: Parameters<typeof page>[1] = {}) => {
     const store = new Map([[ADOPTED_STORAGE_KEY, saved(catA, state)]]);
     const types: string[] = [];
-    const diary = { record: async (_id: string, events: readonly { readonly type: string }[]) => void types.push(...events.map((e) => e.type)), recordWentOut: async () => undefined, clear: async () => undefined };
+    const diary = { record: async (_id: string, events: readonly { readonly type: string }[]) => void types.push(...events.map((e) => e.type)), recordWentOut: async () => undefined, countHabit: async () => undefined, clear: async () => undefined };
     const p = page(store, { diary, ...opt });
     p.io.now = state.pet.lastSimulatedAt;
     await p.boot();
@@ -1338,4 +1345,215 @@ describe('丟玩具（PRD §8.D；SHINUAN-HOME-LIFE-01 球 A）', () => {
     expect(a.seen.care!.bowls.water.servings).toBe(servings);
     expect(JSON.parse(store.get(ADOPTED_STORAGE_KEY)!).gameState.pet.waterBowl.servings).toBe(servings);
   });
+});
+
+describe('貓的自主行為：結算與宿主（PRD §8.B.5、#431）', () => {
+  const ABLE: HomeAffordances = { canWalk: true, canJump: false, onPlatform: true };
+  const GO = { ...ABLE, destinations: ['toy', 'front', 'aside', 'favorite', 'bowl', 'tap'] } as const;
+  const content = stateOf(catA, (s) => ({ ...s, pet: { ...s.pet, needs: { hunger: 100, hydration: 100, mood: 100 }, health: 100 } }));
+  const home = async (opt: Parameters<typeof page>[1] = {}) => {
+    const p = page(new Map([[ADOPTED_STORAGE_KEY, saved(catA, content)]]), { affordances: () => GO, ...opt });
+    const { stop: dispose } = await p.boot();
+    const stop = p.host.playIdle((pose) => p.seen.poses.push(pose));
+    await settle();
+    const sess = p.sessions.getSession()!;
+    const engine = sess.getEngine();
+    const step = async (ms: number) => {
+      p.io.now += ms;
+      await p.fireTimers();
+    };
+    const until = async (found: () => boolean, tries = 3000, ms = 1000): Promise<boolean> => {
+      for (let i = 0; i < tries && !found(); i++) await step(ms);
+      return found();
+    };
+    return { ...p, sess, engine, step, until, stop, dispose, variant: () => engine.getBehaviorState().activeVariant };
+  };
+
+  it('首頁的互動、丟玩具、定時推進與回前景都帶目前能去的地方；貓在外面時不帶', async () => {
+    const p = await home();
+    const given = vi.spyOn(p.engine, 'setAffordances');
+    const sent = () => given.mock.calls.map((c) => c[0]).filter((a) => a !== undefined);
+    const runs: [string, () => Promise<unknown>][] = [
+      ['摸', () => p.host.interact('pet')],
+      ['倒碗', () => p.host.interact('eat')],
+      ['丟玩具', () => p.host.throwToy()],
+      ['定時推進', () => p.tick()],
+      ['回前景', () => p.host.resume()],
+      ['點地板', () => p.host.tapFloor()],
+    ];
+    for (const [name, run] of runs) {
+      given.mockClear();
+      await run();
+      expect(sent()[0], name).toEqual(GO);
+      expect(given.mock.calls.at(-1), name).toEqual([undefined]);
+    }
+    p.stop();
+    await settle();
+    given.mockClear();
+    await p.host.throwToy('away');
+    await p.tick();
+    await p.host.resume();
+    expect(sent()).toEqual([]);
+  });
+
+  it('減少動態：不能走、不能跳、沒有目的地；一路只有靜止姿勢', async () => {
+    const p = await home({ reducedMotion: () => true, affordances: () => ({ ...GO, canJump: true }) });
+    const given = vi.spyOn(p.engine, 'setAffordances');
+    await p.step(1000);
+    expect(given.mock.calls[0]![0]).toEqual({ canWalk: false, canJump: false, onPlatform: true, destinations: [] });
+    await p.until(() => false, 300, 5000);
+    expect(p.seen.poses.every((x) => x.motion === 'hold')).toBe(true);
+    p.stop();
+  });
+
+  it.each(['walk', 'run_chase'] as const)('途中開啟減少動態：%s 立即停下；關閉後可再走', async (animation) => {
+    let reduced = false;
+    const p = await home({ reducedMotion: () => reduced, affordances: () => ABLE });
+    expect(await p.until(() => p.engine.getLastDecision().animationId === animation && p.seen.poses.at(-1)!.motion !== 'hold')).toBe(true);
+    reduced = true;
+    p.host.refreshPose();
+    await settle();
+    expect(p.seen.poses.at(-1)!).toMatchObject({ motion: 'hold', rive: { coreAnimIndex: 0 } });
+    const from = p.seen.poses.length;
+    await p.until(() => false, 60, 5000);
+    expect(p.seen.poses.slice(from).every((x) => x.motion === 'hold')).toBe(true);
+    reduced = false;
+    expect(await p.until(() => p.seen.poses.at(-1)!.motion !== 'hold')).toBe(true);
+    p.stop();
+  });
+
+  it('走到或到不了都交給 Game Core 決定下一步，不寫存檔；貓已改做別的事就不送', async () => {
+    const p = await home();
+    const going = () => p.engine.getLastDecision().destination !== undefined;
+    for (const reached of [true, false]) {
+      expect(await p.until(going)).toBe(true);
+      const { sets } = p.io;
+      const from = p.engine.getBehaviorState().activeStartedAt;
+      p.io.now += 500;
+      await p.host.reachDestination(reached);
+      expect(p.engine.getBehaviorState().activeStartedAt).not.toBe(from);
+      expect(p.io.sets).toBe(sets);
+      p.io.now += 1;
+    }
+    expect(await p.until(going)).toBe(true);
+    const told = vi.spyOn(p.sess, 'reachDestination');
+    p.io.now += 500;
+    const petted = p.host.interact('pet');
+    await Promise.all([petted, p.host.reachDestination(true)]);
+    expect(told).not.toHaveBeenCalled();
+    p.stop();
+  });
+
+  it('點地板：送出 TapFloor、不寫存檔；首頁沒開著時不送', async () => {
+    const p = await home();
+    const sent = vi.spyOn(p.engine, 'dispatch');
+    const { sets } = p.io;
+    p.io.now += 500;
+    await p.host.tapFloor();
+    expect(sent).toHaveBeenCalledWith({ type: 'TapFloor', timestamp: p.io.now });
+    expect(p.io.sets).toBe(sets);
+    p.stop();
+    sent.mockClear();
+    await p.host.tapFloor();
+    expect(sent).not.toHaveBeenCalled();
+  });
+
+  it('最愛的位置：照 Game Core；還沒有貓為 null', async () => {
+    expect(page(new Map()).host.favoriteSpot()).toBeNull();
+    const p = await home();
+    expect(p.host.favoriteSpot()).toBe(favoriteSpotOf(p.pet()!, p.pet()!.lastSimulatedAt, TZ));
+    p.stop();
+  });
+
+  it('同一次前景只告知一次；進背景與出門時取消，回家或回前景再告知', async () => {
+    const p = await home();
+    const told = vi.spyOn(p.engine, 'setForeground');
+    await p.step(1000);
+    await p.tick();
+    await p.host.interact('pet');
+    expect(told).not.toHaveBeenCalled(); // 開啟時已告知
+
+    await p.setAppState('background');
+    expect(told.mock.calls).toEqual([[null]]);
+    p.io.now += 60_000;
+    await p.setAppState('active');
+    expect(told.mock.calls).toEqual([[null], [p.io.now]]);
+
+    told.mockClear();
+    await p.host.beginOuting();
+    p.stop();
+    await p.tick();
+    expect(told.mock.calls).toEqual([[null]]);
+    p.io.now += 60_000;
+    await p.host.recordHomeReturn(kittenA.kitten.kittenId, 'called');
+    p.host.playIdle(() => undefined);
+    await settle();
+    expect(told.mock.calls).toEqual([[null], [p.io.now]]);
+  });
+
+  it('出門後在外面切換前景與背景：都不算在首頁的前景；放養沒開成則回前景時恢復', async () => {
+    const p = await home();
+    await p.host.beginOuting();
+    p.stop();
+    const told = vi.spyOn(p.engine, 'setForeground');
+    await p.setAppState('background');
+    await p.setAppState('active');
+    expect(told.mock.calls.every((c) => c[0] === null)).toBe(true);
+
+    const q = await home();
+    await q.host.beginOuting();
+    await q.setAppState('background');
+    const again = vi.spyOn(q.engine, 'setForeground');
+    await q.setAppState('active');
+    expect(again.mock.calls).toEqual([[q.io.now]]);
+    q.stop();
+  });
+
+  it('不想理你：照決策播放、不發出滿足的叫聲；一般的摸仍會叫', async () => {
+    const p = await home();
+    let ignored = 0;
+    let pleased = 0;
+    for (let i = 0; i < 40 && (ignored === 0 || pleased === 0); i++) {
+      expect(await p.until(() => p.variant() === 'IDLE_BEG')).toBe(true);
+      expect(await p.until(() => p.variant() !== 'IDLE_BEG')).toBe(true);
+      p.io.now += 1000;
+      const r = await p.host.interact('pet');
+      if (p.variant() === 'PET_IGNORED') {
+        ignored++;
+        expect(r).toMatchObject({ ok: true, hiss: false, shown: true });
+        expect(r).not.toHaveProperty('cue');
+        await settle();
+        expect(p.seen.poses.at(-1)!.reaction).toBe('interaction');
+      } else if (r.ok && r.cue !== undefined) pleased++;
+    }
+    expect(ignored).toBeGreaterThan(0);
+    expect(pleased).toBeGreaterThan(0);
+    p.stop();
+  }, 60_000);
+
+  it('打盹、自己玩球、撒嬌：每次開始各計 1，只看球不計；放養中不由這裡計', async () => {
+    const counted: string[] = [];
+    const diary = { record: async () => undefined, recordWentOut: async () => undefined, clear: async () => undefined, countHabit: async (_id: string, habit: string) => void counted.push(habit) };
+    const p = await home({ diary });
+    const kinds: Record<string, string> = { IDLE_NAP: 'nap', IDLE_SELF_PLAY: 'self_play', IDLE_BEG: 'beg' };
+    const seen = new Map<string, string>();
+    for (let i = 0; i < 12_000 && new Set(seen.values()).size < 3; i++) {
+      await p.step(1000);
+      if (p.engine.getLastDecision().destination !== undefined) await p.host.reachDestination(true);
+      if (i % 30 === 0) await p.tick();
+      const { activeVariant, activeStartedAt } = p.engine.getBehaviorState();
+      const kind = kinds[activeVariant ?? ''];
+      if (kind !== undefined) seen.set(`${kind}:${activeStartedAt}`, kind);
+    }
+    expect(new Set(seen.values()).size).toBe(3);
+    expect(counted).toEqual([...seen.values()]);
+
+    expect(await p.until(() => p.variant() !== 'IDLE_BEG' && p.variant() !== 'IDLE_NAP' && p.variant() !== 'IDLE_SELF_PLAY')).toBe(true);
+    p.stop();
+    const state = p.engine.getBehaviorState();
+    vi.spyOn(p.engine, 'getBehaviorState').mockReturnValue({ ...state, activeVariant: 'IDLE_NAP', activeStartedAt: p.io.now });
+    const { length } = counted;
+    await p.tick();
+    expect(counted.length).toBe(length);
+  }, 60_000);
 });

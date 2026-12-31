@@ -4,10 +4,16 @@ import {
   DECISION_POLL_MIN_MS,
   DECISION_POLL_MS,
   PET_MS,
+  SLEEPING_BLOCK_FEEDBACK,
   createDecisionPlayer,
   createHomeController,
   homeCueIcon,
+  homeFeedbackText,
+  isBallRolling,
   isHomeSleeping,
+  isToyInUse,
+  movingToy,
+  playingToy,
   resolveHomePose,
   type BehaviorSnapshot,
   type HomePose,
@@ -74,6 +80,93 @@ describe('resolveHomePose', () => {
   it('決策有結束時間時回報下次詢問時間；已過期不回報', () => {
     expect(resolveHomePose(snap({ animationId: 'sit' }, { endsAt: 500 }), 'IDLE_AND_PATROL', 100, 0).nextAt).toBe(500);
     expect(resolveHomePose(snap({ animationId: 'sit' }, { endsAt: 500 }), 'IDLE_AND_PATROL', 500, 0).nextAt).toBeNull();
+  });
+});
+
+describe('自主行為的姿勢（#431）', () => {
+  const WALK = { canWalk: true, canJump: true };
+  const idle = (d: Partial<Decision>, over: Partial<BehaviorSnapshot> = {}, caps: Parameters<typeof resolveHomePose>[4] = WALK) =>
+    resolveHomePose(snap(d, over), 'IDLE_AND_PATROL', 0, 0, caps).pose;
+
+  it.each([
+    [{ animationId: 'nap' }, 21],
+    [{ animationId: 'stretch' }, 22],
+    [{ animationId: 'groom', groomPose: 'face' }, 23],
+    [{ animationId: 'groom', groomPose: 'chest' }, 24],
+    [{ animationId: 'groom', groomPose: 'leg' }, 25],
+  ] as const)('%o 顯示編號 %d：原地不動、不是睡覺，也不插入去貓砂盆', (d, core) => {
+    expect(idle(d)).toMatchObject({ rive: { coreAnimIndex: core, isSleeping: false }, isSleeping: false, motion: 'hold', iconId: null, idle: 'lively', selfPlay: false });
+  });
+
+  it('走去某處：帶目的地與開始時間；同一趟 key 不變，換目的地、換一趟或漫步都不同', () => {
+    const go = (destination: 'toy' | 'front', startedAt: number, caps?: Parameters<typeof resolveHomePose>[4]) => idle({ animationId: 'walk', destination }, { motionIntent: 'walk', startedAt }, caps);
+    const first = go('toy', 5);
+    expect(first).toMatchObject({ go: { to: 'toy', at: 5 }, motion: 'walk', idle: 'lively' });
+    expect(go('toy', 5).key).toBe(first.key);
+    const stroll = idle({ animationId: 'walk' }, { motionIntent: 'walk', startedAt: 5 });
+    expect(stroll).toMatchObject({ go: undefined, idle: 'calm' });
+    expect(new Set([first.key, go('front', 5).key, go('toy', 6).key, stroll.key]).size).toBe(4);
+  });
+
+  it.each([{ canWalk: false, canJump: false }])('走不過去或減少動態（%o）：站著不走，仍帶目的地供首頁回報到不了', (caps) => {
+    const pose = idle({ animationId: 'walk', destination: 'front' }, { motionIntent: 'walk', startedAt: 5 }, caps);
+    expect(pose).toMatchObject({ go: { to: 'front', at: 5 }, motion: 'hold', stopNow: true, rive: { coreAnimIndex: 0 } });
+  });
+
+  it('自己玩球只認待機時的 `play`；玩家陪玩不算', () => {
+    const play = snap({ animationId: 'play' });
+    expect(idle({ animationId: 'play' })).toMatchObject({ selfPlay: true, rive: { coreAnimIndex: 7 }, reaction: undefined, iconId: null });
+    for (const byHome of [true, false]) expect(resolveHomePose(play, 'PLAYER_INTERACTION', 0, 0, WALK, 0, byHome).pose.selfPlay).toBe(false);
+  });
+
+  const home = () => {
+    const sounds: string[] = [];
+    const interact = vi.fn(async () => ({ ok: true, hiss: false }) as const);
+    const c = createHomeController({
+      apply: async () => undefined,
+      setSleeping: async () => undefined,
+      applyPose: async () => undefined,
+      interact,
+      onSfx: (id) => sounds.push(id),
+      onCat: (id) => sounds.push(id),
+      setTimer: () => 0,
+      clearTimer: () => undefined,
+      onChange: () => undefined,
+    });
+    return { c, sounds, interact };
+  };
+
+  it('自己玩球：球會滾，但不冒愛心、不鎖玩具、不出聲；走路等姿勢也不出聲', async () => {
+    const { c, sounds } = home();
+    for (const animationId of ['walk', 'play', 'nap', 'stretch', 'groom', 'play'] as const) {
+      c.setBasePose(idle({ animationId }, { motionIntent: animationId === 'walk' ? 'walk' : 'hold' }));
+      await flush();
+      expect(isBallRolling(c.getState()), animationId).toBe(animationId === 'play');
+    }
+    const s = c.getState();
+    expect([playingToy(s), movingToy(s), isToyInUse(s), homeCueIcon(s), homeFeedbackText(s, null)]).toEqual([null, null, false, null, null]);
+    expect(sounds).toEqual([]);
+  });
+
+  it('自己玩球時玩家拿玩具陪玩：照常有愛心與聲音', async () => {
+    const { c, sounds } = home();
+    c.setBasePose(idle({ animationId: 'play' }));
+    await c.play();
+    await flush();
+    const s = c.getState();
+    expect([playingToy(s), isToyInUse(s), isBallRolling(s), homeCueIcon(s)]).toEqual(['yarn', true, true, 'heart']);
+    expect(sounds).toEqual(['sfx_ball_toss', 'sfx_cat_play_invite']);
+  });
+
+  it.each(['pet', 'poke', 'eat', 'water', 'play'] as const)('打盹時 %s 直接反應：沒有 Zzz，也不提示先叫醒牠', async (action) => {
+    const { c, interact } = home();
+    c.setBasePose(idle({ animationId: 'nap' }));
+    await flush();
+    expect([isHomeSleeping(c.getState()), homeCueIcon(c.getState()), homeFeedbackText(c.getState(), null)]).toEqual([false, null, null]);
+    await (action === 'poke' ? c.pet('back') : c[action]());
+    await flush();
+    expect(interact).toHaveBeenCalledTimes(1);
+    expect(c.getState().feedback).not.toBe(SLEEPING_BLOCK_FEEDBACK);
   });
 });
 

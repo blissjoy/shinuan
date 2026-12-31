@@ -10,6 +10,8 @@ import type { GameSession } from './game-session';
 /** 型別由 game-core 公開 API 推導，不新增 contracts 依賴（D-263-38）。 */
 export type BridgeViewModel = ReturnType<GameEngine['getViewModel']>;
 export type BridgeDecision = BridgeViewModel['behavior'];
+/** 貓要走去的地方。 */
+export type BehaviorDestination = NonNullable<ReturnType<GameEngine['getLastDecision']>['destination']>;
 
 /** App 算好的畫面數值，平台照寫，不自行推導。 */
 export interface RiveValues {
@@ -26,7 +28,8 @@ export const WAKING_DROWSY_MS = 800;
 
 /** 組回覆所需的行為內容。 */
 export interface BehaviorSnapshot {
-  readonly decision: BridgeDecision;
+  /** `destination` 只在走去某處時有值。 */
+  readonly decision: BridgeDecision & { readonly destination?: BehaviorDestination };
   readonly display: Pick<BridgeViewModel['display'], 'isSleeping' | 'isHealthCritical'>;
   readonly startedAt: number;
   readonly endsAt: number | null;
@@ -52,6 +55,7 @@ export function readSnapshot(session: GameSession, now: number): BehaviorSnapsho
   const engine = session.getEngine();
   const { behavior, display } = engine.getViewModel();
   const runtime = engine.getBehaviorState();
+  const { locomotion, destination } = engine.getLastDecision();
   const heart = readHeart(session, now);
   return {
     decision: {
@@ -60,13 +64,15 @@ export function readSnapshot(session: GameSession, now: number): BehaviorSnapsho
       iconIds: heart.visible ? ['heart'] : behavior.iconIds,
       soundId: behavior.soundId,
       durationMs: behavior.durationMs,
+      ...(behavior.groomPose && { groomPose: behavior.groomPose }),
+      ...(destination && { destination }),
     },
     display: { isSleeping: display.isSleeping, isHealthCritical: display.isHealthCritical },
     startedAt: runtime.activeStartedAt ?? now,
     endsAt: runtime.activeEndsAt,
     motionIntent: mapBehaviorToIntent({
       animationId: behavior.animationId,
-      locomotion: engine.getLastDecision().locomotion,
+      locomotion,
     }).kind,
     iconChangesAt: heart.changesAt,
   };
