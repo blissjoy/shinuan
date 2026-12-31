@@ -9,6 +9,7 @@ import {
   createHomeController,
   homeCueIcon,
   homeFeedbackText,
+  isBallLooping,
   isBallRolling,
   isHomeSleeping,
   isToyInUse,
@@ -142,6 +143,7 @@ describe('自主行為的姿勢（#431）', () => {
       c.setBasePose(idle({ animationId }, { motionIntent: animationId === 'walk' ? 'walk' : 'hold' }));
       await flush();
       expect(isBallRolling(c.getState()), animationId).toBe(animationId === 'play');
+      expect(isBallLooping(c.getState()), animationId).toBe(animationId === 'play');
     }
     const s = c.getState();
     expect([playingToy(s), movingToy(s), isToyInUse(s), homeCueIcon(s), homeFeedbackText(s, null)]).toEqual([null, null, false, null, null]);
@@ -155,6 +157,7 @@ describe('自主行為的姿勢（#431）', () => {
     await flush();
     const s = c.getState();
     expect([playingToy(s), isToyInUse(s), isBallRolling(s), homeCueIcon(s)]).toEqual(['yarn', true, true, 'heart']);
+    expect(isBallLooping(s)).toBe(false); // 玩家陪玩只滾一次
     expect(sounds).toEqual(['sfx_ball_toss', 'sfx_cat_play_invite']);
   });
 

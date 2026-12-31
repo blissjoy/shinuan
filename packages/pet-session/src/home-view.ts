@@ -62,6 +62,11 @@ export function isBallRolling(home: HomeState): boolean {
   return movingToy(home) === 'yarn' || home.pose?.selfPlay === true;
 }
 
+/** 貓自己在玩球：球要一直滾到牠玩完；玩家陪玩時只滾一次。 */
+export function isBallLooping(home: HomeState): boolean {
+  return movingToy(home) !== 'yarn' && home.pose?.selfPlay === true;
+}
+
 /**
  * 房間裡的一點落在貓身上的哪個部位；貓走到碗前面時，點到貓就算摸貓。睡著或趴下時貓變矮，露出的地方不算（以實際輪廓判斷）。
  * 側走中以 `catOffset.side` 的動作與朝向取代畫面姿勢。

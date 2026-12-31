@@ -481,6 +481,9 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
       setSideWalk: (view) => stageRef.current?.setSideWalk(view) ?? Promise.resolve(null),
       motion: { now: perfNow, requestFrame: (fn) => requestAnimationFrame(fn), cancelFrame: (h) => cancelAnimationFrame(h as number), position: catPosition, sideWalk: () => sideReadyRef.current && !reduceMotionRef.current },
       onLanded: petCare.finishJump,
+      onDestination: petCare.reachDestination,
+      onTapFloor: petCare.tapFloor,
+      favoriteSpot: petCare.favoriteSpot,
       interact: petCare.interact,
       needsBowlConfirm: petCare.needsBowlConfirm,
       litterBox: petCare.litterBox,
@@ -1183,6 +1186,7 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
           onStageRect={onStageRect}
           onSideReady={onSideReady}
           onPet={region => void homeRef.current?.pet(region)}
+          onFloor={roomX => homeRef.current?.tapFloor(roomX)}
           toy={toy}
           onPlay={next => {
             if (!isToyInUse(home)) setToy(next); // 玩具還在用時不換，圖示也不換
