@@ -1672,6 +1672,3750 @@
       }
     },
     {
+      "assetId": "poses:body_torso__pose_groom_chest__fur_base",
+      "version": 1,
+      "status": "approved",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/poses/manifest.json",
+        "keyField": "file",
+        "key": "body_torso__pose_groom_chest__fur_base.png"
+      },
+      "output": {
+        "file": "assets/cats/poses/body_torso__pose_groom_chest__fur_base.png",
+        "sha256": "5b1e933b79d79aaa1c9947b6591922437bce5124d2e5c1d061a5c5668dc83cef"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-431-groom\\raw\\body_torso__pose_groom_chest__fur_base.png",
+        "rawSha256": "1e2412adf2a9ab7f772e03c856b2ee6d18d0e04aad00d0b91b9457a3e8e0f722",
+        "rawStage": "generated-raw",
+        "prompt": {
+          "fidelity": "verbatim",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "3cec4852de411375de81d70c94e3cc027ae390705ab932c60d852cf12297871b",
+            "label": "GitHub Issue #434 與 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 第二十一章「body_torso__pose_groom_chest__fur_base.png」完整 Prompt 原文"
+          }
+        },
+        "generator": {
+          "service": "other",
+          "serviceDetail": "Gemini Antigravity image-generator（本對話產圖；Prompt 由 Gemini 產品總指揮設計，依 D48 登錄）",
+          "model": {
+            "state": "unknown",
+            "reason": "image-generator 工具介面未回傳底層生圖模型版本號"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "image-generator 工具介面未回傳種子或推論參數"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D48"
+            }
+          ]
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "參考 ANCHOR_01_master_grayscale_cat.jpg 與 body_torso__pose_loaf__fur_base.png；工具介面未輸出參考圖雜湊紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未經人工修圖；僅執行自動化去背標準化、溢邊裁切與三花 A/B 互斥清零腳本"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "去背標準化（1024×1024 RGBA）、輪廓溢邊裁切與三花 A/B 互斥清零紀錄存於私有批次 cutout-qc-report.json，尚未轉入 processing schema 步驟結構"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "母片僅參考基準風格圖，沒有其他正式資產依賴"
+      },
+      "license": {
+        "status": "verified",
+        "evidence": [
+          {
+            "kind": "account-plan",
+            "summary": "PO 2026-12-27 裁定：AI 生成圖以付費帳號產出，可商用",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-27",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "generation-date",
+            "summary": "依 SHINUAN-AUDIO-02 D48 登錄，本批理毛姿勢於 2026-12-31 在 Antigravity 對話 5bb2e1e6-e835-4eff-9d52-1c0fd9182128 產出。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D48"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "original-record"
+          },
+          {
+            "kind": "prompt-record",
+            "summary": "完整英文 Prompt 原文收錄於 GitHub Issue #434 與 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 第二十一章，雜湊綁定該段原文。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D48"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "original-record"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google 服務條款（繁體中文版，hl=zh-TW），核對一般服務與內容權利，未推定排他權。私存官方 HTML，SHA-256 64664ef8a803674696ced8f528fee0bd26f60b001731b05260ef9a9f51b1f0fc。",
+            "ref": {
+              "type": "url",
+              "url": "https://policies.google.com/terms",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google One 服務條款（Google AI Pro 方案適用），核對付費方案條文，未推定排他權。私存官方 HTML，SHA-256 c6e315bad259ee1ead641427a938113e2b4f8a0c3191edb39d41cc88ba47ca85。",
+            "ref": {
+              "type": "url",
+              "url": "https://one.google.com/terms-of-service",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google Antigravity 服務條款，核對工具附加條文，未推定排他權。私存官方 HTML，SHA-256 25eb414aba8f23fa81008b93dca6dfe0d07f7e0b41c1deb5646c1d5071cb4cbb。",
+            "ref": {
+              "type": "url",
+              "url": "https://antigravity.google/terms/",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫待獨立 Code Review 與獨立 worktree QA 驗證"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-31",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-AUDIO-02",
+                "decision": "D48"
+              }
+            ],
+            "boundSha256": "5b1e933b79d79aaa1c9947b6591922437bce5124d2e5c1d061a5c5668dc83cef",
+            "assetVersion": 1,
+            "note": "PO 於 2026-12-31 驗收 batch-431-groom 21 張去背成品 OK，核准比照 #423 商業化標準入庫並升格 verified／approved；雜湊綁定本次入庫位元組。"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "poses:body_torso__pose_groom_chest__linework",
+      "version": 1,
+      "status": "approved",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/poses/manifest.json",
+        "keyField": "file",
+        "key": "body_torso__pose_groom_chest__linework.png"
+      },
+      "output": {
+        "file": "assets/cats/poses/body_torso__pose_groom_chest__linework.png",
+        "sha256": "e6a25a4f4d6a40239a0f4bd38c9fa895537cda779330f0e06f92f012e136ec3a"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-431-groom\\raw\\body_torso__pose_groom_chest__linework.png",
+        "rawSha256": "631cb878dba3f4be4c4b8c02ec0821a08ad4f2ce0b44c5f03aaae9e6ed23d759",
+        "rawStage": "generated-raw",
+        "prompt": {
+          "fidelity": "verbatim",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "55eb59df644ea8970ab5651778c7191a2a35fefef2f6ec66e1d16d35efbe1545",
+            "label": "GitHub Issue #434 與 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 第二十一章「body_torso__pose_groom_chest__linework.png」完整 Prompt 原文"
+          }
+        },
+        "generator": {
+          "service": "other",
+          "serviceDetail": "Gemini Antigravity image-generator（本對話產圖；Prompt 由 Gemini 產品總指揮設計，依 D48 登錄）",
+          "model": {
+            "state": "unknown",
+            "reason": "image-generator 工具介面未回傳底層生圖模型版本號"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "image-generator 工具介面未回傳種子或推論參數"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D48"
+            }
+          ]
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "參考 mom_exotic_cream.jpg 與 body_torso__pose_groom_chest__fur_base.png；工具介面未輸出參考圖雜湊紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未經人工修圖；僅執行自動化去背標準化、溢邊裁切與三花 A/B 互斥清零腳本"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "去背標準化（1024×1024 RGBA）、輪廓溢邊裁切與三花 A/B 互斥清零紀錄存於私有批次 cutout-qc-report.json，尚未轉入 processing schema 步驟結構"
+      },
+      "dependsOn": [
+        {
+          "assetId": "poses:body_torso__pose_groom_chest__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "5b1e933b79d79aaa1c9947b6591922437bce5124d2e5c1d061a5c5668dc83cef"
+        }
+      ],
+      "license": {
+        "status": "verified",
+        "evidence": [
+          {
+            "kind": "account-plan",
+            "summary": "PO 2026-12-27 裁定：AI 生成圖以付費帳號產出，可商用",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-27",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "generation-date",
+            "summary": "依 SHINUAN-AUDIO-02 D48 登錄，本批理毛姿勢於 2026-12-31 在 Antigravity 對話 5bb2e1e6-e835-4eff-9d52-1c0fd9182128 產出。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D48"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "original-record"
+          },
+          {
+            "kind": "prompt-record",
+            "summary": "完整英文 Prompt 原文收錄於 GitHub Issue #434 與 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 第二十一章，雜湊綁定該段原文。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D48"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "original-record"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google 服務條款（繁體中文版，hl=zh-TW），核對一般服務與內容權利，未推定排他權。私存官方 HTML，SHA-256 64664ef8a803674696ced8f528fee0bd26f60b001731b05260ef9a9f51b1f0fc。",
+            "ref": {
+              "type": "url",
+              "url": "https://policies.google.com/terms",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google One 服務條款（Google AI Pro 方案適用），核對付費方案條文，未推定排他權。私存官方 HTML，SHA-256 c6e315bad259ee1ead641427a938113e2b4f8a0c3191edb39d41cc88ba47ca85。",
+            "ref": {
+              "type": "url",
+              "url": "https://one.google.com/terms-of-service",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google Antigravity 服務條款，核對工具附加條文，未推定排他權。私存官方 HTML，SHA-256 25eb414aba8f23fa81008b93dca6dfe0d07f7e0b41c1deb5646c1d5071cb4cbb。",
+            "ref": {
+              "type": "url",
+              "url": "https://antigravity.google/terms/",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫待獨立 Code Review 與獨立 worktree QA 驗證"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-31",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-AUDIO-02",
+                "decision": "D48"
+              }
+            ],
+            "boundSha256": "e6a25a4f4d6a40239a0f4bd38c9fa895537cda779330f0e06f92f012e136ec3a",
+            "assetVersion": 1,
+            "note": "PO 於 2026-12-31 驗收 batch-431-groom 21 張去背成品 OK，核准比照 #423 商業化標準入庫並升格 verified／approved；雜湊綁定本次入庫位元組。"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "poses:body_torso__pose_groom_chest__mask_bicolor_tuxedo",
+      "version": 1,
+      "status": "approved",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/poses/manifest.json",
+        "keyField": "file",
+        "key": "body_torso__pose_groom_chest__mask_bicolor_tuxedo.png"
+      },
+      "output": {
+        "file": "assets/cats/poses/body_torso__pose_groom_chest__mask_bicolor_tuxedo.png",
+        "sha256": "48fbc7c5dc77b429973031bc2c0b2bb7eceb47fcbcca63617f48f89162e54616"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-431-groom\\raw\\body_torso__pose_groom_chest__mask_bicolor_tuxedo.png",
+        "rawSha256": "2cb4be6a78341ae4cda74024f8b9b8dd8fccaf9ed3e62eedd6d4d1385544bf74",
+        "rawStage": "generated-raw",
+        "prompt": {
+          "fidelity": "verbatim",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "2488d4005c52f7a5ffab656935e90e96406cf550d88694768b9e3a2a4967a876",
+            "label": "GitHub Issue #434 與 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 第二十一章「body_torso__pose_groom_chest__mask_bicolor_tuxedo.png」完整 Prompt 原文"
+          }
+        },
+        "generator": {
+          "service": "other",
+          "serviceDetail": "Gemini Antigravity image-generator（本對話產圖；Prompt 由 Gemini 產品總指揮設計，依 D48 登錄）",
+          "model": {
+            "state": "unknown",
+            "reason": "image-generator 工具介面未回傳底層生圖模型版本號"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "image-generator 工具介面未回傳種子或推論參數"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D48"
+            }
+          ]
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "參考 body_torso__pose_groom_chest__fur_base.png；工具介面未輸出參考圖雜湊紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未經人工修圖；僅執行自動化去背標準化、溢邊裁切與三花 A/B 互斥清零腳本"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "去背標準化（1024×1024 RGBA）、輪廓溢邊裁切與三花 A/B 互斥清零紀錄存於私有批次 cutout-qc-report.json，尚未轉入 processing schema 步驟結構"
+      },
+      "dependsOn": [
+        {
+          "assetId": "poses:body_torso__pose_groom_chest__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "5b1e933b79d79aaa1c9947b6591922437bce5124d2e5c1d061a5c5668dc83cef"
+        }
+      ],
+      "license": {
+        "status": "verified",
+        "evidence": [
+          {
+            "kind": "account-plan",
+            "summary": "PO 2026-12-27 裁定：AI 生成圖以付費帳號產出，可商用",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-27",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "generation-date",
+            "summary": "依 SHINUAN-AUDIO-02 D48 登錄，本批理毛姿勢於 2026-12-31 在 Antigravity 對話 5bb2e1e6-e835-4eff-9d52-1c0fd9182128 產出。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D48"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "original-record"
+          },
+          {
+            "kind": "prompt-record",
+            "summary": "完整英文 Prompt 原文收錄於 GitHub Issue #434 與 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 第二十一章，雜湊綁定該段原文。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D48"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "original-record"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google 服務條款（繁體中文版，hl=zh-TW），核對一般服務與內容權利，未推定排他權。私存官方 HTML，SHA-256 64664ef8a803674696ced8f528fee0bd26f60b001731b05260ef9a9f51b1f0fc。",
+            "ref": {
+              "type": "url",
+              "url": "https://policies.google.com/terms",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google One 服務條款（Google AI Pro 方案適用），核對付費方案條文，未推定排他權。私存官方 HTML，SHA-256 c6e315bad259ee1ead641427a938113e2b4f8a0c3191edb39d41cc88ba47ca85。",
+            "ref": {
+              "type": "url",
+              "url": "https://one.google.com/terms-of-service",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google Antigravity 服務條款，核對工具附加條文，未推定排他權。私存官方 HTML，SHA-256 25eb414aba8f23fa81008b93dca6dfe0d07f7e0b41c1deb5646c1d5071cb4cbb。",
+            "ref": {
+              "type": "url",
+              "url": "https://antigravity.google/terms/",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫待獨立 Code Review 與獨立 worktree QA 驗證"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-31",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-AUDIO-02",
+                "decision": "D48"
+              }
+            ],
+            "boundSha256": "48fbc7c5dc77b429973031bc2c0b2bb7eceb47fcbcca63617f48f89162e54616",
+            "assetVersion": 1,
+            "note": "PO 於 2026-12-31 驗收 batch-431-groom 21 張去背成品 OK，核准比照 #423 商業化標準入庫並升格 verified／approved；雜湊綁定本次入庫位元組。"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "poses:body_torso__pose_groom_chest__mask_calico_patch_a",
+      "version": 1,
+      "status": "approved",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/poses/manifest.json",
+        "keyField": "file",
+        "key": "body_torso__pose_groom_chest__mask_calico_patch_a.png"
+      },
+      "output": {
+        "file": "assets/cats/poses/body_torso__pose_groom_chest__mask_calico_patch_a.png",
+        "sha256": "341cb442c4dfd42d291f131df3b0219a9c5f9bdddfaee307a23ef579af05ad3a"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-431-groom\\raw\\body_torso__pose_groom_chest__mask_calico_patch_a.png",
+        "rawSha256": "4ab251ac003c3fb16480cfd2e783f895201f685dd05069eca1d836607c82ac48",
+        "rawStage": "generated-raw",
+        "prompt": {
+          "fidelity": "verbatim",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "71aa4c5e307d7526bcf422ef8db2c92c7eaefdd03ce88e10377f9ab5259407ed",
+            "label": "GitHub Issue #434 與 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 第二十一章「body_torso__pose_groom_chest__mask_calico_patch_a.png」完整 Prompt 原文"
+          }
+        },
+        "generator": {
+          "service": "other",
+          "serviceDetail": "Gemini Antigravity image-generator（本對話產圖；Prompt 由 Gemini 產品總指揮設計，依 D48 登錄）",
+          "model": {
+            "state": "unknown",
+            "reason": "image-generator 工具介面未回傳底層生圖模型版本號"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "image-generator 工具介面未回傳種子或推論參數"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D48"
+            }
+          ]
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "參考 body_torso__pose_groom_chest__fur_base.png；工具介面未輸出參考圖雜湊紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未經人工修圖；僅執行自動化去背標準化、溢邊裁切與三花 A/B 互斥清零腳本"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "去背標準化（1024×1024 RGBA）、輪廓溢邊裁切與三花 A/B 互斥清零紀錄存於私有批次 cutout-qc-report.json，尚未轉入 processing schema 步驟結構"
+      },
+      "dependsOn": [
+        {
+          "assetId": "poses:body_torso__pose_groom_chest__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "5b1e933b79d79aaa1c9947b6591922437bce5124d2e5c1d061a5c5668dc83cef"
+        }
+      ],
+      "license": {
+        "status": "verified",
+        "evidence": [
+          {
+            "kind": "account-plan",
+            "summary": "PO 2026-12-27 裁定：AI 生成圖以付費帳號產出，可商用",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-27",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "generation-date",
+            "summary": "依 SHINUAN-AUDIO-02 D48 登錄，本批理毛姿勢於 2026-12-31 在 Antigravity 對話 5bb2e1e6-e835-4eff-9d52-1c0fd9182128 產出。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D48"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "original-record"
+          },
+          {
+            "kind": "prompt-record",
+            "summary": "完整英文 Prompt 原文收錄於 GitHub Issue #434 與 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 第二十一章，雜湊綁定該段原文。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D48"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "original-record"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google 服務條款（繁體中文版，hl=zh-TW），核對一般服務與內容權利，未推定排他權。私存官方 HTML，SHA-256 64664ef8a803674696ced8f528fee0bd26f60b001731b05260ef9a9f51b1f0fc。",
+            "ref": {
+              "type": "url",
+              "url": "https://policies.google.com/terms",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google One 服務條款（Google AI Pro 方案適用），核對付費方案條文，未推定排他權。私存官方 HTML，SHA-256 c6e315bad259ee1ead641427a938113e2b4f8a0c3191edb39d41cc88ba47ca85。",
+            "ref": {
+              "type": "url",
+              "url": "https://one.google.com/terms-of-service",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google Antigravity 服務條款，核對工具附加條文，未推定排他權。私存官方 HTML，SHA-256 25eb414aba8f23fa81008b93dca6dfe0d07f7e0b41c1deb5646c1d5071cb4cbb。",
+            "ref": {
+              "type": "url",
+              "url": "https://antigravity.google/terms/",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫待獨立 Code Review 與獨立 worktree QA 驗證"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-31",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-AUDIO-02",
+                "decision": "D48"
+              }
+            ],
+            "boundSha256": "341cb442c4dfd42d291f131df3b0219a9c5f9bdddfaee307a23ef579af05ad3a",
+            "assetVersion": 1,
+            "note": "PO 於 2026-12-31 驗收 batch-431-groom 21 張去背成品 OK，核准比照 #423 商業化標準入庫並升格 verified／approved；雜湊綁定本次入庫位元組。"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "poses:body_torso__pose_groom_chest__mask_calico_patch_b",
+      "version": 1,
+      "status": "approved",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/poses/manifest.json",
+        "keyField": "file",
+        "key": "body_torso__pose_groom_chest__mask_calico_patch_b.png"
+      },
+      "output": {
+        "file": "assets/cats/poses/body_torso__pose_groom_chest__mask_calico_patch_b.png",
+        "sha256": "a7ec0d2de882b4dea4b49876244fa27c1540ba83208e69665bc4f2fc698acd3a"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-431-groom\\raw\\body_torso__pose_groom_chest__mask_calico_patch_b.png",
+        "rawSha256": "b92af21ba2a72511bda6264786a14d2b5863ab9abaac38d3a24b2062eb6f7250",
+        "rawStage": "generated-raw",
+        "prompt": {
+          "fidelity": "verbatim",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "a86ebdeb288575f6ca242af3d45b35f1f85bebee474d9d7819f42c9ee9f9e24d",
+            "label": "GitHub Issue #434 與 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 第二十一章「body_torso__pose_groom_chest__mask_calico_patch_b.png」完整 Prompt 原文"
+          }
+        },
+        "generator": {
+          "service": "other",
+          "serviceDetail": "Gemini Antigravity image-generator（本對話產圖；Prompt 由 Gemini 產品總指揮設計，依 D48 登錄）",
+          "model": {
+            "state": "unknown",
+            "reason": "image-generator 工具介面未回傳底層生圖模型版本號"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "image-generator 工具介面未回傳種子或推論參數"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D48"
+            }
+          ]
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "參考 body_torso__pose_groom_chest__fur_base.png 與互斥遮罩 body_torso__pose_groom_chest__mask_calico_patch_a.png；工具介面未輸出參考圖雜湊紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未經人工修圖；僅執行自動化去背標準化、溢邊裁切與三花 A/B 互斥清零腳本"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "去背標準化（1024×1024 RGBA）、輪廓溢邊裁切與三花 A/B 互斥清零紀錄存於私有批次 cutout-qc-report.json，尚未轉入 processing schema 步驟結構"
+      },
+      "dependsOn": [
+        {
+          "assetId": "poses:body_torso__pose_groom_chest__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "5b1e933b79d79aaa1c9947b6591922437bce5124d2e5c1d061a5c5668dc83cef"
+        },
+        {
+          "assetId": "poses:body_torso__pose_groom_chest__mask_calico_patch_a",
+          "relation": "alignment-reference",
+          "boundSha256": "341cb442c4dfd42d291f131df3b0219a9c5f9bdddfaee307a23ef579af05ad3a"
+        }
+      ],
+      "license": {
+        "status": "verified",
+        "evidence": [
+          {
+            "kind": "account-plan",
+            "summary": "PO 2026-12-27 裁定：AI 生成圖以付費帳號產出，可商用",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-27",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "generation-date",
+            "summary": "依 SHINUAN-AUDIO-02 D48 登錄，本批理毛姿勢於 2026-12-31 在 Antigravity 對話 5bb2e1e6-e835-4eff-9d52-1c0fd9182128 產出。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D48"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "original-record"
+          },
+          {
+            "kind": "prompt-record",
+            "summary": "完整英文 Prompt 原文收錄於 GitHub Issue #434 與 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 第二十一章，雜湊綁定該段原文。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D48"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "original-record"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google 服務條款（繁體中文版，hl=zh-TW），核對一般服務與內容權利，未推定排他權。私存官方 HTML，SHA-256 64664ef8a803674696ced8f528fee0bd26f60b001731b05260ef9a9f51b1f0fc。",
+            "ref": {
+              "type": "url",
+              "url": "https://policies.google.com/terms",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google One 服務條款（Google AI Pro 方案適用），核對付費方案條文，未推定排他權。私存官方 HTML，SHA-256 c6e315bad259ee1ead641427a938113e2b4f8a0c3191edb39d41cc88ba47ca85。",
+            "ref": {
+              "type": "url",
+              "url": "https://one.google.com/terms-of-service",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google Antigravity 服務條款，核對工具附加條文，未推定排他權。私存官方 HTML，SHA-256 25eb414aba8f23fa81008b93dca6dfe0d07f7e0b41c1deb5646c1d5071cb4cbb。",
+            "ref": {
+              "type": "url",
+              "url": "https://antigravity.google/terms/",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫待獨立 Code Review 與獨立 worktree QA 驗證"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-31",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-AUDIO-02",
+                "decision": "D48"
+              }
+            ],
+            "boundSha256": "a7ec0d2de882b4dea4b49876244fa27c1540ba83208e69665bc4f2fc698acd3a",
+            "assetVersion": 1,
+            "note": "PO 於 2026-12-31 驗收 batch-431-groom 21 張去背成品 OK，核准比照 #423 商業化標準入庫並升格 verified／approved；雜湊綁定本次入庫位元組。"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "poses:body_torso__pose_groom_chest__mask_starry_rare",
+      "version": 1,
+      "status": "approved",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/poses/manifest.json",
+        "keyField": "file",
+        "key": "body_torso__pose_groom_chest__mask_starry_rare.png"
+      },
+      "output": {
+        "file": "assets/cats/poses/body_torso__pose_groom_chest__mask_starry_rare.png",
+        "sha256": "e4e050f02ed3690a6c9ba6441d8a4d8b1eb4a623e9643fe8fbba0bbba15953e6"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-431-groom\\raw\\body_torso__pose_groom_chest__mask_starry_rare.png",
+        "rawSha256": "a109bdec33c2c6665de621568e195047b67e38a4b95fc0ce79af44fd6218f8dc",
+        "rawStage": "generated-raw",
+        "prompt": {
+          "fidelity": "verbatim",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "872e994d78c4eaaa446bb9345e229eed6d5fe8ab9aa3b67b2c4d12472115b5f1",
+            "label": "GitHub Issue #434 與 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 第二十一章「body_torso__pose_groom_chest__mask_starry_rare.png」完整 Prompt 原文"
+          }
+        },
+        "generator": {
+          "service": "other",
+          "serviceDetail": "Gemini Antigravity image-generator（本對話產圖；Prompt 由 Gemini 產品總指揮設計，依 D48 登錄）",
+          "model": {
+            "state": "unknown",
+            "reason": "image-generator 工具介面未回傳底層生圖模型版本號"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "image-generator 工具介面未回傳種子或推論參數"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D48"
+            }
+          ]
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "參考 body_torso__pose_groom_chest__fur_base.png；工具介面未輸出參考圖雜湊紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未經人工修圖；僅執行自動化去背標準化、溢邊裁切與三花 A/B 互斥清零腳本"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "去背標準化（1024×1024 RGBA）、輪廓溢邊裁切與三花 A/B 互斥清零紀錄存於私有批次 cutout-qc-report.json，尚未轉入 processing schema 步驟結構"
+      },
+      "dependsOn": [
+        {
+          "assetId": "poses:body_torso__pose_groom_chest__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "5b1e933b79d79aaa1c9947b6591922437bce5124d2e5c1d061a5c5668dc83cef"
+        }
+      ],
+      "license": {
+        "status": "verified",
+        "evidence": [
+          {
+            "kind": "account-plan",
+            "summary": "PO 2026-12-27 裁定：AI 生成圖以付費帳號產出，可商用",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-27",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "generation-date",
+            "summary": "依 SHINUAN-AUDIO-02 D48 登錄，本批理毛姿勢於 2026-12-31 在 Antigravity 對話 5bb2e1e6-e835-4eff-9d52-1c0fd9182128 產出。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D48"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "original-record"
+          },
+          {
+            "kind": "prompt-record",
+            "summary": "完整英文 Prompt 原文收錄於 GitHub Issue #434 與 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 第二十一章，雜湊綁定該段原文。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D48"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "original-record"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google 服務條款（繁體中文版，hl=zh-TW），核對一般服務與內容權利，未推定排他權。私存官方 HTML，SHA-256 64664ef8a803674696ced8f528fee0bd26f60b001731b05260ef9a9f51b1f0fc。",
+            "ref": {
+              "type": "url",
+              "url": "https://policies.google.com/terms",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google One 服務條款（Google AI Pro 方案適用），核對付費方案條文，未推定排他權。私存官方 HTML，SHA-256 c6e315bad259ee1ead641427a938113e2b4f8a0c3191edb39d41cc88ba47ca85。",
+            "ref": {
+              "type": "url",
+              "url": "https://one.google.com/terms-of-service",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google Antigravity 服務條款，核對工具附加條文，未推定排他權。私存官方 HTML，SHA-256 25eb414aba8f23fa81008b93dca6dfe0d07f7e0b41c1deb5646c1d5071cb4cbb。",
+            "ref": {
+              "type": "url",
+              "url": "https://antigravity.google/terms/",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫待獨立 Code Review 與獨立 worktree QA 驗證"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-31",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-AUDIO-02",
+                "decision": "D48"
+              }
+            ],
+            "boundSha256": "e4e050f02ed3690a6c9ba6441d8a4d8b1eb4a623e9643fe8fbba0bbba15953e6",
+            "assetVersion": 1,
+            "note": "PO 於 2026-12-31 驗收 batch-431-groom 21 張去背成品 OK，核准比照 #423 商業化標準入庫並升格 verified／approved；雜湊綁定本次入庫位元組。"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "poses:body_torso__pose_groom_chest__mask_tabby_mackerel",
+      "version": 1,
+      "status": "approved",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/poses/manifest.json",
+        "keyField": "file",
+        "key": "body_torso__pose_groom_chest__mask_tabby_mackerel.png"
+      },
+      "output": {
+        "file": "assets/cats/poses/body_torso__pose_groom_chest__mask_tabby_mackerel.png",
+        "sha256": "7c7232ae14b8526c3963e6ac2d4f37a64653734547c82ebe615c0a4829887841"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-431-groom\\raw\\body_torso__pose_groom_chest__mask_tabby_mackerel.png",
+        "rawSha256": "64e8e3147b2c78f712f4d6c1a70bee1474fa80b6ed3001bd39df21850b6329dc",
+        "rawStage": "generated-raw",
+        "prompt": {
+          "fidelity": "verbatim",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "58342b2de2ececec36de638f52e1d39310f2fc3eee2e8187620f4b95fdd9cc41",
+            "label": "GitHub Issue #434 與 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 第二十一章「body_torso__pose_groom_chest__mask_tabby_mackerel.png」完整 Prompt 原文"
+          }
+        },
+        "generator": {
+          "service": "other",
+          "serviceDetail": "Gemini Antigravity image-generator（本對話產圖；Prompt 由 Gemini 產品總指揮設計，依 D48 登錄）",
+          "model": {
+            "state": "unknown",
+            "reason": "image-generator 工具介面未回傳底層生圖模型版本號"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "image-generator 工具介面未回傳種子或推論參數"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D48"
+            }
+          ]
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "參考 body_torso__pose_groom_chest__fur_base.png；工具介面未輸出參考圖雜湊紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未經人工修圖；僅執行自動化去背標準化、溢邊裁切與三花 A/B 互斥清零腳本"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "去背標準化（1024×1024 RGBA）、輪廓溢邊裁切與三花 A/B 互斥清零紀錄存於私有批次 cutout-qc-report.json，尚未轉入 processing schema 步驟結構"
+      },
+      "dependsOn": [
+        {
+          "assetId": "poses:body_torso__pose_groom_chest__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "5b1e933b79d79aaa1c9947b6591922437bce5124d2e5c1d061a5c5668dc83cef"
+        }
+      ],
+      "license": {
+        "status": "verified",
+        "evidence": [
+          {
+            "kind": "account-plan",
+            "summary": "PO 2026-12-27 裁定：AI 生成圖以付費帳號產出，可商用",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-27",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "generation-date",
+            "summary": "依 SHINUAN-AUDIO-02 D48 登錄，本批理毛姿勢於 2026-12-31 在 Antigravity 對話 5bb2e1e6-e835-4eff-9d52-1c0fd9182128 產出。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D48"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "original-record"
+          },
+          {
+            "kind": "prompt-record",
+            "summary": "完整英文 Prompt 原文收錄於 GitHub Issue #434 與 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 第二十一章，雜湊綁定該段原文。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D48"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "original-record"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google 服務條款（繁體中文版，hl=zh-TW），核對一般服務與內容權利，未推定排他權。私存官方 HTML，SHA-256 64664ef8a803674696ced8f528fee0bd26f60b001731b05260ef9a9f51b1f0fc。",
+            "ref": {
+              "type": "url",
+              "url": "https://policies.google.com/terms",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google One 服務條款（Google AI Pro 方案適用），核對付費方案條文，未推定排他權。私存官方 HTML，SHA-256 c6e315bad259ee1ead641427a938113e2b4f8a0c3191edb39d41cc88ba47ca85。",
+            "ref": {
+              "type": "url",
+              "url": "https://one.google.com/terms-of-service",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google Antigravity 服務條款，核對工具附加條文，未推定排他權。私存官方 HTML，SHA-256 25eb414aba8f23fa81008b93dca6dfe0d07f7e0b41c1deb5646c1d5071cb4cbb。",
+            "ref": {
+              "type": "url",
+              "url": "https://antigravity.google/terms/",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫待獨立 Code Review 與獨立 worktree QA 驗證"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-31",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-AUDIO-02",
+                "decision": "D48"
+              }
+            ],
+            "boundSha256": "7c7232ae14b8526c3963e6ac2d4f37a64653734547c82ebe615c0a4829887841",
+            "assetVersion": 1,
+            "note": "PO 於 2026-12-31 驗收 batch-431-groom 21 張去背成品 OK，核准比照 #423 商業化標準入庫並升格 verified／approved；雜湊綁定本次入庫位元組。"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "poses:body_torso__pose_groom_face__fur_base",
+      "version": 1,
+      "status": "approved",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/poses/manifest.json",
+        "keyField": "file",
+        "key": "body_torso__pose_groom_face__fur_base.png"
+      },
+      "output": {
+        "file": "assets/cats/poses/body_torso__pose_groom_face__fur_base.png",
+        "sha256": "d20f9f8d05e91d8a40ec6d9eaa21b874683a7b7d72b9c6efe14a68f3b34963c1"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-431-groom\\raw\\body_torso__pose_groom_face__fur_base.png",
+        "rawSha256": "6f298b0121928e1e94cd1b56f0d7c2474c166b1900e069c9119f9c0894586ae4",
+        "rawStage": "generated-raw",
+        "prompt": {
+          "fidelity": "verbatim",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "afca193a76ecd26b57023c330d95fd2c4576887db67868301ac685b8ead45b34",
+            "label": "GitHub Issue #434 與 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 第二十一章「body_torso__pose_groom_face__fur_base.png」完整 Prompt 原文"
+          }
+        },
+        "generator": {
+          "service": "other",
+          "serviceDetail": "Gemini Antigravity image-generator（本對話產圖；Prompt 由 Gemini 產品總指揮設計，依 D48 登錄）",
+          "model": {
+            "state": "unknown",
+            "reason": "image-generator 工具介面未回傳底層生圖模型版本號"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "image-generator 工具介面未回傳種子或推論參數"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D48"
+            }
+          ]
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "參考 ANCHOR_01_master_grayscale_cat.jpg 與 body_torso__pose_loaf__fur_base.png；工具介面未輸出參考圖雜湊紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未經人工修圖；僅執行自動化去背標準化、溢邊裁切與三花 A/B 互斥清零腳本"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "去背標準化（1024×1024 RGBA）、輪廓溢邊裁切與三花 A/B 互斥清零紀錄存於私有批次 cutout-qc-report.json，尚未轉入 processing schema 步驟結構"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "母片僅參考基準風格圖，沒有其他正式資產依賴"
+      },
+      "license": {
+        "status": "verified",
+        "evidence": [
+          {
+            "kind": "account-plan",
+            "summary": "PO 2026-12-27 裁定：AI 生成圖以付費帳號產出，可商用",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-27",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "generation-date",
+            "summary": "依 SHINUAN-AUDIO-02 D48 登錄，本批理毛姿勢於 2026-12-31 在 Antigravity 對話 5bb2e1e6-e835-4eff-9d52-1c0fd9182128 產出。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D48"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "original-record"
+          },
+          {
+            "kind": "prompt-record",
+            "summary": "完整英文 Prompt 原文收錄於 GitHub Issue #434 與 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 第二十一章，雜湊綁定該段原文。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D48"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "original-record"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google 服務條款（繁體中文版，hl=zh-TW），核對一般服務與內容權利，未推定排他權。私存官方 HTML，SHA-256 64664ef8a803674696ced8f528fee0bd26f60b001731b05260ef9a9f51b1f0fc。",
+            "ref": {
+              "type": "url",
+              "url": "https://policies.google.com/terms",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google One 服務條款（Google AI Pro 方案適用），核對付費方案條文，未推定排他權。私存官方 HTML，SHA-256 c6e315bad259ee1ead641427a938113e2b4f8a0c3191edb39d41cc88ba47ca85。",
+            "ref": {
+              "type": "url",
+              "url": "https://one.google.com/terms-of-service",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google Antigravity 服務條款，核對工具附加條文，未推定排他權。私存官方 HTML，SHA-256 25eb414aba8f23fa81008b93dca6dfe0d07f7e0b41c1deb5646c1d5071cb4cbb。",
+            "ref": {
+              "type": "url",
+              "url": "https://antigravity.google/terms/",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫待獨立 Code Review 與獨立 worktree QA 驗證"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-31",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-AUDIO-02",
+                "decision": "D48"
+              }
+            ],
+            "boundSha256": "d20f9f8d05e91d8a40ec6d9eaa21b874683a7b7d72b9c6efe14a68f3b34963c1",
+            "assetVersion": 1,
+            "note": "PO 於 2026-12-31 驗收 batch-431-groom 21 張去背成品 OK，核准比照 #423 商業化標準入庫並升格 verified／approved；雜湊綁定本次入庫位元組。"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "poses:body_torso__pose_groom_face__linework",
+      "version": 1,
+      "status": "approved",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/poses/manifest.json",
+        "keyField": "file",
+        "key": "body_torso__pose_groom_face__linework.png"
+      },
+      "output": {
+        "file": "assets/cats/poses/body_torso__pose_groom_face__linework.png",
+        "sha256": "5701976bf3e170c7c353e8bcad249b5aeca82a57725bcbd93c90a96abd7f67dd"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-431-groom\\raw\\body_torso__pose_groom_face__linework.png",
+        "rawSha256": "95a3f54e4fc3c730b146939c63040a1d50d03438b5dfa3fb00e952fae9146135",
+        "rawStage": "generated-raw",
+        "prompt": {
+          "fidelity": "verbatim",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "150de0589ebd05ab8acf3cc27225f5989c4c4261d641c1164e842ce393d0b4cd",
+            "label": "GitHub Issue #434 與 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 第二十一章「body_torso__pose_groom_face__linework.png」完整 Prompt 原文"
+          }
+        },
+        "generator": {
+          "service": "other",
+          "serviceDetail": "Gemini Antigravity image-generator（本對話產圖；Prompt 由 Gemini 產品總指揮設計，依 D48 登錄）",
+          "model": {
+            "state": "unknown",
+            "reason": "image-generator 工具介面未回傳底層生圖模型版本號"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "image-generator 工具介面未回傳種子或推論參數"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D48"
+            }
+          ]
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "參考 mom_exotic_cream.jpg 與 body_torso__pose_groom_face__fur_base.png；工具介面未輸出參考圖雜湊紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未經人工修圖；僅執行自動化去背標準化、溢邊裁切與三花 A/B 互斥清零腳本"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "去背標準化（1024×1024 RGBA）、輪廓溢邊裁切與三花 A/B 互斥清零紀錄存於私有批次 cutout-qc-report.json，尚未轉入 processing schema 步驟結構"
+      },
+      "dependsOn": [
+        {
+          "assetId": "poses:body_torso__pose_groom_face__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "d20f9f8d05e91d8a40ec6d9eaa21b874683a7b7d72b9c6efe14a68f3b34963c1"
+        }
+      ],
+      "license": {
+        "status": "verified",
+        "evidence": [
+          {
+            "kind": "account-plan",
+            "summary": "PO 2026-12-27 裁定：AI 生成圖以付費帳號產出，可商用",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-27",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "generation-date",
+            "summary": "依 SHINUAN-AUDIO-02 D48 登錄，本批理毛姿勢於 2026-12-31 在 Antigravity 對話 5bb2e1e6-e835-4eff-9d52-1c0fd9182128 產出。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D48"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "original-record"
+          },
+          {
+            "kind": "prompt-record",
+            "summary": "完整英文 Prompt 原文收錄於 GitHub Issue #434 與 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 第二十一章，雜湊綁定該段原文。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D48"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "original-record"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google 服務條款（繁體中文版，hl=zh-TW），核對一般服務與內容權利，未推定排他權。私存官方 HTML，SHA-256 64664ef8a803674696ced8f528fee0bd26f60b001731b05260ef9a9f51b1f0fc。",
+            "ref": {
+              "type": "url",
+              "url": "https://policies.google.com/terms",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google One 服務條款（Google AI Pro 方案適用），核對付費方案條文，未推定排他權。私存官方 HTML，SHA-256 c6e315bad259ee1ead641427a938113e2b4f8a0c3191edb39d41cc88ba47ca85。",
+            "ref": {
+              "type": "url",
+              "url": "https://one.google.com/terms-of-service",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google Antigravity 服務條款，核對工具附加條文，未推定排他權。私存官方 HTML，SHA-256 25eb414aba8f23fa81008b93dca6dfe0d07f7e0b41c1deb5646c1d5071cb4cbb。",
+            "ref": {
+              "type": "url",
+              "url": "https://antigravity.google/terms/",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫待獨立 Code Review 與獨立 worktree QA 驗證"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-31",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-AUDIO-02",
+                "decision": "D48"
+              }
+            ],
+            "boundSha256": "5701976bf3e170c7c353e8bcad249b5aeca82a57725bcbd93c90a96abd7f67dd",
+            "assetVersion": 1,
+            "note": "PO 於 2026-12-31 驗收 batch-431-groom 21 張去背成品 OK，核准比照 #423 商業化標準入庫並升格 verified／approved；雜湊綁定本次入庫位元組。"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "poses:body_torso__pose_groom_face__mask_bicolor_tuxedo",
+      "version": 1,
+      "status": "approved",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/poses/manifest.json",
+        "keyField": "file",
+        "key": "body_torso__pose_groom_face__mask_bicolor_tuxedo.png"
+      },
+      "output": {
+        "file": "assets/cats/poses/body_torso__pose_groom_face__mask_bicolor_tuxedo.png",
+        "sha256": "67500b8a849f877007dd164579aca4bd81af458cc7611a8d05c824dfa00c7e4a"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-431-groom\\raw\\body_torso__pose_groom_face__mask_bicolor_tuxedo.png",
+        "rawSha256": "5f315eb6e1b4dc7a846ef7164b9d121ef3ca6bacf817395c08f843d225370cde",
+        "rawStage": "generated-raw",
+        "prompt": {
+          "fidelity": "verbatim",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "a9901f8a56aa65a5e9bbe86f025cf4803a214a36a9d22eb6705a87ca03e1405f",
+            "label": "GitHub Issue #434 與 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 第二十一章「body_torso__pose_groom_face__mask_bicolor_tuxedo.png」完整 Prompt 原文"
+          }
+        },
+        "generator": {
+          "service": "other",
+          "serviceDetail": "Gemini Antigravity image-generator（本對話產圖；Prompt 由 Gemini 產品總指揮設計，依 D48 登錄）",
+          "model": {
+            "state": "unknown",
+            "reason": "image-generator 工具介面未回傳底層生圖模型版本號"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "image-generator 工具介面未回傳種子或推論參數"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D48"
+            }
+          ]
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "參考 body_torso__pose_groom_face__fur_base.png；工具介面未輸出參考圖雜湊紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未經人工修圖；僅執行自動化去背標準化、溢邊裁切與三花 A/B 互斥清零腳本"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "去背標準化（1024×1024 RGBA）、輪廓溢邊裁切與三花 A/B 互斥清零紀錄存於私有批次 cutout-qc-report.json，尚未轉入 processing schema 步驟結構"
+      },
+      "dependsOn": [
+        {
+          "assetId": "poses:body_torso__pose_groom_face__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "d20f9f8d05e91d8a40ec6d9eaa21b874683a7b7d72b9c6efe14a68f3b34963c1"
+        }
+      ],
+      "license": {
+        "status": "verified",
+        "evidence": [
+          {
+            "kind": "account-plan",
+            "summary": "PO 2026-12-27 裁定：AI 生成圖以付費帳號產出，可商用",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-27",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "generation-date",
+            "summary": "依 SHINUAN-AUDIO-02 D48 登錄，本批理毛姿勢於 2026-12-31 在 Antigravity 對話 5bb2e1e6-e835-4eff-9d52-1c0fd9182128 產出。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D48"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "original-record"
+          },
+          {
+            "kind": "prompt-record",
+            "summary": "完整英文 Prompt 原文收錄於 GitHub Issue #434 與 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 第二十一章，雜湊綁定該段原文。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D48"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "original-record"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google 服務條款（繁體中文版，hl=zh-TW），核對一般服務與內容權利，未推定排他權。私存官方 HTML，SHA-256 64664ef8a803674696ced8f528fee0bd26f60b001731b05260ef9a9f51b1f0fc。",
+            "ref": {
+              "type": "url",
+              "url": "https://policies.google.com/terms",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google One 服務條款（Google AI Pro 方案適用），核對付費方案條文，未推定排他權。私存官方 HTML，SHA-256 c6e315bad259ee1ead641427a938113e2b4f8a0c3191edb39d41cc88ba47ca85。",
+            "ref": {
+              "type": "url",
+              "url": "https://one.google.com/terms-of-service",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google Antigravity 服務條款，核對工具附加條文，未推定排他權。私存官方 HTML，SHA-256 25eb414aba8f23fa81008b93dca6dfe0d07f7e0b41c1deb5646c1d5071cb4cbb。",
+            "ref": {
+              "type": "url",
+              "url": "https://antigravity.google/terms/",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫待獨立 Code Review 與獨立 worktree QA 驗證"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-31",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-AUDIO-02",
+                "decision": "D48"
+              }
+            ],
+            "boundSha256": "67500b8a849f877007dd164579aca4bd81af458cc7611a8d05c824dfa00c7e4a",
+            "assetVersion": 1,
+            "note": "PO 於 2026-12-31 驗收 batch-431-groom 21 張去背成品 OK，核准比照 #423 商業化標準入庫並升格 verified／approved；雜湊綁定本次入庫位元組。"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "poses:body_torso__pose_groom_face__mask_calico_patch_a",
+      "version": 1,
+      "status": "approved",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/poses/manifest.json",
+        "keyField": "file",
+        "key": "body_torso__pose_groom_face__mask_calico_patch_a.png"
+      },
+      "output": {
+        "file": "assets/cats/poses/body_torso__pose_groom_face__mask_calico_patch_a.png",
+        "sha256": "9c6532e8e74c209abacc2bdc1350d0b12d3d836e79fb7aa734b7359052094f80"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-431-groom\\raw\\body_torso__pose_groom_face__mask_calico_patch_a.png",
+        "rawSha256": "63edbcdf4266270e8210d2f4baffec4e8831b4486332a335d85a4c692573c9c2",
+        "rawStage": "generated-raw",
+        "prompt": {
+          "fidelity": "verbatim",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "12de96d67d222548e9d3015736a2e4b8d72b075907b2ac60c9df158296552d01",
+            "label": "GitHub Issue #434 與 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 第二十一章「body_torso__pose_groom_face__mask_calico_patch_a.png」完整 Prompt 原文"
+          }
+        },
+        "generator": {
+          "service": "other",
+          "serviceDetail": "Gemini Antigravity image-generator（本對話產圖；Prompt 由 Gemini 產品總指揮設計，依 D48 登錄）",
+          "model": {
+            "state": "unknown",
+            "reason": "image-generator 工具介面未回傳底層生圖模型版本號"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "image-generator 工具介面未回傳種子或推論參數"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D48"
+            }
+          ]
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "參考 body_torso__pose_groom_face__fur_base.png；工具介面未輸出參考圖雜湊紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未經人工修圖；僅執行自動化去背標準化、溢邊裁切與三花 A/B 互斥清零腳本"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "去背標準化（1024×1024 RGBA）、輪廓溢邊裁切與三花 A/B 互斥清零紀錄存於私有批次 cutout-qc-report.json，尚未轉入 processing schema 步驟結構"
+      },
+      "dependsOn": [
+        {
+          "assetId": "poses:body_torso__pose_groom_face__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "d20f9f8d05e91d8a40ec6d9eaa21b874683a7b7d72b9c6efe14a68f3b34963c1"
+        }
+      ],
+      "license": {
+        "status": "verified",
+        "evidence": [
+          {
+            "kind": "account-plan",
+            "summary": "PO 2026-12-27 裁定：AI 生成圖以付費帳號產出，可商用",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-27",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "generation-date",
+            "summary": "依 SHINUAN-AUDIO-02 D48 登錄，本批理毛姿勢於 2026-12-31 在 Antigravity 對話 5bb2e1e6-e835-4eff-9d52-1c0fd9182128 產出。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D48"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "original-record"
+          },
+          {
+            "kind": "prompt-record",
+            "summary": "完整英文 Prompt 原文收錄於 GitHub Issue #434 與 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 第二十一章，雜湊綁定該段原文。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D48"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "original-record"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google 服務條款（繁體中文版，hl=zh-TW），核對一般服務與內容權利，未推定排他權。私存官方 HTML，SHA-256 64664ef8a803674696ced8f528fee0bd26f60b001731b05260ef9a9f51b1f0fc。",
+            "ref": {
+              "type": "url",
+              "url": "https://policies.google.com/terms",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google One 服務條款（Google AI Pro 方案適用），核對付費方案條文，未推定排他權。私存官方 HTML，SHA-256 c6e315bad259ee1ead641427a938113e2b4f8a0c3191edb39d41cc88ba47ca85。",
+            "ref": {
+              "type": "url",
+              "url": "https://one.google.com/terms-of-service",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google Antigravity 服務條款，核對工具附加條文，未推定排他權。私存官方 HTML，SHA-256 25eb414aba8f23fa81008b93dca6dfe0d07f7e0b41c1deb5646c1d5071cb4cbb。",
+            "ref": {
+              "type": "url",
+              "url": "https://antigravity.google/terms/",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫待獨立 Code Review 與獨立 worktree QA 驗證"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-31",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-AUDIO-02",
+                "decision": "D48"
+              }
+            ],
+            "boundSha256": "9c6532e8e74c209abacc2bdc1350d0b12d3d836e79fb7aa734b7359052094f80",
+            "assetVersion": 1,
+            "note": "PO 於 2026-12-31 驗收 batch-431-groom 21 張去背成品 OK，核准比照 #423 商業化標準入庫並升格 verified／approved；雜湊綁定本次入庫位元組。"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "poses:body_torso__pose_groom_face__mask_calico_patch_b",
+      "version": 1,
+      "status": "approved",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/poses/manifest.json",
+        "keyField": "file",
+        "key": "body_torso__pose_groom_face__mask_calico_patch_b.png"
+      },
+      "output": {
+        "file": "assets/cats/poses/body_torso__pose_groom_face__mask_calico_patch_b.png",
+        "sha256": "988ca5e065c8a25240d07ce7a83c75cd305fc99a3d6edcdd6522dee16012ae9e"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-431-groom\\raw\\body_torso__pose_groom_face__mask_calico_patch_b.png",
+        "rawSha256": "019f7e4123c4faa01da02ef64d50435b6f5eb148c7a8e098d6cbeda84576635c",
+        "rawStage": "generated-raw",
+        "prompt": {
+          "fidelity": "verbatim",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "4b4a4a8046e26341fc874137dbc59e2bffb56d6d675afbc1b7d3ee369d92bbfd",
+            "label": "GitHub Issue #434 與 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 第二十一章「body_torso__pose_groom_face__mask_calico_patch_b.png」完整 Prompt 原文"
+          }
+        },
+        "generator": {
+          "service": "other",
+          "serviceDetail": "Gemini Antigravity image-generator（本對話產圖；Prompt 由 Gemini 產品總指揮設計，依 D48 登錄）",
+          "model": {
+            "state": "unknown",
+            "reason": "image-generator 工具介面未回傳底層生圖模型版本號"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "image-generator 工具介面未回傳種子或推論參數"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D48"
+            }
+          ]
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "參考 body_torso__pose_groom_face__fur_base.png 與互斥遮罩 body_torso__pose_groom_face__mask_calico_patch_a.png；工具介面未輸出參考圖雜湊紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未經人工修圖；僅執行自動化去背標準化、溢邊裁切與三花 A/B 互斥清零腳本"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "去背標準化（1024×1024 RGBA）、輪廓溢邊裁切與三花 A/B 互斥清零紀錄存於私有批次 cutout-qc-report.json，尚未轉入 processing schema 步驟結構"
+      },
+      "dependsOn": [
+        {
+          "assetId": "poses:body_torso__pose_groom_face__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "d20f9f8d05e91d8a40ec6d9eaa21b874683a7b7d72b9c6efe14a68f3b34963c1"
+        },
+        {
+          "assetId": "poses:body_torso__pose_groom_face__mask_calico_patch_a",
+          "relation": "alignment-reference",
+          "boundSha256": "9c6532e8e74c209abacc2bdc1350d0b12d3d836e79fb7aa734b7359052094f80"
+        }
+      ],
+      "license": {
+        "status": "verified",
+        "evidence": [
+          {
+            "kind": "account-plan",
+            "summary": "PO 2026-12-27 裁定：AI 生成圖以付費帳號產出，可商用",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-27",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "generation-date",
+            "summary": "依 SHINUAN-AUDIO-02 D48 登錄，本批理毛姿勢於 2026-12-31 在 Antigravity 對話 5bb2e1e6-e835-4eff-9d52-1c0fd9182128 產出。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D48"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "original-record"
+          },
+          {
+            "kind": "prompt-record",
+            "summary": "完整英文 Prompt 原文收錄於 GitHub Issue #434 與 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 第二十一章，雜湊綁定該段原文。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D48"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "original-record"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google 服務條款（繁體中文版，hl=zh-TW），核對一般服務與內容權利，未推定排他權。私存官方 HTML，SHA-256 64664ef8a803674696ced8f528fee0bd26f60b001731b05260ef9a9f51b1f0fc。",
+            "ref": {
+              "type": "url",
+              "url": "https://policies.google.com/terms",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google One 服務條款（Google AI Pro 方案適用），核對付費方案條文，未推定排他權。私存官方 HTML，SHA-256 c6e315bad259ee1ead641427a938113e2b4f8a0c3191edb39d41cc88ba47ca85。",
+            "ref": {
+              "type": "url",
+              "url": "https://one.google.com/terms-of-service",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google Antigravity 服務條款，核對工具附加條文，未推定排他權。私存官方 HTML，SHA-256 25eb414aba8f23fa81008b93dca6dfe0d07f7e0b41c1deb5646c1d5071cb4cbb。",
+            "ref": {
+              "type": "url",
+              "url": "https://antigravity.google/terms/",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫待獨立 Code Review 與獨立 worktree QA 驗證"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-31",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-AUDIO-02",
+                "decision": "D48"
+              }
+            ],
+            "boundSha256": "988ca5e065c8a25240d07ce7a83c75cd305fc99a3d6edcdd6522dee16012ae9e",
+            "assetVersion": 1,
+            "note": "PO 於 2026-12-31 驗收 batch-431-groom 21 張去背成品 OK，核准比照 #423 商業化標準入庫並升格 verified／approved；雜湊綁定本次入庫位元組。"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "poses:body_torso__pose_groom_face__mask_starry_rare",
+      "version": 1,
+      "status": "approved",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/poses/manifest.json",
+        "keyField": "file",
+        "key": "body_torso__pose_groom_face__mask_starry_rare.png"
+      },
+      "output": {
+        "file": "assets/cats/poses/body_torso__pose_groom_face__mask_starry_rare.png",
+        "sha256": "1cd2363aab772c8d012439d26380c62eaf794ec1a23231980f9a7632a6dc471b"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-431-groom\\raw\\body_torso__pose_groom_face__mask_starry_rare.png",
+        "rawSha256": "b9fe358a98369ed6ea521df6f54ff1510ab2222e1273b1ad7e45cbb305f6b040",
+        "rawStage": "generated-raw",
+        "prompt": {
+          "fidelity": "verbatim",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "b2eae76da4e3c7c1e7cac83367127267d23ebf4305e3984c00a2ef2581d89500",
+            "label": "GitHub Issue #434 與 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 第二十一章「body_torso__pose_groom_face__mask_starry_rare.png」完整 Prompt 原文"
+          }
+        },
+        "generator": {
+          "service": "other",
+          "serviceDetail": "Gemini Antigravity image-generator（本對話產圖；Prompt 由 Gemini 產品總指揮設計，依 D48 登錄）",
+          "model": {
+            "state": "unknown",
+            "reason": "image-generator 工具介面未回傳底層生圖模型版本號"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "image-generator 工具介面未回傳種子或推論參數"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D48"
+            }
+          ]
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "參考 body_torso__pose_groom_face__fur_base.png；工具介面未輸出參考圖雜湊紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未經人工修圖；僅執行自動化去背標準化、溢邊裁切與三花 A/B 互斥清零腳本"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "去背標準化（1024×1024 RGBA）、輪廓溢邊裁切與三花 A/B 互斥清零紀錄存於私有批次 cutout-qc-report.json，尚未轉入 processing schema 步驟結構"
+      },
+      "dependsOn": [
+        {
+          "assetId": "poses:body_torso__pose_groom_face__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "d20f9f8d05e91d8a40ec6d9eaa21b874683a7b7d72b9c6efe14a68f3b34963c1"
+        }
+      ],
+      "license": {
+        "status": "verified",
+        "evidence": [
+          {
+            "kind": "account-plan",
+            "summary": "PO 2026-12-27 裁定：AI 生成圖以付費帳號產出，可商用",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-27",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "generation-date",
+            "summary": "依 SHINUAN-AUDIO-02 D48 登錄，本批理毛姿勢於 2026-12-31 在 Antigravity 對話 5bb2e1e6-e835-4eff-9d52-1c0fd9182128 產出。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D48"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "original-record"
+          },
+          {
+            "kind": "prompt-record",
+            "summary": "完整英文 Prompt 原文收錄於 GitHub Issue #434 與 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 第二十一章，雜湊綁定該段原文。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D48"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "original-record"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google 服務條款（繁體中文版，hl=zh-TW），核對一般服務與內容權利，未推定排他權。私存官方 HTML，SHA-256 64664ef8a803674696ced8f528fee0bd26f60b001731b05260ef9a9f51b1f0fc。",
+            "ref": {
+              "type": "url",
+              "url": "https://policies.google.com/terms",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google One 服務條款（Google AI Pro 方案適用），核對付費方案條文，未推定排他權。私存官方 HTML，SHA-256 c6e315bad259ee1ead641427a938113e2b4f8a0c3191edb39d41cc88ba47ca85。",
+            "ref": {
+              "type": "url",
+              "url": "https://one.google.com/terms-of-service",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google Antigravity 服務條款，核對工具附加條文，未推定排他權。私存官方 HTML，SHA-256 25eb414aba8f23fa81008b93dca6dfe0d07f7e0b41c1deb5646c1d5071cb4cbb。",
+            "ref": {
+              "type": "url",
+              "url": "https://antigravity.google/terms/",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫待獨立 Code Review 與獨立 worktree QA 驗證"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-31",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-AUDIO-02",
+                "decision": "D48"
+              }
+            ],
+            "boundSha256": "1cd2363aab772c8d012439d26380c62eaf794ec1a23231980f9a7632a6dc471b",
+            "assetVersion": 1,
+            "note": "PO 於 2026-12-31 驗收 batch-431-groom 21 張去背成品 OK，核准比照 #423 商業化標準入庫並升格 verified／approved；雜湊綁定本次入庫位元組。"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "poses:body_torso__pose_groom_face__mask_tabby_mackerel",
+      "version": 1,
+      "status": "approved",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/poses/manifest.json",
+        "keyField": "file",
+        "key": "body_torso__pose_groom_face__mask_tabby_mackerel.png"
+      },
+      "output": {
+        "file": "assets/cats/poses/body_torso__pose_groom_face__mask_tabby_mackerel.png",
+        "sha256": "0b0b1602f0552ba5dbe637937eabb7fab6cad2d2bcd514f15bcd916f7eae0ce9"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-431-groom\\raw\\body_torso__pose_groom_face__mask_tabby_mackerel.png",
+        "rawSha256": "75d5fd38b2fc685a3949f9d14b336b44167fb4ca45afd451cef2864df730fd47",
+        "rawStage": "generated-raw",
+        "prompt": {
+          "fidelity": "verbatim",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "98a18afd1a660b6526fa74c635dc62c00742c37a0c6b3d4a429b47e50afd5c5f",
+            "label": "GitHub Issue #434 與 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 第二十一章「body_torso__pose_groom_face__mask_tabby_mackerel.png」完整 Prompt 原文"
+          }
+        },
+        "generator": {
+          "service": "other",
+          "serviceDetail": "Gemini Antigravity image-generator（本對話產圖；Prompt 由 Gemini 產品總指揮設計，依 D48 登錄）",
+          "model": {
+            "state": "unknown",
+            "reason": "image-generator 工具介面未回傳底層生圖模型版本號"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "image-generator 工具介面未回傳種子或推論參數"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D48"
+            }
+          ]
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "參考 body_torso__pose_groom_face__fur_base.png；工具介面未輸出參考圖雜湊紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未經人工修圖；僅執行自動化去背標準化、溢邊裁切與三花 A/B 互斥清零腳本"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "去背標準化（1024×1024 RGBA）、輪廓溢邊裁切與三花 A/B 互斥清零紀錄存於私有批次 cutout-qc-report.json，尚未轉入 processing schema 步驟結構"
+      },
+      "dependsOn": [
+        {
+          "assetId": "poses:body_torso__pose_groom_face__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "d20f9f8d05e91d8a40ec6d9eaa21b874683a7b7d72b9c6efe14a68f3b34963c1"
+        }
+      ],
+      "license": {
+        "status": "verified",
+        "evidence": [
+          {
+            "kind": "account-plan",
+            "summary": "PO 2026-12-27 裁定：AI 生成圖以付費帳號產出，可商用",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-27",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "generation-date",
+            "summary": "依 SHINUAN-AUDIO-02 D48 登錄，本批理毛姿勢於 2026-12-31 在 Antigravity 對話 5bb2e1e6-e835-4eff-9d52-1c0fd9182128 產出。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D48"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "original-record"
+          },
+          {
+            "kind": "prompt-record",
+            "summary": "完整英文 Prompt 原文收錄於 GitHub Issue #434 與 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 第二十一章，雜湊綁定該段原文。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D48"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "original-record"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google 服務條款（繁體中文版，hl=zh-TW），核對一般服務與內容權利，未推定排他權。私存官方 HTML，SHA-256 64664ef8a803674696ced8f528fee0bd26f60b001731b05260ef9a9f51b1f0fc。",
+            "ref": {
+              "type": "url",
+              "url": "https://policies.google.com/terms",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google One 服務條款（Google AI Pro 方案適用），核對付費方案條文，未推定排他權。私存官方 HTML，SHA-256 c6e315bad259ee1ead641427a938113e2b4f8a0c3191edb39d41cc88ba47ca85。",
+            "ref": {
+              "type": "url",
+              "url": "https://one.google.com/terms-of-service",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google Antigravity 服務條款，核對工具附加條文，未推定排他權。私存官方 HTML，SHA-256 25eb414aba8f23fa81008b93dca6dfe0d07f7e0b41c1deb5646c1d5071cb4cbb。",
+            "ref": {
+              "type": "url",
+              "url": "https://antigravity.google/terms/",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫待獨立 Code Review 與獨立 worktree QA 驗證"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-31",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-AUDIO-02",
+                "decision": "D48"
+              }
+            ],
+            "boundSha256": "0b0b1602f0552ba5dbe637937eabb7fab6cad2d2bcd514f15bcd916f7eae0ce9",
+            "assetVersion": 1,
+            "note": "PO 於 2026-12-31 驗收 batch-431-groom 21 張去背成品 OK，核准比照 #423 商業化標準入庫並升格 verified／approved；雜湊綁定本次入庫位元組。"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "poses:body_torso__pose_groom_leg__fur_base",
+      "version": 1,
+      "status": "approved",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/poses/manifest.json",
+        "keyField": "file",
+        "key": "body_torso__pose_groom_leg__fur_base.png"
+      },
+      "output": {
+        "file": "assets/cats/poses/body_torso__pose_groom_leg__fur_base.png",
+        "sha256": "9e6fe43e1e00d8d4afac54abba29a042b9897926ae56f7418341c89dc50af57c"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-431-groom\\raw\\body_torso__pose_groom_leg__fur_base.png",
+        "rawSha256": "fec2df579dd6c26cd8e6ba4b23c9f06fbcfcc14403d107acc989fdddaa2e2caa",
+        "rawStage": "generated-raw",
+        "prompt": {
+          "fidelity": "verbatim",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "0bbe4c74b345cb78bc10c286e80569f9e251d0682cbdcebfff49b04c41a47f25",
+            "label": "GitHub Issue #434 與 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 第二十一章「body_torso__pose_groom_leg__fur_base.png」完整 Prompt 原文"
+          }
+        },
+        "generator": {
+          "service": "other",
+          "serviceDetail": "Gemini Antigravity image-generator（本對話產圖；Prompt 由 Gemini 產品總指揮設計，依 D48 登錄）",
+          "model": {
+            "state": "unknown",
+            "reason": "image-generator 工具介面未回傳底層生圖模型版本號"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "image-generator 工具介面未回傳種子或推論參數"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D48"
+            }
+          ]
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "參考 ANCHOR_01_master_grayscale_cat.jpg 與 body_torso__pose_loaf__fur_base.png；工具介面未輸出參考圖雜湊紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未經人工修圖；僅執行自動化去背標準化、溢邊裁切與三花 A/B 互斥清零腳本"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "去背標準化（1024×1024 RGBA）、輪廓溢邊裁切與三花 A/B 互斥清零紀錄存於私有批次 cutout-qc-report.json，尚未轉入 processing schema 步驟結構"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "母片僅參考基準風格圖，沒有其他正式資產依賴"
+      },
+      "license": {
+        "status": "verified",
+        "evidence": [
+          {
+            "kind": "account-plan",
+            "summary": "PO 2026-12-27 裁定：AI 生成圖以付費帳號產出，可商用",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-27",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "generation-date",
+            "summary": "依 SHINUAN-AUDIO-02 D48 登錄，本批理毛姿勢於 2026-12-31 在 Antigravity 對話 5bb2e1e6-e835-4eff-9d52-1c0fd9182128 產出。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D48"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "original-record"
+          },
+          {
+            "kind": "prompt-record",
+            "summary": "完整英文 Prompt 原文收錄於 GitHub Issue #434 與 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 第二十一章，雜湊綁定該段原文。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D48"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "original-record"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google 服務條款（繁體中文版，hl=zh-TW），核對一般服務與內容權利，未推定排他權。私存官方 HTML，SHA-256 64664ef8a803674696ced8f528fee0bd26f60b001731b05260ef9a9f51b1f0fc。",
+            "ref": {
+              "type": "url",
+              "url": "https://policies.google.com/terms",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google One 服務條款（Google AI Pro 方案適用），核對付費方案條文，未推定排他權。私存官方 HTML，SHA-256 c6e315bad259ee1ead641427a938113e2b4f8a0c3191edb39d41cc88ba47ca85。",
+            "ref": {
+              "type": "url",
+              "url": "https://one.google.com/terms-of-service",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google Antigravity 服務條款，核對工具附加條文，未推定排他權。私存官方 HTML，SHA-256 25eb414aba8f23fa81008b93dca6dfe0d07f7e0b41c1deb5646c1d5071cb4cbb。",
+            "ref": {
+              "type": "url",
+              "url": "https://antigravity.google/terms/",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫待獨立 Code Review 與獨立 worktree QA 驗證"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-31",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-AUDIO-02",
+                "decision": "D48"
+              }
+            ],
+            "boundSha256": "9e6fe43e1e00d8d4afac54abba29a042b9897926ae56f7418341c89dc50af57c",
+            "assetVersion": 1,
+            "note": "PO 於 2026-12-31 驗收 batch-431-groom 21 張去背成品 OK，核准比照 #423 商業化標準入庫並升格 verified／approved；雜湊綁定本次入庫位元組。"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "poses:body_torso__pose_groom_leg__linework",
+      "version": 1,
+      "status": "approved",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/poses/manifest.json",
+        "keyField": "file",
+        "key": "body_torso__pose_groom_leg__linework.png"
+      },
+      "output": {
+        "file": "assets/cats/poses/body_torso__pose_groom_leg__linework.png",
+        "sha256": "60c61801916b5579bbfd1a1fdd5e906cb24bd53ec47e4901a6567637251791d4"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-431-groom\\raw\\body_torso__pose_groom_leg__linework.png",
+        "rawSha256": "278bee989b6b5dc37efaa90456d47aca4fda9b67258cbc2021abb3f49a2dadd4",
+        "rawStage": "generated-raw",
+        "prompt": {
+          "fidelity": "verbatim",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "d4ee71780d582b87f949fb3127b72e09fef8ce70d33fb6a61328699df92de0b8",
+            "label": "GitHub Issue #434 與 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 第二十一章「body_torso__pose_groom_leg__linework.png」完整 Prompt 原文"
+          }
+        },
+        "generator": {
+          "service": "other",
+          "serviceDetail": "Gemini Antigravity image-generator（本對話產圖；Prompt 由 Gemini 產品總指揮設計，依 D48 登錄）",
+          "model": {
+            "state": "unknown",
+            "reason": "image-generator 工具介面未回傳底層生圖模型版本號"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "image-generator 工具介面未回傳種子或推論參數"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D48"
+            }
+          ]
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "參考 mom_exotic_cream.jpg 與 body_torso__pose_groom_leg__fur_base.png；工具介面未輸出參考圖雜湊紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未經人工修圖；僅執行自動化去背標準化、溢邊裁切與三花 A/B 互斥清零腳本"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "去背標準化（1024×1024 RGBA）、輪廓溢邊裁切與三花 A/B 互斥清零紀錄存於私有批次 cutout-qc-report.json，尚未轉入 processing schema 步驟結構"
+      },
+      "dependsOn": [
+        {
+          "assetId": "poses:body_torso__pose_groom_leg__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "9e6fe43e1e00d8d4afac54abba29a042b9897926ae56f7418341c89dc50af57c"
+        }
+      ],
+      "license": {
+        "status": "verified",
+        "evidence": [
+          {
+            "kind": "account-plan",
+            "summary": "PO 2026-12-27 裁定：AI 生成圖以付費帳號產出，可商用",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-27",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "generation-date",
+            "summary": "依 SHINUAN-AUDIO-02 D48 登錄，本批理毛姿勢於 2026-12-31 在 Antigravity 對話 5bb2e1e6-e835-4eff-9d52-1c0fd9182128 產出。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D48"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "original-record"
+          },
+          {
+            "kind": "prompt-record",
+            "summary": "完整英文 Prompt 原文收錄於 GitHub Issue #434 與 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 第二十一章，雜湊綁定該段原文。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D48"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "original-record"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google 服務條款（繁體中文版，hl=zh-TW），核對一般服務與內容權利，未推定排他權。私存官方 HTML，SHA-256 64664ef8a803674696ced8f528fee0bd26f60b001731b05260ef9a9f51b1f0fc。",
+            "ref": {
+              "type": "url",
+              "url": "https://policies.google.com/terms",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google One 服務條款（Google AI Pro 方案適用），核對付費方案條文，未推定排他權。私存官方 HTML，SHA-256 c6e315bad259ee1ead641427a938113e2b4f8a0c3191edb39d41cc88ba47ca85。",
+            "ref": {
+              "type": "url",
+              "url": "https://one.google.com/terms-of-service",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google Antigravity 服務條款，核對工具附加條文，未推定排他權。私存官方 HTML，SHA-256 25eb414aba8f23fa81008b93dca6dfe0d07f7e0b41c1deb5646c1d5071cb4cbb。",
+            "ref": {
+              "type": "url",
+              "url": "https://antigravity.google/terms/",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫待獨立 Code Review 與獨立 worktree QA 驗證"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-31",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-AUDIO-02",
+                "decision": "D48"
+              }
+            ],
+            "boundSha256": "60c61801916b5579bbfd1a1fdd5e906cb24bd53ec47e4901a6567637251791d4",
+            "assetVersion": 1,
+            "note": "PO 於 2026-12-31 驗收 batch-431-groom 21 張去背成品 OK，核准比照 #423 商業化標準入庫並升格 verified／approved；雜湊綁定本次入庫位元組。"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "poses:body_torso__pose_groom_leg__mask_bicolor_tuxedo",
+      "version": 1,
+      "status": "approved",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/poses/manifest.json",
+        "keyField": "file",
+        "key": "body_torso__pose_groom_leg__mask_bicolor_tuxedo.png"
+      },
+      "output": {
+        "file": "assets/cats/poses/body_torso__pose_groom_leg__mask_bicolor_tuxedo.png",
+        "sha256": "3bbe75d7763660647d26540dea539d693d722ad96ac98c105585de4cbd3fcb4a"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-431-groom\\raw\\body_torso__pose_groom_leg__mask_bicolor_tuxedo.png",
+        "rawSha256": "2db8282252a2f1ecf83036e593b1638ee52a197317e21b95600648fc7f634275",
+        "rawStage": "generated-raw",
+        "prompt": {
+          "fidelity": "verbatim",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "fdd65bc8430361174eaef268b83e3aa32530d8f986f3891c42f76c3a277c774d",
+            "label": "GitHub Issue #434 與 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 第二十一章「body_torso__pose_groom_leg__mask_bicolor_tuxedo.png」完整 Prompt 原文"
+          }
+        },
+        "generator": {
+          "service": "other",
+          "serviceDetail": "Gemini Antigravity image-generator（本對話產圖；Prompt 由 Gemini 產品總指揮設計，依 D48 登錄）",
+          "model": {
+            "state": "unknown",
+            "reason": "image-generator 工具介面未回傳底層生圖模型版本號"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "image-generator 工具介面未回傳種子或推論參數"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D48"
+            }
+          ]
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "參考 body_torso__pose_groom_leg__fur_base.png；工具介面未輸出參考圖雜湊紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未經人工修圖；僅執行自動化去背標準化、溢邊裁切與三花 A/B 互斥清零腳本"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "去背標準化（1024×1024 RGBA）、輪廓溢邊裁切與三花 A/B 互斥清零紀錄存於私有批次 cutout-qc-report.json，尚未轉入 processing schema 步驟結構"
+      },
+      "dependsOn": [
+        {
+          "assetId": "poses:body_torso__pose_groom_leg__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "9e6fe43e1e00d8d4afac54abba29a042b9897926ae56f7418341c89dc50af57c"
+        }
+      ],
+      "license": {
+        "status": "verified",
+        "evidence": [
+          {
+            "kind": "account-plan",
+            "summary": "PO 2026-12-27 裁定：AI 生成圖以付費帳號產出，可商用",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-27",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "generation-date",
+            "summary": "依 SHINUAN-AUDIO-02 D48 登錄，本批理毛姿勢於 2026-12-31 在 Antigravity 對話 5bb2e1e6-e835-4eff-9d52-1c0fd9182128 產出。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D48"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "original-record"
+          },
+          {
+            "kind": "prompt-record",
+            "summary": "完整英文 Prompt 原文收錄於 GitHub Issue #434 與 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 第二十一章，雜湊綁定該段原文。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D48"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "original-record"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google 服務條款（繁體中文版，hl=zh-TW），核對一般服務與內容權利，未推定排他權。私存官方 HTML，SHA-256 64664ef8a803674696ced8f528fee0bd26f60b001731b05260ef9a9f51b1f0fc。",
+            "ref": {
+              "type": "url",
+              "url": "https://policies.google.com/terms",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google One 服務條款（Google AI Pro 方案適用），核對付費方案條文，未推定排他權。私存官方 HTML，SHA-256 c6e315bad259ee1ead641427a938113e2b4f8a0c3191edb39d41cc88ba47ca85。",
+            "ref": {
+              "type": "url",
+              "url": "https://one.google.com/terms-of-service",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google Antigravity 服務條款，核對工具附加條文，未推定排他權。私存官方 HTML，SHA-256 25eb414aba8f23fa81008b93dca6dfe0d07f7e0b41c1deb5646c1d5071cb4cbb。",
+            "ref": {
+              "type": "url",
+              "url": "https://antigravity.google/terms/",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫待獨立 Code Review 與獨立 worktree QA 驗證"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-31",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-AUDIO-02",
+                "decision": "D48"
+              }
+            ],
+            "boundSha256": "3bbe75d7763660647d26540dea539d693d722ad96ac98c105585de4cbd3fcb4a",
+            "assetVersion": 1,
+            "note": "PO 於 2026-12-31 驗收 batch-431-groom 21 張去背成品 OK，核准比照 #423 商業化標準入庫並升格 verified／approved；雜湊綁定本次入庫位元組。"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "poses:body_torso__pose_groom_leg__mask_calico_patch_a",
+      "version": 1,
+      "status": "approved",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/poses/manifest.json",
+        "keyField": "file",
+        "key": "body_torso__pose_groom_leg__mask_calico_patch_a.png"
+      },
+      "output": {
+        "file": "assets/cats/poses/body_torso__pose_groom_leg__mask_calico_patch_a.png",
+        "sha256": "c2909aa91984b16497d159b26b99b416f6fdddeb67b8959bb2eb2ab408a11135"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-431-groom\\raw\\body_torso__pose_groom_leg__mask_calico_patch_a.png",
+        "rawSha256": "7dedf0faf2a7c5e8f6083bfb631102a419c068d3c6805d056d7b290804bfff99",
+        "rawStage": "generated-raw",
+        "prompt": {
+          "fidelity": "verbatim",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "4d7d14a1ff5dcac7e153ece431cfbc2105db531fe324033b16bdb9b0b9ca5d26",
+            "label": "GitHub Issue #434 與 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 第二十一章「body_torso__pose_groom_leg__mask_calico_patch_a.png」完整 Prompt 原文"
+          }
+        },
+        "generator": {
+          "service": "other",
+          "serviceDetail": "Gemini Antigravity image-generator（本對話產圖；Prompt 由 Gemini 產品總指揮設計，依 D48 登錄）",
+          "model": {
+            "state": "unknown",
+            "reason": "image-generator 工具介面未回傳底層生圖模型版本號"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "image-generator 工具介面未回傳種子或推論參數"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D48"
+            }
+          ]
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "參考 body_torso__pose_groom_leg__fur_base.png；工具介面未輸出參考圖雜湊紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未經人工修圖；僅執行自動化去背標準化、溢邊裁切與三花 A/B 互斥清零腳本"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "去背標準化（1024×1024 RGBA）、輪廓溢邊裁切與三花 A/B 互斥清零紀錄存於私有批次 cutout-qc-report.json，尚未轉入 processing schema 步驟結構"
+      },
+      "dependsOn": [
+        {
+          "assetId": "poses:body_torso__pose_groom_leg__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "9e6fe43e1e00d8d4afac54abba29a042b9897926ae56f7418341c89dc50af57c"
+        }
+      ],
+      "license": {
+        "status": "verified",
+        "evidence": [
+          {
+            "kind": "account-plan",
+            "summary": "PO 2026-12-27 裁定：AI 生成圖以付費帳號產出，可商用",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-27",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "generation-date",
+            "summary": "依 SHINUAN-AUDIO-02 D48 登錄，本批理毛姿勢於 2026-12-31 在 Antigravity 對話 5bb2e1e6-e835-4eff-9d52-1c0fd9182128 產出。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D48"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "original-record"
+          },
+          {
+            "kind": "prompt-record",
+            "summary": "完整英文 Prompt 原文收錄於 GitHub Issue #434 與 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 第二十一章，雜湊綁定該段原文。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D48"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "original-record"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google 服務條款（繁體中文版，hl=zh-TW），核對一般服務與內容權利，未推定排他權。私存官方 HTML，SHA-256 64664ef8a803674696ced8f528fee0bd26f60b001731b05260ef9a9f51b1f0fc。",
+            "ref": {
+              "type": "url",
+              "url": "https://policies.google.com/terms",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google One 服務條款（Google AI Pro 方案適用），核對付費方案條文，未推定排他權。私存官方 HTML，SHA-256 c6e315bad259ee1ead641427a938113e2b4f8a0c3191edb39d41cc88ba47ca85。",
+            "ref": {
+              "type": "url",
+              "url": "https://one.google.com/terms-of-service",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google Antigravity 服務條款，核對工具附加條文，未推定排他權。私存官方 HTML，SHA-256 25eb414aba8f23fa81008b93dca6dfe0d07f7e0b41c1deb5646c1d5071cb4cbb。",
+            "ref": {
+              "type": "url",
+              "url": "https://antigravity.google/terms/",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫待獨立 Code Review 與獨立 worktree QA 驗證"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-31",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-AUDIO-02",
+                "decision": "D48"
+              }
+            ],
+            "boundSha256": "c2909aa91984b16497d159b26b99b416f6fdddeb67b8959bb2eb2ab408a11135",
+            "assetVersion": 1,
+            "note": "PO 於 2026-12-31 驗收 batch-431-groom 21 張去背成品 OK，核准比照 #423 商業化標準入庫並升格 verified／approved；雜湊綁定本次入庫位元組。"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "poses:body_torso__pose_groom_leg__mask_calico_patch_b",
+      "version": 1,
+      "status": "approved",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/poses/manifest.json",
+        "keyField": "file",
+        "key": "body_torso__pose_groom_leg__mask_calico_patch_b.png"
+      },
+      "output": {
+        "file": "assets/cats/poses/body_torso__pose_groom_leg__mask_calico_patch_b.png",
+        "sha256": "d2aac25a4ffd8f248038f1cfda15d158527fea3898a33350579194919c753513"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-431-groom\\raw\\body_torso__pose_groom_leg__mask_calico_patch_b.png",
+        "rawSha256": "b0b89f4c4ecb3f89a80b4cc64a1cf1ceae96b7631e11f3c5a8cde4e25e2ea672",
+        "rawStage": "generated-raw",
+        "prompt": {
+          "fidelity": "verbatim",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "9420e943884b3341cb8e9c252919e378ddf798694c796ef83e9071a11ca9aceb",
+            "label": "GitHub Issue #434 與 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 第二十一章「body_torso__pose_groom_leg__mask_calico_patch_b.png」完整 Prompt 原文"
+          }
+        },
+        "generator": {
+          "service": "other",
+          "serviceDetail": "Gemini Antigravity image-generator（本對話產圖；Prompt 由 Gemini 產品總指揮設計，依 D48 登錄）",
+          "model": {
+            "state": "unknown",
+            "reason": "image-generator 工具介面未回傳底層生圖模型版本號"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "image-generator 工具介面未回傳種子或推論參數"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D48"
+            }
+          ]
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "參考 body_torso__pose_groom_leg__fur_base.png 與互斥遮罩 body_torso__pose_groom_leg__mask_calico_patch_a.png；工具介面未輸出參考圖雜湊紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未經人工修圖；僅執行自動化去背標準化、溢邊裁切與三花 A/B 互斥清零腳本"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "去背標準化（1024×1024 RGBA）、輪廓溢邊裁切與三花 A/B 互斥清零紀錄存於私有批次 cutout-qc-report.json，尚未轉入 processing schema 步驟結構"
+      },
+      "dependsOn": [
+        {
+          "assetId": "poses:body_torso__pose_groom_leg__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "9e6fe43e1e00d8d4afac54abba29a042b9897926ae56f7418341c89dc50af57c"
+        },
+        {
+          "assetId": "poses:body_torso__pose_groom_leg__mask_calico_patch_a",
+          "relation": "alignment-reference",
+          "boundSha256": "c2909aa91984b16497d159b26b99b416f6fdddeb67b8959bb2eb2ab408a11135"
+        }
+      ],
+      "license": {
+        "status": "verified",
+        "evidence": [
+          {
+            "kind": "account-plan",
+            "summary": "PO 2026-12-27 裁定：AI 生成圖以付費帳號產出，可商用",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-27",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "generation-date",
+            "summary": "依 SHINUAN-AUDIO-02 D48 登錄，本批理毛姿勢於 2026-12-31 在 Antigravity 對話 5bb2e1e6-e835-4eff-9d52-1c0fd9182128 產出。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D48"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "original-record"
+          },
+          {
+            "kind": "prompt-record",
+            "summary": "完整英文 Prompt 原文收錄於 GitHub Issue #434 與 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 第二十一章，雜湊綁定該段原文。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D48"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "original-record"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google 服務條款（繁體中文版，hl=zh-TW），核對一般服務與內容權利，未推定排他權。私存官方 HTML，SHA-256 64664ef8a803674696ced8f528fee0bd26f60b001731b05260ef9a9f51b1f0fc。",
+            "ref": {
+              "type": "url",
+              "url": "https://policies.google.com/terms",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google One 服務條款（Google AI Pro 方案適用），核對付費方案條文，未推定排他權。私存官方 HTML，SHA-256 c6e315bad259ee1ead641427a938113e2b4f8a0c3191edb39d41cc88ba47ca85。",
+            "ref": {
+              "type": "url",
+              "url": "https://one.google.com/terms-of-service",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google Antigravity 服務條款，核對工具附加條文，未推定排他權。私存官方 HTML，SHA-256 25eb414aba8f23fa81008b93dca6dfe0d07f7e0b41c1deb5646c1d5071cb4cbb。",
+            "ref": {
+              "type": "url",
+              "url": "https://antigravity.google/terms/",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫待獨立 Code Review 與獨立 worktree QA 驗證"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-31",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-AUDIO-02",
+                "decision": "D48"
+              }
+            ],
+            "boundSha256": "d2aac25a4ffd8f248038f1cfda15d158527fea3898a33350579194919c753513",
+            "assetVersion": 1,
+            "note": "PO 於 2026-12-31 驗收 batch-431-groom 21 張去背成品 OK，核准比照 #423 商業化標準入庫並升格 verified／approved；雜湊綁定本次入庫位元組。"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "poses:body_torso__pose_groom_leg__mask_starry_rare",
+      "version": 1,
+      "status": "approved",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/poses/manifest.json",
+        "keyField": "file",
+        "key": "body_torso__pose_groom_leg__mask_starry_rare.png"
+      },
+      "output": {
+        "file": "assets/cats/poses/body_torso__pose_groom_leg__mask_starry_rare.png",
+        "sha256": "1fc6e993904f5ac0d4d1d63f3be386d164a823d4223e791a92d5d5d42f00410a"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-431-groom\\raw\\body_torso__pose_groom_leg__mask_starry_rare.png",
+        "rawSha256": "31bb17ac225c75901942d92536ec062fa467090e53569b029e3b7e61e51c38ab",
+        "rawStage": "generated-raw",
+        "prompt": {
+          "fidelity": "verbatim",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "0e0d1a9e68c02fd4e1962d7b26c5e6e8020a7b506b4620cf44f6c7d3d465be7d",
+            "label": "GitHub Issue #434 與 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 第二十一章「body_torso__pose_groom_leg__mask_starry_rare.png」完整 Prompt 原文"
+          }
+        },
+        "generator": {
+          "service": "other",
+          "serviceDetail": "Gemini Antigravity image-generator（本對話產圖；Prompt 由 Gemini 產品總指揮設計，依 D48 登錄）",
+          "model": {
+            "state": "unknown",
+            "reason": "image-generator 工具介面未回傳底層生圖模型版本號"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "image-generator 工具介面未回傳種子或推論參數"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D48"
+            }
+          ]
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "參考 body_torso__pose_groom_leg__fur_base.png；工具介面未輸出參考圖雜湊紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未經人工修圖；僅執行自動化去背標準化、溢邊裁切與三花 A/B 互斥清零腳本"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "去背標準化（1024×1024 RGBA）、輪廓溢邊裁切與三花 A/B 互斥清零紀錄存於私有批次 cutout-qc-report.json，尚未轉入 processing schema 步驟結構"
+      },
+      "dependsOn": [
+        {
+          "assetId": "poses:body_torso__pose_groom_leg__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "9e6fe43e1e00d8d4afac54abba29a042b9897926ae56f7418341c89dc50af57c"
+        }
+      ],
+      "license": {
+        "status": "verified",
+        "evidence": [
+          {
+            "kind": "account-plan",
+            "summary": "PO 2026-12-27 裁定：AI 生成圖以付費帳號產出，可商用",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-27",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "generation-date",
+            "summary": "依 SHINUAN-AUDIO-02 D48 登錄，本批理毛姿勢於 2026-12-31 在 Antigravity 對話 5bb2e1e6-e835-4eff-9d52-1c0fd9182128 產出。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D48"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "original-record"
+          },
+          {
+            "kind": "prompt-record",
+            "summary": "完整英文 Prompt 原文收錄於 GitHub Issue #434 與 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 第二十一章，雜湊綁定該段原文。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D48"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "original-record"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google 服務條款（繁體中文版，hl=zh-TW），核對一般服務與內容權利，未推定排他權。私存官方 HTML，SHA-256 64664ef8a803674696ced8f528fee0bd26f60b001731b05260ef9a9f51b1f0fc。",
+            "ref": {
+              "type": "url",
+              "url": "https://policies.google.com/terms",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google One 服務條款（Google AI Pro 方案適用），核對付費方案條文，未推定排他權。私存官方 HTML，SHA-256 c6e315bad259ee1ead641427a938113e2b4f8a0c3191edb39d41cc88ba47ca85。",
+            "ref": {
+              "type": "url",
+              "url": "https://one.google.com/terms-of-service",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google Antigravity 服務條款，核對工具附加條文，未推定排他權。私存官方 HTML，SHA-256 25eb414aba8f23fa81008b93dca6dfe0d07f7e0b41c1deb5646c1d5071cb4cbb。",
+            "ref": {
+              "type": "url",
+              "url": "https://antigravity.google/terms/",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫待獨立 Code Review 與獨立 worktree QA 驗證"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-31",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-AUDIO-02",
+                "decision": "D48"
+              }
+            ],
+            "boundSha256": "1fc6e993904f5ac0d4d1d63f3be386d164a823d4223e791a92d5d5d42f00410a",
+            "assetVersion": 1,
+            "note": "PO 於 2026-12-31 驗收 batch-431-groom 21 張去背成品 OK，核准比照 #423 商業化標準入庫並升格 verified／approved；雜湊綁定本次入庫位元組。"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "poses:body_torso__pose_groom_leg__mask_tabby_mackerel",
+      "version": 1,
+      "status": "approved",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/cats/poses/manifest.json",
+        "keyField": "file",
+        "key": "body_torso__pose_groom_leg__mask_tabby_mackerel.png"
+      },
+      "output": {
+        "file": "assets/cats/poses/body_torso__pose_groom_leg__mask_tabby_mackerel.png",
+        "sha256": "c3363972bffeb5e33680eaef5cf3d75f0f80db286fb3fd141e4ce691a643699d"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-431-groom\\raw\\body_torso__pose_groom_leg__mask_tabby_mackerel.png",
+        "rawSha256": "cd13268c31ed57511781db609f303b5f6b282bc492dcce2ad23c3e4d3cacbb6f",
+        "rawStage": "generated-raw",
+        "prompt": {
+          "fidelity": "verbatim",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "daa0be9bf6f53746e512cdf1a77b876107f5ea804adf9adb995466bb432461fe",
+            "label": "GitHub Issue #434 與 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 第二十一章「body_torso__pose_groom_leg__mask_tabby_mackerel.png」完整 Prompt 原文"
+          }
+        },
+        "generator": {
+          "service": "other",
+          "serviceDetail": "Gemini Antigravity image-generator（本對話產圖；Prompt 由 Gemini 產品總指揮設計，依 D48 登錄）",
+          "model": {
+            "state": "unknown",
+            "reason": "image-generator 工具介面未回傳底層生圖模型版本號"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "image-generator 工具介面未回傳種子或推論參數"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D48"
+            }
+          ]
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "參考 body_torso__pose_groom_leg__fur_base.png；工具介面未輸出參考圖雜湊紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未經人工修圖；僅執行自動化去背標準化、溢邊裁切與三花 A/B 互斥清零腳本"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "去背標準化（1024×1024 RGBA）、輪廓溢邊裁切與三花 A/B 互斥清零紀錄存於私有批次 cutout-qc-report.json，尚未轉入 processing schema 步驟結構"
+      },
+      "dependsOn": [
+        {
+          "assetId": "poses:body_torso__pose_groom_leg__fur_base",
+          "relation": "reference-fur-base",
+          "boundSha256": "9e6fe43e1e00d8d4afac54abba29a042b9897926ae56f7418341c89dc50af57c"
+        }
+      ],
+      "license": {
+        "status": "verified",
+        "evidence": [
+          {
+            "kind": "account-plan",
+            "summary": "PO 2026-12-27 裁定：AI 生成圖以付費帳號產出，可商用",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-27",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "generation-date",
+            "summary": "依 SHINUAN-AUDIO-02 D48 登錄，本批理毛姿勢於 2026-12-31 在 Antigravity 對話 5bb2e1e6-e835-4eff-9d52-1c0fd9182128 產出。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D48"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "original-record"
+          },
+          {
+            "kind": "prompt-record",
+            "summary": "完整英文 Prompt 原文收錄於 GitHub Issue #434 與 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 第二十一章，雜湊綁定該段原文。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D48"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "original-record"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google 服務條款（繁體中文版，hl=zh-TW），核對一般服務與內容權利，未推定排他權。私存官方 HTML，SHA-256 64664ef8a803674696ced8f528fee0bd26f60b001731b05260ef9a9f51b1f0fc。",
+            "ref": {
+              "type": "url",
+              "url": "https://policies.google.com/terms",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google One 服務條款（Google AI Pro 方案適用），核對付費方案條文，未推定排他權。私存官方 HTML，SHA-256 c6e315bad259ee1ead641427a938113e2b4f8a0c3191edb39d41cc88ba47ca85。",
+            "ref": {
+              "type": "url",
+              "url": "https://one.google.com/terms-of-service",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google Antigravity 服務條款，核對工具附加條文，未推定排他權。私存官方 HTML，SHA-256 25eb414aba8f23fa81008b93dca6dfe0d07f7e0b41c1deb5646c1d5071cb4cbb。",
+            "ref": {
+              "type": "url",
+              "url": "https://antigravity.google/terms/",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫待獨立 Code Review 與獨立 worktree QA 驗證"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-31",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-AUDIO-02",
+                "decision": "D48"
+              }
+            ],
+            "boundSha256": "c3363972bffeb5e33680eaef5cf3d75f0f80db286fb3fd141e4ce691a643699d",
+            "assetVersion": 1,
+            "note": "PO 於 2026-12-31 驗收 batch-431-groom 21 張去背成品 OK，核准比照 #423 商業化標準入庫並升格 verified／approved；雜湊綁定本次入庫位元組。"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
       "assetId": "poses:body_torso__pose_jump_leap__fur_base",
       "version": 1,
       "status": "approved",
