@@ -1,11 +1,9 @@
-/** #395：首頁開啟減少動態時，走路中立即停住、下一次走路決策起照走；不跑、不跳。開發自測不等於獨立 QA 驗收。 */
+/** #431（D-CB-11）：首頁開啟減少動態時不走、不跑、不跳，只換靜止姿勢；關閉後恢復。開發自測不等於獨立 QA 驗收。 */
 import { describe, expect, it } from 'vitest';
 import {
   createPetCareHost,
   createSessionHost,
   createSessionLifecycle,
-  resolveHomePose,
-  type BehaviorSnapshot,
   type HomePose,
 } from '../../packages/pet-session/src/index';
 import { adoptThroughFlow, CONFIG } from '../support/pet-care-app';
@@ -65,42 +63,35 @@ async function openHome(reducedAtStart: boolean) {
   return { flags, poses, ask, until };
 }
 
-describe('首頁減少動態：維持走路', () => {
-  it('走路中開啟立即停住，下一個走路決策起再走，期間不跑不跳', async () => {
+describe('首頁減少動態：不走動', () => {
+  /** 觀察一小時，回傳期間的姿勢。 */
+  const watch = async (home: Awaited<ReturnType<typeof openHome>>): Promise<HomePose[]> => {
+    const before = home.poses.length;
+    for (let i = 0; i < 1200; i += 1) await home.ask(3000);
+    return home.poses.slice(before);
+  };
+
+  it('走路中開啟立即停住，之後只換靜止姿勢', async () => {
     const home = await openHome(false);
     await home.until((p) => p.motion === 'walk');
     home.flags.reduced = true;
     expect(await home.ask()).toMatchObject({ motion: 'hold', stopNow: true });
-    expect(await home.ask()).toMatchObject({ motion: 'hold' }); // 同一個走路決策不復走
-    const before = home.poses.length;
-    await home.until((p) => p.motion === 'walk');
-    expect(home.poses.slice(before).every((p) => p.motion === 'hold' || p.motion === 'walk')).toBe(true);
+    const poses = await watch(home);
+    expect(poses.every((p) => p.motion === 'hold')).toBe(true);
+    expect(new Set(poses.map((p) => p.rive.coreAnimIndex)).size).toBeGreaterThan(1);
   });
 
-  it('關閉後恢復原本的走路', async () => {
+  it('關閉後恢復走路', async () => {
     const home = await openHome(false);
     await home.until((p) => p.motion === 'walk');
     home.flags.reduced = true;
     await home.ask();
     home.flags.reduced = false;
-    expect(await home.ask()).toMatchObject({ motion: 'walk' });
-  });
-
-  it('載入前已開啟：走路決策直接走', async () => {
-    const home = await openHome(true);
     await home.until((p) => p.motion === 'walk');
   });
 
-  it('walkOnly 只放行走路：追逐改為站立', () => {
-    const snapshot = (animationId: 'walk' | 'run_chase', motionIntent: 'walk' | 'run'): BehaviorSnapshot => ({
-      decision: { animationId, tailState: 'neutral', iconIds: [], soundId: null, durationMs: 0 },
-      display: { isSleeping: false, isHealthCritical: false },
-      startedAt: 0,
-      endsAt: null,
-      motionIntent,
-    });
-    const caps = { canWalk: true, canJump: false, walkOnly: true };
-    expect(resolveHomePose(snapshot('walk', 'walk'), null, 0, 0, caps).pose.motion).toBe('walk');
-    expect(resolveHomePose(snapshot('run_chase', 'run'), null, 0, 0, caps).pose).toMatchObject({ motion: 'hold', stopNow: true });
+  it('載入前已開啟：不走動', async () => {
+    const poses = await watch(await openHome(true));
+    expect(poses.every((p) => p.motion === 'hold')).toBe(true);
   });
 });

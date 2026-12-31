@@ -15,11 +15,13 @@ export interface CatBefore {
   readonly pet: Pet;
   /** 正在醒來。 */
   readonly waking: boolean;
+  /** 結算後再問：貓這次不想理人（§8.B.5）。 */
+  readonly ignored: () => boolean;
 }
 /** 操作前先取，結算後交給 `catCueOf`。 */
 export const catBefore = (session: GameSession): CatBefore => {
   const engine = session.getEngine();
-  return { pet: engine.getState().pet, waking: engine.getBehaviorState().activeVariant === 'WAKING' };
+  return { pet: engine.getState().pet, waking: engine.getBehaviorState().activeVariant === 'WAKING', ignored: () => engine.getBehaviorState().activeVariant === 'PET_IGNORED' };
 };
 
 /** 肚子餓到有飼料就會自己去吃。 */
@@ -29,11 +31,12 @@ const isHungry = (pet: Pet): boolean => pet.needs.hunger <= feedingThresholds(ef
  * 摸、戳、倒飼料後的貓叫；沒有生效或不該叫時為 null。剛生過氣還在冷卻時，摸或戳都是抗議。
  * 玩具另由首頁控制器決定：吵到生氣、被叫醒、開始玩各有一聲。
  */
-export function catCueOf(kind: InteractionKind, { pet, waking }: CatBefore, r: SessionActionResult): CatCue | null {
+export function catCueOf(kind: InteractionKind, { pet, waking, ignored }: CatBefore, r: SessionActionResult): CatCue | null {
   if (!r.ok) return null;
   const { behavior, display } = r.result.viewModel;
   if (kind === 'eat') return careOutcome(r.result).bowl === 'filled' && isHungry(pet) && !display.isSleeping ? 'sfx_cat_food_anticipation' : null;
   if (kind !== 'pet' && kind !== 'poke') return null;
+  if (kind === 'pet' && ignored()) return null;
   if (behavior.animationId === 'turn_back_angry') return 'sfx_cat_angry';
   if (r.outcome?.status !== 'executed' || display.isSleeping) return null;
   if (behavior.animationId === 'waking') return waking ? null : 'sfx_cat_wake_up'; // 還沒醒透又點，不重複

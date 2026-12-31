@@ -47,7 +47,7 @@ export function playingToy(home: HomeState): HomeToyId | null {
   return playing ? (home.toy ?? DEFAULT_HOME_TOY) : null;
 }
 
-/** 正在動的玩具：貓在玩，或玩具自己動；沒有為 null。 */
+/** 正在動的玩具：貓在玩，或玩具自己動；沒有為 null。變動時會出聲，貓自己玩球不算。 */
 export function movingToy(home: HomeState): HomeToyId | null {
   return playingToy(home) ?? home.toyMoving ?? null;
 }
@@ -57,9 +57,14 @@ export function isToyInUse(home: HomeState): boolean {
   return playingToy(home) !== null || home.toyCall !== undefined;
 }
 
-/** 毛線球正在滾動。 */
+/** 毛線球正在滾動，含貓自己在玩。 */
 export function isBallRolling(home: HomeState): boolean {
-  return movingToy(home) === 'yarn';
+  return movingToy(home) === 'yarn' || home.pose?.selfPlay === true;
+}
+
+/** 貓自己在玩球：球要一直滾到牠玩完；玩家陪玩時只滾一次。 */
+export function isBallLooping(home: HomeState): boolean {
+  return movingToy(home) !== 'yarn' && home.pose?.selfPlay === true;
 }
 
 /**

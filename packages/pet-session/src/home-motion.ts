@@ -8,7 +8,9 @@ import { SideWalkPlayback, type SideWalkView } from '@shinuan/cat-rive-bridge';
 import { createSeededRandom, type RandomGenerator } from '@shinuan/game-core';
 import {
   createMotionState,
+  jumpTargets,
   MAX_DT_MS,
+  platformById,
   queryAffordances,
   stepMotion,
   type MotionAffordances,
@@ -20,6 +22,7 @@ import {
   type PointerInput,
   WALK_ACCEL_CATS_PER_SEC2,
 } from '@shinuan/motion-physics';
+import type { BehaviorDestination } from './behavior-rive';
 import { catRoomRect, HOME_CAT, HOME_ROOM_SIZE, HOME_ROOM_VIEW } from './home-room';
 
 export type HomeMoveMode = 'hold' | 'walk' | 'run';
@@ -119,7 +122,10 @@ const FLOOR_Y = HOME_CAT.roomFeetY / HOME_ROOM_SIZE.height;
 const CAT_WIDTH_RATIO = HOME_CAT.roomBodyWidth / CAT_RECT.width;
 const VIEW_PER_ROOM = HOME_ROOM_SIZE.height / (HOME_ROOM_VIEW.bottom - HOME_ROOM_VIEW.top);
 
-export type HomeAffordances = MotionAffordances;
+export type HomeAffordances = MotionAffordances & {
+  /** 首頁的貓目前走得到或跳得到的地方（§8.B.5）；只有控制器會填。 */
+  readonly destinations?: readonly BehaviorDestination[];
+};
 export const NO_AFFORDANCES: HomeAffordances = Object.freeze({ canWalk: false, canJump: false, onPlatform: false });
 
 /** 離地動作的階段；拖曳與落下沿用跳躍騰空，與桌面放養相同（D-333-10）。 */
@@ -165,6 +171,12 @@ export interface HomeMotion {
   walkTo(roomX: number): 'walking' | 'there' | 'blocked';
   /** 從坐墊、窗台或跳台跳到地板的指定位置（房間座標），落地後回報 `onLanded`；不在這些地方或離地時回傳 false，不跳。 */
   hopToFloor(roomX: number): boolean;
+  /** 現在腳下的位置；離地時為起跳前的位置。 */
+  platformId(): HomePerch['id'] | null;
+  /** 現在能不能從這裡跳到該位置；已經在上面為 false。 */
+  canHopTo(platformId: HomePerch['id']): boolean;
+  /** 跳到指定位置，落地後回報 `onLanded`；跳不到時回傳 false，不跳。 */
+  hopTo(platformId: HomePerch['id']): boolean;
   /** 直接把貓放在地板的指定位置（房間座標）站好，中止進行中的走路、跳躍與拖曳；看不到首頁時也可以。不回報 `onStopped` 與 `onLanded`。 */
   placeOnFloor(roomX: number): void;
   /** 貓中心目前的位置（房間座標）。 */
@@ -204,8 +216,8 @@ export function createHomeMotion(deps: HomeMotionDeps): HomeMotion {
   let gentleStop = false;
   let active = false;
   let jumpRequested = false;
-  /** `hopToFloor` 的落點（在地板可走範圍內的比例）；一般跳躍為 null。 */
-  let hopTo: number | null = null;
+  /** 指定要跳去的位置；`at` 為落點在可走範圍內的比例，null 由物理抽籤。一般跳躍整個為 null。 */
+  let aim: { readonly platformId: HomePerch['id']; readonly at: number | null } | null = null;
   let held = false;
   /** 玩家放手後正在落下；途中離開畫面就不算。 */
   let putDown = false;
@@ -309,11 +321,14 @@ export function createHomeMotion(deps: HomeMotionDeps): HomeMotion {
     // 側走中要跳：先停穩並轉回正面。
     const turningBack = jumpRequested && state.side !== null;
     const kind = turningBack || (mode === 'hold' && gentleStop) ? 'stop' : mode;
-    const hop = due ? hopTo : null;
-    if (due) hopTo = null;
+    const hop = due ? aim : null;
+    if (due) aim = null;
     if (!due || deps.mayJump?.() === false) advance(dt, { kind });
     else if (hop === null) advance(dt, { kind: 'jump_to' });
-    else advance(dt, { kind: 'jump_to', platformId: 'home-floor' }, undefined, false, { next: () => hop });
+    else {
+      const { platformId, at } = hop;
+      advance(dt, { kind: 'jump_to', platformId }, undefined, false, at === null ? random : { next: () => at });
+    }
     if (due && standing()) deps.onLanded(false);
     schedule();
   };
@@ -350,6 +365,19 @@ export function createHomeMotion(deps: HomeMotionDeps): HomeMotion {
     refresh();
   };
 
+  const canHopTo = (platformId: HomePerch['id']): boolean =>
+    active &&
+    !held &&
+    !jumpRequested &&
+    standing() &&
+    jumpTargets(platformById(WORLD.platforms, state.platformId), state.centerXNorm, WORLD.platforms, WORLD.screen).some((p) => p.id === platformId);
+  const requestHop = (next: NonNullable<typeof aim>): void => {
+    goal = null;
+    aim = next;
+    jumpRequested = true;
+    refresh();
+  };
+
   return {
     setMode(next, gentle = false) {
       if (goal === null && next === mode && gentle === gentleStop) return;
@@ -371,17 +399,21 @@ export function createHomeMotion(deps: HomeMotionDeps): HomeMotion {
     hopToFloor(roomX) {
       if (!active || held || jumpRequested || !standing() || state.platformId === 'home-floor') return false;
       const { left, right } = HOME_WALK_RANGE;
-      goal = null;
-      hopTo = (clamp(roomX, left, right) - left) / (right - left);
-      jumpRequested = true;
-      refresh();
+      requestHop({ platformId: 'home-floor', at: (clamp(roomX, left, right) - left) / (right - left) });
+      return true;
+    },
+    platformId: () => state.platformId as HomePerch['id'] | null,
+    canHopTo,
+    hopTo(platformId) {
+      if (!canHopTo(platformId)) return false;
+      requestHop({ platformId, at: null });
       return true;
     },
     placeOnFloor(roomX) {
       const wasJumping = jumpPhaseOf(state.phase) !== null;
       const wasSide = sideView !== null;
       goal = null;
-      hopTo = null;
+      aim = null;
       jumpRequested = false;
       held = false;
       putDown = false;
@@ -400,7 +432,7 @@ export function createHomeMotion(deps: HomeMotionDeps): HomeMotion {
     isWalking: () => state.phase === 'walking',
     jump() {
       goal = null;
-      hopTo = null;
+      aim = null;
       jumpRequested = true;
       refresh();
     },

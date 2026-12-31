@@ -116,14 +116,18 @@ export interface BridgeOps {
 
 export interface GameSession {
   /** `gesture` 只用於摸頭。 */
-  applyInteraction(kind: InteractionKind, sample: SaveClockSample, gesture?: 'double_tap'): Promise<SessionActionResult>;
+  applyInteraction(kind: InteractionKind, sample: SaveClockSample, gesture?: 'double_tap', affordances?: SessionAffordances): Promise<SessionActionResult>;
   /** 丟玩具（PRD §8.D）：只判定貓答不答應並存檔，不套用陪玩；貓開始玩時另以 `applyInteraction('play')` 套用一次。從外面答應回家時附 `stay`。 */
-  throwToy(sample: SaveClockSample, location: ToyLocation): Promise<ToyThrowResult>;
-  advanceToForeground(sample: SaveClockSample): Promise<SessionActionResult>;
+  throwToy(sample: SaveClockSample, location: ToyLocation, affordances?: SessionAffordances): Promise<ToyThrowResult>;
+  advanceToForeground(sample: SaveClockSample, affordances?: SessionAffordances): Promise<SessionActionResult>;
   /** 前景定時推進（P-7 T1）：只推進記憶體狀態，不寫存檔；經同一佇列並更新時鐘樣本。 */
   advanceInMemory(sample: SaveClockSample, affordances?: SessionAffordances): Promise<SessionActionResult>;
   /** 首頁跳躍結束（#333）：以高度 0 的落地結束 Game Core 的跳躍決策，不觸發掉落反應；不寫存檔。[afterDrag]：玩家拖曳放下，Game Core 接著先站再走。 */
   finishJump(sample: SaveClockSample, affordances?: SessionAffordances, afterDrag?: boolean): Promise<SessionActionResult>;
+  /** 貓走到目的地，或到不了（§8.B.5）：由 Game Core 決定接下來做什麼；不寫存檔。 */
+  reachDestination(sample: SaveClockSample, reached: boolean, affordances?: SessionAffordances): Promise<SessionActionResult>;
+  /** 玩家點地板（§8.B.5）：貓要不要過來由 Game Core 決定；不寫存檔。 */
+  tapFloor(sample: SaveClockSample, affordances?: SessionAffordances): Promise<SessionActionResult>;
   /**
    * 在單一寫入者佇列內執行一次橋接處理。`affordances` 只在這次處理期間有效，結束後回到缺省（全部不可），
    * 避免叫回家後 Game Core 仍決定跳台而等不到落地回報。
@@ -421,16 +425,16 @@ export function createGameSession(opts: GameSessionOptions): GameSession {
       return tail.then(() => undefined);
     },
 
-    applyInteraction: (kind, raw, gesture) =>
+    applyInteraction: (kind, raw, gesture, affordances) =>
       enqueue(() => {
         const sample = clampSample(raw);
-        return settleInteraction(commandFor(kind, sample.wallMs, gesture), sample);
+        return settleWith(affordances, commandFor(kind, sample.wallMs, gesture), sample);
       }),
 
-    throwToy: (raw, location) =>
+    throwToy: (raw, location, affordances) =>
       enqueue(async (): Promise<ToyThrowResult> => {
         const sample = clampSample(raw);
-        const r = await settleInteraction({ type: 'PlayToy', timestamp: sample.wallMs, location }, sample);
+        const r = await settleWith(affordances, { type: 'PlayToy', timestamp: sample.wallMs, location }, sample);
         if (!r.ok) return r;
         const thrown = r.result.events.find((ev): ev is ToyThrown => ev.type === 'ToyThrown');
         if (thrown === undefined) throw new Error('game-session: PlayToy 沒有判定結果');
@@ -438,18 +442,21 @@ export function createGameSession(opts: GameSessionOptions): GameSession {
         return { ...r, joined: thrown.joined, situation: thrown.situation, ...(stay !== null && { stay }) };
       }),
 
-    advanceToForeground: (raw) =>
+    advanceToForeground: (raw, affordances) =>
       enqueue(async () => {
         const sample = clampSample(raw);
         const prev = engine.getState();
         last = sample;
         let result: GameSessionEngineResult;
+        engine.setAffordances(affordances);
         try {
           result = engine.advanceTo(sample.wallMs);
         } catch (e) {
           log(`game-session: advanceTo 失敗（${e instanceof Error ? e.message : String(e)}）`);
           engine.replaceState(prev);
           return fail('ENGINE_ERROR', SAVE_FAILED_MESSAGE);
+        } finally {
+          engine.setAffordances(undefined);
         }
         if (sample.wallMs < prev.pet.lastSimulatedAt || result.events.some((ev) => ev.type === 'ClockRollbackDetected')) {
           return fail('CLOCK_ROLLBACK', CLOCK_ROLLBACK_MESSAGE);
@@ -471,8 +478,20 @@ export function createGameSession(opts: GameSessionOptions): GameSession {
       advance(raw, affordances, (at) =>
         engine.dispatch({ ...mapLandedToCommand({ type: 'Landed', platformId: null, dropHeightRatio: 0, source: 'jump' }, at), ...(afterDrag && { afterDrag }) }),
       ),
+    reachDestination: (raw, reached, affordances) => advance(raw, affordances, (at) => engine.dispatch({ type: 'DestinationReached', timestamp: at, reached })),
+    tapFloor: (raw, affordances) => advance(raw, affordances, (at) => engine.dispatch({ type: 'TapFloor', timestamp: at })),
     advanceInMemory: (raw, affordances) => advance(raw, affordances, (at) => engine.advanceTo(at)),
   };
+
+  /** 首頁的互動結算，只在這次期間帶能力。橋接的能力由 `runBridge` 設定，不經過這裡。 */
+  async function settleWith(affordances: SessionAffordances | undefined, command: GameSessionCommand, sample: SaveClockSample): Promise<SessionActionResult> {
+    engine.setAffordances(affordances);
+    try {
+      return await settleInteraction(command, sample);
+    } finally {
+      engine.setAffordances(undefined);
+    }
+  }
 
   /** 只推進記憶體狀態、不寫存檔的工作。 */
   function advance(raw: SaveClockSample, affordances: SessionAffordances | undefined, job: (at: number) => GameSessionEngineResult): Promise<SessionActionResult> {

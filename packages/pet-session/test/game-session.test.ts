@@ -1,11 +1,17 @@
 /** #361：停用後不寫存檔、不誤報儲存失敗。開發自測不等於獨立 QA 驗收。 */
 import type { KittenView } from '@shinuan/adoption-flow';
 import { createInitialDailyLimits, requestDailyLitter } from '@shinuan/game-core';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { BUILT_IN_DEFAULT_CONFIG } from '../../config-loader/src/defaults';
 import { BUILT_IN_DEFAULT_PRESET_PARENTS } from '../../config-loader/src/defaults-preset-parents';
 import { NO_AFFORDANCES, SAVE_FAILED_MESSAGE, buildAdoptedGameState, createGameSession, createHomeController, type InteractOutcome } from '../src/index';
 import { commandFor } from '../src/game-session';
+
+/** Game Core 的引擎是凍結物件；測試要在上面加 spy，換成可寫的同一組方法。 */
+vi.mock('@shinuan/game-core', async (original) => {
+  const core = await original<typeof import('@shinuan/game-core')>();
+  return { ...core, createGameEngine: (...args: Parameters<typeof core.createGameEngine>) => ({ ...core.createGameEngine(...args) }) };
+});
 
 /** 台北時間 12:00。 */
 const T0 = Date.UTC(2026, 11, 1, 4, 0, 0);
@@ -102,5 +108,47 @@ describe('互動途中停用不算儲存失敗', () => {
     c.tapBowl('water');
     await c.pressBowl('empty');
     expect(c.getState().feedback).toBe(SAVE_FAILED_MESSAGE);
+  });
+});
+
+describe('首頁能力只在該次處理期間有效（#431）', () => {
+  const HOME = { canWalk: true, canJump: false, onPlatform: true, destinations: ['tap', 'front'] } as const;
+  type S = ReturnType<typeof session>['s'];
+  it.each<[string, number, (s: S) => Promise<{ ok: boolean }>]>([
+    ['互動', 1, (s) => s.applyInteraction('pet', at(T0 + 1000), undefined, HOME)],
+    ['丟玩具', 1, (s) => s.throwToy(at(T0 + 1000), 'home', HOME)],
+    ['回前景', 1, (s) => s.advanceToForeground(at(T0 + 1000), HOME)],
+    ['走到目的地', 0, (s) => s.reachDestination(at(T0 + 1000), true, HOME)],
+    ['點地板', 0, (s) => s.tapFloor(at(T0 + 1000), HOME)],
+  ])('%s：結算時帶入、結束後還原；寫存檔 %i 次', async (_name, sets, run) => {
+    const { s, io } = session();
+    const given = vi.spyOn(s.getEngine(), 'setAffordances');
+    expect((await run(s)).ok).toBe(true);
+    expect(given.mock.calls).toEqual([[HOME], [undefined]]);
+    expect(io.sets).toBe(sets);
+  });
+
+  it('寫入失敗與引擎拋錯也還原；橋接期間的互動不清掉橋接的能力', async () => {
+    const { s, io } = session();
+    const engine = s.getEngine();
+    const given = vi.spyOn(engine, 'setAffordances');
+    io.write = async () => {
+      throw new Error('quota');
+    };
+    expect((await s.applyInteraction('pet', at(T0 + 1000), undefined, HOME)).ok).toBe(false);
+    expect(given.mock.calls.at(-1)).toEqual([undefined]);
+    vi.spyOn(engine, 'dispatch').mockImplementationOnce(() => {
+      throw new Error('壞了');
+    });
+    expect((await s.tapFloor(at(T0 + 2000), HOME)).ok).toBe(false);
+    expect(given.mock.calls.at(-1)).toEqual([undefined]);
+
+    io.write = async () => undefined;
+    given.mockClear();
+    await s.runBridge(HOME, async (ops) => {
+      await ops.applyInteraction('pet', at(T0 + 3000));
+      expect(given.mock.calls).toEqual([[HOME]]);
+    });
+    expect(given.mock.calls).toEqual([[HOME], [undefined]]);
   });
 });
