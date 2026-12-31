@@ -7,6 +7,13 @@ import { pairClass } from '../view-model/ui-tokens';
 function DiarySheet({ diary, kittenId, onClose }: { readonly diary: CatDiary; readonly kittenId: string; readonly onClose: () => void }): React.JSX.Element {
   const dialog = useRef<HTMLDialogElement>(null);
   const [view, setView] = useState<DiaryView | null>(null);
+  const [toggled, setToggled] = useState<Readonly<Record<string, boolean>>>({});
+  // 按下與放開都在視窗外才關閉，從裡面拖出去不算。
+  const pressedOutside = useRef(false);
+  const outside = (e: React.MouseEvent<HTMLDialogElement>): boolean => {
+    const box = e.currentTarget.getBoundingClientRect();
+    return e.target === e.currentTarget && (e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom);
+  };
   useEffect(() => {
     let closed = false;
     const load = (): void => void diary.read(kittenId).then((next) => { if (!closed) setView(next); });
@@ -24,21 +31,30 @@ function DiarySheet({ diary, kittenId, onClose }: { readonly diary: CatDiary; re
     return () => box?.close();
   }, []);
   return (
-    <dialog ref={dialog} className={`home-diary ${pairClass('sheet.text')}`} aria-label={DIARY_LABELS.title} onCancel={(e) => { e.preventDefault(); onClose(); }} data-testid="home-diary">
+    <dialog ref={dialog} className={`home-diary ${pairClass('sheet.text')}`} aria-label={DIARY_LABELS.title} onCancel={(e) => { e.preventDefault(); onClose(); }} onPointerDown={(e) => { pressedOutside.current = outside(e); }} onClick={(e) => { if (pressedOutside.current && outside(e)) onClose(); }} data-testid="home-diary">
       <h2>{DIARY_LABELS.title}</h2>
       <div className="home-diary-list" tabIndex={0}>
         {view?.days.length === 0 && <p data-testid="home-diary-empty">{DIARY_LABELS.empty}</p>}
-        {view?.days.map((day) => (
-          <section key={day.key}>
-            <h3>{day.label}</h3>
-            {day.items.map((item) => (
-              <p key={item.key} className="home-diary-row">
-                <span className="home-diary-time">{item.time}</span>
-                {item.text}
-              </p>
-            ))}
-          </section>
-        ))}
+        {view?.days.map((day) => {
+          const expanded = toggled[day.key] ?? day.today;
+          return (
+            <section key={day.key}>
+              <h3>
+                <button type="button" className="home-diary-day" aria-expanded={expanded} onClick={() => setToggled({ ...toggled, [day.key]: !expanded })} data-testid={`home-diary-day-${day.key}`}>
+                  {day.label}
+                  <span aria-hidden="true">{expanded ? '▲' : '▼'}</span>
+                </button>
+              </h3>
+              {expanded && day.summary !== null && <p>{day.summary}</p>}
+              {expanded && day.items.map((item) => (
+                <p key={item.key} className="home-diary-row">
+                  <span className="home-diary-time">{item.time}</span>
+                  {item.text}
+                </p>
+              ))}
+            </section>
+          );
+        })}
       </div>
       <fieldset className="home-diary-keep">
         <legend>{DIARY_LABELS.keep}</legend>

@@ -1680,6 +1680,11 @@ select {
 .home-settings-hole { fill: var(--color-bg-card); }
 .home-settings-items { display: grid; gap: calc(var(--space-unit) * 2); min-width: calc(var(--space-unit) * 40); }
 .home-settings-items .btn { min-height: calc(var(--space-unit) * 12); }
+/* 展開時整組浮到頁面其他東西之上；透明層之上只有狀態列與面板。 */
+.home-status:has(> .home-status-backdrop) { z-index: 29; }
+.home-status-backdrop { position: fixed; inset: 0; z-index: 1; }
+.home-status:has(> .home-status-backdrop) :is(.home-status-bar, .home-status-panel) { z-index: 2; }
+.home-status-bar { position: relative; }
 .home-status-bar,
 .home-status-item,
 .home-status-row {
@@ -1774,6 +1779,19 @@ select {
 }
 .home-diary-list { min-height: 0; overflow-y: auto; font-size: var(--font-label-size); }
 .home-diary-list section { flex: none; }
+.home-diary-day {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  min-height: calc(var(--space-unit) * 12);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
 .home-diary-row { display: flex; gap: calc(var(--space-unit) * 3); }
 .home-diary-time { flex: none; min-width: calc(var(--space-unit) * 11); }
 .home-diary-keep {

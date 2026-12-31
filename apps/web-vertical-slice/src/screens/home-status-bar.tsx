@@ -76,6 +76,8 @@ export function HomeStatusBar(props: {
   const traits = care === null ? null : formatTraitLine(care);
   return (
     <div className="home-status" style={{ maxWidth: HOME_STAGE_MAX_WIDTH }}>
+      {/* 透明層蓋住整頁（含齒輪），面板外的點擊只收合。 */}
+      {status !== null && open && <div className="home-status-backdrop" onClick={onToggle} data-testid="home-status-backdrop" />}
       <div className="home-status-top">
         {status !== null && (
           <button type="button" className={`home-status-bar ${pairClass('card.text')}`} aria-label={homeStatusLabel(status)} aria-expanded={open} onClick={onToggle} data-testid="home-status">
