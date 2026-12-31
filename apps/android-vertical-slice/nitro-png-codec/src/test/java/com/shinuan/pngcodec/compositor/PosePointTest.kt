@@ -356,6 +356,9 @@ class PosePointTest {
       "slot_pose_play" to listOf(32 to 215, 85 to 223, 235 to 215, 192 to 208),
       "slot_pose_side_sleep" to listOf(25 to 187, 65 to 200, 272 to 185, 245 to 195),
       "slot_pose_stretch" to listOf(40 to 252, 102 to 265, 242 to 215),
+      "slot_pose_groom_face" to listOf(96 to 166, 89 to 231, 127 to 226, 195 to 231),
+      "slot_pose_groom_chest" to listOf(92 to 258, 127 to 264, 186 to 259),
+      "slot_pose_groom_leg" to listOf(56 to 235, 111 to 247, 189 to 250, 201 to 70),
     )
     val dirs = listOf("exotic_flat_face", "shared_variants", "poses").map {
       File("../../../assets/cats/$it").absoluteFile.normalize()
@@ -366,9 +369,9 @@ class PosePointTest {
     NativeCompositorEngine(source).use { engine ->
       val plain = mutableMapOf<String, ByteArray>()
       engine.composeStageSlots("plain", cat, includePoseSlots = true) { slot, img ->
-        if (slot.startsWith("slot_pose_")) plain[slot] = img.data
+        if (slot in paws) plain[slot] = img.data
       }
-      assertEquals(7, plain.size)
+      assertEquals(10, plain.size)
       engine.composeStageSlots("point", cat.copy(coatPattern = "colorpoint"), includePoseSlots = true) { slot, img ->
         val before = plain.remove(slot) ?: return@composeStageSlots
         val points = paws.getValue(slot)

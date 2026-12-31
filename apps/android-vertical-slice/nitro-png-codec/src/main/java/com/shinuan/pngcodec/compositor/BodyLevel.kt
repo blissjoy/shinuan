@@ -106,6 +106,22 @@ internal object BodyLevel {
       listOf(0 at -60, 120 at 60, 520 at 490, 945 at 945, 1024 at 1024),
       listOf(60 at 1.06, 560 at 1.08, 945 at 1.03),
     ),
+    // 理毛：頸部（y 320 以上）與舉起的腳掌不動，頭與舔的位置才對得上；尾根附近收窄，避免蓋住尾巴。
+    "slot_pose_groom_face" to Fit(
+      400.0,
+      listOf(0 at 0, 1024 at 1024),
+      listOf(320 at 1, 420 at 1.07, 600 at 1.14, 700 at 1.11, 825 at 1.03),
+    ),
+    "slot_pose_groom_chest" to Fit(
+      400.0,
+      listOf(0 at 0, 1024 at 1024),
+      listOf(320 at 1, 440 at 1.07, 640 at 1.15, 760 at 1.12, 935 at 1.03),
+    ),
+    "slot_pose_groom_leg" to Fit(
+      400.0,
+      listOf(0 at 0, 1024 at 1024),
+      listOf(320 at 1, 440 at 1.06, 640 at 1.14, 740 at 1.11, 910 at 1.03),
+    ),
   )
 
   /** 會隨體型等級改變的圖層。 */

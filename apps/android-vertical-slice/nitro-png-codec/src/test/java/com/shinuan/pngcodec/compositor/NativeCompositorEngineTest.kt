@@ -115,6 +115,36 @@ class NativeCompositorEngineTest {
   }
 
   @Test
+  fun groomSlotsFollowPosesWithAssetIds54To56() {
+    val groom = listOf("slot_pose_groom_face", "slot_pose_groom_chest", "slot_pose_groom_leg")
+    eq(groom, C.GROOM_SLOT_NAMES)
+    eq(listOf(54, 55, 56), groom.map { C.GROOM_SLOT_ASSET_IDS.getValue(it) })
+    eq(C.ALL_STAGE_SLOT_NAMES + groom, C.POSED_STAGE_SLOT_NAMES)
+    eq(groom.map { it.removePrefix("slot_") }, C.POSED_BODY_SLOTS.values.drop(7))
+  }
+
+  @Test
+  fun poseMastersAreAllOrNothingIncludingGroom() {
+    fun check(variants: Collection<String>): Boolean {
+      val names = variants.flatMap { listOf(C.layerKey("body_torso", it, "fur_base"), C.layerKey("body_torso", it, "linework")) }
+      val source = object : MasterSource {
+        override val layerNames: Collection<String> = names
+        override fun loadRgba(layerName: String): RgbaImage = error("不應解碼 $layerName")
+      }
+      return NativeCompositorEngine(source).use { it.hasPoseMasters() }
+    }
+    eq(false, check(emptyList()))
+    eq(true, check(C.POSED_BODY_SLOTS.values))
+    for (partial in listOf(C.POSE_SLOT_VARIANTS.values, C.GROOM_SLOT_VARIANTS.values, C.POSED_BODY_SLOTS.values - "pose_groom_leg")) {
+      try {
+        check(partial); fail("應拋出缺素材")
+      } catch (ex: CompositorException) {
+        eq(CompositorErrorCodes.ASSET_MISSING, ex.code)
+      }
+    }
+  }
+
+  @Test
   fun queuedTasksAreRejectedWithCancelCodeAndRunningAborts() {
     val gate = CountDownLatch(1)
     val started = CountDownLatch(2)
@@ -201,7 +231,7 @@ class NativeCompositorEngineTest {
       fur("head", C.BASELINE_HEAD)
       fur("ear_L", C.BASELINE_EARS); fur("ear_R", C.BASELINE_EARS)
       fur("body_torso", C.BASELINE_BODY)
-      if (poses) for (v in C.POSE_SLOT_VARIANTS.values) fur("body_torso", v)
+      if (poses) for (v in C.POSED_BODY_SLOTS.values) fur("body_torso", v)
       for (p in listOf("arm_L", "arm_R", "leg_L", "leg_R")) fur(p, C.FIXED_LIMB)
       fur("tail", C.BASELINE_TAIL)
       l.add(C.layerKey("eye_socket_L", C.BASELINE_EYES, "linework"))
@@ -298,7 +328,7 @@ class NativeCompositorEngineTest {
     }
   }
 
-  /** #340：24 槽合成途中不得累積毛皮計畫（只留虹膜／鼻／肉墊 3 個特徵計畫），且每個計畫仍只建一次。 */
+  /** #340：27 槽合成途中不得累積毛皮計畫（只留虹膜／鼻／肉墊 3 個特徵計畫），且每個計畫仍只建一次。 */
   @Test
   fun stageComposeDoesNotAccumulateFurPlans() {
     NativeCompositorEngine(PatternSource(poses = true)).use { e ->
@@ -309,13 +339,13 @@ class NativeCompositorEngineTest {
         resident[s] = e.residentPlanCount(NativeCompositorEngine.STAGE_RESOLUTION)
         built = e.pool(NativeCompositorEngine.STAGE_RESOLUTION).planBuildCount
       }
-      eq(C.ALL_STAGE_SLOT_NAMES, resident.keys.toList())
+      eq(C.POSED_STAGE_SLOT_NAMES, resident.keys.toList())
       eq(0, resident.getValue("slot_head"))
       eq(2, resident.getValue("slot_body_torso")) // 虹膜＋鼻
       eq(3, resident.getValue("slot_pose_stretch"))
       assertTrue("常駐計畫數：$resident", resident.values.all { it <= 3 })
-      // 毛皮 9（頭、雙耳、身體、四肢、尾）＋姿勢 7＋特徵 3
-      eq(19, built)
+      // 毛皮 9（頭、雙耳、身體、四肢、尾）＋姿勢 7＋理毛 3＋特徵 3
+      eq(22, built)
       eq(0, e.residentPlanCount(NativeCompositorEngine.STAGE_RESOLUTION))
     }
   }
