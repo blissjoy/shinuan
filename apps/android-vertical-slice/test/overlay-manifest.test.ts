@@ -287,7 +287,7 @@ describe('App 在前景時收起桌面的貓（#421）', () => {
 
   it('收起期間看門狗改為詢問 App，自己吃喝仍會回家', () => {
     expect(body('checkTickAlive')).toMatch(/if \(appInForeground\) return pollWhileHidden\(\)\s+val stalled/);
-    expect(body('pollWhileHidden')).toContain('if (e.shouldGoHome(pressed = false)) goHomeToFeed()');
+    expect(body('pollWhileHidden')).toContain('if (e.shouldGoHome(pressed = false)) goHome(e.goesHomeForToy)');
   });
 });
 

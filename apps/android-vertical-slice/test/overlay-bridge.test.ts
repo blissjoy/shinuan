@@ -727,6 +727,17 @@ describe('TC-DOOR-07 吃完再出門（#405）', () => {
     expect(t.app).toMatchObject({ slot: 0, again: 2 });
   });
 
+  it('自己回家玩球：同樣等停留時間到才再出門', async () => {
+    const t = await ate();
+    expect(await t.attempt('out_again')).toBe(true);
+    t.delays.length = 0;
+    t.leave('self-toy');
+    await flush();
+    expect(t.delays).toHaveLength(1);
+    expect(await t.attempt('slot')).toBe(false);
+    expect(await t.attempt('out_again')).toBe(true);
+  });
+
   it('停留時間自回家時刻起算：扣掉已過的時間，最少 0、最多一次完整停留', async () => {
     const t = await ate();
     await flush();
@@ -869,7 +880,7 @@ describe('首頁丟玩具時貓在哪裡（#421）', () => {
 });
 
 describe('取走暫存的回家紀錄（#421）', () => {
-  const stored = ['self-feeding', 'drag-home', 'notification-stop', 'js-stop'].map((reason, at) => ({ kittenId: 'k-1', reason, at }));
+  const stored = ['self-feeding', 'drag-home', 'notification-stop', 'js-stop', 'self-toy'].map((reason, at) => ({ kittenId: 'k-1', reason, at }));
 
   it('原生原因轉成回家原因，不認得的丟棄；寫進日記後才清除', async () => {
     const cleared: number[] = [];
@@ -882,8 +893,9 @@ describe('取走暫存的回家紀錄（#421）', () => {
       { kittenId: 'k-1', how: 'self_feeding', at: 0 },
       { kittenId: 'k-1', how: 'called', at: 1 },
       { kittenId: 'k-1', how: 'called', at: 2 },
+      { kittenId: 'k-1', how: 'self_toy', at: 4 },
     ]);
-    expect(cleared).toEqual([3]);
+    expect(cleared).toEqual([4]);
   });
 
   it('日記寫入失敗就留著，下次再補', async () => {

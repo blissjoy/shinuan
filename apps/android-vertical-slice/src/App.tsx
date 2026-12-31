@@ -32,6 +32,7 @@ import {
   type OverlayState,
 } from './overlay/overlay-bridge';
 import { bridgeTestControls } from './overlay/behavior-bridge-install';
+import { roamingHabits } from './overlay/roaming-habits';
 import { sessionHost, sessionLifecycle } from './game-session/session-host';
 import {
   commitFlowResult,
@@ -383,6 +384,7 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
   // #338：養成流程（session、結算、補算、定時推進、危急旗標）與網頁共用 `@shinuan/pet-session` 的同一份。
   // #325 PR-2c：session 由模組層 `sessionHost` 持有（懸浮窗橋接共用）；畫面卸載不清除，同一隻貓重新掛載時沿用。
   const diary = useMemo(() => createCatDiary({ kv, sampleClock: sampleClockAsync, log: (message) => logEvent('GAME_SESSION', { message }) }), [kv]);
+  useEffect(() => roamingHabits.connect((petId, habit) => void diary.countHabit(petId, habit)), [diary]);
   const petCare = useMemo(
     () =>
       createPetCareHost({

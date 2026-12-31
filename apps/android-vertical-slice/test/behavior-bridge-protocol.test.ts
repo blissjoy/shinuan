@@ -32,6 +32,22 @@ describe('parseRequest', () => {
     expect(parse(v)).toEqual({ ok: true, request: v });
   });
 
+  it('桌面目的地、到達回報、觸碰與前景狀態都是選填', () => {
+    const v = {
+      ...valid(),
+      stimuli: [{ kind: 'destination', reached: true }, { kind: 'destination', reached: false }],
+      affordances: { ...valid().affordances, destinations: ['favorite'] },
+      touching: false,
+      appForeground: true,
+    };
+    expect(parse(v)).toEqual({ ok: true, request: v });
+  });
+
+  it('目的地只留桌面有的 favorite', () => {
+    const r = parse({ ...valid(), affordances: { ...valid().affordances, destinations: ['ball', 'favorite', 'bowl'] } });
+    expect(r).toMatchObject({ ok: true, request: { affordances: { destinations: ['favorite'] } } });
+  });
+
   it('忽略未知欄位（含巢狀）', () => {
     const v = valid();
     const r = parse({
@@ -72,6 +88,10 @@ describe('parseRequest', () => {
     ['stimuli', { stimuli: [{ kind: 'landed', dropHeightRatio: null }] }],
     ['stimuli', { stimuli: [{ kind: 'landed', dropHeightRatio: 0, afterDrag: 1 }] }],
     ['stimuli', { stimuli: [{ kind: 'landed', dropHeightRatio: 0, afterDrag: null }] }],
+    ['stimuli', { stimuli: [{ kind: 'destination' }] }],
+    ['affordances.destinations', { affordances: { canWalk: true, canJump: false, onPlatform: true, destinations: 'favorite' } }],
+    ['touching', { touching: 1 }],
+    ['appForeground', { appForeground: 'no' }],
     ['motion.phase', { motion: { phase: 'flying', platformId: null } }],
     ['motion.platformId', { motion: { phase: 'grounded' } }],
     ['affordances', { affordances: { canWalk: 1, canJump: false, onPlatform: false } }],
