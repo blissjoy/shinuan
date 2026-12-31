@@ -28,7 +28,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "na",
-          "reason": "程式直接合成，未呼叫音訊模型。PO 指示節錄見 assets/audio/SOURCE.md，非逐檔生成提示詞。"
+          "reason": "程式直接合成，未呼叫音訊模型。製作需求摘要見 assets/audio/SOURCE.md。"
         },
         "generator": {
           "service": "other",
@@ -143,7 +143,7 @@
           },
           {
             "kind": "prompt-record",
-            "summary": "PO 創作指示與修訂回饋節錄，無音訊模型提示詞。",
+            "summary": "製作需求與修訂摘要，無音訊模型提示詞。",
             "ref": {
               "type": "repo-file",
               "path": "assets/audio/SOURCE.md"
@@ -227,7 +227,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "na",
-          "reason": "程式直接合成，未呼叫音訊模型。PO 指示節錄見 assets/audio/SOURCE.md，非逐檔生成提示詞。"
+          "reason": "程式直接合成，未呼叫音訊模型。製作需求摘要見 assets/audio/SOURCE.md。"
         },
         "generator": {
           "service": "other",
@@ -342,7 +342,7 @@
           },
           {
             "kind": "prompt-record",
-            "summary": "PO 創作指示與修訂回饋節錄，無音訊模型提示詞。",
+            "summary": "製作需求與修訂摘要，無音訊模型提示詞。",
             "ref": {
               "type": "repo-file",
               "path": "assets/audio/SOURCE.md"
@@ -426,7 +426,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "na",
-          "reason": "程式直接合成，未呼叫音訊模型。PO 指示節錄見 assets/audio/SOURCE.md，非逐檔生成提示詞。"
+          "reason": "程式直接合成，未呼叫音訊模型。製作需求摘要見 assets/audio/SOURCE.md。"
         },
         "generator": {
           "service": "other",
@@ -541,7 +541,7 @@
           },
           {
             "kind": "prompt-record",
-            "summary": "PO 創作指示與修訂回饋節錄，無音訊模型提示詞。",
+            "summary": "製作需求與修訂摘要，無音訊模型提示詞。",
             "ref": {
               "type": "repo-file",
               "path": "assets/audio/SOURCE.md"
@@ -625,7 +625,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "na",
-          "reason": "程式直接合成，未呼叫音訊模型。PO 指示節錄見 assets/audio/SOURCE.md，非逐檔生成提示詞。"
+          "reason": "程式直接合成，未呼叫音訊模型。製作需求摘要見 assets/audio/SOURCE.md。"
         },
         "generator": {
           "service": "other",
@@ -753,7 +753,7 @@
           },
           {
             "kind": "prompt-record",
-            "summary": "PO 創作指示與修訂回饋節錄，無音訊模型提示詞。",
+            "summary": "製作需求與修訂摘要，無音訊模型提示詞。",
             "ref": {
               "type": "repo-file",
               "path": "assets/audio/SOURCE.md"
@@ -837,7 +837,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "na",
-          "reason": "程式直接合成，未呼叫音訊模型。PO 指示節錄見 assets/audio/SOURCE.md，非逐檔生成提示詞。"
+          "reason": "程式直接合成，未呼叫音訊模型。製作需求摘要見 assets/audio/SOURCE.md。"
         },
         "generator": {
           "service": "other",
@@ -965,7 +965,7 @@
           },
           {
             "kind": "prompt-record",
-            "summary": "PO 創作指示與修訂回饋節錄，無音訊模型提示詞。",
+            "summary": "製作需求與修訂摘要，無音訊模型提示詞。",
             "ref": {
               "type": "repo-file",
               "path": "assets/audio/SOURCE.md"
@@ -1049,7 +1049,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "na",
-          "reason": "程式直接合成，未呼叫音訊模型。PO 指示節錄見 assets/audio/SOURCE.md，非逐檔生成提示詞。"
+          "reason": "程式直接合成，未呼叫音訊模型。製作需求摘要見 assets/audio/SOURCE.md。"
         },
         "generator": {
           "service": "other",
@@ -1177,7 +1177,7 @@
           },
           {
             "kind": "prompt-record",
-            "summary": "PO 創作指示與修訂回饋節錄，無音訊模型提示詞。",
+            "summary": "製作需求與修訂摘要，無音訊模型提示詞。",
             "ref": {
               "type": "repo-file",
               "path": "assets/audio/SOURCE.md"
@@ -1261,7 +1261,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "na",
-          "reason": "程式直接合成，未呼叫音訊模型。PO 指示節錄見 assets/audio/SOURCE.md，非逐檔生成提示詞。"
+          "reason": "程式直接合成，未呼叫音訊模型。製作需求摘要見 assets/audio/SOURCE.md。"
         },
         "generator": {
           "service": "other",
@@ -1389,7 +1389,7 @@
           },
           {
             "kind": "prompt-record",
-            "summary": "PO 創作指示與修訂回饋節錄，無音訊模型提示詞。",
+            "summary": "製作需求與修訂摘要，無音訊模型提示詞。",
             "ref": {
               "type": "repo-file",
               "path": "assets/audio/SOURCE.md"
@@ -1473,7 +1473,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "na",
-          "reason": "程式直接合成，未呼叫音訊模型。PO 指示節錄見 assets/audio/SOURCE.md，非逐檔生成提示詞。"
+          "reason": "程式直接合成，未呼叫音訊模型。製作需求摘要見 assets/audio/SOURCE.md。"
         },
         "generator": {
           "service": "other",
@@ -1601,7 +1601,7 @@
           },
           {
             "kind": "prompt-record",
-            "summary": "PO 創作指示與修訂回饋節錄，無音訊模型提示詞。",
+            "summary": "製作需求與修訂摘要，無音訊模型提示詞。",
             "ref": {
               "type": "repo-file",
               "path": "assets/audio/SOURCE.md"
@@ -1685,7 +1685,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "na",
-          "reason": "程式直接合成，未呼叫音訊模型。PO 指示節錄見 assets/audio/SOURCE.md，非逐檔生成提示詞。"
+          "reason": "程式直接合成，未呼叫音訊模型。製作需求摘要見 assets/audio/SOURCE.md。"
         },
         "generator": {
           "service": "other",
@@ -1813,7 +1813,7 @@
           },
           {
             "kind": "prompt-record",
-            "summary": "PO 創作指示與修訂回饋節錄，無音訊模型提示詞。",
+            "summary": "製作需求與修訂摘要，無音訊模型提示詞。",
             "ref": {
               "type": "repo-file",
               "path": "assets/audio/SOURCE.md"
@@ -1897,7 +1897,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "na",
-          "reason": "程式直接合成，未呼叫音訊模型。PO 指示節錄見 assets/audio/SOURCE.md，非逐檔生成提示詞。"
+          "reason": "程式直接合成，未呼叫音訊模型。製作需求摘要見 assets/audio/SOURCE.md。"
         },
         "generator": {
           "service": "other",
@@ -2025,7 +2025,7 @@
           },
           {
             "kind": "prompt-record",
-            "summary": "PO 創作指示與修訂回饋節錄，無音訊模型提示詞。",
+            "summary": "製作需求與修訂摘要，無音訊模型提示詞。",
             "ref": {
               "type": "repo-file",
               "path": "assets/audio/SOURCE.md"
@@ -2109,7 +2109,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "na",
-          "reason": "程式直接合成，未呼叫音訊模型。PO 指示節錄見 assets/audio/SOURCE.md，非逐檔生成提示詞。"
+          "reason": "程式直接合成，未呼叫音訊模型。製作需求摘要見 assets/audio/SOURCE.md。"
         },
         "generator": {
           "service": "other",
@@ -2237,7 +2237,7 @@
           },
           {
             "kind": "prompt-record",
-            "summary": "PO 創作指示與修訂回饋節錄，無音訊模型提示詞。",
+            "summary": "製作需求與修訂摘要，無音訊模型提示詞。",
             "ref": {
               "type": "repo-file",
               "path": "assets/audio/SOURCE.md"
@@ -2321,7 +2321,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "na",
-          "reason": "程式直接合成，未呼叫音訊模型。PO 指示節錄見 assets/audio/SOURCE.md，非逐檔生成提示詞。"
+          "reason": "程式直接合成，未呼叫音訊模型。製作需求摘要見 assets/audio/SOURCE.md。"
         },
         "generator": {
           "service": "other",
@@ -2449,7 +2449,7 @@
           },
           {
             "kind": "prompt-record",
-            "summary": "PO 創作指示與修訂回饋節錄，無音訊模型提示詞。",
+            "summary": "製作需求與修訂摘要，無音訊模型提示詞。",
             "ref": {
               "type": "repo-file",
               "path": "assets/audio/SOURCE.md"
@@ -2533,7 +2533,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "na",
-          "reason": "程式直接合成，未呼叫音訊模型。PO 指示節錄見 assets/audio/SOURCE.md，非逐檔生成提示詞。"
+          "reason": "程式直接合成，未呼叫音訊模型。製作需求摘要見 assets/audio/SOURCE.md。"
         },
         "generator": {
           "service": "other",
@@ -2648,7 +2648,7 @@
           },
           {
             "kind": "prompt-record",
-            "summary": "PO 創作指示與修訂回饋節錄，無音訊模型提示詞。",
+            "summary": "製作需求與修訂摘要，無音訊模型提示詞。",
             "ref": {
               "type": "repo-file",
               "path": "assets/audio/SOURCE.md"
@@ -2732,7 +2732,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "na",
-          "reason": "程式直接合成，未呼叫音訊模型。PO 指示節錄見 assets/audio/SOURCE.md，非逐檔生成提示詞。"
+          "reason": "程式直接合成，未呼叫音訊模型。製作需求摘要見 assets/audio/SOURCE.md。"
         },
         "generator": {
           "service": "other",
@@ -2847,7 +2847,7 @@
           },
           {
             "kind": "prompt-record",
-            "summary": "PO 創作指示與修訂回饋節錄，無音訊模型提示詞。",
+            "summary": "製作需求與修訂摘要，無音訊模型提示詞。",
             "ref": {
               "type": "repo-file",
               "path": "assets/audio/SOURCE.md"
@@ -2931,7 +2931,7 @@
         "rawStage": "generated-raw",
         "prompt": {
           "state": "na",
-          "reason": "程式直接合成，未呼叫音訊模型。PO 指示節錄見 assets/audio/SOURCE.md，非逐檔生成提示詞。"
+          "reason": "程式直接合成，未呼叫音訊模型。製作需求摘要見 assets/audio/SOURCE.md。"
         },
         "generator": {
           "service": "other",
@@ -3046,7 +3046,7 @@
           },
           {
             "kind": "prompt-record",
-            "summary": "PO 創作指示與修訂回饋節錄，無音訊模型提示詞。",
+            "summary": "製作需求與修訂摘要，無音訊模型提示詞。",
             "ref": {
               "type": "repo-file",
               "path": "assets/audio/SOURCE.md"
