@@ -13,6 +13,7 @@ import { BODY_LAYOUT_OFFSETS as WEB_OFFSETS } from '../../apps/web-vertical-slic
 import {
   BODY_SHAPE_INDEX_MAP,
   CORE_ANIM_INDEX_MAP,
+  GROOM_CORE_ANIM_INDEX,
   LOCAL_MOTION_INDEX_MAP,
   bodyShapeIndexOf,
   mapViewModelToRiveInputs,
@@ -73,17 +74,17 @@ describe('(a) 骨架位移與卡片版面同一組數值', () => {
     expect(root + f('body_shape_sit_tail')).toBe(s.torsoDy);
   });
 
-  it('7 張整隻姿勢圖淨位移為 0，且沒有未列管的體型限制', () => {
+  it('10 張整隻姿勢圖淨位移為 0，且沒有未列管的體型限制', () => {
     const poses = [...factors.keys()].filter((n) => n.startsWith('body_shape_slot_pose_'));
-    expect(poses).toHaveLength(7);
+    expect(poses).toHaveLength(10);
     for (const p of poses) expect(f('body_shape_root') + f(p), p).toBe(0);
-    expect(factors.size).toBe(13);
+    expect(factors.size).toBe(16);
   });
 
   it('每支動作動畫的體型開關與畫面一致：顯示整隻姿勢圖時關閉，其他時候開啟', () => {
     const gateId = /name="body_shape_gate_constraint" id="([^"]+)"/.exec(rml)?.[1];
     const poseIds = [...rml.matchAll(/<\w+\b(?=[^>]*\bname="slot_pose_)[^>]*\bid="([^"]+)"/g)].map((m) => m[1]);
-    expect(poseIds).toHaveLength(7);
+    expect(poseIds).toHaveLength(10);
     const checked: string[] = [];
     for (const [, name, body] of rml.matchAll(/<LinearAnimation\b[^>]*\bname="([^"]+)"[^>]*>([\s\S]*?)<\/LinearAnimation>/g)) {
       const keyed = new Map([...body!.matchAll(/<KeyedObject objectId="([^"]+)">([\s\S]*?)<\/KeyedObject>/g)].map((m) => [m[1], m[2]!]));
@@ -97,7 +98,7 @@ describe('(a) 骨架位移與卡片版面同一組數值', () => {
       expect(gate, name).toEqual([showsPose ? 0 : 1]);
       checked.push(name!);
     }
-    expect(checked).toHaveLength(15);
+    expect(checked).toHaveLength(18);
   });
 });
 
@@ -175,7 +176,7 @@ describe('(c) 點擊範圍 fixture（Kotlin 共用）', () => {
     expect(fx.body).toEqual({ shapeIndex: 1, otherDy: o.otherDy / 1024, torsoDy: o.torsoDy / 1024 });
     const key = (c: number, l: number): string => `${c}/${l}`;
     expect(fx.cases.map((c) => key(c.core, c.local))).toEqual([
-      ...Object.values(CORE_ANIM_INDEX_MAP).map((c) => key(c, 0)),
+      ...new Set([...Object.values(CORE_ANIM_INDEX_MAP), ...Object.values(GROOM_CORE_ANIM_INDEX)].map((c) => key(c, 0))),
       ...Object.values(LOCAL_MOTION_INDEX_MAP).filter((l) => l !== 0 && !SIDE.includes(l)).flatMap((l) => [key(0, l), key(CORE_ANIM_INDEX_MAP.sit, l), key(CORE_ANIM_INDEX_MAP.sleep, l)]),
     ]);
   });

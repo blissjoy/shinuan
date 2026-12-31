@@ -194,7 +194,7 @@ async function walkFromReload(page: Page): Promise<void> {
   await expect.poll(async () => isWalkingVm(await readVm(page)), { message: 'WALKING_AT 載入後的決策應為走路', timeout: 10_000 }).toBe(true);
 }
 
-test('貓在地板上走路：陰影與點擊範圍跟著貓、摸頭時停下、減少動態時只走正面', async ({ page }, info) => {
+test('貓在地板上走路：陰影與點擊範圍跟著貓、摸頭時停下、減少動態時不走動', async ({ page }, info) => {
   test.setTimeout(300_000);
   await page.clock.setFixedTime(WALKING_AT);
   await adoptToHome(page);
@@ -257,18 +257,42 @@ test('貓在地板上走路：陰影與點擊範圍跟著貓、摸頭時停下�
   const still = (await cat()).x;
   await page.waitForTimeout(1500);
   expect((await cat()).x).toBeCloseTo(still, 0);
-  // 下一次走路決策（重新載入）起照走，但一律正面：不側走、不轉身小跳（#395，PRD §8.B.1-B (8)）。
-  await walkFromReload(page);
+  // 重新載入後也不走動，只換靜止姿勢（§8.B.5、TC-AUTO-10）。
+  await page.reload();
+  await expect(page.getByTestId('screen-home')).toBeVisible();
+  expect(await waitStageSettled(page)).toBe('ready');
   const from = (await cat()).x;
-  const frontal: unknown[][] = [];
   for (let i = 0; i < 20; i++) {
-    const vm = await readVm(page);
-    frontal.push([vm['coreAnimIndex'], vm['localMotionIndex']]);
+    expect(isWalkingVm(await readVm(page))).toBe(false);
     await page.waitForTimeout(100);
   }
-  expect(frontal).toEqual(frontal.map(() => [1, 0]));
-  expect(Math.abs((await cat()).x - from)).toBeGreaterThan(stage.width * 0.05);
+  expect((await cat()).x).toBeCloseTo(from, 0);
   await page.screenshot({ path: info.outputPath('walk-reduced-motion.png') });
+});
+
+test('點地板空白處：貓有時會走過去；點家具、貓身與減少動態時不會', async ({ page }) => {
+  await page.clock.setFixedTime(STANDING_AT);
+  await adoptToHome(page);
+  const stage = (await page.getByTestId('home-stage').boundingBox())!;
+  const cat = async () => (await page.getByTestId('home-cat').boundingBox())!;
+  /** 房間座標換成舞台內的位置。 */
+  const tap = (x: number, y: number) => page.getByTestId('home-stage').click({ position: { x: (x / 768) * stage.width, y: ((y - 300) / 1071) * stage.height }, force: true });
+  const walks = async (x: number, y: number, times: number): Promise<boolean> => {
+    for (let i = 0; i < times; i++) {
+      await tap(x, y);
+      await page.waitForTimeout(150);
+      if (isWalkingVm(await readVm(page))) return true;
+    }
+    return false;
+  };
+  const homeX = (await cat()).x;
+  expect(await walks(600, 1330, 30)).toBe(false); // 預設「減少動態」
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  expect(await walks(600, 700, 30)).toBe(false); // 牆面
+  expect(await walks(600, 1330, 60)).toBe(true); // 每次 20%
+  // 時間固定，走到就停在那裡。
+  await expect.poll(async () => isWalkingVm(await readVm(page)), { timeout: 20_000 }).toBe(false);
+  expect((((await cat()).x - homeX) / stage.width) * 768).toBeCloseTo(600 - 384, -2);
 });
 
 test('貓跳上家具：腳踩在家具上、空中沒有陰影、在家具上也能摸', async ({ page }, info) => {

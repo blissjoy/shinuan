@@ -25,7 +25,7 @@ const table = new Map(
 const BODIES = { normal: 0, chubby: 0, large_fluffy: 0, giant_fluffy: 0, short_legs: 1 } as const;
 const HEADS = ['standard_round', 'chubby_round', 'flat_face', 'square_muzzle'];
 const TAILS = ['long_straight', 'fluffy_plume', 'short_bobtail', 'kinked_kirin'];
-const CORES = [0, 1, 2, 3, 4, 5, 6, 7, 14];
+const CORES = [0, 1, 2, 3, 4, 5, 6, 7, 14, 21, 22, 23, 24, 25];
 const LOCALS = ['l1', 'l2', 'l3', 'l4', 'l5', ...[6, 7, 8, 9, 10].flatMap((n) => [`l${n}R`, `l${n}L`])];
 const DROOPED = 5;
 /** 量測每格為 4 單位；實際視窗另外留 8 dp（約 60 單位）。 */
@@ -129,8 +129,8 @@ describe('放養視窗貼齊貓身（#264）', () => {
   it('範圍涵蓋首頁另外量得的貓身輪廓', () => {
     // 首頁沒有走路、起跳、落地壓低的輪廓（以站姿代替），不能拿來對照
     for (const body of ['normal', 'short_legs'] as const) for (const tail of ['long_straight', 'fluffy_plume']) {
-      // 短腿的站、坐、吃、被摸在首頁是一般體型下移的近似輪廓，不是實際外形
-      for (const c of CORES) if (c !== 1 && !(body === 'short_legs' && [0, 2, 4, 5].includes(c))) expect(outside([`c${c}`], c, 0, 1, body, tail), `${body} ${tail} c${c}`).toEqual([]);
+      // 短腿的站、坐、吃、被摸在首頁是一般體型下移的近似輪廓，伸懶腰與理毛沿用一般體型（腳尖實際短約 20 單位），不是實際外形
+      for (const c of CORES) if (c !== 1 && !(body === 'short_legs' && [0, 2, 4, 5, 22, 23, 24, 25].includes(c))) expect(outside([`c${c}`], c, 0, 1, body, tail), `${body} ${tail} c${c}`).toEqual([]);
       for (const l of [3, 5]) expect(outside([`l${l}`], 0, l, 1, body, tail), `${body} ${tail} l${l}`).toEqual([]);
       // 側走取整段聯集，與 CatOutline 相同
       for (const l of [6, 7, 8, 9, 10]) for (const f of [1, -1]) expect(outside([6, 7, 8, 9, 10].map((n) => `l${n}${f === 1 ? 'R' : 'L'}`), 0, l, f, body, tail), `${body} ${tail} l${l} ${f}`).toEqual([]);

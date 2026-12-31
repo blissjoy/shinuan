@@ -36,8 +36,8 @@ private val POSE_LOCAL = setOf(3f, 5f)
 
 private class RegionEllipse(val region: TouchRegion, val cx: Float, val cy: Float, val rx: Float, val ry: Float)
 
-/** 躺姿（core 3、14、21）的頭在左下方；數值與 `touch.ts` 的對照表相同（#382）。 */
-private val LYING_REGIONS = mapOf(
+/** 頭不在站姿位置的整隻姿勢；躺姿（core 3、14、21）的頭在左下方；數值與 `touch.ts` 的對照表相同（#382）。 */
+private val POSE_REGIONS = mapOf(
   3f to listOf(
     RegionEllipse(TouchRegion.HEAD, 0.338f, 0.578f, 0.268f, 0.232f),
     RegionEllipse(TouchRegion.HEAD, 0.1f, 0.44f, 0.055f, 0.075f),
@@ -51,6 +51,37 @@ private val LYING_REGIONS = mapOf(
     RegionEllipse(TouchRegion.HEAD, 0.14f, 0.8f, 0.055f, 0.055f),
     RegionEllipse(TouchRegion.BACK, 0.66f, 0.755f, 0.25f, 0.17f),
     RegionEllipse(TouchRegion.TAIL, 0.9f, 0.775f, 0.11f, 0.135f),
+  ),
+  // 伸懶腰（22）與三種理毛（23～25）的頭偏左偏低（#431）；背的範圍已含變胖的身體
+  22f to listOf(
+    RegionEllipse(TouchRegion.HEAD, 0.449f, 0.672f, 0.158f, 0.135f),
+    RegionEllipse(TouchRegion.HEAD, 0.345f, 0.53f, 0.045f, 0.07f),
+    RegionEllipse(TouchRegion.HEAD, 0.555f, 0.53f, 0.05f, 0.07f),
+    RegionEllipse(TouchRegion.TAIL, 0.76f, 0.488f, 0.105f, 0.12f),
+    RegionEllipse(TouchRegion.BACK, 0.6f, 0.63f, 0.15f, 0.22f),
+    RegionEllipse(TouchRegion.BACK, 0.4f, 0.86f, 0.17f, 0.07f),
+  ),
+  23f to listOf(
+    RegionEllipse(TouchRegion.HEAD, 0.426f, 0.55f, 0.205f, 0.178f),
+    RegionEllipse(TouchRegion.HEAD, 0.29f, 0.35f, 0.05f, 0.08f),
+    RegionEllipse(TouchRegion.HEAD, 0.565f, 0.34f, 0.05f, 0.08f),
+    RegionEllipse(TouchRegion.TAIL, 0.87f, 0.84f, 0.115f, 0.085f),
+    RegionEllipse(TouchRegion.BACK, 0.57f, 0.78f, 0.24f, 0.165f),
+  ),
+  24f to listOf(
+    RegionEllipse(TouchRegion.HEAD, 0.433f, 0.57f, 0.213f, 0.185f),
+    RegionEllipse(TouchRegion.HEAD, 0.3f, 0.35f, 0.05f, 0.08f),
+    RegionEllipse(TouchRegion.HEAD, 0.575f, 0.355f, 0.05f, 0.08f),
+    RegionEllipse(TouchRegion.TAIL, 0.83f, 0.835f, 0.115f, 0.085f),
+    RegionEllipse(TouchRegion.BACK, 0.555f, 0.765f, 0.215f, 0.175f),
+  ),
+  25f to listOf(
+    RegionEllipse(TouchRegion.HEAD, 0.385f, 0.605f, 0.203f, 0.182f),
+    RegionEllipse(TouchRegion.HEAD, 0.21f, 0.44f, 0.05f, 0.07f),
+    RegionEllipse(TouchRegion.HEAD, 0.46f, 0.385f, 0.055f, 0.085f),
+    RegionEllipse(TouchRegion.TAIL, 0.83f, 0.805f, 0.115f, 0.085f),
+    RegionEllipse(TouchRegion.BACK, 0.6f, 0.7f, 0.185f, 0.25f),
+    RegionEllipse(TouchRegion.BACK, 0.42f, 0.86f, 0.14f, 0.07f),
   ),
 ).let { it + (21f to it.getValue(3f)) } // 打盹與睡覺同一個姿勢
 
@@ -237,8 +268,8 @@ internal fun touchRegion(
       ?: fatBack(group, px)
   }
   val fatGroup = if (isLocal) (if (isPose) null else "front") else FAT_BY_CORE[core] ?: "front"
-  val lying = if (isLocal) null else LYING_REGIONS[core]
-  if (lying != null) return lying.firstOrNull { inside(it.cx, it.cy, it.rx, it.ry) }?.region ?: fatBack(fatGroup)
+  val whole = if (isLocal) null else POSE_REGIONS[core]
+  if (whole != null) return whole.firstOrNull { inside(it.cx, it.cy, it.rx, it.ry) }?.region ?: fatBack(FAT_BY_CORE[core])
   return when {
     inside(0.5f, 0.36f + other, 0.29f, 0.24f) -> TouchRegion.HEAD
     inside(0.5f, 0.66f + torso, 0.29f, 0.23f) -> TouchRegion.BACK
