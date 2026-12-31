@@ -434,6 +434,7 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
   }, [guideSeen, boot.save]);
   const onNamed = (): void => {
     setAdoptedCard(true);
+    audio.playCat('sfx_cat_happy_meow');
     setGuide('PENDING');
     void guideSeen.claimFirst().then((first) => setGuide((g) => (g === 'PENDING' ? (first ? 'OPEN' : null) : g)));
   };
@@ -493,6 +494,7 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
       clearTimer: (h) => clearTimeout(h as ReturnType<typeof setTimeout>),
       onChange: setHome,
       onSfx: audio.playSfx,
+      onCat: audio.playCat,
     });
     homeRef.current = ctrl;
     setHome(ctrl.getState());

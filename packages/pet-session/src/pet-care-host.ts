@@ -27,6 +27,7 @@ import { createDecisionPlayer, type DecisionPlayer, type PolledPose } from './de
 import { createDoubleTap } from './double-tap';
 import { createCriticalPusher, createForegroundTicker, createTickRunner, type TickerAppState } from './foreground-ticker';
 import { SAVE_FAILED_MESSAGE, createGameSession, type GameSession, type GameSessionEvents, type HomeReturnReason, type HomeStay, type NeedsAndCoins, type ToyLocation, type ToySituation } from './game-session';
+import { catBefore, catCueOf } from './cat-voice';
 import { outcomeFromSession, type HeadTap, type InteractKind, type InteractOutcome } from './home-controller';
 import { createLitterWalks, type LitterWalkStage, type LitterWalks } from './litter-walks';
 import { bowlActionNeedsConfirm, homeCareView, type BowlAction, type BowlKind, type HomeCareView, type LitterBoxView } from './home-care';
@@ -272,6 +273,12 @@ export function createPetCareHost(deps: PetCareHostDeps): PetCareHost {
     return activeEndsAt !== null && now < activeEndsAt && queuedInteractions?.some((s) => s.type === type) === true;
   };
 
+  /** 被惹生氣的動作還沒結束。 */
+  const isAngry = (sess: GameSession, now: number): boolean => {
+    const { activeCategory, activeEndsAt } = sess.getEngine().getBehaviorState();
+    return activeCategory === 'NEGATIVE_REACTION' && activeEndsAt !== null && now < activeEndsAt;
+  };
+
   const interact = (kind: InteractKind, headTap?: HeadTap, once = false): Promise<InteractOutcome> => {
     const tapped = headTap === undefined ? null : deps.sampleClock().then((s) => s.wallMs, () => null);
     return runSerial(async (): Promise<InteractOutcome> => {
@@ -295,6 +302,7 @@ export function createPetCareHost(deps: PetCareHostDeps): PetCareHost {
       if (sessions.getSession() !== sess) return { ok: false, message: '' }; // 取樣途中已重置或換貓，不是存檔失敗
       if (once && !second && (kind === 'pet' || kind === 'play') && isQueued(sess, kind, sample.wallMs)) return { ok: true, hiss: false, shown: true };
       const before = sess.getEngine().getBehaviorState();
+      const cat = catBefore(sess);
       const r = await sess.applyInteraction(kind, sample, second ? 'double_tap' : undefined);
       if (tapAt !== null) headTaps.note(tapAt, r.ok && r.outcome?.status === 'executed');
       else if (animated) headTaps.reset();
@@ -305,7 +313,9 @@ export function createPetCareHost(deps: PetCareHostDeps): PetCareHost {
       syncCritical();
       const shown = animated && outcome.ok && playsByDecision(sess, before.activeCategory === 'PLAYER_INTERACTION' ? before.activeStartedAt : null);
       if (!animated || shown) idlePlayer?.pollNow(); // 放碗後貓可能立刻去吃；反應由決策播放
-      return outcome.ok && shown ? { ...outcome, shown } : outcome;
+      if (!outcome.ok) return outcome;
+      const cue = catCueOf(kind, cat, r);
+      return { ...outcome, ...(shown && { shown }), ...(cue !== null && { cue }) };
     });
   };
 
@@ -322,6 +332,8 @@ export function createPetCareHost(deps: PetCareHostDeps): PetCareHost {
       if (sessions.getSession() !== sess) return { ok: false, message: '' }; // 取樣途中已重置或換貓，不是存檔失敗
       // 已經答應、正等著玩：不再判定
       if (location === 'home' && isQueued(sess, 'play', sample.wallMs)) return { ok: true, joined: true, situation: 'awake', hiss: false };
+      // 在外面正生氣：不理玩具，不判定要不要回家（PO 2026-12-31）
+      if (location === 'away' && isAngry(sess, sample.wallMs)) return { ok: true, joined: false, situation: 'away', hiss: true };
       const r = await sess.throwToy(sample, location);
       const base = outcomeFromSession(r);
       const outcome: ToyThrowOutcome = r.ok ? { ok: true, joined: r.joined, situation: r.situation, hiss: base.ok && base.hiss, ...(r.stay !== undefined && { stay: r.stay }) } : { ok: false, message: r.message };

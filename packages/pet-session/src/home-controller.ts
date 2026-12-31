@@ -31,13 +31,13 @@
 import { LOCAL_MOTION_INDEX_MAP, type SideWalkView, type TouchRegion } from '@shinuan/cat-rive-bridge';
 import { BEHAVIOR_CONSTANTS } from '@shinuan/game-core';
 import { mapTouchToStimulus } from '@shinuan/motion-physics/orchestration';
-import type { SfxId } from './audio';
+import type { CatCue, PropSfxId } from './audio';
 import type { HomeStay, InteractionKind, SessionActionResult } from './game-session';
 import { bowlFeedback, careOutcome, litterBoxFeedback, rewardFeedback, type BowlAction, type BowlButtonId, type BowlKind, type CareOutcome, type LitterBoxButtonId, type LitterBoxView } from './home-care';
 import { createHomeMotion, HOME_WALK_RANGE, NO_AFFORDANCES, type HomeAffordances, type HomeMotionDeps, type JumpPhase } from './home-motion';
 import { resolveHomePose, type HomePose } from './home-pose';
 import { HOME_CAT, HOME_DOOR_RECT } from './home-room';
-import { movingToy } from './home-view';
+import { movingToy, playingToy } from './home-view';
 import { SCOOP_SWING_MS, DEFAULT_HOME_TOY, type HomeToyId } from './home-toolbar';
 import type { ToyThrowOutcome } from './pet-care-host';
 
@@ -99,7 +99,7 @@ export type InteractKind = InteractionKind;
 /** 點到貓的頭；`busy`＝上一個動作還在播放或結算，只有構成雙擊才算數。 */
 export type HeadTap = 'free' | 'busy';
 export type InteractOutcome =
-  | { readonly ok: true; /** engine 行為決策為哈氣（turn_back_angry＋hiss）。 */ readonly hiss: boolean; readonly care?: CareOutcome; /** 首頁不用播動作：由決策播放，或這一下不算。 */ readonly shown?: boolean }
+  | { readonly ok: true; /** engine 行為決策為哈氣（turn_back_angry＋hiss）。 */ readonly hiss: boolean; readonly care?: CareOutcome; /** 首頁不用播動作：由決策播放，或這一下不算。 */ readonly shown?: boolean; /** 貓對這次操作叫的一聲。 */ readonly cue?: CatCue }
   | { readonly ok: false; readonly message: string };
 
 /** Game Session 結果 → 首頁控制器用的精簡結果（哈氣依 engine 回傳的行為決策）。 */
@@ -152,7 +152,9 @@ export interface HomeControllerDeps {
   clearTimer: (handle: unknown) => void;
   onChange: (state: HomeState) => void;
   /** 動作真的發生時的道具音效：倒飼料、倒水成功、玩具開始動、打開門鎖。App 接 `AudioController.playSfx`。 */
-  onSfx?: (id: SfxId) => void;
+  onSfx?: (id: PropSfxId) => void;
+  /** 玩家操作後貓叫的一聲：摸、戳、餵食依結算結果，另有開始玩、被叫醒、被吵到生氣。App 接 `AudioController.playCat`。 */
+  onCat?: (cue: CatCue) => void;
 }
 
 export interface HomeController {
@@ -278,6 +280,7 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
   /** 上一次通知時正在動的玩具與次數；開始動或重新丟出的那一刻出聲。 */
   let heardToy: HomeToyId | null = null;
   let heardRuns = state.toyRuns ?? 0;
+  let wasPlaying = false;
   const emit = (patch: Partial<HomeState>): void => {
     state = { ...state, ...patch };
     const toy = movingToy(state);
@@ -287,6 +290,9 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
       heardRuns = runs;
       if (toy !== null) deps.onSfx?.(toy === 'yarn' ? 'sfx_ball_toss' : 'sfx_feather_wand');
     }
+    const isPlayingToy = playingToy(state) !== null;
+    if (isPlayingToy && !wasPlaying) deps.onCat?.('sfx_cat_play_invite');
+    wasPlaying = isPlayingToy;
     if (!isFree()) dropVisit();
     syncMotion();
     deps.onChange(state);
@@ -610,6 +616,8 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
     if (action === 'empty' && (await settle(bowl === 'food' ? 'empty_food' : 'empty_water')) === null) return;
     const r = await settle(bowl === 'food' ? 'eat' : 'water');
     if (r !== null && r.ok && r.care?.bowl === 'filled') deps.onSfx?.(bowl === 'food' ? 'sfx_pour_kibble' : 'sfx_pour_water');
+    // 貓在外面時碗邊沒有貓。
+    if (r !== null && r.ok && r.cue !== undefined && !away && (deps.outing?.phase() ?? 'home') === 'home') deps.onCat?.(r.cue);
     if (r === null || !r.ok || r.care === undefined || r.care.reward > 0) return; // 獎勵提示優先
     const text = bowlFeedback(bowl, r.care);
     if (text !== null) showFeedback(text, FEEDBACK_MS);
@@ -774,14 +782,14 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
     if (wanted) coming = null;
     if (!r.ok || !r.joined) {
       if (disposed) return;
+      if (r.ok && r.hiss) deps.onCat?.('sfx_cat_angry'); // 正在生氣：不回來，但會回應一聲
       if (r.ok) showFeedback(TOY_AWAY_FEEDBACK, FEEDBACK_MS);
       else if (r.message !== '') showFeedback(r.message, NOTICE_MS);
       return;
     }
     if (!disposed) {
       resetAtDoor();
-      // 正在生氣就只回家，不玩（與在家時相同）。
-      if (wanted && !r.hiss) {
+      if (wanted) {
         const giveUp = (): void => {
           coming = null;
           endVisit();
@@ -824,6 +832,7 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
       return;
     }
     if (r.hiss) {
+      deps.onCat?.('sfx_cat_angry');
       if (state.hissing !== true && !state.isSleeping && jumpPose === null) await startHiss();
       return;
     }
@@ -834,6 +843,7 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
     if (callsDropped !== calls) return; // 等回覆時玩家已改做別的事
     const waking = slept || r.situation === 'asleep';
     if (!waking && (settling || isPlaying() || basePose?.isSleeping === true)) return; // 等回覆時貓已在做別的事或睡著
+    if (waking) deps.onCat?.('sfx_cat_wake_up');
     emit({ toyCall: toy });
     if (waking) callTimer = deps.setTimer(endVisit, TOY_CALL_MS);
     await comeOver();
@@ -850,6 +860,7 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
       const headTap = region === undefined ? undefined : busy ? 'busy' : 'free';
       const r = await (poke ? settle('poke') : busy ? settle('pet', headTap) : settleOnce('pet', headTap));
       if (r === null || disposed) return;
+      if (r.ok && r.cue !== undefined) deps.onCat?.(r.cue);
       if (poke && r.ok && r.hiss && state.hissing !== true) {
         await startHiss();
         return;
@@ -870,6 +881,7 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
         if (!disposed && transition === generation && state.coreAnimIndex === ANIM_IDLE) await rest();
       });
       emit({ coreAnimIndex: ANIM_IDLE, isSleeping: false, ...restState() });
+      deps.onCat?.('sfx_cat_wake_up');
       await written;
     },
     water: () => changeBowl('water', 'fill'),

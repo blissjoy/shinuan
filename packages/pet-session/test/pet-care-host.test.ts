@@ -1,6 +1,6 @@
 /** #338：手機與網頁共用養成流程（建立、結算、補算、兩分頁、清除還原、危急旗標、沒互動姿勢）。開發自測不等於獨立 QA 驗收。 */
 import type { KittenView } from '@shinuan/adoption-flow';
-import { HOME_DOOR_SLOT_MS, createInitialDailyLimits, homeDoorSlot, homeStayMs, moodHeartSlot, requestDailyLitter, rollMoodHeart, rollOuting, rollToyAway, rollToyJoin, rollToySleep } from '@shinuan/game-core';
+import { BEHAVIOR_CONSTANTS, HOME_DOOR_SLOT_MS, createInitialDailyLimits, homeDoorSlot, homeStayMs, moodHeartSlot, requestDailyLitter, rollMoodHeart, rollOuting, rollToyAway, rollToyJoin, rollToySleep } from '@shinuan/game-core';
 import { describe, expect, it, vi } from 'vitest';
 import { BUILT_IN_DEFAULT_CONFIG } from '../../config-loader/src/defaults';
 import { BUILT_IN_DEFAULT_PRESET_PARENTS } from '../../config-loader/src/defaults-preset-parents';
@@ -1260,6 +1260,22 @@ describe('丟玩具（PRD §8.D；SHINUAN-HOME-LIFE-01 球 A）', () => {
     expect(await p.host.throwToy('away')).toMatchObject({ ok: true, joined: true, situation: 'away', stay });
     expect(p.count('PetReturnedHome')).toBe(1);
     expect(p.pet()!.homeDoor).toEqual(door);
+  });
+
+  it('在外面正生氣：本來會答應也不回家，回報生氣；氣完照常判定', async () => {
+    const state = who(T0, 50, 50);
+    const p = await bootAt(state);
+    for (let i = 1; i <= 4; i++) {
+      p.io.now = T0 + i * 300;
+      await p.host.interact('poke');
+    }
+    const angryAt = p.io.now;
+    p.io.now = find(state.pet, rollToyAway, angryAt + 1, true);
+    expect(p.io.now).toBeLessThan(angryAt + BEHAVIOR_CONSTANTS.NEGATIVE_REACTION_DURATION_MS);
+    expect(await p.host.throwToy('away')).toEqual({ ok: true, joined: false, situation: 'away', hiss: true });
+    expect([p.count('ToyThrown'), p.count('PetReturnedHome')]).toEqual([0, 0]);
+    p.io.now = find(state.pet, rollToyAway, angryAt + BEHAVIOR_CONSTANTS.NEGATIVE_REACTION_DURATION_MS, true);
+    expect(await p.host.throwToy('away')).toMatchObject({ joined: true, hiss: false });
   });
 
   it('存檔失敗、時鐘回撥：回報訊息、狀態不變、沒有事件', async () => {

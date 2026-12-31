@@ -25,7 +25,7 @@ import com.facebook.react.module.model.ReactModuleInfoProvider
 import com.facebook.react.modules.core.DeviceEventManagerModule
 
 /**
- * 背景音樂與道具音效的原生播放器（聲音單 D-HL-23）。JS 端見 `src/platform/audio-players.ts`。
+ * 背景音樂、道具音效與貓叫的原生播放器（聲音單 D-HL-23）。JS 端見 `src/platform/audio-players.ts`。
  * 音檔由 Gradle 從 `assets/audio/` 收進 APK 的 `audio/`。播放與回呼都在專用執行緒，不佔用畫面執行緒。
  */
 class AudioModule(private val ctx: ReactApplicationContext) : ReactContextBaseJavaModule(ctx), LifecycleEventListener {
@@ -52,6 +52,8 @@ class AudioModule(private val ctx: ReactApplicationContext) : ReactContextBaseJa
     }
     override fun stop(streamId: Int) = openPool().stop(streamId)
   }, ::warn)
+  /** 桌面放養時沒有音訊焦點可以參考，改看通話狀態。 */
+  private val calls = CallWatch(ctx) { post { sfx.stop() } }
 
   init {
     ctx.addLifecycleEventListener(this)
@@ -75,7 +77,9 @@ class AudioModule(private val ctx: ReactApplicationContext) : ReactContextBaseJa
   }
 
   @ReactMethod
-  fun playSfx(file: String, volume: Double, promise: Promise) = post { sfx.play(file, volume.toFloat(), settle(promise)) }
+  fun playSfx(file: String, volume: Double, promise: Promise) = post {
+    if (calls.isBusy()) promise.resolve(null) else sfx.play(file, volume.toFloat(), settle(promise))
+  }
 
   @ReactMethod
   fun stopSfx() = post { sfx.stop() }
@@ -88,6 +92,7 @@ class AudioModule(private val ctx: ReactApplicationContext) : ReactContextBaseJa
 
   override fun invalidate() {
     ctx.removeLifecycleEventListener(this)
+    calls.release()
     post {
       bgm.release()
       sfx.stop()
@@ -234,6 +239,26 @@ private class AndroidFocus(
       manager.abandonAudioFocusRequest(request)
     } else {
       manager.abandonAudioFocus(listener)
+    }
+  }
+}
+
+/** 來電響鈴或通話中不出音效；Android 12 起，開始響鈴時也停掉正在播的。 */
+private class CallWatch(context: Context, onBusy: () -> Unit) {
+  private val manager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+  private val listener: Any? =
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+      AudioManager.OnModeChangedListener { mode -> if (mode != AudioManager.MODE_NORMAL) onBusy() }
+        .also { manager.addOnModeChangedListener(context.mainExecutor, it) }
+    } else {
+      null
+    }
+
+  fun isBusy(): Boolean = manager.mode != AudioManager.MODE_NORMAL
+
+  fun release() {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && listener is AudioManager.OnModeChangedListener) {
+      manager.removeOnModeChangedListener(listener)
     }
   }
 }

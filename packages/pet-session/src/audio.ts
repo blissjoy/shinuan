@@ -1,5 +1,5 @@
 /**
- * 背景音樂與道具音效的共用邏輯（聲音單 D-HL-23、Issue #418 §3；手機與網頁共用）。
+ * 背景音樂、道具音效與貓叫的共用邏輯（聲音單 D-HL-23、Issue #418 §3；手機與網頁共用）。
  *
  * 這裡決定播哪首、何時暫停、淡入淡出、音效防連點與兩個開關；實際出聲由平台注入的播放器負責。
  * 開關是裝置設定，存在自己的鍵，不進遊戲存檔，重置也不清除。
@@ -10,7 +10,20 @@ import { watchDayNight, type DayNightInput } from './day-night';
 import type { TickerAppState } from './foreground-ticker';
 
 export type BgmTrackId = 'bgm_home_warm_day' | 'bgm_home_warm_night';
-export type SfxId = 'sfx_pour_kibble' | 'sfx_pour_water' | 'sfx_ball_toss' | 'sfx_feather_wand' | 'sfx_cat_door_open';
+export type PropSfxId = 'sfx_pour_kibble' | 'sfx_pour_water' | 'sfx_ball_toss' | 'sfx_feather_wand' | 'sfx_cat_door_open';
+/** 貓叫（SHINUAN-AUDIO-01）；只在玩家操作後播，由 `playCat` 播放。 */
+export type CatSfxId =
+  | 'sfx_cat_happy_meow'
+  | 'sfx_cat_content_purr'
+  | 'sfx_cat_protest'
+  | 'sfx_cat_food_anticipation'
+  | 'sfx_cat_play_invite'
+  | 'sfx_cat_wake_up'
+  | 'sfx_cat_curious'
+  | 'sfx_cat_angry';
+export type SfxId = PropSfxId | CatSfxId;
+/** 要貓叫的事；`pleased`（被摸得開心）由開心喵與呼嚕輪流。 */
+export type CatCue = CatSfxId | 'pleased';
 
 /** `assets/audio/` 底下的檔名；換版時改這裡（事件、變體與版本見 `assets/registry/audio.registry.json`）。 */
 export const AUDIO_FILES: Readonly<Record<BgmTrackId | SfxId, string>> = Object.freeze({
@@ -21,6 +34,14 @@ export const AUDIO_FILES: Readonly<Record<BgmTrackId | SfxId, string>> = Object.
   sfx_ball_toss: 'sfx_ball_toss__v01__r001.ogg',
   sfx_feather_wand: 'sfx_feather_wand__v01__r001.ogg',
   sfx_cat_door_open: 'sfx_cat_door_open__v01__r001.wav',
+  sfx_cat_happy_meow: 'sfx_cat_happy_meow__v01__r001.wav',
+  sfx_cat_content_purr: 'sfx_cat_content_purr__v01__r001.wav',
+  sfx_cat_protest: 'sfx_cat_protest__v01__r001.wav',
+  sfx_cat_food_anticipation: 'sfx_cat_food_anticipation__v01__r001.wav',
+  sfx_cat_play_invite: 'sfx_cat_play_invite__v01__r001.wav',
+  sfx_cat_wake_up: 'sfx_cat_wake_up__v01__r001.wav',
+  sfx_cat_curious: 'sfx_cat_curious__v01__r001.wav',
+  sfx_cat_angry: 'sfx_cat_angry__v01__r001.wav',
 });
 
 /** 音量依 PO 試聽接受的試聽頁（D-HL-23）。 */
@@ -31,6 +52,16 @@ export const BGM_FADE_MS = 500;
 export const BGM_FADE_STEP_MS = 50;
 /** 同一音效在這段時間內不重播。 */
 export const SFX_REPEAT_MS = 250;
+/** 兩聲貓叫至少相隔這麼久，不論是不是同一種。 */
+export const CAT_SFX_COOLDOWN_MS = 1200;
+/** 道具音效的長度；同時只播一個聲音，貓叫等道具聲播完再接。 */
+export const PROP_SFX_MS: Readonly<Record<PropSfxId, number>> = Object.freeze({
+  sfx_pour_kibble: 1420,
+  sfx_pour_water: 1700,
+  sfx_ball_toss: 1120,
+  sfx_feather_wand: 1180,
+  sfx_cat_door_open: 900,
+});
 
 export interface BgmPlayer {
   /** 循環播放；與目前載入的是同一首時從暫停處接著播，否則換成這首從頭播（同時只有一首）。 */
@@ -96,7 +127,12 @@ export interface AudioController {
   /** 立即生效並記住。 */
   setEnabled(channel: keyof AudioSettings, value: boolean): Promise<void>;
   /** 動作真的發生時呼叫；開關關閉、不在前景、被中斷或 250 毫秒內重複時不播。 */
-  playSfx(id: SfxId): void;
+  playSfx(id: PropSfxId): void;
+  /**
+   * 玩家操作讓貓有反應時呼叫；不可用於待機或自動行為。道具聲還在播就等它播完，只留最新的一聲；冷卻中不播。
+   * [roaming]：玩家點了桌面上的貓。這時 App 在背景，仍照音效開關與中斷狀態播放，且不等待。
+   */
+  playCat(cue: CatCue, roaming?: boolean): void;
   /** 使用者點擊時呼叫，可重複呼叫：解除自動播放限制，先前播放失敗時在這裡重試。 */
   unlock(): void;
   /** 失去（true）或取回（false）音訊焦點；回到前景時自動解除。 */
@@ -127,6 +163,13 @@ export function createAudioController(deps: AudioControllerDeps): AudioControlle
   let attempt = 0;
   const lastSfx = new Map<SfxId, number>();
   let lastPlayed: SfxId | null = null;
+  /** 正在播的道具聲的起訖時間。 */
+  let prop = { from: 0, until: 0 };
+  let lastCatAt: number | null = null;
+  /** 下一次 `pleased` 用呼嚕。 */
+  let purrNext = false;
+  /** 等道具聲播完的貓叫。 */
+  let waitingCat: { readonly cue: CatCue; readonly timer: unknown } | null = null;
   const listeners = new Set<(settings: AudioSettings) => void>();
   let writing: Promise<unknown> = Promise.resolve();
   const BGM_STEPS = BGM_FADE_MS / BGM_FADE_STEP_MS;
@@ -205,7 +248,46 @@ export function createAudioController(deps: AudioControllerDeps): AudioControlle
     schedule();
   };
 
-  const stopSfx = (): void => guard('停止音效', () => deps.sfx.stop());
+  const cancelCat = (): void => {
+    if (waitingCat !== null) deps.clearTimer(waitingCat.timer);
+    waitingCat = null;
+  };
+  const stopSfx = (): void => {
+    prop = { from: 0, until: 0 };
+    guard('停止音效', () => deps.sfx.stop());
+  };
+  /** 停掉正在播與等著播的。 */
+  const silence = (): void => {
+    cancelCat();
+    stopSfx();
+  };
+  /** 同時只播一個：先停掉上一個。 */
+  const sound = (id: SfxId): void => {
+    lastPlayed = id;
+    stopSfx();
+    guard(`播放 ${id}`, () => deps.sfx.play(id, SFX_VOLUME));
+  };
+  const playCat = (cue: CatCue, roaming = false): void => {
+    if (!loaded || !settings.sfx || !(roaming ? unlocked && !interrupted : audible())) return;
+    const { epochMs } = deps.readNow();
+    if (lastCatAt !== null && epochMs >= lastCatAt && epochMs - lastCatAt < CAT_SFX_COOLDOWN_MS) return;
+    cancelCat();
+    if (!roaming && epochMs >= prop.from && epochMs < prop.until) {
+      waitingCat = {
+        cue,
+        timer: deps.setTimer(() => {
+          waitingCat = null;
+          playCat(cue);
+        }, prop.until - epochMs),
+      };
+      return;
+    }
+    lastCatAt = epochMs;
+    if (cue === 'pleased') {
+      sound(purrNext ? 'sfx_cat_content_purr' : 'sfx_cat_happy_meow');
+      purrNext = !purrNext;
+    } else sound(cue);
+  };
 
   const notify = (): void => {
     for (const listener of [...listeners]) listener(settings);
@@ -241,7 +323,8 @@ export function createAudioController(deps: AudioControllerDeps): AudioControlle
         foreground = next;
         if (next) interrupted = otherMusic = false;
         // 手動放養會立刻回到桌面，讓很短的貓門聲播完。
-        else if (lastPlayed !== 'sfx_cat_door_open') stopSfx();
+        else if (lastPlayed === 'sfx_cat_door_open') cancelCat();
+        else silence();
         update();
       });
       void load(mine);
@@ -251,7 +334,7 @@ export function createAudioController(deps: AudioControllerDeps): AudioControlle
         running = false;
         unwatch();
         sub.remove();
-        stopSfx();
+        silence();
         update();
       };
     },
@@ -265,7 +348,7 @@ export function createAudioController(deps: AudioControllerDeps): AudioControlle
     setEnabled: (channel, value) => {
       touched = { ...touched, [channel]: value };
       settings = { ...settings, [channel]: value };
-      if (channel === 'sfx' && !value) stopSfx();
+      if (channel === 'sfx' && !value) silence();
       notify();
       update();
       const mine = run;
@@ -283,10 +366,10 @@ export function createAudioController(deps: AudioControllerDeps): AudioControlle
       const last = lastSfx.get(id);
       if (last !== undefined && epochMs >= last && epochMs - last < SFX_REPEAT_MS) return;
       lastSfx.set(id, epochMs);
-      lastPlayed = id;
-      stopSfx();
-      guard(`播放 ${id}`, () => deps.sfx.play(id, SFX_VOLUME));
+      sound(id);
+      prop = { from: epochMs, until: epochMs + PROP_SFX_MS[id] };
     },
+    playCat,
     unlock: () => {
       unlocked = true;
       update();
@@ -297,7 +380,7 @@ export function createAudioController(deps: AudioControllerDeps): AudioControlle
     },
     setInterrupted: (value) => {
       interrupted = value;
-      if (value) stopSfx();
+      if (value) silence();
       update();
     },
   };

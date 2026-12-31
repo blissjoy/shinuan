@@ -164,6 +164,7 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
   }, [guideSeen, save]);
   const onNamed = (): void => {
     setAdoptedCard(true);
+    audio.playCat('sfx_cat_happy_meow');
     setGuide('PENDING');
     void guideSeen.claimFirst().then((first) => setGuide((g) => (g === 'PENDING' ? (first ? 'OPEN' : null) : g)));
   };
@@ -301,6 +302,7 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
       setTimer: (fn, ms) => window.setTimeout(fn, ms),
       clearTimer: (h) => window.clearTimeout(h as number),
       onSfx: audio.playSfx,
+      onCat: audio.playCat,
       onChange: setHome,
     });
     homeRef.current = ctrl;

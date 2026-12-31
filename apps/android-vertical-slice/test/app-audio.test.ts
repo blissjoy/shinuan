@@ -9,6 +9,7 @@ import { ADOPTED_STORAGE_KEY, AUDIO_SETTINGS_KEY } from '@shinuan/pet-session';
 
 vi.mock('react-native', () => ({ AppState: {} }));
 const { createAppAudio } = await import('../src/platform/app-audio');
+const { roamingSfx } = await import('../src/overlay/roaming-sfx');
 const { clearAllPersisted } = await import('../src/view-model/adoption-ux');
 
 function memoryKv() {
@@ -81,6 +82,20 @@ describe('聲音控制器接線', () => {
     expect(t.log.mock.calls.length).toBeGreaterThanOrEqual(2);
   });
 
+  it('放養中點貓：App 在背景仍叫一聲，不恢復配樂；關掉音效就不叫', async () => {
+    const t = setup();
+    t.start();
+    await settle();
+    t.go('background');
+    roamingSfx.play('sfx_cat_curious');
+    expect(t.players.sfx.play).toHaveBeenCalledWith('sfx_cat_curious', 0.4);
+    expect(t.players.bgm.play).toHaveBeenCalledTimes(1);
+    await t.audio.setEnabled('sfx', false);
+    await vi.advanceTimersByTimeAsync(2000);
+    roamingSfx.play('sfx_cat_curious');
+    expect(t.players.sfx.play).toHaveBeenCalledTimes(1);
+  });
+
   it('開關在清除資料重來與重開 App 後保留', async () => {
     const kv = memoryKv();
     kv.data.set(ADOPTED_STORAGE_KEY, '{}');
@@ -105,6 +120,8 @@ describe('App 接線', () => {
     expect(app.match(/createAppAudio\(/g)).toHaveLength(1);
     expect(app).toContain('useEffect(() => startAudio(), [startAudio]);');
     expect(app).toContain('onSfx: audio.playSfx,');
+    expect(app).toContain('onCat: audio.playCat,');
+    expect(app).toMatch(/const onNamed = \(\): void => \{\s+setAdoptedCard\(true\);\s+audio\.playCat\('sfx_cat_happy_meow'\);/);
     expect(app).toContain("if (how === 'called') audio.playSfx('sfx_cat_door_open');");
     expect(app).toMatch(/onWentOut: \(kittenId, byItself\) => \{[^}]*audio\.playSfx\('sfx_cat_door_open'\);\s+void petCare\.recordWentOut\(kittenId, byItself\);/);
     expect(app).toContain('audioSwitches={<HomeAudioSwitches audio={audio} />}');
