@@ -8,6 +8,7 @@
  * - 雙擊（PRD §8.B.1-A）：兩次有效摸頭以原始 `nowMs` 計相差 0～800 ms，第 2 下帶 `double_tap`。
  * - 沒有可用 session（含存檔版本較新）回安全 `idle`，不計分；結算例外回上一個有效決策。
  */
+import { checkHomeToyReturn, desktopSideOf } from '@shinuan/game-core';
 import { mapTouchToStimulus } from '@shinuan/motion-physics/orchestration';
 import { catBefore, catCueOf, composeRive, createDoubleTap, readSnapshot, type BehaviorSnapshot, type BridgeOps, type CatCue, type GameSession, type SessionActionResult, type SessionHost } from '@shinuan/pet-session';
 import {
@@ -17,8 +18,10 @@ import {
   type BehaviorReply,
   type BehaviorRequest,
   type BridgeClockState,
+  type OverlayDecision,
   type OverlayStimulus,
 } from './behavior-bridge-protocol';
+import type { HomeToyCountStore } from './home-toy-count';
 
 /** 時鐘倒退超過此值即重建行為狀態（契約 §7.3 第 3 點初值）。 */
 export const ROLLBACK_RESET_MS = 5000;
@@ -33,6 +36,26 @@ export interface BehaviorBridgeHandlerDeps {
   readonly displayCritical?: (actual: boolean) => boolean;
   /** 玩家點了桌面上的貓，貓叫一聲；待機、巡邏與落地不呼叫。 */
   readonly onCat?: (cue: CatCue) => void;
+  /** 桌面上打盹、撒嬌各開始一次時通知，供日記計次。 */
+  readonly onHabit?: (petId: string, habit: RoamingHabit) => void;
+  /** 今天自己回家玩球的次數；未提供即不判定。 */
+  readonly homeToyCount?: HomeToyCountStore;
+}
+
+export type RoamingHabit = 'nap' | 'beg';
+const HABIT_OF: Readonly<Record<string, RoamingHabit | undefined>> = { IDLE_NAP: 'nap', IDLE_BEG: 'beg' };
+
+/** 比結算多帶走去哪裡與理毛姿勢。 */
+type OverlaySnapshot = BehaviorSnapshot & { readonly decision: OverlayDecision };
+
+/** `readSnapshot` 的決策沒有目的地與理毛姿勢，由引擎補上。 */
+function readOverlaySnapshot(session: GameSession, now: number): OverlaySnapshot {
+  const snapshot = readSnapshot(session, now);
+  const { destination, groomPose } = session.getEngine().getLastDecision();
+  return {
+    ...snapshot,
+    decision: { ...snapshot.decision, ...(destination && { destination }), ...(groomPose && { groomPose }) },
+  };
 }
 
 export interface BehaviorBridgeHandler {
@@ -42,7 +65,7 @@ export interface BehaviorBridgeHandler {
 
 const errorText = (e: unknown): string => (e instanceof Error ? e.message : String(e));
 
-const safeIdle = (startedAt: number): BehaviorSnapshot => ({
+const safeIdle = (startedAt: number): OverlaySnapshot => ({
   decision: { animationId: 'idle', tailState: 'neutral', iconIds: [], soundId: null, durationMs: 0 },
   display: { isSleeping: false, isHealthCritical: false },
   startedAt,
@@ -70,16 +93,24 @@ export function createBehaviorBridgeHandler(deps: BehaviorBridgeHandlerDeps): Be
   const cache = new Map<number, string>();
   let previousCore = 0;
   let lastKey: string | null = null;
+  /** 這次放養的第一筆請求時間；在那之前開始的動作由家裡計次。 */
+  let overlaySince = 0;
 
   // --- 每個 Game Session 的狀態 ---
   let gameSession: GameSession | null = null;
   /** 以原始 `nowMs` 判斷。 */
   const headTaps = createDoubleTap();
-  let lastGood: BehaviorSnapshot | null = null;
+  let lastGood: OverlaySnapshot | null = null;
+  /** 已計次的動作開始時間。 */
+  let countedHabitAt: number | null = null;
+  let lastToySlot: number | null = null;
+  /** 要回家玩球的那次放養；之後每筆回覆都帶 `returnHome`。 */
+  let toyReturnId: string | null = null;
   /** 時鐘大幅回退凍結中；避免凍結期間每次請求都重建。 */
   let frozen = false;
 
-  const resetOverlay = (id: string): void => {
+  const resetOverlay = (id: string, since: number): void => {
+    overlaySince = since;
     overlayId = id;
     maxSeq = 0;
     cache.clear();
@@ -93,15 +124,20 @@ export function createBehaviorBridgeHandler(deps: BehaviorBridgeHandlerDeps): Be
     gameSession = session;
     headTaps.reset();
     lastGood = null;
+    countedHabitAt = null;
+    lastToySlot = null;
+    toyReturnId = null;
     frozen = false;
   };
 
   const compose = (
     req: BehaviorRequest,
-    s: BehaviorSnapshot,
+    s: OverlaySnapshot,
     opts: { readonly now: number; readonly changed: boolean; readonly clockState?: BridgeClockState },
   ): BehaviorReply => {
     const display = { ...s.display, isHealthCritical: displayCritical(s.display.isHealthCritical) };
+    const forFood = gameSession?.needsReturnHome() === true;
+    const forToy = gameSession !== null && toyReturnId === req.sessionId;
     const reply: BehaviorReply = {
       schemaVersion: BRIDGE_SCHEMA_VERSION,
       sessionId: req.sessionId,
@@ -114,8 +150,12 @@ export function createBehaviorBridgeHandler(deps: BehaviorBridgeHandlerDeps): Be
       changed: opts.changed,
       motionIntent: s.motionIntent,
       ...composeRive({ ...s, display }, opts.now, previousCore),
-      ...(gameSession?.needsReturnHome() === true && {
+      ...(gameSession !== null && (forFood || forToy) && {
         returnHome: gameSession.getEngine().getBehaviorState().activePriority === 90 ? 'after_action' : 'now',
+        ...(!forFood && { returnReason: 'self_toy' }),
+      }),
+      ...(gameSession !== null && s.decision.destination === 'favorite' && {
+        deskSide: desktopSideOf(gameSession.getEngine().getState().pet),
       }),
       ...(s.iconChangesAt != null && s.iconChangesAt > opts.now && { iconChangesAt: s.iconChangesAt }),
     };
@@ -125,7 +165,7 @@ export function createBehaviorBridgeHandler(deps: BehaviorBridgeHandlerDeps): Be
 
   /** 安全待機的起始時間固定為首次使用時：每次都換新會讓懸浮窗視為新決策，重置眨眼與觸碰反應。 */
   let safeSince: number | null = null;
-  const stableSafeIdle = (now: number): BehaviorSnapshot => safeIdle((safeSince ??= now));
+  const stableSafeIdle = (now: number): OverlaySnapshot => safeIdle((safeSince ??= now));
 
   /** 沒有可用 session：安全決策，不計分。 */
   const safeReply = (req: BehaviorRequest): BehaviorReply => {
@@ -152,6 +192,18 @@ export function createBehaviorBridgeHandler(deps: BehaviorBridgeHandlerDeps): Be
       case 'double_tap':
         log('收到保留刺激 double_tap，略過');
         return null;
+      case 'destination': {
+        // `BridgeOps` 沒有這個操作：先結算到現在，再在同一個排隊工作內送進引擎。
+        const result = await ops.advanceForBridge(sample);
+        const engine = session.getEngine();
+        if (!result.ok || engine.getLastDecision().destination === undefined) return result;
+        try {
+          engine.dispatch({ type: 'DestinationReached', timestamp: now, reached: stimulus.reached });
+        } catch (e) {
+          log(`到達回報失敗（${errorText(e)}）`);
+        }
+        return result;
+      }
       case 'landed':
         return ops.applyLanding(stimulus.dropHeightRatio, sample, stimulus.afterDrag === true);
       case 'touch': {
@@ -172,12 +224,54 @@ export function createBehaviorBridgeHandler(deps: BehaviorBridgeHandlerDeps): Be
     }
   };
 
+  /** 開始時間相同的只通知一次。 */
+  const countHabit = (session: GameSession): void => {
+    const { activeVariant, activeStartedAt } = session.getEngine().getBehaviorState();
+    const habit = activeVariant === null ? undefined : HABIT_OF[activeVariant];
+    if (habit === undefined || activeStartedAt === null || activeStartedAt < overlaySince || activeStartedAt === countedHabitAt) return;
+    countedHabitAt = activeStartedAt;
+    try {
+      deps.onHabit?.(session.getEngine().getState().pet.id, habit);
+    } catch (e) {
+      log(`日記計次失敗（${errorText(e)}）`);
+    }
+  };
+
+  /** 是否自己回家玩球（PRD §8.B.5 第 7 點）；次數讀寫失敗就這次不回家，避免超過每日上限。 */
+  const checkToyReturn = async (session: GameSession, req: BehaviorRequest, now: number): Promise<void> => {
+    const store = deps.homeToyCount;
+    if (store === undefined || toyReturnId === req.sessionId) return;
+    if (req.touching === undefined || req.appForeground === undefined || session.needsReturnHome()) return;
+    const input = {
+      pet: session.getEngine().getState().pet,
+      now,
+      timezoneOffsetMinutes: req.timezoneOffsetMinutes,
+      lastSlot: lastToySlot,
+      isForeground: req.appForeground,
+      isTouching: req.touching || req.stimuli.some((s) => s.kind === 'touch'),
+    };
+    // 先以 0 次判定，抽中才讀次數：不必每次結算都讀儲存區。
+    const { slot, result } = checkHomeToyReturn({ ...input, playedToday: 0 });
+    if (result === 'stay' || result === 'go') lastToySlot = slot;
+    if (result !== 'go') return;
+    try {
+      const playedToday = await store.load(now, req.timezoneOffsetMinutes);
+      if (checkHomeToyReturn({ ...input, playedToday }).result !== 'go') return;
+      await store.save(now, req.timezoneOffsetMinutes, playedToday + 1);
+      toyReturnId = req.sessionId;
+    } catch (e) {
+      log(`回家玩球次數讀寫失敗（${errorText(e)}）`);
+    }
+  };
+
   const settle = async (
     req: BehaviorRequest,
     session: GameSession,
     ops: BridgeOps,
   ): Promise<{ readonly reply: BehaviorReply; readonly settled: boolean }> => {
     const engine = session.getEngine();
+    // 「剛開 App」的行為只在家裡發生。
+    engine.setForeground(null);
     const { lastEvaluatedAt } = engine.getBehaviorState();
     if (!frozen && lastEvaluatedAt !== null && lastEvaluatedAt - req.nowMs > rollbackResetMs) {
       log(`時鐘倒退 ${lastEvaluatedAt - req.nowMs} ms，重建行為狀態`);
@@ -188,7 +282,7 @@ export function createBehaviorBridgeHandler(deps: BehaviorBridgeHandlerDeps): Be
     if (known - req.nowMs > rollbackResetMs) {
       frozen = true;
       headTaps.reset();
-      const reply = compose(req, readSnapshot(session, known), { now: known, changed: false, clockState: 'rollback_frozen' });
+      const reply = compose(req, readOverlaySnapshot(session, known), { now: known, changed: false, clockState: 'rollback_frozen' });
       return { reply, settled: false };
     }
     frozen = false;
@@ -216,7 +310,9 @@ export function createBehaviorBridgeHandler(deps: BehaviorBridgeHandlerDeps): Be
     if (!handled) note(await ops.advanceForBridge({ wallMs: now, timezoneOffsetMinutes: req.timezoneOffsetMinutes }));
     if (engineFailed) return { reply: fallbackReply(req, now), settled };
 
-    const snapshot = readSnapshot(session, now);
+    countHabit(session);
+    await checkToyReturn(session, req, now);
+    const snapshot = readOverlaySnapshot(session, now);
     const key = behaviorKey(snapshot);
     const reply = compose(req, snapshot, { now, changed: key !== lastKey });
     lastKey = key;
@@ -249,12 +345,12 @@ export function createBehaviorBridgeHandler(deps: BehaviorBridgeHandlerDeps): Be
       return null;
     }
     const req = parsed.request;
-    if (req.sessionId !== overlayId) resetOverlay(req.sessionId);
+    if (req.sessionId !== overlayId) resetOverlay(req.sessionId, req.nowMs);
     const cached = cache.get(req.seq);
     if (cached !== undefined) return cached;
     if (req.seq < maxSeq) {
       log(`seq 倒退（${maxSeq} → ${req.seq}），重置`);
-      resetOverlay(req.sessionId);
+      resetOverlay(req.sessionId, req.nowMs);
     }
     const json = serializeReply(await process(req));
     maxSeq = req.seq;

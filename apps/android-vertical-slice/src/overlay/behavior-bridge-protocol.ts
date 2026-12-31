@@ -5,6 +5,7 @@
  * - 依契約 §7.2、設計稿 §2.2；`rive`／`riveFollowUp` 依 D-263-61 P-5 E1、D-263-83。
  * - 解析規則：忽略未知欄位；必要欄位缺少或不合法一律拒絕。
  */
+import type { GameEngine } from '@shinuan/game-core';
 import type { MotionIntent, MotionPhase } from '@shinuan/motion-physics';
 import type { TouchRegionId } from '@shinuan/motion-physics/orchestration';
 import type { BridgeDecision, RiveValues } from '@shinuan/pet-session';
@@ -18,7 +19,12 @@ export type OverlayStimulus =
   /** 保留不用：雙擊由 App 端依 `touch head` 判斷（D-263-61 P-4 B）。 */
   | { readonly kind: 'double_tap' }
   /** `afterDrag`：玩家拖曳放下的落地；其他落地不帶（PRD §8.B.1-C）。 */
-  | { readonly kind: 'landed'; readonly dropHeightRatio: number; readonly afterDrag?: boolean };
+  | { readonly kind: 'landed'; readonly dropHeightRatio: number; readonly afterDrag?: boolean }
+  /** 走去 `decision.destination` 的結果。 */
+  | { readonly kind: 'destination'; readonly reached: boolean };
+
+/** 桌面上走得到的目的地；沒有球、碗、點地板（PRD §8.B.5 第 7 點）。 */
+export type DesktopDestination = 'favorite';
 
 export interface BehaviorRequest {
   readonly schemaVersion: typeof BRIDGE_SCHEMA_VERSION;
@@ -31,8 +37,19 @@ export interface BehaviorRequest {
   readonly reason: BridgeRequestReason;
   readonly stimuli: readonly OverlayStimulus[];
   readonly motion: { readonly phase: MotionPhase; readonly platformId: string | null };
-  readonly affordances: { readonly canWalk: boolean; readonly canJump: boolean; readonly onPlatform: boolean };
+  readonly affordances: {
+    readonly canWalk: boolean;
+    readonly canJump: boolean;
+    readonly onPlatform: boolean;
+    readonly destinations?: readonly DesktopDestination[];
+  };
+  /** 玩家正按著貓。與 `appForeground` 任一缺少（舊版懸浮窗）時，不判定自己回家玩球。 */
+  readonly touching?: boolean;
+  readonly appForeground?: boolean;
 }
+
+/** `destination`、`groomPose`：缺少＝沒有。 */
+export type OverlayDecision = BridgeDecision & Pick<ReturnType<GameEngine['getLastDecision']>, 'destination' | 'groomPose'>;
 
 export type BridgeClockState = 'ok' | 'rollback_frozen';
 
@@ -42,7 +59,7 @@ export interface BehaviorReply {
   readonly seq: number;
   /** `rollback_frozen`：手機時間大幅回退，貓的時間未推進，懸浮窗改用簡易模式（D-263-61 P-3 B）。 */
   readonly clockState: BridgeClockState;
-  readonly decision: BridgeDecision;
+  readonly decision: OverlayDecision;
   readonly isHealthCritical: boolean;
   readonly startedAt: number;
   /** `null`＝持續到條件改變（危急、睡眠、等待落地）。 */
@@ -57,6 +74,10 @@ export interface BehaviorReply {
    * `after_action`：正在播放 Priority 90，到 `endsAt` 才離開。
    */
   readonly returnHome?: 'now' | 'after_action';
+  /** `returnHome` 的原因；缺少＝回家吃喝。 */
+  readonly returnReason?: 'self_toy';
+  /** `destination` 為 `favorite` 時，桌面上的最愛位置在哪一側。 */
+  readonly deskSide?: 'left' | 'right';
   /** 圖示下次可能出現或消失的時間，懸浮窗到時重新詢問；缺少＝不用另外詢問。 */
   readonly iconChangesAt?: number;
 }
@@ -104,6 +125,8 @@ function parseStimulus(v: unknown): OverlayStimulus | null {
       if (afterDrag === undefined) return { kind: 'landed', dropHeightRatio: ratio };
       return typeof afterDrag === 'boolean' ? { kind: 'landed', dropHeightRatio: ratio, afterDrag } : null;
     }
+    case 'destination':
+      return typeof v['reached'] === 'boolean' ? { kind: 'destination', reached: v['reached'] } : null;
     default:
       return null;
   }
@@ -144,6 +167,11 @@ export function parseRequest(json: string): ParseRequestResult {
   if (!isObject(affordances)) return invalid('affordances');
   const { canWalk, canJump, onPlatform } = affordances;
   if (typeof canWalk !== 'boolean' || typeof canJump !== 'boolean' || typeof onPlatform !== 'boolean') return invalid('affordances');
+  const { destinations } = affordances;
+  if (destinations !== undefined && !Array.isArray(destinations)) return invalid('affordances.destinations');
+  const { touching, appForeground } = raw;
+  if (touching !== undefined && typeof touching !== 'boolean') return invalid('touching');
+  if (appForeground !== undefined && typeof appForeground !== 'boolean') return invalid('appForeground');
   return {
     ok: true,
     request: {
@@ -155,7 +183,14 @@ export function parseRequest(json: string): ParseRequestResult {
       reason,
       stimuli,
       motion: { phase: motion['phase'], platformId },
-      affordances: { canWalk, canJump, onPlatform },
+      affordances: {
+        canWalk,
+        canJump,
+        onPlatform,
+        ...(destinations && { destinations: destinations.includes('favorite') ? (['favorite'] as const) : [] }),
+      },
+      ...(touching !== undefined && { touching }),
+      ...(appForeground !== undefined && { appForeground }),
     },
   };
 }

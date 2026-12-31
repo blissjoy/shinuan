@@ -22,11 +22,19 @@ internal sealed class BridgeStimulus {
   data class Touch(val region: TouchRegion) : BridgeStimulus()
   /** [afterDrag]：玩家拖曳放下的落地；為 false 時不輸出該欄位（#405）。 */
   data class Landed(val dropHeightRatio: Double, val afterDrag: Boolean = false) : BridgeStimulus()
+  /** 走去 [BridgeDecision.destination] 的結果。 */
+  data class Destination(val reached: Boolean) : BridgeStimulus()
 }
 
 internal data class BridgeMotion(val phase: MotionPhase, val platformId: String?)
 
-internal data class BridgeAffordances(val canWalk: Boolean, val canJump: Boolean, val onPlatform: Boolean)
+/** [canGoFavorite]：可走去桌面上的最愛位置；為 false 時不輸出 `destinations`。 */
+internal data class BridgeAffordances(
+  val canWalk: Boolean,
+  val canJump: Boolean,
+  val onPlatform: Boolean,
+  val canGoFavorite: Boolean = false,
+)
 
 internal data class BridgeRequest(
   val sessionId: String,
@@ -37,6 +45,9 @@ internal data class BridgeRequest(
   val stimuli: List<BridgeStimulus>,
   val motion: BridgeMotion,
   val affordances: BridgeAffordances,
+  /** null＝不輸出；兩者都有，App 才判定自己回家玩球。 */
+  val touching: Boolean? = null,
+  val appForeground: Boolean? = null,
 ) {
   fun toJson(): String {
     val stimuliJson = stimuli.joinToString(",", "[", "]") {
@@ -47,13 +58,16 @@ internal data class BridgeRequest(
           val afterDrag = if (it.afterDrag) ""","afterDrag":true""" else ""
           """{"kind":"landed","dropHeightRatio":$ratio$afterDrag}"""
         }
+        is BridgeStimulus.Destination -> """{"kind":"destination","reached":${it.reached}}"""
       }
     }
+    val destinations = if (affordances.canGoFavorite) ""","destinations":["favorite"]""" else ""
+    val presence = (touching?.let { ""","touching":$it""" } ?: "") + (appForeground?.let { ""","appForeground":$it""" } ?: "")
     val platformId = motion.platformId?.let { quote(it) } ?: "null"
     return """{"schemaVersion":$BRIDGE_SCHEMA_VERSION,"sessionId":${quote(sessionId)},"seq":$seq,"nowMs":$nowMs,""" +
       """"timezoneOffsetMinutes":$timezoneOffsetMinutes,"reason":${quote(reason.wire)},"stimuli":$stimuliJson,""" +
       """"motion":{"phase":${quote(motion.phase.name.lowercase(Locale.ROOT))},"platformId":$platformId},""" +
-      """"affordances":{"canWalk":${affordances.canWalk},"canJump":${affordances.canJump},"onPlatform":${affordances.onPlatform}}}"""
+      """"affordances":{"canWalk":${affordances.canWalk},"canJump":${affordances.canJump},"onPlatform":${affordances.onPlatform}$destinations}$presence}"""
   }
 
   private fun quote(s: String): String {
@@ -76,12 +90,18 @@ internal enum class BridgeMotionIntent { HOLD, WALK, RUN, JUMP_TO }
 /** 貓該回家吃喝：立即，或等目前動作（Priority 90）到 `endsAt`。 */
 internal enum class BridgeReturnHome { NOW, AFTER_ACTION }
 
+/** 桌面上的最愛位置在畫面哪一側。 */
+internal enum class BridgeSide { LEFT, RIGHT }
+
 internal data class BridgeDecision(
   val animationId: String,
   val tailState: String,
   val iconIds: List<String>,
   val soundId: String?,
   val durationMs: Long,
+  /** 貓正要走去的地方；null＝沒有。 */
+  val destination: String? = null,
+  val groomPose: String? = null,
 )
 
 internal data class BridgeRiveValues(
@@ -113,6 +133,10 @@ internal data class BridgeReply(
   val returnHome: BridgeReturnHome?,
   /** 牆鐘時間：圖示下次可能改變；null＝不用另外詢問（舊版 App 無此欄）。 */
   val iconChangesAt: Long?,
+  /** 回家是為了玩球；false＝回家吃喝。 */
+  val returnsForToy: Boolean = false,
+  /** `destination` 為 `favorite` 時才有。 */
+  val deskSide: BridgeSide? = null,
 )
 
 internal sealed class BridgeParseResult {
@@ -150,6 +174,8 @@ internal object BridgeProtocol {
         iconIds = (d["iconIds"] as? List<*>)?.map { it as? String ?: fail("decision.iconIds") } ?: fail("decision.iconIds"),
         soundId = nullable(d, "soundId") { string(d, "soundId") },
         durationMs = long(d, "durationMs"),
+        destination = d["destination"]?.let { string(d, "destination") },
+        groomPose = d["groomPose"]?.let { string(d, "groomPose") },
       ),
       isHealthCritical = bool(o, "isHealthCritical"),
       startedAt = long(o, "startedAt"),
@@ -160,6 +186,8 @@ internal object BridgeProtocol {
       riveFollowUp = followUp,
       returnHome = o["returnHome"]?.let { enumOf(string(o, "returnHome"), BridgeReturnHome.values()) },
       iconChangesAt = o["iconChangesAt"]?.let { long(o, "iconChangesAt") },
+      returnsForToy = o["returnReason"] == "self_toy",
+      deskSide = o["deskSide"]?.let { enumOf(string(o, "deskSide"), BridgeSide.values()) },
     )
   }
 

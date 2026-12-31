@@ -4,14 +4,17 @@ import com.shinuan.vslice.overlay.bridge.BehaviorBridgeClient
 import com.shinuan.vslice.overlay.bridge.BridgeAffordances
 import com.shinuan.vslice.overlay.bridge.BridgeMotion
 import com.shinuan.vslice.overlay.bridge.BridgeMotionIntent
+import com.shinuan.vslice.overlay.bridge.BridgeReply
 import com.shinuan.vslice.overlay.bridge.BridgeReplyOutcome
 import com.shinuan.vslice.overlay.bridge.BridgeRequestReason
 import com.shinuan.vslice.overlay.bridge.BridgeRiveValues
+import com.shinuan.vslice.overlay.bridge.BridgeSide
 import com.shinuan.vslice.overlay.bridge.BridgeStimulus
 import com.shinuan.vslice.overlay.motion.LandedSource
 import com.shinuan.vslice.overlay.motion.MotionConstants
 import com.shinuan.vslice.overlay.motion.MotionEvent
 import com.shinuan.vslice.overlay.motion.MotionFrame
+import com.shinuan.vslice.overlay.motion.MotionGeometry
 import com.shinuan.vslice.overlay.motion.MotionIntent
 import com.shinuan.vslice.overlay.motion.MotionPhase
 import com.shinuan.vslice.overlay.motion.MotionPlatform
@@ -26,6 +29,7 @@ import com.shinuan.vslice.overlay.motion.PointerInput
 import com.shinuan.vslice.overlay.motion.ScreenBounds
 import com.shinuan.vslice.overlay.motion.createMotionState
 import com.shinuan.vslice.overlay.motion.createSeededMotionRandom
+import kotlin.math.abs
 import kotlin.math.floor
 
 /** 引擎輸出介面：CatMainVM 屬性寫入與位置回報（由 Service 實作；單元測試可用假實作）。 */
@@ -69,6 +73,9 @@ class DesktopBehaviorEngine internal constructor(
     const val SIMPLE_HOLD_MS = 5000
     const val SIMPLE_WALK_MS = 3000
 
+    /** 離盡頭這麼近就算已經到了（占畫面寬）。 */
+    const val ARRIVED_NORM = 0.001
+
     // CatMainVM 動畫索引（對齊 .riv）
     const val CORE_IDLE = 0f
     const val CORE_WALK = 1f
@@ -87,6 +94,10 @@ class DesktopBehaviorEngine internal constructor(
 
     /** 可播放生命動畫的靜止待機決策。 */
     private val RESTING_ANIMATIONS = setOf("idle", "sit")
+
+    // L2 起步時抽到 0.5 以下往右，否則往左
+    private val TO_RIGHT = MotionRandom { 0.0 }
+    private val TO_LEFT = MotionRandom { 0.75 }
   }
 
   /** 決策識別：同一識別重複到達視為同一個動作。 */
@@ -164,6 +175,9 @@ class DesktopBehaviorEngine internal constructor(
   private var jumpKey: DecisionKey? = null // 已處理過的跳台決策（簡易模式與落地後仍保留，避免重跳）
   private var jumpStarted = false
   private var lastLandedSeq = 0L
+  private var goingTo: BridgeSide? = null // 正走去哪一側的最愛位置
+  private var hidden = false // App 在前景、貓收起中
+  private var reportedGo: DecisionKey? = null // 已回報走去結果的決策
   private val touchSeqs = ArrayList<Long>()
 
   // ---- 觸碰本地反應、簡易模式 ----
@@ -384,7 +398,7 @@ class DesktopBehaviorEngine internal constructor(
     val outcome = client.onReply(json)
     syncSimpleMode()
     if (outcome !is BridgeReplyOutcome.Applied) return
-    homeReturn.onReply(outcome.reply.returnHome, outcome.endsAtUptimeMs)
+    homeReturn.onReply(outcome.reply.returnHome, outcome.endsAtUptimeMs, outcome.reply.returnsForToy)
     val seq = outcome.reply.seq
     // 涵蓋較早觸碰請求的回覆也算觸碰所致（觸碰的回覆可能被較新的請求取代）
     val touchCaused = touchSeqs.any { it <= seq }
@@ -405,6 +419,8 @@ class DesktopBehaviorEngine internal constructor(
   fun shouldGoHome(pressed: Boolean): Boolean =
     homeReturn.shouldLeave(uptimeMs(), pressed || state == BehaviorState.DRAGGING)
 
+  val goesHomeForToy: Boolean get() = homeReturn.forToy
+
   // ---- 主迴圈 ----
 
   /**
@@ -421,7 +437,13 @@ class DesktopBehaviorEngine internal constructor(
     rawDt = rawDtSec // 不足 1 ms 的幀不推進（餘數帶到下一幀），但仍更新 rawDt
     if (dtMs <= 0) return
     val prev = motion ?: return
-    react(prev, step(dtMs, intent), emitMotion = true, dropHeightOnFall = true)
+    hidden = false
+    val out = step(dtMs, intent)
+    react(prev, out, emitMotion = true, dropHeightOnFall = true)
+    if (goingTo != null && out != null && out.events.any { it is MotionEvent.WalkReachedEdge }) {
+      stopWalking()
+      reportGo(reached = true)
+    }
     // 擠壓結束（LANDING_SQUASH→GROUNDED），或走路已停穩
     if ((physicsOwnsPose || stopping) && motion?.phase == MotionPhase.GROUNDED) onGrounded()
     playback.tick(dtMs.toDouble())
@@ -448,6 +470,7 @@ class DesktopBehaviorEngine internal constructor(
 
   /** 貓收起時取代 [tick]：只維持與 App 的詢問，不推進物理與動畫，位置不變（#421）。 */
   fun pollWhileHidden() {
+    hidden = true
     client.checkTimeouts()
     syncSimpleMode()
     client.dueReason()?.let { request(it) }
@@ -466,7 +489,14 @@ class DesktopBehaviorEngine internal constructor(
       reason,
       stimuli,
       BridgeMotion(m?.phase ?: MotionPhase.GROUNDED, currentPlatformId),
-      BridgeAffordances(can?.canWalk ?: false, canJumpAllowed && can?.canJump ?: false, can?.onPlatform ?: false),
+      BridgeAffordances(
+        can?.canWalk ?: false,
+        canJumpAllowed && can?.canJump ?: false,
+        can?.onPlatform ?: false,
+        canGoFavorite = can?.canWalk == true && !reducedMotion && !hidden,
+      ),
+      touching = pressed || state == BehaviorState.DRAGGING,
+      appForeground = hidden,
     )
     syncSimpleMode() // send 失敗會立即降級
     return seq
@@ -485,7 +515,7 @@ class DesktopBehaviorEngine internal constructor(
     val reply = r.outcome.reply
     val key = DecisionKey(reply.decision.animationId, reply.startedAt)
     val isNew = key != applied
-    val continues = isNew && continuesSideWalk(reply.motionIntent)
+    val continues = isNew && continuesSideWalk(reply)
     if (isNew && !continues && !r.stopsAtOnce && motion?.phase == MotionPhase.WALKING) {
       held = r
       stopGently()
@@ -500,7 +530,12 @@ class DesktopBehaviorEngine internal constructor(
       applyJump(key, reply.seq)
       return
     }
-    if (isNew && !continues) applyIntent(reply.motionIntent)
+    var arrived: Boolean? = null
+    if (isNew) {
+      if (reply.decision.destination != null) arrived = setOff(reply)
+      else if (continues) goingTo = null
+      else applyIntent(reply.motionIntent)
+    }
     val follow = reply.riveFollowUp
     val followAt = r.outcome.riveFollowUpAtUptimeMs
     if (follow != null && followAt != null && uptimeMs() >= followAt) {
@@ -514,11 +549,39 @@ class DesktopBehaviorEngine internal constructor(
     }
     if (isNew) writeStance()
     syncLife(restart = isNew)
+    if (arrived != null) reportGo(arrived)
+  }
+
+  /** 走去最愛位置：到所在平台靠那一側的盡頭。已在路上回 null；不用走或到不了則直接回結果。 */
+  private fun setOff(reply: BridgeReply): Boolean? {
+    stopWalking()
+    val m = motion ?: return false
+    val side = reply.deskSide ?: return false
+    if (reducedMotion) return false
+    val platform = world.platforms.firstOrNull { it.id == currentPlatformId } ?: return false
+    val range = MotionGeometry.walkRange(platform, world.screen) ?: return false
+    val target = if (side == BridgeSide.LEFT) range.lo else range.hi
+    // 小跳台整個在另一側：走到盡頭也不是最愛位置。
+    val onSide = if (side == BridgeSide.LEFT) target < 0.5 else target > 0.5
+    if (!onSide) return false
+    // 已在盡頭還起步，L2 會改往另一側走。
+    if (abs(m.centerXNorm - target) <= ARRIVED_NORM) return true
+    goingTo = side
+    intent = MotionIntent.Walk
+    step(0, MotionIntent.Walk)
+    return null
+  }
+
+  /** 每個決策只回報一次。 */
+  private fun reportGo(reached: Boolean) {
+    val key = applied ?: return
+    if (key == reportedGo) return
+    if (request(BridgeRequestReason.TICK, listOf(BridgeStimulus.Destination(reached))) != null) reportedGo = key
   }
 
   /** 側走途中又決定走路：照原方向走下去，不重新起步（M-292-53）。剛離開簡易模式時仍先停再走（M-292-59）。 */
-  private fun continuesSideWalk(next: BridgeMotionIntent): Boolean =
-    next == BridgeMotionIntent.WALK && motion?.side != null && intent == MotionIntent.Walk && applied != null
+  private fun continuesSideWalk(next: BridgeReply): Boolean =
+    next.motionIntent == BridgeMotionIntent.WALK && next.decision.destination == null && motion?.side != null && intent == MotionIntent.Walk && applied != null
 
   /** 新決策的移動意圖。先 Hold 再 Walk/Run，確保 L2 重新抽方向；不能走時留在原地，由回覆的姿勢表現。 */
   private fun applyIntent(next: BridgeMotionIntent) {
@@ -556,6 +619,7 @@ class DesktopBehaviorEngine internal constructor(
   }
 
   private fun stopWalking() {
+    goingTo = null
     intent = MotionIntent.Hold
     if (motion?.phase == MotionPhase.WALKING) step(0, MotionIntent.Hold)
   }
@@ -577,6 +641,7 @@ class DesktopBehaviorEngine internal constructor(
 
   /** 先減速再停；停穩後由 [onGrounded] 接下一個動作。 */
   private fun stopGently() {
+    goingTo = null
     intent = MotionIntent.Stop
     stopping = true
   }
@@ -615,6 +680,7 @@ class DesktopBehaviorEngine internal constructor(
     clearReaction()
     physicsOwnsPose = true
     stopping = false
+    goingTo = null
     intent = MotionIntent.Hold
     applied = null
     shownRive = null
@@ -747,7 +813,12 @@ class DesktopBehaviorEngine internal constructor(
   /** 以目前 [world] 呼叫 L2 一步並同步 px 座標與所在平台；motion 為 null 時不動作。 */
   private fun step(dtMs: Int, stepIntent: MotionIntent, pointer: PointerInput? = null): MotionStepOutput? {
     val m = motion ?: return null
-    val r = MotionStepper.stepMotion(m, MotionStepInput(world, dtMs, stepIntent, pointer, motionRng, sideWalk && !reducedMotion))
+    val rng = when (goingTo) {
+      null -> motionRng
+      BridgeSide.LEFT -> TO_LEFT
+      BridgeSide.RIGHT -> TO_RIGHT
+    }
+    val r = MotionStepper.stepMotion(m, MotionStepInput(world, dtMs, stepIntent, pointer, rng, sideWalk && !reducedMotion))
     motion = r.state
     val f = r.output.frame
     centerX = (f.centerXNorm * screenW).toFloat()

@@ -11,6 +11,16 @@ class HomeReturnGateTest {
   private val gate = HomeReturnGate()
 
   @Test
+  fun `離開的原因分得出吃喝與玩球`() {
+    gate.onReply(NOW, null)
+    assertFalse(gate.forToy)
+    val toy = HomeReturnGate()
+    toy.onReply(NOW, null, toy = true)
+    assertTrue(toy.forToy)
+    assertTrue(toy.shouldLeave(1_000L, touching = false))
+  }
+
+  @Test
   fun `沒有要求：不離開`() {
     gate.onReply(null, 100L)
     assertFalse(gate.shouldLeave(1_000L, touching = false))

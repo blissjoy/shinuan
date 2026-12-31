@@ -24,11 +24,12 @@ export const BEHAVIOR_REQUEST_EVENT = 'ShinuanBehaviorRequest';
 export const OUTING_SLOT_EVENT = 'ShinuanOutingSlot';
 /** #405：貓回家後的停留時間到（由 `scheduleOutAgain` 排定）。 */
 export const OUT_AGAIN_EVENT = 'ShinuanOutAgain';
-/** 原生自行停止且算貓回家的原因（CatOverlayService.kt）：通知上的「叫牠回家」、拖進小房子、自己回家吃喝。 */
+/** 原生自行停止且算貓回家的原因（CatOverlayService.kt）：通知上的「叫牠回家」、拖進小房子、自己回家吃喝或玩球。 */
 export const RETURN_REASONS: Readonly<Record<string, HomeReturnReason | undefined>> = {
   'notification-stop': 'called',
   'drag-home': 'called',
   'self-feeding': 'self_feeding',
+  'self-toy': 'self_toy',
 };
 
 /** 桌面跳台格線預設（Step 2 D2）：4x5 / 4x6（預設）/ 5x6。 */
@@ -125,8 +126,8 @@ export interface OverlayDeps {
   /** 即將啟動放養；完成後才啟動。 */
   readonly onDeparting?: (() => Promise<void>) | undefined;
   /**
-   * 貓回家了：玩家叫回（App 按鈕或通知按鈕）或自己回來吃喝；重置、換貓、系統造成的停止不通知。
-   * 回傳回家時刻與停留時間，自己回來吃喝時據以再出門；`null` 為沒有記錄成功，留在家照時段判定。
+   * 貓回家了：玩家叫回（App 按鈕或通知按鈕）或自己回來吃喝、玩球；重置、換貓、系統造成的停止不通知。
+   * 回傳回家時刻與停留時間，自己回來時據以再出門；`null` 為沒有記錄成功，留在家照時段判定。
    */
   readonly onReturnedHome?: ((kittenId: string, how: HomeReturnReason) => Promise<HomeStay | null>) | undefined;
   /** 懸浮窗實際開啟後呼叫；`byItself` 為自動出門或再出門，否則是玩家手動放養。 */
@@ -337,7 +338,7 @@ export function createOverlayController(deps: OverlayDeps): OverlayController {
     if (!e.running && how !== undefined && state.phase !== 'stopping' && e.kittenId !== null) {
       again = null;
       const stay = deps.onReturnedHome?.(e.kittenId, how);
-      if (how === 'self_feeding') void waitAtHome(e.kittenId, stay);
+      if (how === 'self_feeding' || how === 'self_toy') void waitAtHome(e.kittenId, stay);
     }
     if (launch !== null) launch.ended = !e.running;
     if (state.phase === 'stopping' && !e.running) {

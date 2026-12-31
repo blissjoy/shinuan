@@ -116,6 +116,18 @@ class OverlayBodyTouchTest {
     assertEquals(TouchRegion.HEAD.tilt, rec.last.getValue("petTilt"), 0.05f)
   }
 
+  /** 打盹（21）的觸控範圍比照睡覺（3）。 */
+  @Test fun napTouchesLikeSleep() {
+    val n = 50
+    for (body in listOf(OverlayBody.NORMAL, short, OverlayBody.NORMAL.copy(level = 2))) {
+      for (i in 0 until n) for (j in 0 until n) {
+        val x = (i + 0.5f) / n
+        val y = (j + 0.5f) / n
+        assertEquals("$x,$y", touchRegion(x, y, body, 3f), touchRegion(x, y, body, 21f))
+      }
+    }
+  }
+
   @Test fun defaultBodyKeepsOriginalRegions() {
     assertEquals(TouchRegion.HEAD, touchRegion(.5f, .13f))
     assertNull(touchRegion(.5f, .13f, short))

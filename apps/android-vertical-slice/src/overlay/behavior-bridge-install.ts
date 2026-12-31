@@ -9,7 +9,10 @@ import { VIEW_MODEL_HEALTH_CRITICAL_BELOW } from '@shinuan/game-core';
 import type { CatCue, SessionHost } from '@shinuan/pet-session';
 import { sessionHost } from '../game-session/session-host';
 import { logEvent } from '../debug/deeplink';
-import { createBehaviorBridgeHandler } from './behavior-bridge-handler';
+import { createBehaviorBridgeHandler, type RoamingHabit } from './behavior-bridge-handler';
+import { createUxKeyValueStorage } from '../platform/session-store';
+import { createHomeToyCountStore, type HomeToyCountStore } from './home-toy-count';
+import { roamingHabits } from './roaming-habits';
 import { roamingSfx } from './roaming-sfx';
 import { getRnOverlayNative, rnSubscribeBehaviorRequest, type OverlayNative } from './overlay-bridge';
 
@@ -70,6 +73,8 @@ export interface BehaviorBridgeInstallDeps {
   readonly log: (message: string) => void;
   /** 玩家點了桌面上的貓時的貓叫。 */
   readonly onCat?: (cue: CatCue) => void;
+  readonly onHabit?: (petId: string, habit: RoamingHabit) => void;
+  readonly homeToyCount?: HomeToyCountStore;
   /** 測試指令注入點；未提供即無作用。 */
   readonly testControls?: Pick<BridgeTestControls, 'beforeReply' | 'displayCritical'>;
 }
@@ -95,6 +100,8 @@ export function createBehaviorBridgeInstaller(): (deps: BehaviorBridgeInstallDep
         host: deps.host,
         log,
         ...(deps.onCat ? { onCat: deps.onCat } : {}),
+        ...(deps.onHabit ? { onHabit: deps.onHabit } : {}),
+        ...(deps.homeToyCount ? { homeToyCount: deps.homeToyCount } : {}),
         ...(deps.testControls ? { displayCritical: deps.testControls.displayCritical } : {}),
       });
       deps.subscribe((payload) => {
@@ -125,7 +132,16 @@ const installOnce = createBehaviorBridgeInstaller();
 export function installRnBehaviorBridge(): void {
   const log = (message: string): void => logEvent('BEHAVIOR_BRIDGE', { message });
   try {
-    installOnce({ native: getRnOverlayNative(), subscribe: rnSubscribeBehaviorRequest, host: sessionHost, log, onCat: roamingSfx.play, testControls: bridgeTestControls });
+    installOnce({
+      native: getRnOverlayNative(),
+      subscribe: rnSubscribeBehaviorRequest,
+      host: sessionHost,
+      log,
+      onCat: roamingSfx.play,
+      onHabit: roamingHabits.count,
+      homeToyCount: createHomeToyCountStore(createUxKeyValueStorage()),
+      testControls: bridgeTestControls,
+    });
   } catch (e) {
     log(`安裝失敗（${errorText(e)}）`);
   }

@@ -21,6 +21,12 @@ class PendingReturnsTest {
   }
 
   @Test
+  fun `自己回家玩球也留下`() {
+    val stored = PendingReturns.append("", "k-1", "self-toy", 5L)
+    assertEquals(listOf(PendingReturns.Entry("k-1", "self-toy", 5L)), PendingReturns.parse(stored))
+  }
+
+  @Test
   fun `不算回家的停止與沒有貓時不記`() {
     for (reason in listOf("js-stop", "stopped", "permission-revoked", "window-failed")) {
       assertEquals("", PendingReturns.append("", "k-1", reason, 1L))
