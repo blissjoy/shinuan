@@ -18,5 +18,16 @@ describe.each(['web-vertical-slice', 'android-vertical-slice'])('貓咪日記：
     expect(src.replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, '')).not.toMatch(/[\u4e00-\u9fff]/);
   });
 
+  it('日記按天收合，預設只展開今天；點視窗外面關閉', () => {
+    const src = read('screens/home-diary.tsx');
+    for (const part of ['toggled[day.key] ?? day.today', 'expanded && day.summary !== null']) expect(src).toContain(part);
+    expect(src).toContain(app === 'web-vertical-slice' ? 'aria-expanded={expanded}' : 'accessibilityState={{ expanded }}');
+    expect(src).toContain(app === 'web-vertical-slice' ? 'if (pressedOutside.current && outside(e)) onClose();' : 'testID="home-diary-outside" accessible={false} onPress={onClose}');
+  });
+
+  it('狀態面板展開時有透明層，點外面只收合', () => {
+    expect(read('screens/home-status-bar.tsx')).toContain(app === 'web-vertical-slice' ? 'className="home-status-backdrop" onClick={onToggle}' : 'onResponderRelease={props.onToggle}');
+  });
+
   it('離開領養時清空', () => expect(read('App.tsx')).toMatch(/if \(previousId !== null\) (?:\{[^}]*)?void petCare\.forget\(\);/));
 });

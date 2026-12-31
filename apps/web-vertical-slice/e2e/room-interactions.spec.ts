@@ -138,6 +138,12 @@ test('room touch, food, water and sleep cues', async ({ page }, info) => {
   await page.screenshot({ path: info.outputPath('status-panel.png') });
   await id('home-status').click();
   await expect(id('home-status-panel')).toHaveCount(0);
+  // 點面板外面只收合：點在齒輪的位置也不會打開設定。
+  await id('home-status').click();
+  const gear = (await id('btn-home-settings').boundingBox())!;
+  await page.mouse.click(gear.x + gear.width / 2, gear.y + gear.height / 2);
+  await expect(id('home-status-panel')).toHaveCount(0);
+  await expect(id('home-settings-panel')).toHaveCount(0);
   // 點碗：只有圖示，新鮮度只給螢幕報讀；倒掉後立即補滿。
   await id('btn-food_bowl').click();
   await expect(id('bowl-panel')).toHaveAccessibleName('飼料・還很新鮮');

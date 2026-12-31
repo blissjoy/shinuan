@@ -96,6 +96,10 @@ export function HomeStatusFrame(props: {
         {props.settings}
       </View>
       {props.children}
+      {/* 面板外的觸控（含齒輪與狀態列）只收合；讀屏仍直接操作原按鈕。 */}
+      {status !== null && props.open ? (
+        <View testID="home-status-backdrop" style={s.backdrop} collapsable={false} onStartShouldSetResponder={() => true} onResponderRelease={props.onToggle} />
+      ) : null}
       {status !== null && props.open ? (
         <View testID="home-status-panel" style={s.panel}>
           <CatSection name={props.name} items={status.items} />
@@ -121,6 +125,7 @@ const card = { backgroundColor: COLORS.card, borderWidth: 1, borderColor: COLORS
 const s = StyleSheet.create({
   top: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 6 },
   barSpace: { flex: 1 },
+  backdrop: { position: 'absolute', top: -1000, left: -1000, right: -1000, bottom: -1000 },
   bar: { ...card, flex: 1, height: BAR_HEIGHT, borderRadius: BAR_HEIGHT / 2, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, gap: 6 },
   // 窄螢幕放不下時，長條換到圖示下方。
   item: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: 3 },
