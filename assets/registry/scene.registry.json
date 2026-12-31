@@ -8234,7 +8234,7 @@
     {
       "assetId": "scene:prop_adopted_sticker",
       "version": 1,
-      "status": "processed",
+      "status": "approved",
       "classification": "formal",
       "runtimeRef": {
         "manifest": "assets/scene/manifest.json",
@@ -8296,7 +8296,7 @@
         "reason": "沒有機器可證的依賴"
       },
       "license": {
-        "status": "provisional",
+        "status": "verified",
         "evidence": [
           {
             "kind": "po-statement",
@@ -8402,6 +8402,21 @@
             "boundSha256": "aea236b69829bb33095ca08532d50a4c1c78d76ed45ac098882a33f414b2760b",
             "assetVersion": 1,
             "note": "PO 指定整張帶字用於領養完成畫面"
+          },
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-31",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-AUDIO-02",
+                "decision": "D45"
+              }
+            ],
+            "boundSha256": "aea236b69829bb33095ca08532d50a4c1c78d76ed45ac098882a33f414b2760b",
+            "assetVersion": 1,
+            "note": "依 SHINUAN-AUDIO-02 D45（2026-12-31）PO 正式核准升格 verified／approved 並綁定現行版本與 SHA-256。"
           }
         ]
       },
@@ -10150,7 +10165,7 @@
     {
       "assetId": "scene:room_bg__cozy_night",
       "version": 1,
-      "status": "reserved",
+      "status": "approved",
       "classification": "formal",
       "runtimeRef": {
         "manifest": "assets/scene/manifest.json",
@@ -10290,7 +10305,7 @@
         }
       ],
       "license": {
-        "status": "provisional",
+        "status": "verified",
         "evidence": [
           {
             "kind": "po-statement",
@@ -10348,6 +10363,39 @@
             "recordedAt": "2026-12-30",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google 服務條款（繁體中文版），核對一般服務與內容權利，未推定排他權。私存官方 HTML，SHA-256 64664ef8a803674696ced8f528fee0bd26f60b001731b05260ef9a9f51b1f0fc。擷取網址參數 hl=zh-TW。",
+            "ref": {
+              "type": "url",
+              "url": "https://policies.google.com/terms",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google One 服務條款（Google AI Pro 方案適用），核對付費方案條文，未推定排他權。私存官方 HTML，SHA-256 c6e315bad259ee1ead641427a938113e2b4f8a0c3191edb39d41cc88ba47ca85。",
+            "ref": {
+              "type": "url",
+              "url": "https://one.google.com/terms-of-service",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google Antigravity 服務條款，核對工具附加條文，未推定排他權。私存官方 HTML，SHA-256 25eb414aba8f23fa81008b93dca6dfe0d07f7e0b41c1deb5646c1d5071cb4cbb。",
+            "ref": {
+              "type": "url",
+              "url": "https://antigravity.google/terms/",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
           }
         ]
       },
@@ -10448,22 +10496,23 @@
             },
             "assetVersion": 1,
             "note": "A 組 14 張入庫；任務層級核准，雜湊未綁定"
+          },
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-31",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-AUDIO-02",
+                "decision": "D45"
+              }
+            ],
+            "boundSha256": "714b7d76dab3954b203112fce0c6effeb57b63109171099ab0224523aa08ef16",
+            "assetVersion": 1,
+            "note": "依 SHINUAN-AUDIO-02 D45（2026-12-31）PO 正式核准升格 verified／approved 並綁定現行版本與 SHA-256。"
           }
         ]
-      },
-      "reserved": {
-        "reason": "沒有程式引用，待對應功能 Issue 接線",
-        "basis": [
-          {
-            "type": "po-decision",
-            "task": "SHINUAN-ART-01",
-            "decision": "D8"
-          }
-        ],
-        "wiring": {
-          "state": "unknown",
-          "reason": "尚無對應功能 Issue 編號，待接線時指定"
-        }
       },
       "history": {
         "state": "na",
@@ -11236,7 +11285,7 @@
     {
       "assetId": "scene:room_bg__warm_day",
       "version": 1,
-      "status": "processed",
+      "status": "approved",
       "classification": "formal",
       "runtimeRef": {
         "manifest": "assets/scene/manifest.json",
@@ -11365,7 +11414,7 @@
         "reason": "沒有機器可證的依賴（PO 裁定 SHINUAN-ART-DEV3 D3，Q22 A 只填雜湊或路徑可證者）"
       },
       "license": {
-        "status": "provisional",
+        "status": "verified",
         "evidence": [
           {
             "kind": "po-statement",
@@ -11423,6 +11472,39 @@
             "recordedAt": "2026-12-30",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google 服務條款（繁體中文版），核對一般服務與內容權利，未推定排他權。私存官方 HTML，SHA-256 64664ef8a803674696ced8f528fee0bd26f60b001731b05260ef9a9f51b1f0fc。擷取網址參數 hl=zh-TW。",
+            "ref": {
+              "type": "url",
+              "url": "https://policies.google.com/terms",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google One 服務條款（Google AI Pro 方案適用），核對付費方案條文，未推定排他權。私存官方 HTML，SHA-256 c6e315bad259ee1ead641427a938113e2b4f8a0c3191edb39d41cc88ba47ca85。",
+            "ref": {
+              "type": "url",
+              "url": "https://one.google.com/terms-of-service",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google Antigravity 服務條款，核對工具附加條文，未推定排他權。私存官方 HTML，SHA-256 25eb414aba8f23fa81008b93dca6dfe0d07f7e0b41c1deb5646c1d5071cb4cbb。",
+            "ref": {
+              "type": "url",
+              "url": "https://antigravity.google/terms/",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
           }
         ]
       },
@@ -11523,6 +11605,21 @@
             },
             "assetVersion": 1,
             "note": "A 組 14 張入庫；任務層級核准，雜湊未綁定"
+          },
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2026-12-31",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-AUDIO-02",
+                "decision": "D45"
+              }
+            ],
+            "boundSha256": "0300b3df38a26874ae7717b585f240795fde3a5e11ef9b4ad85c33cc01c3e405",
+            "assetVersion": 1,
+            "note": "依 SHINUAN-AUDIO-02 D45（2026-12-31）PO 正式核准升格 verified／approved 並綁定現行版本與 SHA-256。"
           }
         ]
       },
