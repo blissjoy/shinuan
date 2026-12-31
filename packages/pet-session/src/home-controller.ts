@@ -782,14 +782,14 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
     if (wanted) coming = null;
     if (!r.ok || !r.joined) {
       if (disposed) return;
+      if (r.ok && r.hiss) deps.onCat?.('sfx_cat_angry'); // 正在生氣：不回來，但會回應一聲
       if (r.ok) showFeedback(TOY_AWAY_FEEDBACK, FEEDBACK_MS);
       else if (r.message !== '') showFeedback(r.message, NOTICE_MS);
       return;
     }
     if (!disposed) {
       resetAtDoor();
-      // 正在生氣就只回家，不玩（與在家時相同）。
-      if (wanted && !r.hiss) {
+      if (wanted) {
         const giveUp = (): void => {
           coming = null;
           endVisit();
@@ -805,7 +805,6 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
     } catch (e) {
       if (!disposed) showFeedback(`動作失敗：${e instanceof Error ? e.message : String(e)}`, NOTICE_MS);
     }
-    if (home && r.hiss && !disposed) deps.onCat?.('sfx_cat_angry');
     if (trip === null || coming !== trip) return; // 已取消或等太久
     if (!home) {
       cancelComing();

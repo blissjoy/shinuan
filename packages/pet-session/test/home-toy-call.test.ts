@@ -445,7 +445,7 @@ describe('貓自己睡著時', () => {
 
 describe('貓在外面（#421）', () => {
   const STAY = { returnedAt: 5000, stayMs: 60_000 };
-  const back = (hiss = false): ToyThrowOutcome => ({ ok: true, joined: true, situation: 'away', hiss, stay: STAY });
+  const back = (): ToyThrowOutcome => ({ ok: true, joined: true, situation: 'away', hiss: false, stay: STAY });
   const stays = (hiss = false): ToyThrowOutcome => ({ ok: true, joined: false, situation: 'away', hiss });
 
   /** 貓在家待過（可留下睡姿等狀態）後出門；`bringHome` 成功後 `phase` 變回在家。 */
@@ -500,20 +500,12 @@ describe('貓在外面（#421）', () => {
       const r = await out({ toss: async () => stays(hiss) });
       await r.ctrl.play(toy);
       expect([r.state().feedback, movingToy(r.state()), r.state().hissing === true]).toEqual([TOY_AWAY_FEEDBACK, toy === 'yarn' ? 'yarn' : null, false]);
+      expect(r.cats).toEqual(hiss ? ['sfx_cat_angry'] : []);
       await r.ctrl.play(toy);
       expect(r.throwToy).toHaveBeenCalledTimes(2);
       await r.run(PLAY_MS + 3000);
       expect([r.state().feedback, r.bringHome.mock.calls.length, r.plays(), r.timers.size]).toEqual([null, 0, 0, 0]);
     }
-  });
-
-  it('答應但正在生氣：仍回家，不玩', async () => {
-    const r = await out({ toss: async () => back(true) });
-    await r.ctrl.play('yarn');
-    expect(r.bringHome).toHaveBeenCalledTimes(1);
-    await r.arriveHome();
-    await r.run(6000);
-    expect([r.plays(), r.timers.size, r.cats]).toEqual([0, 0, ['sfx_cat_angry']]);
   });
 
   it.each<[string, () => Promise<ToyThrowOutcome>, string | null]>([

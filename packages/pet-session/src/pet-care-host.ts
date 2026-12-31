@@ -273,6 +273,12 @@ export function createPetCareHost(deps: PetCareHostDeps): PetCareHost {
     return activeEndsAt !== null && now < activeEndsAt && queuedInteractions?.some((s) => s.type === type) === true;
   };
 
+  /** 被惹生氣的動作還沒結束。 */
+  const isAngry = (sess: GameSession, now: number): boolean => {
+    const { activeCategory, activeEndsAt } = sess.getEngine().getBehaviorState();
+    return activeCategory === 'NEGATIVE_REACTION' && activeEndsAt !== null && now < activeEndsAt;
+  };
+
   const interact = (kind: InteractKind, headTap?: HeadTap, once = false): Promise<InteractOutcome> => {
     const tapped = headTap === undefined ? null : deps.sampleClock().then((s) => s.wallMs, () => null);
     return runSerial(async (): Promise<InteractOutcome> => {
@@ -326,6 +332,8 @@ export function createPetCareHost(deps: PetCareHostDeps): PetCareHost {
       if (sessions.getSession() !== sess) return { ok: false, message: '' }; // 取樣途中已重置或換貓，不是存檔失敗
       // 已經答應、正等著玩：不再判定
       if (location === 'home' && isQueued(sess, 'play', sample.wallMs)) return { ok: true, joined: true, situation: 'awake', hiss: false };
+      // 在外面正生氣：不理玩具，不判定要不要回家（PO 2026-12-31）
+      if (location === 'away' && isAngry(sess, sample.wallMs)) return { ok: true, joined: false, situation: 'away', hiss: true };
       const r = await sess.throwToy(sample, location);
       const base = outcomeFromSession(r);
       const outcome: ToyThrowOutcome = r.ok ? { ok: true, joined: r.joined, situation: r.situation, hiss: base.ok && base.hiss, ...(r.stay !== undefined && { stay: r.stay }) } : { ok: false, message: r.message };
