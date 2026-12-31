@@ -21,7 +21,7 @@ import {
 } from '../../scripts/check-shinuan-integrity.mjs';
 
 const encoder = new TextEncoder();
-const GOOD_TITLE = '# 拾暖伴伴 (shinuan) AI 虛擬桌寵專案規格與需求書 (Master PRD v2.1.43)\n\nbody\n';
+const GOOD_TITLE = '# 拾暖伴伴 (shinuan) AI 虛擬桌寵專案規格與需求書 (Master PRD v2.1.44)\n\nbody\n';
 
 describe('integrity (a): .gitignore rule', () => {
   it('accepts a .gitignore containing the protected rule', () => {
@@ -116,7 +116,7 @@ describe('integrity (b): game-core forbidden API scan', () => {
 });
 
 describe('integrity (c): Master PRD bytes', () => {
-  it('accepts a UTF-8 (no BOM) file titled Master PRD v2.1.43', () => {
+  it('accepts a UTF-8 (no BOM) file titled Master PRD v2.1.44', () => {
     expect(checkPrdBytes(encoder.encode(GOOD_TITLE))).toEqual([]);
   });
 
@@ -127,11 +127,11 @@ describe('integrity (c): Master PRD bytes', () => {
 
   it('rejects an older version title', () => {
     const bytes = encoder.encode('# **Master PRD v2.1.33**\n');
-    expect(checkPrdBytes(bytes).join('\n')).toContain('v2.1.43');
+    expect(checkPrdBytes(bytes).join('\n')).toContain('v2.1.44');
   });
 
-  it('rejects a lookalike version such as v2.1.430', () => {
-    expect(checkPrdBytes(encoder.encode('# Master PRD v2.1.430\n'))).not.toEqual([]);
+  it('rejects a lookalike version such as v2.1.440', () => {
+    expect(checkPrdBytes(encoder.encode('# Master PRD v2.1.440\n'))).not.toEqual([]);
   });
 
   it('rejects invalid UTF-8', () => {

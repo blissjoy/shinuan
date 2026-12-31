@@ -39,6 +39,7 @@ const DIARY_TEXT: Readonly<Record<DiaryKind, string>> = {
   home_self_feeding: '自己回家吃喝',
   home_called: '被你叫回家',
   home_toy: '回家玩球',
+  home_self_toy: '自己回家玩球',
   ate: '自己吃了飯',
   drank: '自己喝了水',
   pee: '尿尿',
