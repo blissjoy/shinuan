@@ -4,7 +4,7 @@ import { createInitialDailyLimits, createSeededRandom, requestDailyLitter } from
 import { describe, expect, it } from 'vitest';
 import { BUILT_IN_DEFAULT_CONFIG } from '../../config-loader/src/defaults';
 import { BUILT_IN_DEFAULT_PRESET_PARENTS } from '../../config-loader/src/defaults-preset-parents';
-import { buildAdoptedGameState, catCueOf, createGameSession, type InteractionKind } from '../src/index';
+import { buildAdoptedGameState, catBefore, catCueOf, createGameSession, type InteractionKind } from '../src/index';
 
 const TZ = 480;
 const NOON = Date.UTC(2026, 11, 1, 4);
@@ -33,7 +33,7 @@ function rig(needs: { hunger?: number; mood?: number } = {}, at = NOON) {
     kv: { getItem: async () => null, removeItem: async () => undefined, setItem: async () => { if (io.fail) throw new Error('disk full'); } },
   });
   const act = async (kind: InteractionKind, ms: number) => {
-    const before = session.getEngine().getState().pet;
+    const before = catBefore(session);
     return catCueOf(kind, before, await session.applyInteraction(kind, { wallMs: at + ms, timezoneOffsetMinutes: TZ }));
   };
   return { act, io, session, advance: (ms: number) => session.advanceInMemory({ wallMs: at + ms, timezoneOffsetMinutes: TZ }) };
@@ -54,6 +54,9 @@ describe('catCueOf', () => {
     for (let i = 1; i <= 4; i++) heard.push(await r.act('poke', i * 500));
     expect(heard).toEqual(['sfx_cat_curious', 'sfx_cat_curious', 'sfx_cat_curious', 'sfx_cat_angry']);
     expect(await rig({ mood: 30 }).act('poke', 1000)).toBe('sfx_cat_protest');
+    // 背對生氣的動作播完、還在冷卻：摸了也不會開心。
+    expect(await r.act('pet', 10_000)).toBe('sfx_cat_protest');
+    expect(await r.act('pet', 60_000)).toBe('pleased');
   });
 
   it('餓了倒飼料才期待；不餓、碗本來就滿、倒水都不叫', async () => {
@@ -65,11 +68,13 @@ describe('catCueOf', () => {
     expect(await rig({ hunger: 50 }).act('water', 1000)).toBeNull();
   });
 
-  it('半夜摸醒睡著的貓是睡醒', async () => {
+  it('半夜摸醒睡著的貓是睡醒；還在醒來時再點不重複', async () => {
     const r = rig({}, NIGHT);
     await r.advance(60_000);
     expect(r.session.getEngine().getViewModel().display.isSleeping).toBe(true);
     expect(await r.act('pet', 61_000)).toBe('sfx_cat_wake_up');
+    expect(await r.act('pet', 62_300)).toBeNull();
+    expect(await r.act('poke', 62_800)).toBeNull();
   });
 
   it('存檔失敗與其他操作不叫', async () => {

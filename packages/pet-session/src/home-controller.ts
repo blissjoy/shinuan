@@ -805,6 +805,7 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
     } catch (e) {
       if (!disposed) showFeedback(`動作失敗：${e instanceof Error ? e.message : String(e)}`, NOTICE_MS);
     }
+    if (home && r.hiss && !disposed) deps.onCat?.('sfx_cat_angry');
     if (trip === null || coming !== trip) return; // 已取消或等太久
     if (!home) {
       cancelComing();

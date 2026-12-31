@@ -49,6 +49,7 @@ async function rig(options: { toss?: () => Promise<ToyThrowOutcome>; base?: Home
   let id = 0;
   const timers = new Map<number, { at: number; fn: () => void }>();
   const position = createCatPosition();
+  const cats: string[] = [];
   const interact = vi.fn(async () => options.outcome ?? ({ ok: true, hiss: false } as InteractOutcome));
   const setSleeping = vi.fn(async (_value: boolean) => undefined);
   const ctrl: HomeController = createHomeController({
@@ -61,6 +62,7 @@ async function rig(options: { toss?: () => Promise<ToyThrowOutcome>; base?: Home
     interact,
     ...(options.toss !== undefined && { throwToy: options.toss }),
     ...(options.outing !== undefined && { outing: options.outing }),
+    onCat: (cue) => cats.push(cue),
     reducedMotion: () => options.reduced === true,
     setTimer: (fn, ms) => (timers.set(++id, { at: time + ms, fn }), id),
     clearTimer: (h) => void timers.delete(h as number),
@@ -108,7 +110,7 @@ async function rig(options: { toss?: () => Promise<ToyThrowOutcome>; base?: Home
     for (let i = 0; i < 1000 && playingToy(state()) === null; i++) await run(20);
     expect(playingToy(state())).not.toBeNull();
   };
-  return { ctrl, run, flush, x, feet, toCushion, state, interact, setSleeping, untilPlaying, timers };
+  return { cats, ctrl, run, flush, x, feet, toCushion, state, interact, setSleeping, untilPlaying, timers };
 }
 const reply = (joined: boolean, situation: 'awake' | 'asleep' = 'awake', hiss = false): ToyThrowOutcome => ({ ok: true, joined, situation, hiss });
 const yes = async () => reply(true);
@@ -511,7 +513,7 @@ describe('貓在外面（#421）', () => {
     expect(r.bringHome).toHaveBeenCalledTimes(1);
     await r.arriveHome();
     await r.run(6000);
-    expect([r.plays(), r.timers.size]).toEqual([0, 0]);
+    expect([r.plays(), r.timers.size, r.cats]).toEqual([0, 0, ['sfx_cat_angry']]);
   });
 
   it.each<[string, () => Promise<ToyThrowOutcome>, string | null]>([

@@ -9,7 +9,7 @@
  * - 沒有可用 session（含存檔版本較新）回安全 `idle`，不計分；結算例外回上一個有效決策。
  */
 import { mapTouchToStimulus } from '@shinuan/motion-physics/orchestration';
-import { catCueOf, composeRive, createDoubleTap, readSnapshot, type BehaviorSnapshot, type BridgeOps, type CatCue, type GameSession, type SessionActionResult, type SessionHost } from '@shinuan/pet-session';
+import { catBefore, catCueOf, composeRive, createDoubleTap, readSnapshot, type BehaviorSnapshot, type BridgeOps, type CatCue, type GameSession, type SessionActionResult, type SessionHost } from '@shinuan/pet-session';
 import {
   BRIDGE_SCHEMA_VERSION,
   parseRequest,
@@ -155,7 +155,7 @@ export function createBehaviorBridgeHandler(deps: BehaviorBridgeHandlerDeps): Be
       case 'landed':
         return ops.applyLanding(stimulus.dropHeightRatio, sample, stimulus.afterDrag === true);
       case 'touch': {
-        const before = session.getEngine().getState().pet;
+        const before = catBefore(session);
         const heard = (kind: 'pet' | 'poke', result: SessionActionResult): SessionActionResult => {
           const cue = catCueOf(kind, before, result);
           if (cue !== null) deps.onCat?.(cue);
