@@ -20,14 +20,15 @@ export function rollMoodHeart(seed: string, slot: number): boolean {
 export interface MoodHeartInput {
   readonly pet: Pick<PetState, 'genetics' | 'needs'>;
   readonly category: BehaviorCategory;
-  readonly decision: Pick<BehaviorDecision, 'iconIds'>;
+  /** 帶 `animationId` 才能排除打盹。 */
+  readonly decision: Pick<BehaviorDecision, 'iconIds'> & Partial<Pick<BehaviorDecision, 'animationId'>>;
   readonly now: number;
   readonly timezoneOffsetMinutes: number;
 }
 
 /** 此刻是否顯示愛心。 */
 export function isMoodHeartVisible({ pet, category, decision, now, timezoneOffsetMinutes }: MoodHeartInput): boolean {
-  if (category !== 'IDLE_AND_PATROL' || decision.iconIds.length > 0 || pet.needs.mood < C.MOOD_HEART_MIN_MOOD) return false;
+  if (category !== 'IDLE_AND_PATROL' || decision.iconIds.length > 0 || decision.animationId === 'nap' || pet.needs.mood < C.MOOD_HEART_MIN_MOOD) return false;
   if (isSleepPeriod(now, timezoneOffsetMinutes)) return false;
   const slot = moodHeartSlot(now);
   return now - slot * C.MOOD_HEART_SLOT_MS < C.MOOD_HEART_DURATION_MS && rollMoodHeart(pet.genetics.seed, slot);

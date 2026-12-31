@@ -389,7 +389,7 @@ describe('白天自己吃喝', () => {
     engine.setAffordances({ canWalk: true, canJump: true, onPlatform: true });
     random.roll = 0.5;
     for (let ms = 8_001; engine.getLastDecision().locomotion !== 'jump'; ms += 8_001) {
-      expect(ms).toBeLessThan(MINUTE);
+      expect(ms).toBeLessThan(2 * MINUTE);
       random.roll = 0.3 + (random.roll * 7 + 0.13) % 0.6;
       engine.advanceTo(DAY + ms);
     }
@@ -438,20 +438,22 @@ describe('不新鮮而不吃', () => {
       durationMs: 2_000,
       cooldownMs: 10_000,
     });
-    random.roll = 0; // 待機改為最短 4,000 ms
+    random.roll = 0; // 待機改為最短 20,000 ms 臥息
     expect(animAt(engine, t + 2_000)).toBe('cat_loaf');
-    expect(animAt(engine, t + 6_000)).toBe('cat_loaf');
-    expect(animAt(engine, t + 9_999)).toBe('cat_loaf');
-    expect(animAt(engine, t + 10_000)).toBe('sniff_and_turn_away');
+    expect(animAt(engine, t + 21_999)).toBe('cat_loaf');
+    expect(animAt(engine, t + 22_000)).toBe('sniff_and_turn_away');
     expect(engine.getState().pet.selfFeedingStats).toEqual({ meals: 0, drinks: 0 });
   });
 
-  it('冷卻未滿 10 秒時輪到待機仍不撇頭', () => {
+  it.each([
+    [7_999, 'walk'],
+    [8_000, 'sniff_and_turn_away'],
+  ])('冷卻 10 秒邊界：%i ms 後喝水、喝完輪到待機時為 %s', (drinkAfter, expected) => {
     const { engine } = setup({ start: DAY, needs: { hunger: 44 }, pet: { foodBowl: food(DAY - 25 * HOUR) } });
     const t = DAY + 8 * SECOND;
     engine.advanceTo(t);
-    engine.dispatch({ type: 'DrinkWater', timestamp: t + 7_999 }); // 7,999～9,999 ms
-    expect(animAt(engine, t + 9_999)).toBe('walk');
+    engine.dispatch({ type: 'DrinkWater', timestamp: t + drinkAfter }); // 喝 2,000 ms
+    expect(animAt(engine, t + drinkAfter + 2_000)).toBe(expected);
   });
 
   it.each([
@@ -459,7 +461,7 @@ describe('不新鮮而不吃', () => {
     ['暫停中', { hunger: 44 }, { isCarePaused: true }],
   ] as const)('%s時不撇頭', (_, needs, pet) => {
     const { engine } = setup({ start: DAY, needs, pet: { foodBowl: food(DAY - 25 * HOUR), ...pet } });
-    expect(animAt(engine, DAY + 8 * SECOND)).toBe('walk');
+    expect(animAt(engine, DAY + 8 * SECOND)).toBe('groom');
   });
 });
 
@@ -488,7 +490,7 @@ describe('補算、暫停與相容', () => {
   it('解除暫停當下吃喝會演出；暫停中不演出', () => {
     const { engine } = setup({ start: DAY, needs: { hunger: 40 }, pet: { isCarePaused: true, foodBowl: food(DAY) } });
     engine.advanceTo(DAY + MINUTE);
-    expect(anim(engine)).toBe('walk');
+    expect(anim(engine)).toBe('groom');
     engine.dispatch({ type: 'ToggleCarePause', timestamp: DAY + HOUR, enabled: false });
     expect(selfFed(engine)!.meals).toBe(1);
     expect(anim(engine)).toBe('eat');

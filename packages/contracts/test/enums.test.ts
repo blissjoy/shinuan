@@ -7,6 +7,7 @@ import {
   ANIMATION_IDS,
   APPEARANCE_LAYER_NAMES,
   APPEARANCE_LAYER_TRAITS,
+  AUTONOMOUS_ANIMATION_IDS,
   BEHAVIOR_CATEGORIES,
   BEHAVIOR_PRIORITIES,
   BEHAVIOR_PRIORITY_BY_CATEGORY,
@@ -166,7 +167,7 @@ describe('七大外觀圖層枚舉（PRD §8.A.3 第 1 點）', () => {
   });
 });
 
-describe('AnimationId（PRD v2.1.34 §8.B.3 唯一 21 支）', () => {
+describe('AnimationId（PRD §8.B.3 唯一 24 支）', () => {
   it('分級清單完整', () => {
     expect(P0_B_ANIMATION_IDS).toEqual(['idle', 'walk', 'sit', 'sleep', 'eat', 'pet']);
     expect(P0_C_ANIMATION_IDS).toEqual(['cat_loaf', 'play']);
@@ -187,13 +188,14 @@ describe('AnimationId（PRD v2.1.34 §8.B.3 唯一 21 支）', () => {
     ]);
   });
 
-  it('合計 21 支（6＋2＋13）、不重複、等於三級聯集', () => {
+  it('合計 24 支（6＋2＋13＋3）、不重複、等於四組聯集', () => {
     expect(P0_B_ANIMATION_IDS).toHaveLength(6);
     expect(P0_C_ANIMATION_IDS).toHaveLength(2);
     expect(P1_ANIMATION_IDS).toHaveLength(13);
-    expect(ANIMATION_IDS).toHaveLength(21);
+    expect(AUTONOMOUS_ANIMATION_IDS).toEqual(['nap', 'stretch', 'groom']);
+    expect(ANIMATION_IDS).toHaveLength(24);
     expectUnique(ANIMATION_IDS);
-    expect(ANIMATION_IDS).toEqual([...P0_B_ANIMATION_IDS, ...P0_C_ANIMATION_IDS, ...P1_ANIMATION_IDS]);
+    expect(ANIMATION_IDS).toEqual([...P0_B_ANIMATION_IDS, ...P0_C_ANIMATION_IDS, ...P1_ANIMATION_IDS, ...AUTONOMOUS_ANIMATION_IDS]);
     expectTypeOf<AnimationId>().toEqualTypeOf<(typeof ANIMATION_IDS)[number]>();
   });
 
@@ -299,7 +301,7 @@ describe('寵物狀態列舉（PRD §3.1、§3.2、§8.A.1、§8.B.2）', () => 
   });
 });
 
-describe('GameCommand（PRD §8.B.1 完整 16 種）', () => {
+describe('GameCommand（PRD §8.B.1 完整 18 種）', () => {
   it('指令類型清單完整', () => {
     expect(GAME_COMMAND_TYPES).toEqual([
       'FeedPet',
@@ -318,8 +320,10 @@ describe('GameCommand（PRD §8.B.1 完整 16 種）', () => {
       'SetHomeDoor',
       'CleanLitterBox',
       'PlayToy',
+      'DestinationReached',
+      'TapFloor',
     ]);
-    expect(GAME_COMMAND_TYPES).toHaveLength(16);
+    expect(GAME_COMMAND_TYPES).toHaveLength(18);
     expectUnique(GAME_COMMAND_TYPES);
   });
 

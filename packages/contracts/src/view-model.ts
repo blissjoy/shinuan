@@ -5,7 +5,7 @@
  * 不得出現在 PetViewModel。
  */
 
-import type { AnimationId, IconId, SoundId, TailState } from './behavior';
+import type { AnimationId, GroomPose, IconId, SoundId, TailState } from './behavior';
 import type { ItemId } from './catalog';
 import type { PetAppearance } from './genetics';
 import type { BodyLevel, FeedingTraitLevel, RecoveryState, TraitId } from './pet';
@@ -23,6 +23,8 @@ export interface PetViewModelBehavior {
   readonly iconIds: readonly IconId[];
   readonly soundId: SoundId | null;
   readonly durationMs: number;
+  /** 只在 `groom` 時有值。 */
+  readonly groomPose?: GroomPose;
 }
 
 export interface PetViewModelDisplay {
