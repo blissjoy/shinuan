@@ -20,6 +20,7 @@ import {
   WAKING_DECISION,
   YAWN_DECISION,
   adoptNewPet,
+  begSlot,
   createBehaviorRuntimeState,
   createGameEngine,
   createInitialDailyLimits,
@@ -65,7 +66,7 @@ function evalIdle(values: readonly number[], affordances?: unknown, pet = NEUTRA
 describe('待機抽樣權重（PRD v2.1.34 §8.B.1-A「待機抽樣規則」）', () => {
   it('walk 1、跳台 2（canJump）、run_chase 1×(0.5+curiosity/100)、belly_roll 1×(0.5+affection/100)', () => {
     const pet = makeBehaviorPet({ basePersonality: { affection: 80, curiosity: 20 } });
-    expect(idleOptionWeights(pet, JUMPABLE)).toEqual({ jump: 2, run_chase: 0.7, belly_roll: 1.3, walk: 1 });
+    expect(idleOptionWeights(pet, JUMPABLE)).toEqual({ jump: 2, run_chase: 0.7, belly_roll: 1.3, groom: 1, self_play: 0, walk: 1 });
     expect(C.IDLE_WALK_WEIGHT).toBe(1);
     expect(C.IDLE_JUMP_WEIGHT).toBe(2);
   });
@@ -84,25 +85,25 @@ describe('待機抽樣權重（PRD v2.1.34 §8.B.1-A「待機抽樣規則」）'
     expect(rng.consumed).toBe(2);
   });
 
-  it('缺省 affordances 之機率分布：walk 1/3、run_chase 1/3、belly_roll 1/3，不出現跳台', () => {
+  it('缺省 affordances 之機率分布：walk、run_chase、belly_roll、groom 各 1/4，不出現跳台', () => {
     const counts: Record<string, number> = {};
-    const n = 300;
+    const n = 400;
     for (let i = 0; i < n; i += 1) {
-      const id = evalIdle([rollFor((i + 0.5) / n), 0]).decision.animationId;
+      const id = evalIdle([rollFor((i + 0.5) / n), 0, 0]).decision.animationId;
       counts[id] = (counts[id] ?? 0) + 1;
     }
-    expect(counts).toEqual({ walk: 100, run_chase: 100, belly_roll: 100 });
+    expect(counts).toEqual({ walk: 100, run_chase: 100, belly_roll: 100, groom: 100 });
   });
 
-  it('canJump 時之機率分布：jump 2/5、其餘各 1/5', () => {
+  it('canJump 時之機率分布：jump 2/6、其餘各 1/6', () => {
     const counts: Record<string, number> = {};
-    const n = 500;
+    const n = 600;
     for (let i = 0; i < n; i += 1) {
-      const r = evalIdle([rollFor((i + 0.5) / n), 0], JUMPABLE);
+      const r = evalIdle([rollFor((i + 0.5) / n), 0, 0], JUMPABLE);
       const key = r.decision.locomotion === 'jump' ? 'jump' : r.decision.animationId;
       counts[key] = (counts[key] ?? 0) + 1;
     }
-    expect(counts).toEqual({ walk: 100, jump: 200, run_chase: 100, belly_roll: 100 });
+    expect(counts).toEqual({ walk: 100, jump: 200, run_chase: 100, belly_roll: 100, groom: 100 });
   });
 });
 
@@ -321,8 +322,8 @@ describe('GameEngine 整批預檢 PetCat.gesture', () => {
 });
 
 describe('run_chase ➔ play_pose（PRD v2.1.34 §8.B.1-A）', () => {
-  // unit 0.4 落在 run_chase 區段（walk 0.5／run 1／belly 1／walk 0.5，總 3）
-  const RUN = rollFor(0.4);
+  // unit 0.3 落在 run_chase 區段（walk 0.5／run 1／belly 1／groom 1／walk 0.5，總 4）
+  const RUN = rollFor(0.3);
 
   it('run_chase 時長 [3000, 6000]；locomotion run；表現欄位比照 walk', () => {
     const min = evalIdle([RUN, 0]);
@@ -372,7 +373,7 @@ describe('run_chase ➔ play_pose（PRD v2.1.34 §8.B.1-A）', () => {
 
 describe('待機 belly_roll 與表現欄位（PRD v2.1.34 6 個新增動作之表現欄位表）', () => {
   it('待機 belly_roll：question_mark／heart／purr／interruptible true；時長 [4000, 7000]', () => {
-    const r = evalIdle([rollFor(0.7), 0]);
+    const r = evalIdle([rollFor(0.5), 0]);
     expect(r.variant).toBe('IDLE_BELLY_ROLL');
     expect(r.priority).toBe(10);
     expect(r.decision).toMatchObject({
@@ -626,41 +627,44 @@ describe('負時區之 23:00 與 07:00（注入時區）', () => {
 });
 
 describe('yawn（D-263-70 (4)）', () => {
-  /** 首次 `cat_loaf` 8,000 ms（時長擲骰趨近 1）。 */
-  const loaf = (duration: number) => runBehavior(EMPTY, NEUTRAL, NOON, sequenceRng([0, duration]));
+  /** 首次 `cat_loaf` 20,000 ms；撒嬌時段已用掉。 */
+  const loaf = () => {
+    const { state } = runBehavior(EMPTY, NEUTRAL, NOON, sequenceRng([0, 0]));
+    return { ...state, autonomous: { ...state.autonomous, begSlot: begSlot(NOON) } };
+  };
 
-  it('累計跨次接續：4,000 ＋ 4,000 ms 之第二次累計滿 8,000 ms 才擲骰', () => {
-    const first = loaf(0);
-    expect(first.endsAt).toBe(NOON + 4000);
-    // 第二次 cat_loaf 8,000 ms
-    const second = runBehavior(first.state, NEUTRAL, NOON + 4000, sequenceRng([0, 0.999999]));
-    expect(second.state.catLoafAccumulatedMs).toBe(4000);
-    const notYet = sequenceRng([]);
-    const r = runBehavior(second.state, NEUTRAL, NOON + 7999, notYet);
+  it('累計跨次接續：前一次留下 4,000 ms，第二次再趴 4,000 ms 即擲骰', () => {
+    let r = runBehavior(loaf(), NEUTRAL, NOON + 8000, sequenceRng([0.2]));
+    r = runBehavior(r.state, NEUTRAL, NOON + 16_000, sequenceRng([0.2]));
+    // 臥息後不得再臥息：不打盹、不伸懶腰，走 4,000 ms 後才有第二次
+    r = runBehavior(r.state, NEUTRAL, NOON + 20_000, sequenceRng([0.99, 0.99, 0.99, 0]));
+    expect(r).toMatchObject({ variant: 'IDLE_WALK', endsAt: NOON + 24_000 });
+    expect(r.state.catLoafAccumulatedMs).toBe(4000);
+    r = runBehavior(r.state, NEUTRAL, NOON + 24_000, sequenceRng([0, 0]));
+    r = runBehavior(r.state, NEUTRAL, NOON + 27_999, sequenceRng([]));
     expect(r.decision.animationId).toBe('cat_loaf');
     const roll = sequenceRng([0.1999]);
-    const yawn = runBehavior(r.state, NEUTRAL, NOON + 8000, roll);
+    const yawn = runBehavior(r.state, NEUTRAL, NOON + 28_000, roll);
     expect(roll.consumed).toBe(1);
     expect(yawn.decision).toEqual(YAWN_DECISION);
-    expect(yawn).toMatchObject({ priority: 10, startedAt: NOON + 8000, endsAt: NOON + 9500, changed: true });
+    expect(yawn).toMatchObject({ priority: 10, startedAt: NOON + 28_000, endsAt: NOON + 29_500, changed: true });
     // 播完回到原趴姿，總時長不變；哈欠時間計入累計
-    const back = runBehavior(yawn.state, NEUTRAL, NOON + 9500, sequenceRng([]));
-    expect(back).toMatchObject({ endsAt: NOON + 12_000, changed: true, decision: { animationId: 'cat_loaf' } });
+    const back = runBehavior(yawn.state, NEUTRAL, NOON + 29_500, sequenceRng([]));
+    expect(back).toMatchObject({ endsAt: NOON + 44_000, changed: true, decision: { animationId: 'cat_loaf' } });
     expect(back.state.catLoafAccumulatedMs).toBe(1500);
     expect(back.state).not.toHaveProperty('yawningCatLoaf');
-    expect(runBehavior(back.state, NEUTRAL, NOON + 11_999, sequenceRng([])).decision.animationId).toBe('cat_loaf');
+    expect(runBehavior(back.state, NEUTRAL, NOON + 35_999, sequenceRng([])).decision.animationId).toBe('cat_loaf');
   });
 
   it('擲骰 0.2 未命中 ➔ 維持 cat_loaf，且同一門檻不重擲', () => {
-    const second = runBehavior(loaf(0).state, NEUTRAL, NOON + 4000, sequenceRng([0, 0.999999]));
-    const miss = runBehavior(second.state, NEUTRAL, NOON + 8000, sequenceRng([0.2]));
+    const miss = runBehavior(loaf(), NEUTRAL, NOON + 8000, sequenceRng([0.2]));
     expect(miss).toMatchObject({ changed: false, decision: { animationId: 'cat_loaf' } });
     expect(runBehavior(miss.state, NEUTRAL, NOON + 8100, sequenceRng([])).decision.animationId).toBe('cat_loaf');
   });
 
   it('哈欠可被互動中斷，不回到趴姿', () => {
-    const second = runBehavior(loaf(0).state, NEUTRAL, NOON + 4000, sequenceRng([0, 0.999999]));
-    const yawn = runBehavior(second.state, NEUTRAL, NOON + 8000, sequenceRng([0]));
+    const yawn = runBehavior(loaf(), NEUTRAL, NOON + 8000, sequenceRng([0]));
+    expect(yawn.decision.animationId).toBe('yawn');
     const pet = runBehavior(yawn.state, NEUTRAL, NOON + 8100, sequenceRng([]), [{ type: 'PetCat', timestamp: NOON + 8100 }]);
     expect(pet.decision.animationId).toBe('pet');
     expect(pet.state).not.toHaveProperty('yawningCatLoaf');
@@ -678,7 +682,7 @@ describe('跳台持續到落地（D-263-71 (2)）', () => {
       r = step(r.state, NOON + i * 16, []);
       expect(r).toMatchObject({ changed: false, startedAt: NOON, decision: { locomotion: 'jump' } });
     }
-    const landed = step(r.state, NOON + 4000, [0, 0], [{ type: 'TriggerLanding', timestamp: NOON + 4000, dropHeightRatio: 0.1 }]);
+    const landed = step({ ...r.state, autonomous: { begSlot: begSlot(NOON) } }, NOON + 4000, [0, 0], [{ type: 'TriggerLanding', timestamp: NOON + 4000, dropHeightRatio: 0.1 }]);
     expect(landed).toMatchObject({ changed: true, decision: { animationId: 'cat_loaf' } });
   });
 

@@ -32,7 +32,9 @@ import {
   type BehaviorCategory,
   type BehaviorDecidedEvent,
   type BehaviorDecision,
+  type BehaviorDestination,
   type BehaviorPriority,
+  type DestinationReachedCommand,
   type DrinkWaterCommand,
   type FeedPetCommand,
   type GameEvent,
@@ -42,36 +44,58 @@ import {
   type PlayWithPetCommand,
   type PokePetCommand,
   type RandomGenerator,
+  type TapFloorCommand,
   type TriggerLandingCommand,
 } from '@shinuan/contracts';
 import { applyQuirkModifiers, discoverQuirks } from '../personality/quirk-modifiers';
 import { assertPetState, isPlainObject } from '../time/pet-guard';
 import {
+  begProbability,
+  begSlot,
+  bowlWatchProbability,
+  ignoreProbability,
+  isUncomfortable,
+  napProbability,
+  rollBeg,
+  rollIgnore,
+  tapApproachProbability,
+} from './autonomous';
+import {
+  AUTONOMOUS_CONSTANTS as A,
+  BEG_DECISION,
   BEHAVIOR_CONSTANTS as C,
   BEHAVIOR_STIMULUS_TYPES,
+  BOWL_WATCH_DECISION,
   DRINK_DECISION,
   DROWSY_DECISION,
   FEED_DECISION,
   IDLE_JUMP_DECISION,
   NEGATIVE_REACTION_DECISION,
   PET_DECISION,
+  PET_IGNORED_DECISION,
   PLAY_DECISION,
   PLAY_POSE_DECISION,
   PLAYER_INTERACTION_QUEUE_ORDER,
   SLEEP_MODE_DECISION,
   STALE_BOWL_SNIFF_DECISION,
+  STRETCH_DECISION,
+  TOY_WATCH_DECISION,
   TSUNDERE_SNIFF_DECISION,
   WAKING_DECISION,
   YAWN_DECISION,
   criticalNeedsDecision,
   doubleTapBellyRollDecision,
+  goDecision,
+  groomDecision,
   idleBellyRollDecision,
   idleDecision,
   moderateNeedsDecision,
+  napDecision,
   putDownStandDecision,
   runChaseDecision,
   selfFeedDecision,
   selfFeedSniffDecision,
+  selfPlayDecision,
   type BehaviorVariant,
   type PlayerInteractionCommandType,
 } from './constants';
@@ -81,6 +105,7 @@ const MS_PER_MINUTE = 60_000;
 const MS_PER_HOUR = 3_600_000;
 const MS_PER_DAY = 86_400_000;
 const MAX_ABS_TIMEZONE_OFFSET_MINUTES = 1440;
+const DESTINATIONS: readonly BehaviorDestination[] = Object.freeze(['toy', 'front', 'aside', 'favorite', 'bowl', 'tap']);
 
 // ---------------------------------------------------------------------------
 // 型別
@@ -93,7 +118,9 @@ export type BehaviorStimulus =
   | FeedPetCommand
   | DrinkWaterCommand
   | PlayWithPetCommand
-  | PetCatCommand;
+  | PetCatCommand
+  | DestinationReachedCommand
+  | TapFloorCommand;
 
 type InteractionStimulus = FeedPetCommand | DrinkWaterCommand | PlayWithPetCommand | PetCatCommand;
 
@@ -145,6 +172,32 @@ export interface BehaviorRuntimeState {
   readonly noLieUntil?: number;
   /** 答應玩球、等 `PlayWithPet` 中：此時間前夜間不入睡。 */
   readonly toyWaitUntil?: number;
+  /** 自主行為的記憶（缺省＝全新）。 */
+  readonly autonomous?: AutonomousMemory;
+}
+
+type IdleKind = 'rest' | ActiveIdleOption;
+
+/** 自主行為的執行期記憶；到期或不存在的欄位省略。 */
+export interface AutonomousMemory {
+  /** 上一個（或進行中）待機動作；被其他行為打斷後缺省。 */
+  readonly lastIdle?: IdleKind;
+  readonly napReadyAt?: number;
+  readonly groomReadyAt?: number;
+  readonly chaseReadyAt?: number;
+  readonly selfPlayReadyAt?: number;
+  /** 最近 10 分鐘內玩完球的時間。 */
+  readonly selfPlayEndedAt?: readonly number[];
+  /** 已判定過的撒嬌時段。 */
+  readonly begSlot?: number;
+  readonly lastIgnoredAt?: number;
+  /** 上次不理人之後撒嬌過。 */
+  readonly begged?: boolean;
+  /** 第一次摸摸已用掉的那次前景（`foregroundSince`）。 */
+  readonly pettedForeground?: number;
+  readonly foodPouredAt?: number;
+  /** 進行中的自己吃喝包含食物。 */
+  readonly eatingFood?: boolean;
 }
 
 /** 進行中之單次 `cat_loaf`（`endsAt` 不因哈欠改變）。 */
@@ -192,6 +245,12 @@ export interface EvaluateBehaviorInput {
   readonly sleepDisturbed?: boolean;
   /** 本 Tick 貓答應玩球（缺省＝`false`）：夜間睡著者播 `waking`，並保持清醒等 `PlayWithPet`。 */
   readonly toyAccepted?: boolean;
+  /** App 進入前景的時間；缺省或 `null`＝不受前景條件限制（放養桌面）。 */
+  readonly foregroundSince?: number | null;
+  /** 本 Tick 倒了飼料或水、或在家丟玩具（缺省＝`false`）：打盹即醒。 */
+  readonly nudged?: boolean;
+  /** 本 Tick 倒了飼料：貓當下有沒有吃（缺省＝沒倒）。 */
+  readonly foodPoured?: 'eaten' | 'uneaten';
 }
 
 // ---------------------------------------------------------------------------
@@ -291,6 +350,13 @@ function assertRuntimeState(value: unknown): asserts value is BehaviorRuntimeSta
   }
   if (value['noLieUntil'] !== undefined) assertTimestamp(value['noLieUntil'], 'state.noLieUntil');
   if (value['toyWaitUntil'] !== undefined) assertTimestamp(value['toyWaitUntil'], 'state.toyWaitUntil');
+  const memory = value['autonomous'];
+  if (memory !== undefined) {
+    if (!isPlainObject(memory)) fail('INVALID_STATE', 'state.autonomous must be an object when present.');
+    for (const key of ['napReadyAt', 'groomReadyAt', 'chaseReadyAt', 'selfPlayReadyAt', 'lastIgnoredAt', 'pettedForeground', 'foodPouredAt'] as const) {
+      if (memory[key] !== undefined) assertTimestamp(memory[key], `state.autonomous.${key}`);
+    }
+  }
   const hasActive = value['activeDecision'] !== null;
   if (hasActive !== (value['activeCategory'] !== null) || hasActive !== (value['activeStartedAt'] !== null)) {
     fail('INVALID_STATE', 'state active fields must be all set or all null.');
@@ -333,6 +399,7 @@ function assertStimuli(value: unknown, now: number): asserts value is readonly B
         fail('INVALID_STIMULUS', `stimuli[${i}].afterDrag must be a boolean when present.`);
       }
     }
+    if (type === 'DestinationReached' && typeof s['reached'] !== 'boolean') fail('INVALID_STIMULUS', `stimuli[${i}].reached must be a boolean.`);
     if (type === 'FeedPet' && typeof s['itemId'] !== 'string') fail('INVALID_STIMULUS', `stimuli[${i}].itemId must be a string.`);
     if (type === 'PetCat' && s['gesture'] !== undefined && s['gesture'] !== 'double_tap') {
       fail('INVALID_STIMULUS', `stimuli[${i}].gesture must be 'double_tap' when present.`);
@@ -350,7 +417,12 @@ export function normalizeBehaviorAffordances(value: unknown): Readonly<BehaviorA
   for (const key of ['canWalk', 'canJump', 'onPlatform'] as const) {
     if (typeof value[key] !== 'boolean') fail('INVALID_STATE', `affordances.${key} must be a boolean.`);
   }
+  const destinations = value['destinations'];
+  if (destinations !== undefined && !(Array.isArray(destinations) && destinations.every((d) => (DESTINATIONS as readonly unknown[]).includes(d)))) {
+    fail('INVALID_STATE', `affordances.destinations must only contain ${DESTINATIONS.join(', ')}.`);
+  }
   return Object.freeze({
+    ...(destinations === undefined ? {} : { destinations: Object.freeze([...(destinations as BehaviorDestination[])]) }),
     canWalk: value['canWalk'] as boolean,
     canJump: value['canJump'] as boolean,
     onPlatform: value['onPlatform'] as boolean,
@@ -482,7 +554,7 @@ export function toBehaviorStimulus(command: { readonly type: string }, events: r
   if (!isPlainObject(command) || typeof command['type'] !== 'string') fail('INVALID_STIMULUS', 'command must have a type.');
   if (!(BEHAVIOR_STIMULUS_TYPES as readonly string[]).includes(command['type'])) return null;
   const type = command['type'] as BehaviorStimulus['type'];
-  if (type === 'PokePet' || type === 'TriggerLanding') return command as unknown as BehaviorStimulus;
+  if (type === 'PokePet' || type === 'TriggerLanding' || type === 'DestinationReached' || type === 'TapFloor') return command as unknown as BehaviorStimulus;
   if (!Array.isArray(events)) fail('INVALID_STIMULUS', 'events must be an array.');
   return events.some((e) => e.type === 'CommandRejected') ? null : (command as unknown as BehaviorStimulus);
 }
@@ -674,6 +746,18 @@ export function evaluateBehavior(input: EvaluateBehaviorInput): BehaviorEvaluati
   let toyWaitUntil = state.toyWaitUntil !== undefined && now < state.toyWaitUntil ? state.toyWaitUntil : null;
   let selfFeedings: readonly QueuedSelfFeeding[] = state.queuedSelfFeedings ?? [];
   let staleSniffCooldownEndsAt = state.staleBowlSniffCooldownEndsAt ?? null;
+  if (input.nudged !== undefined && typeof input.nudged !== 'boolean') fail('INVALID_STIMULUS', 'nudged must be a boolean when present.');
+  const foregroundSince = input.foregroundSince ?? null;
+  if (foregroundSince !== null) assertTimestamp(foregroundSince, 'foregroundSince');
+  const memory: AutonomousMemory = state.autonomous ?? {};
+  let foodPouredAt = memory.foodPouredAt !== undefined && now - memory.foodPouredAt < A.FOOD_POURED_WINDOW_MS ? memory.foodPouredAt : undefined;
+  if (input.foodPoured !== undefined) foodPouredAt = now;
+  let { begSlot: lastBegSlot, lastIgnoredAt, begged = false, pettedForeground } = memory;
+  let eatingFood = memory.eatingFood === true;
+  const beginSelfFeeding = (item: QueuedSelfFeeding, at: number): Active => {
+    if (item.foodItemIds.length > 0) eatingFood = true;
+    return startSelfFeeding(item, at, pet, rng);
+  };
   let noLieUntil = state.noLieUntil !== undefined && now < state.noLieUntil ? state.noLieUntil : null;
   /** 先前放下、仍在等目前動畫結束（逾時不補播）。 */
   const putDownWaiting = state.putDownPending === true && noLieUntil !== null;
@@ -685,11 +769,9 @@ export function evaluateBehavior(input: EvaluateBehaviorInput): BehaviorEvaluati
     // 跨過 23:00 即離開 `cat_loaf`，不再累計
     const to = Math.min(now, loaf.endsAt, from < nightStart ? nightStart : Number.POSITIVE_INFINITY);
     if (to > from) {
-      const rollAt = from + (C.YAWN_CHECK_INTERVAL_MS - catLoafMs);
-      catLoafMs += to - from;
-      // 單次 `cat_loaf` 至多 8,000 ms，故每次結算至多跨越 1 次門檻
-      if (catLoafMs >= C.YAWN_CHECK_INTERVAL_MS) {
-        catLoafMs -= C.YAWN_CHECK_INTERVAL_MS;
+      const firstRollAt = from + (C.YAWN_CHECK_INTERVAL_MS - catLoafMs);
+      catLoafMs = (catLoafMs + to - from) % C.YAWN_CHECK_INTERVAL_MS;
+      for (let rollAt = firstRollAt; rollAt <= to; rollAt += C.YAWN_CHECK_INTERVAL_MS) {
         const endsAt = Math.min(rollAt + C.YAWN_DURATION_MS, loaf.endsAt);
         // 哈欠不得延長 `cat_loaf`；本次評估前已整段播完者不補播
         if (draw(rng) < C.YAWN_PROBABILITY && endsAt > now) {
@@ -705,6 +787,15 @@ export function evaluateBehavior(input: EvaluateBehaviorInput): BehaviorEvaluati
     active = yawningCatLoaf;
     started = active;
     yawningCatLoaf = null;
+  }
+
+  // 打盹跨過 23:00：直接接 `sleep`，不經 `drowsy`
+  if (active !== null && active.variant === 'IDLE_NAP' && active.endsAt !== null) {
+    const bedtime = lastLocalHour(Math.min(now, active.endsAt), timezoneOffsetMinutes, C.SLEEP_START_HOUR);
+    if (bedtime > active.startedAt) {
+      active = held(SLEEP_MODE_DECISION, 'SLEEP_MODE', 'SLEEP', bedtime);
+      started = active;
+    }
   }
 
   // 1b. 結算已到期之計時行為，接續者一律自前一段 `endsAt` 起算：傲嬌撇頭 ➔ eat；`run_chase` 正常結束 ➔ `play_pose`
@@ -726,7 +817,7 @@ export function evaluateBehavior(input: EvaluateBehaviorInput): BehaviorEvaluati
     } else if (ended.variant === 'SELF_FEED_SNIFF') {
       follow = timed(selfFeedDecision(ended.category === 'SLEEP_MODE'), ended.category, 'SELF_FEED', at);
     } else if (selfFeedings.length > 0) {
-      follow = startSelfFeeding(selfFeedings[0]!, at, pet, rng);
+      follow = beginSelfFeeding(selfFeedings[0]!, at);
       selfFeedings = selfFeedings.slice(1);
       pendingFollowUp = null;
     } else if (queue.length > 0) {
@@ -734,6 +825,11 @@ export function evaluateBehavior(input: EvaluateBehaviorInput): BehaviorEvaluati
       queue = queue.slice(1);
       follow = begun.active;
       pendingFollowUp = begun.followUp;
+    } else if ((ended.variant === 'PET_IGNORED' || ended.variant === 'IDLE_TOY_WATCH') && affordances.canWalk && !isSleepPeriod(at, timezoneOffsetMinutes)) {
+      // 不理人、只看球：之後走開
+      follow = startWalk(at, rng);
+    } else if (ended.variant === 'WAKING' && ended.startedAt === lastLocalHour(ended.startedAt, timezoneOffsetMinutes, C.SLEEP_END_HOUR)) {
+      follow = timed(STRETCH_DECISION, 'IDLE_AND_PATROL', 'IDLE_STRETCH', at);
     }
     if (follow === null) {
       pendingFollowUp = null;
@@ -752,7 +848,9 @@ export function evaluateBehavior(input: EvaluateBehaviorInput): BehaviorEvaluati
       const onset = sleepOnset(active ?? lastEnded, active !== null, state.lastEvaluatedAt, lastNightStart);
       if (onset !== null && onset.at < dayStart) {
         const waking = timed(WAKING_DECISION, 'SLEEP_MODE', 'WAKING', dayStart);
-        active = dayStart + C.WAKING_DURATION_MS > now ? waking : null;
+        const stretch = timed(STRETCH_DECISION, 'IDLE_AND_PATROL', 'IDLE_STRETCH', dayStart + C.WAKING_DURATION_MS);
+        active = now < stretch.startedAt ? waking : now < stretch.endsAt! ? stretch : null;
+        lastEnded = null;
         if (active !== null) started = active;
       }
     }
@@ -853,7 +951,7 @@ export function evaluateBehavior(input: EvaluateBehaviorInput): BehaviorEvaluati
       next = timed(WAKING_DECISION, 'SLEEP_MODE', 'WAKING', now);
       selfFeedings = [selfFeeding];
     } else {
-      next = startSelfFeeding(selfFeeding, now, pet, rng);
+      next = beginSelfFeeding(selfFeeding, now);
     }
     started = next;
     queue = frozenCopies(interactions);
@@ -873,9 +971,28 @@ export function evaluateBehavior(input: EvaluateBehaviorInput): BehaviorEvaluati
     // 40：有效互動可搶佔 `drowsy`、提醒與待機（Q5-A）；被延後之提醒不消耗 60s 冷卻
     // 同 Tick 同時有一般 `PetCat` 與雙擊 ➔ 播雙擊；不影響 `FeedPet > DrinkWater > PlayWithPet > PetCat` 佇列序
     const first = interactions[0]!;
-    const begun = startInteraction(doubleTap ?? first, now, pet, rng);
-    next = begun.active;
-    pendingFollowUp = begun.followUp;
+    const ignored =
+      !night &&
+      first.type === 'PetCat' &&
+      doubleTap === undefined &&
+      begged &&
+      (lastIgnoredAt === undefined || now - lastIgnoredAt >= A.IGNORE_COOLDOWN_MS) &&
+      (foregroundSince === null || pettedForeground === foregroundSince) &&
+      active?.variant !== 'IDLE_GO_BEG' &&
+      active?.variant !== 'IDLE_BEG' &&
+      !(negativeCooldownEndsAt !== null && now < negativeCooldownEndsAt) &&
+      !isUncomfortable(pet) &&
+      rollIgnore(pet.genetics.seed, now, ignoreProbability(pet));
+    if (ignored) {
+      next = timed(PET_IGNORED_DECISION, 'PLAYER_INTERACTION', 'PET_IGNORED', now);
+      pendingFollowUp = null;
+      lastIgnoredAt = now;
+      begged = false;
+    } else {
+      const begun = startInteraction(doubleTap ?? first, now, pet, rng);
+      next = begun.active;
+      pendingFollowUp = begun.followUp;
+    }
     started = next;
   } else if (night) {
     // 80：本地 23:00～07:00；40 結束後自動回歸；待機中跨過 23:00 先播 `drowsy`（自 23:00 起算，已播完者直接 `sleep`）
@@ -908,7 +1025,119 @@ export function evaluateBehavior(input: EvaluateBehaviorInput): BehaviorEvaluati
     const runningReminder = runningOf(active, 'MODERATE_NEEDS', now);
     // 跳台決策持續到落地：未收到 `TriggerLanding`（不論高度比）前不重抽（D-263-71(2)）
     const jumping = active !== null && active.variant === 'IDLE_JUMP' && !stimuli.some((s) => s.type === 'TriggerLanding');
-    const runningIdle = jumping ? active : runningOf(active, 'IDLE_AND_PATROL', now);
+    let runningIdle = jumping ? active : runningOf(active, 'IDLE_AND_PATROL', now);
+    const uncomfortable = isUncomfortable(pet);
+    const waitingToy = toyWaitUntil !== null;
+    /** 走去某處的結果；逾時沒通知視同到不了。 */
+    let arrival: { readonly variant: BehaviorVariant; readonly reached: boolean } | null = null;
+    if (lastEnded !== null && lastEnded.decision.destination !== undefined) arrival = { variant: lastEnded.variant, reached: false };
+    if (runningIdle !== null && runningIdle.decision.destination !== undefined) {
+      const report = stimuli.find((s): s is DestinationReachedCommand => s.type === 'DestinationReached');
+      if (report !== undefined) {
+        arrival = { variant: runningIdle.variant, reached: report.reached };
+        runningIdle = null;
+      }
+    }
+    if (
+      runningIdle !== null &&
+      ((runningIdle.variant === 'IDLE_NAP' &&
+        (input.nudged === true || input.staleBowl === true || uncomfortable || stimuli.some((s) => s.type === 'PokePet'))) ||
+        (input.toyAccepted === true && STOPPED_BY_TOY.has(runningIdle.variant)))
+    ) {
+      runningIdle = null;
+    }
+    const canGo = (destination: BehaviorDestination): boolean => affordances.canWalk && affordances.destinations?.includes(destination) === true;
+    const go = (destination: BehaviorDestination, variant: BehaviorVariant): Active => timed(goDecision(destination), 'IDLE_AND_PATROL', variant, now);
+    /** 倒了飼料沒吃 ➔ 去看碗；點地板 ➔ 走過去。 */
+    const lured = (): Active | null => {
+      if (waitingToy || (runningIdle !== null && NOT_LURED.has(runningIdle.variant))) return null;
+      if (input.foodPoured === 'uneaten' && canGo('bowl')) {
+        const probability = bowlWatchProbability(pet);
+        if (probability >= 1 || draw(rng) < probability) return go('bowl', 'IDLE_GO_BOWL');
+      }
+      if (stimuli.some((s) => s.type === 'TapFloor') && canGo('tap') && draw(rng) < tapApproachProbability(pet)) {
+        pet = discoverQuirks(pet, pet.quirks.filter((q) => q === 'cursor_hunter'));
+        return go('tap', 'IDLE_GO_TAP');
+      }
+      return null;
+    };
+    /** 前一個動作結束後輪到的自主行為；都沒有則待機抽樣。 */
+    const pickNext = (): Active => {
+      const canGroom = !uncomfortable && !(memory.groomReadyAt !== undefined && now < memory.groomReadyAt);
+      const lastIdle = lastEnded === null ? memory.lastIdle : idleKindAfter(lastEnded.variant, memory.lastIdle);
+      const idle = (mealRest = false): Active => {
+        const canPlayBall =
+          !waitingToy && canGo('toy') && lastIdle !== 'self_play' && !(memory.selfPlayReadyAt !== undefined && now < memory.selfPlayReadyAt);
+        const chosen = chooseIdle(pet, now, rng, affordances, {
+          canLie: noLieUntil === null && !waitingToy,
+          mealRest,
+          lastIdle,
+          blocked: {
+            groom: waitingToy || !canGroom,
+            run_chase: memory.chaseReadyAt !== undefined && now < memory.chaseReadyAt,
+            self_play: !canPlayBall,
+          },
+          canGoFavorite: canGo('favorite'),
+        });
+        pet = chosen.pet;
+        return chosen.active;
+      };
+      const beg = (): Active => {
+        pet = discoverQuirks(pet, pet.quirks.filter((q) => q === 'shy_observer'));
+        begged = true;
+        return timed(BEG_DECISION, 'IDLE_AND_PATROL', 'IDLE_BEG', now);
+      };
+      if (waitingToy) return idle();
+      switch (arrival?.variant) {
+        case 'IDLE_GO_FAVORITE':
+          return startRest(pet, now, rng);
+        case 'IDLE_GO_BEG':
+          return beg();
+        case 'IDLE_GO_TOY':
+          if (!arrival!.reached) return idle();
+          return draw(rng) < A.TOY_WATCH_PROBABILITY
+            ? timed(TOY_WATCH_DECISION, 'IDLE_AND_PATROL', 'IDLE_TOY_WATCH', now)
+            : timed(selfPlayDecision(uniformDuration(rng, A.SELF_PLAY_MIN_DURATION_MS, A.SELF_PLAY_MAX_DURATION_MS)), 'IDLE_AND_PATROL', 'IDLE_SELF_PLAY', now);
+        case 'IDLE_GO_BOWL':
+          if (!arrival!.reached) return idle();
+          pet = discoverQuirks(pet, pet.quirks.filter((q) => q === 'treat_lover'));
+          return timed(BOWL_WATCH_DECISION, 'IDLE_AND_PATROL', 'IDLE_BOWL_WATCH', now);
+      }
+      switch (lastEnded?.variant) {
+        case 'FEED':
+        case 'SELF_FEED':
+          if (lastEnded.variant === 'SELF_FEED' && !eatingFood) break;
+          if (!canGroom || draw(rng) >= A.MEAL_WASH_PROBABILITY) return idle(true);
+          return timed(groomDecision('face', uniformDuration(rng, A.GROOM_MIN_DURATION_MS, A.GROOM_MAX_DURATION_MS)), 'IDLE_AND_PATROL', 'IDLE_WASH', now);
+        case 'IDLE_WASH':
+          return idle(true);
+        case 'IDLE_CAT_LOAF':
+        case 'IDLE_SIDE_SLEEP': {
+          const justOpened = foregroundSince !== null && now >= foregroundSince && now - foregroundSince < A.NAP_FOREGROUND_GUARD_MS;
+          const canNap = !uncomfortable && !justOpened && !(memory.napReadyAt !== undefined && now < memory.napReadyAt);
+          if (canNap && draw(rng) < napProbability(pet)) {
+            return timed(napDecision(uniformDuration(rng, A.NAP_MIN_DURATION_MS, A.NAP_MAX_DURATION_MS)), 'IDLE_AND_PATROL', 'IDLE_NAP', now);
+          }
+          if (draw(rng) < A.STRETCH_AFTER_REST_PROBABILITY) return timed(STRETCH_DECISION, 'IDLE_AND_PATROL', 'IDLE_STRETCH', now);
+          break;
+        }
+        case 'IDLE_NAP':
+          return timed(STRETCH_DECISION, 'IDLE_AND_PATROL', 'IDLE_NAP_STRETCH', now);
+        case 'IDLE_NAP_STRETCH':
+          if (canGroom && draw(rng) < A.GROOM_AFTER_NAP_PROBABILITY) return startGroom(now, rng);
+          break;
+      }
+      const slot = begSlot(now);
+      if (state.lastEvaluatedAt !== null && lastBegSlot !== slot && pet.needs.mood >= A.BEG_MIN_MOOD && !uncomfortable) {
+        lastBegSlot = slot;
+        if (rollBeg(pet.genetics.seed, slot, begProbability(pet, foodPouredAt !== undefined))) {
+          const spot = pet.quirks.includes('shy_observer') ? 'aside' : 'front';
+          return canGo(spot) ? go(spot, 'IDLE_GO_BEG') : beg();
+        }
+      }
+      return idle();
+    };
+    let luredTo: Active | null = null;
     if (runningReminder !== null && moderateIcons.length > 0) {
       next = runningReminder;
     } else if (moderateIcons.length > 0 && (moderateReminderCooldownEndsAt === null || now >= moderateReminderCooldownEndsAt)) {
@@ -923,23 +1152,24 @@ export function evaluateBehavior(input: EvaluateBehaviorInput): BehaviorEvaluati
       started = next;
     } else if (selfFeeding !== null && !jumping && !isSelfFeedingPerformance(runningIdle)) {
       // 白天自己吃喝：可取代一般待機，不取代跳台決策
-      next = startSelfFeeding(selfFeeding, now, pet, rng);
+      next = beginSelfFeeding(selfFeeding, now);
       started = next;
     } else if (putDownPending && !isSelfFeedingPerformance(runningIdle)) {
       next = beginPutDown();
       started = next;
+    } else if ((luredTo = lured()) !== null) {
+      next = luredTo;
+      started = next;
     } else if (runningIdle !== null) {
       next = runningIdle;
       if (isSelfFeedingPerformance(runningIdle)) enqueueSelfFeeding();
-    } else if (input.staleBowl === true && (staleSniffCooldownEndsAt === null || now >= staleSniffCooldownEndsAt)) {
+    } else if (input.staleBowl === true && arrival === null && (staleSniffCooldownEndsAt === null || now >= staleSniffCooldownEndsAt)) {
       // 不新鮮而不吃：只在輪到待機抽樣時觸發，冷卻自開始播放起算
       next = timed(STALE_BOWL_SNIFF_DECISION, 'IDLE_AND_PATROL', 'STALE_BOWL_SNIFF', now);
       staleSniffCooldownEndsAt = now + C.STALE_BOWL_SNIFF_COOLDOWN_MS;
       started = next;
     } else {
-      const idle = chooseIdle(pet, now, night, rng, affordances, noLieUntil === null);
-      pet = idle.pet;
-      next = idle.active;
+      next = pickNext();
       started = next;
     }
   }
@@ -948,6 +1178,16 @@ export function evaluateBehavior(input: EvaluateBehaviorInput): BehaviorEvaluati
   if (next.variant !== 'WAKING' && !isSelfFeedingPerformance(next)) {
     selfFeedings = next.category === 'PLAYER_INTERACTION' ? selfFeedings.filter((item) => item.overnight) : [];
   }
+
+  if (foregroundSince !== null && interactions.some((s) => s.type === 'PetCat')) pettedForeground = foregroundSince;
+  const autonomous = rememberAutonomous(activeOf(state), next, now, memory, {
+    ...(lastBegSlot === begSlot(now) ? { begSlot: lastBegSlot } : {}),
+    ...(lastIgnoredAt !== undefined && now - lastIgnoredAt < A.IGNORE_COOLDOWN_MS ? { lastIgnoredAt } : {}),
+    ...(begged ? { begged } : {}),
+    ...(pettedForeground !== undefined && pettedForeground === foregroundSince ? { pettedForeground } : {}),
+    ...(foodPouredAt !== undefined ? { foodPouredAt } : {}),
+    ...(eatingFood && isSelfFeedingPerformance(next) ? { eatingFood } : {}),
+  });
 
   // 不躺的時間自著地起算；要先生氣者自生氣結束起算
   if (putDown || (putDownPending && started === next)) {
@@ -985,6 +1225,7 @@ export function evaluateBehavior(input: EvaluateBehaviorInput): BehaviorEvaluati
     ...(putDownPending ? { putDownPending } : {}),
     ...(noLieUntil !== null ? { noLieUntil } : {}),
     ...(toyWaitUntil !== null ? { toyWaitUntil } : {}),
+    ...(Object.keys(autonomous).length > 0 ? { autonomous } : {}),
   });
   const events: GameEvent[] = [];
   if (changed) {
@@ -1012,9 +1253,126 @@ function uniformDuration(rng: RandomGenerator, min: number, max: number): number
   return min + Math.floor(draw(rng) * (max - min + 1));
 }
 
-type ActiveIdleOption = 'jump' | 'run_chase' | 'belly_roll' | 'walk';
+/** 答應玩球即放下手邊的事。 */
+const STOPPED_BY_TOY: ReadonlySet<BehaviorVariant> = new Set<BehaviorVariant>([
+  'IDLE_CAT_LOAF',
+  'IDLE_YAWN',
+  'IDLE_SIDE_SLEEP',
+  'IDLE_NAP',
+  'IDLE_STRETCH',
+  'IDLE_NAP_STRETCH',
+  'IDLE_GROOM',
+  'IDLE_WASH',
+  'IDLE_SELF_PLAY',
+  'IDLE_TOY_WATCH',
+  'IDLE_BEG',
+  'IDLE_BOWL_WATCH',
+  'IDLE_GO_TOY',
+  'IDLE_GO_BEG',
+  'IDLE_GO_FAVORITE',
+  'IDLE_GO_BOWL',
+  'IDLE_GO_TAP',
+]);
 
-const ACTIVE_IDLE_OPTION_ORDER: readonly ActiveIdleOption[] = Object.freeze(['jump', 'run_chase', 'belly_roll', 'walk']);
+/** 進行中不因點地板或倒飼料而走開。 */
+const NOT_LURED: ReadonlySet<BehaviorVariant> = new Set<BehaviorVariant>([
+  'IDLE_JUMP',
+  'IDLE_NAP',
+  'SELF_FEED',
+  'SELF_FEED_SNIFF',
+  'STALE_BOWL_SNIFF',
+  'PUT_DOWN_STAND',
+  'PUT_DOWN_WALK',
+]);
+
+/** 某行為之後，待機抽樣視為「上一個動作」的是什麼；打盹、伸懶腰不改變。 */
+function idleKindAfter(variant: BehaviorVariant, previous: IdleKind | undefined): IdleKind | undefined {
+  switch (variant) {
+    case 'IDLE_CAT_LOAF':
+    case 'IDLE_SIDE_SLEEP':
+      return 'rest';
+    case 'IDLE_YAWN':
+    case 'IDLE_NAP':
+    case 'IDLE_STRETCH':
+    case 'IDLE_NAP_STRETCH':
+    case 'IDLE_GO_FAVORITE':
+      return previous;
+    case 'IDLE_WALK':
+    case 'IDLE_GO_TAP':
+      return 'walk';
+    case 'IDLE_JUMP':
+      return 'jump';
+    case 'IDLE_RUN_CHASE':
+    case 'IDLE_PLAY_POSE':
+      return 'run_chase';
+    case 'IDLE_BELLY_ROLL':
+      return 'belly_roll';
+    case 'IDLE_GROOM':
+    case 'IDLE_WASH':
+      return 'groom';
+    case 'IDLE_GO_TOY':
+    case 'IDLE_SELF_PLAY':
+    case 'IDLE_TOY_WATCH':
+      return 'self_play';
+    default:
+      return undefined;
+  }
+}
+
+/** 依剛結束的行為更新各動作冷卻，並丟掉已到期者。 */
+function rememberAutonomous(
+  previous: Active | null,
+  next: Active,
+  now: number,
+  memory: AutonomousMemory,
+  rest: Partial<AutonomousMemory>,
+): AutonomousMemory {
+  const ended = previous !== null && (previous.variant !== next.variant || previous.startedAt !== next.startedAt) ? previous : null;
+  const endedAt = Math.min(now, ended?.endsAt ?? now);
+  const readyAt = (old: number | undefined, variants: readonly BehaviorVariant[], cooldownMs: number): number | undefined => {
+    const at = ended !== null && variants.includes(ended.variant) ? endedAt + cooldownMs : old;
+    return at !== undefined && at > now ? at : undefined;
+  };
+  let plays = (memory.selfPlayEndedAt ?? []).filter((t) => now - t < A.SELF_PLAY_WINDOW_MS);
+  let selfPlayReadyAt = readyAt(memory.selfPlayReadyAt, [], 0);
+  if (ended?.variant === 'IDLE_SELF_PLAY') {
+    plays = [...plays, endedAt];
+    if (plays.length >= A.SELF_PLAY_WINDOW_LIMIT) {
+      plays = [];
+      selfPlayReadyAt = readyAt(undefined, ['IDLE_SELF_PLAY'], A.SELF_PLAY_COOLDOWN_MS);
+    }
+  }
+  const all = {
+    ...rest,
+    lastIdle: idleKindAfter(next.variant, memory.lastIdle),
+    napReadyAt: readyAt(memory.napReadyAt, ['IDLE_NAP'], A.NAP_COOLDOWN_MS),
+    groomReadyAt: readyAt(memory.groomReadyAt, ['IDLE_GROOM', 'IDLE_WASH'], A.GROOM_COOLDOWN_MS),
+    chaseReadyAt: readyAt(memory.chaseReadyAt, ['IDLE_RUN_CHASE'], A.RUN_CHASE_COOLDOWN_MS),
+    selfPlayReadyAt,
+    selfPlayEndedAt: plays.length > 0 ? Object.freeze(plays) : undefined,
+  };
+  return Object.freeze(Object.fromEntries(Object.entries(all).filter(([, value]) => value !== undefined))) as AutonomousMemory;
+}
+
+function startWalk(at: number, rng: RandomGenerator): Active {
+  return timed(idleDecision('walk', uniformDuration(rng, C.IDLE_MIN_DURATION_MS, C.IDLE_MAX_DURATION_MS)), 'IDLE_AND_PATROL', 'IDLE_WALK', at);
+}
+
+function startGroom(at: number, rng: RandomGenerator): Active {
+  const roll = draw(rng);
+  const pose = roll < A.GROOM_FACE_SHARE ? 'face' : roll < A.GROOM_FACE_SHARE + A.GROOM_CHEST_SHARE ? 'chest' : 'leg';
+  return timed(groomDecision(pose, uniformDuration(rng, A.GROOM_MIN_DURATION_MS, A.GROOM_MAX_DURATION_MS)), 'IDLE_AND_PATROL', 'IDLE_GROOM', at);
+}
+
+function startRest(pet: PetState, at: number, rng: RandomGenerator): Active {
+  const side = pet.needs.mood >= C.IDLE_SIDE_SLEEP_MIN_MOOD && draw(rng) >= C.IDLE_SIDE_SLEEP_SHARE;
+  const durationMs = uniformDuration(rng, C.IDLE_REST_MIN_DURATION_MS, C.IDLE_REST_MAX_DURATION_MS);
+  return timed(idleDecision(side ? 'side_sleep' : 'cat_loaf', durationMs), 'IDLE_AND_PATROL', side ? 'IDLE_SIDE_SLEEP' : 'IDLE_CAT_LOAF', at);
+}
+
+type ActiveIdleOption = 'jump' | 'run_chase' | 'belly_roll' | 'groom' | 'self_play' | 'walk';
+
+const ACTIVE_IDLE_OPTION_ORDER: readonly ActiveIdleOption[] = Object.freeze(['jump', 'run_chase', 'belly_roll', 'groom', 'self_play', 'walk']);
 
 /**
  * 累加比較之區段順序（PRD 未規定順序；Manager 技術裁定 D-263-71(1)）：`walk` 權重對半拆於首尾兩段，
@@ -1026,6 +1384,8 @@ const ACTIVE_IDLE_SEGMENTS: readonly (readonly [ActiveIdleOption, number])[] = O
   Object.freeze(['jump', 1] as const),
   Object.freeze(['run_chase', 1] as const),
   Object.freeze(['belly_roll', 1] as const),
+  Object.freeze(['groom', 1] as const),
+  Object.freeze(['self_play', 1] as const),
   Object.freeze(['walk', 0.5] as const),
 ]);
 
@@ -1033,12 +1393,14 @@ function personalityWeight(value: number): number {
   return C.IDLE_PERSONALITY_WEIGHT_UNIT * (C.IDLE_PERSONALITY_WEIGHT_BASE + value / C.IDLE_PERSONALITY_WEIGHT_DIVISOR);
 }
 
-/** PRD v2.1.34 §8.B.1-A「待機抽樣規則」權重（無可跳目標時跳台權重 `0`）。 */
+/** §8.B.1-A「待機抽樣規則」權重（到不了的動作為 `0`；未計「不連續」與冷卻）。 */
 export function idleOptionWeights(pet: PetState, affordances: BehaviorAffordances = DEFAULT_BEHAVIOR_AFFORDANCES): Readonly<Record<ActiveIdleOption, number>> {
   return Object.freeze({
     jump: affordances.canJump ? C.IDLE_JUMP_WEIGHT : 0,
     run_chase: personalityWeight(pet.basePersonality.curiosity),
     belly_roll: personalityWeight(pet.basePersonality.affection),
+    groom: A.GROOM_WEIGHT,
+    self_play: affordances.canWalk && affordances.destinations?.includes('toy') ? personalityWeight(pet.basePersonality.curiosity) : 0,
     walk: C.IDLE_WALK_WEIGHT,
   });
 }
@@ -1047,54 +1409,64 @@ export function idleOptionWeights(pet: PetState, affordances: BehaviorAffordance
  * 依權重挑選未臥息動作。`unit` 為臥息擲骰未命中時之條件均勻值 `(u - p) / (1 - p) ∈ [0, 1)`，
  * 重用同一次擲骰、不另抽亂數（使既有亂數序列與 TC 預期值不受影響；見批 4 報告）。
  */
-function pickActiveIdle(pet: PetState, affordances: BehaviorAffordances, unit: number, canLie: boolean): ActiveIdleOption {
-  const all = idleOptionWeights(pet, affordances);
-  const weights = canLie ? all : { ...all, belly_roll: 0 };
+function pickActiveIdle(pet: PetState, affordances: BehaviorAffordances, unit: number, options: IdleOptions): ActiveIdleOption {
+  const weights = { ...idleOptionWeights(pet, affordances) };
+  if (!options.canLie) weights.belly_roll = 0;
+  for (const option of ['groom', 'run_chase', 'self_play'] as const) if (options.blocked[option]) weights[option] = 0;
+  if (options.lastIdle !== undefined && options.lastIdle !== 'rest') weights[options.lastIdle] = 0;
   const total = ACTIVE_IDLE_OPTION_ORDER.reduce((sum, option) => sum + weights[option], 0);
   const target = unit * total;
   let acc = 0;
+  let last: ActiveIdleOption = 'walk';
   for (const [option, share] of ACTIVE_IDLE_SEGMENTS) {
     const weight = weights[option] * share;
     if (weight <= 0) continue;
     acc += weight;
     if (target < acc) return option;
+    last = option;
   }
-  return 'walk';
+  return last;
+}
+
+interface IdleOptions {
+  /** `false`（剛被放下、等玩球）時不臥息、不翻肚。 */
+  readonly canLie: boolean;
+  /** 剛吃完：臥息機率改用固定值，不套用小怪癖。 */
+  readonly mealRest: boolean;
+  /** 不得連續的上一個動作。 */
+  readonly lastIdle: IdleKind | undefined;
+  readonly blocked: Readonly<Record<'groom' | 'run_chase' | 'self_play', boolean>>;
+  readonly canGoFavorite: boolean;
 }
 
 /**
  * Priority 10 待機抽樣（PRD v2.1.34 §8.B.2 第 2 點、§8.B.1-A「待機抽樣規則」；Q4-A `sun_bather` 日間整合；Q7-A）。
- * 亂數抽取順序固定：① 臥息擲骰 ➔ 命中臥息：②（僅 `mood >= 80`）`cat_loaf`／`side_sleep` 各 50% ➔ ③ 持續時間；
- * 未臥息：重用 ① 之擲骰值作權重抽樣（`walk`／跳台／`run_chase`／`belly_roll`，不另抽）➔ ② 持續時間（跳台無固定時長、不抽）。
+ * 亂數抽取順序固定：① 臥息擲骰 ➔ 命中臥息：②（僅去得了最愛位置）50% 先走過去 ➔ ③（僅 `mood >= 80`）`cat_loaf`／`side_sleep` 各 50% ➔ ④ 持續時間；
+ * 未臥息：重用 ① 之擲骰值作權重抽樣（不另抽）➔ ② 理毛先抽姿勢 ➔ ③ 持續時間（跳台、走去玩球無固定時長、不抽）。
  * `canLie: false`（剛被放下，§8.B.1-C）時臥息機率與 `belly_roll` 權重為 `0`，擲骰值直接作權重抽樣。
  */
 function chooseIdle(
   pet: PetState,
   now: number,
-  night: boolean,
   rng: RandomGenerator,
   affordances: BehaviorAffordances,
-  canLie: boolean,
+  options: IdleOptions,
 ): { pet: PetState; active: Active } {
   const base = C.IDLE_REST_BASE_PROBABILITY + pet.basePersonality.laziness * C.IDLE_REST_PROBABILITY_PER_LAZINESS;
-  // sun_bather 僅於日間（07:00～23:00）參與；Phase A 其餘 3 款 Quirk 不接入仲裁（Q4-A）
-  const modifier = night
-    ? { probability: base, appliedQuirks: [] as const }
+  const modifier = options.mealRest
+    ? { probability: A.MEAL_REST_PROBABILITY, appliedQuirks: [] as const }
     : applyQuirkModifiers(base, pet.quirks.filter((q) => q === 'sun_bather'), 'idle_rest_pose');
   const roll = draw(rng);
-  const restProbability = canLie ? modifier.probability : 0;
+  const restProbability = options.canLie && options.lastIdle !== 'rest' ? modifier.probability : 0;
   const rest = roll < restProbability;
   if (rest) {
     const nextPet = modifier.appliedQuirks.length > 0 ? discoverQuirks(pet, modifier.appliedQuirks) : pet;
-    const side = pet.needs.mood >= C.IDLE_SIDE_SLEEP_MIN_MOOD && draw(rng) >= C.IDLE_SIDE_SLEEP_SHARE;
-    const durationMs = uniformDuration(rng, C.IDLE_MIN_DURATION_MS, C.IDLE_MAX_DURATION_MS);
-    const animationId = side ? 'side_sleep' : 'cat_loaf';
-    const variant: BehaviorVariant = side ? 'IDLE_SIDE_SLEEP' : 'IDLE_CAT_LOAF';
-    return { pet: nextPet, active: timed(idleDecision(animationId, durationMs), 'IDLE_AND_PATROL', variant, now) };
+    const goes = options.canGoFavorite && draw(rng) < A.FAVORITE_PROBABILITY;
+    return { pet: nextPet, active: goes ? timed(goDecision('favorite'), 'IDLE_AND_PATROL', 'IDLE_GO_FAVORITE', now) : startRest(pet, now, rng) };
   }
   // 未命中時 roll ∈ [p, 1)，條件均勻化後供權重抽樣（不另抽亂數）
   const unit = (roll - restProbability) / (1 - restProbability);
-  switch (pickActiveIdle(pet, affordances, unit, canLie)) {
+  switch (pickActiveIdle(pet, affordances, unit, options)) {
     case 'jump':
       // 持續到落地：無固定時長（endsAt = null），收到 `TriggerLanding` 前不重抽（契約 §3.1）
       return { pet, active: held(IDLE_JUMP_DECISION, 'IDLE_AND_PATROL', 'IDLE_JUMP', now) };
@@ -1106,10 +1478,12 @@ function chooseIdle(
       const durationMs = uniformDuration(rng, C.BELLY_ROLL_MIN_DURATION_MS, C.BELLY_ROLL_MAX_DURATION_MS);
       return { pet, active: timed(idleBellyRollDecision(durationMs), 'IDLE_AND_PATROL', 'IDLE_BELLY_ROLL', now) };
     }
-    case 'walk': {
-      const durationMs = uniformDuration(rng, C.IDLE_MIN_DURATION_MS, C.IDLE_MAX_DURATION_MS);
-      return { pet, active: timed(idleDecision('walk', durationMs), 'IDLE_AND_PATROL', 'IDLE_WALK', now) };
-    }
+    case 'groom':
+      return { pet, active: startGroom(now, rng) };
+    case 'self_play':
+      return { pet, active: timed(goDecision('toy'), 'IDLE_AND_PATROL', 'IDLE_GO_TOY', now) };
+    case 'walk':
+      return { pet, active: startWalk(now, rng) };
   }
 }
 

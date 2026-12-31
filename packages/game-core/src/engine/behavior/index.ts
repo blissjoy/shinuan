@@ -3,6 +3,8 @@
  */
 export * from './constants';
 export * from './errors';
+export * from './autonomous';
 export * from './behavior-engine';
+export * from './host-habits';
 export * from './mood-heart';
 export * from './view-model';

@@ -8,7 +8,7 @@
  *   1. 僅當「寵物目前暫停中且本 Tick 含 `ToggleCarePause(false)`」跳過先期補算（Q3-A）；其餘一律先 `advancePetStateTo`，
  *      整次推進結束後若事件含至少 1 筆 `DayRolledOver`：`syncDailyLimitsForDate` ➔ 30 日人格重算 ➔
  *      至多呼叫一次 `evaluateDailyHighHealthReward`（D-B01，絕不逐筆發放）；
- *   2. 4 層固定優先序執行指令（`ToggleCarePause`／`SetHomeDoor` ➔ `TriggerLanding`／`PokePet` ➔
+ *   2. 4 層固定優先序執行指令（`ToggleCarePause`／`SetHomeDoor` ➔ `TriggerLanding`／`PokePet`／`DestinationReached`／`TapFloor` ➔
  *      `FeedPet`／`DrinkWater`／`PlayWithPet`／`PlayToy`／`PetCat`／`FillBowl`／`EmptyBowl`／`CleanLitterBox` ➔ 經濟指令；同層保留原輸入穩定序；D-B02）；
  *      負面冷卻旗標取自 `isInNegativeCooldown`，第 2 層執行完後以「丟棄型試算」預判同 Tick 冷卻（Q5-A）；
  *   3. 有效照護互動（含生效之 `FillBowl`）寫入 30 日記憶並重算人格，並判定連續照顧（`care-streak.ts`）；P1-4 `evaluateRecoveryState` 由 EconomyEngine／CarePause 於指令內即時執行；
@@ -132,6 +132,8 @@ export const GAME_ENGINE_COMMAND_LAYER: Readonly<Record<GameCommandType, 1 | 2 |
   SetHomeDoor: 1,
   TriggerLanding: 2,
   PokePet: 2,
+  DestinationReached: 2,
+  TapFloor: 2,
   FeedPet: 3,
   DrinkWater: 3,
   PlayWithPet: 3,
@@ -146,12 +148,14 @@ export const GAME_ENGINE_COMMAND_LAYER: Readonly<Record<GameCommandType, 1 | 2 |
   BuyItem: 4,
 });
 
-/** 同層內細部序：第 1 層 `ToggleCarePause > SetHomeDoor`；第 2 層 `TriggerLanding > PokePet`；第 3 層 `FeedPet > DrinkWater > PlayWithPet > PlayToy > PetCat > FillBowl > EmptyBowl > CleanLitterBox`；第 4 層依原輸入序。 */
+/** 同層內細部序：第 1 層 `ToggleCarePause > SetHomeDoor`；第 2 層 `TriggerLanding > PokePet > DestinationReached > TapFloor`；第 3 層 `FeedPet > DrinkWater > PlayWithPet > PlayToy > PetCat > FillBowl > EmptyBowl > CleanLitterBox`；第 4 層依原輸入序。 */
 const IN_LAYER_RANK: Readonly<Partial<Record<GameCommandType, number>>> = Object.freeze({
   ToggleCarePause: 0,
   SetHomeDoor: 1,
   TriggerLanding: 0,
   PokePet: 1,
+  DestinationReached: 2,
+  TapFloor: 3,
   FeedPet: 0,
   DrinkWater: 1,
   PlayWithPet: 2,
@@ -282,8 +286,8 @@ export interface OutingCheck {
   readonly result: GameEngineResult;
 }
 
-/** 貓回家的方式：自己回家吃喝，或玩家叫牠回家。 */
-export type HomeReturn = 'self_feeding' | 'called';
+/** 貓回家的方式：自己回家吃喝、自己回家玩球，或玩家叫牠回家。 */
+export type HomeReturn = 'self_feeding' | 'self_toy' | 'called';
 
 /** 回家吃喝後能不能再出門的結果；`go` 時 `result.events` 最後一筆為 `PetWentOut`。 */
 export interface OutingAgainCheck {
@@ -336,6 +340,11 @@ export interface GameEngine {
    * 傳入 `undefined` 回到缺省（全部不可）。不推進時間、不重新仲裁、不進存檔；非法值 Fail-Closed 拋出 `BehaviorEngineError`。
    */
   setAffordances(affordances: BehaviorAffordances | undefined): void;
+  /**
+   * App 進入前景時傳入該時間（同一次前景只傳一次），離開前景或放養桌面傳 `null`（缺省）；§8.B.5 第 3、6 點。
+   * 不推進時間、不重新仲裁、不進存檔。
+   */
+  setForeground(since: number | null): void;
 }
 
 // ---------------------------------------------------------------------------
@@ -410,6 +419,9 @@ function assertCommand(command: unknown, index: number): asserts command is Game
       break;
     case 'SetHomeDoor':
       if (typeof command['locked'] !== 'boolean') fail('INVALID_COMMAND', `${label}.locked must be a boolean.`);
+      break;
+    case 'DestinationReached':
+      if (typeof command['reached'] !== 'boolean') fail('INVALID_COMMAND', `${label}.reached must be a boolean.`);
       break;
     case 'PlayToy':
       if (command['location'] !== 'home' && command['location'] !== 'away') {
@@ -771,6 +783,7 @@ export function createGameEngine(deps: GameEngineDependencies): GameEngine {
   let viewModel!: PetViewModel;
   /** 執行期環境可行性（不進存檔；缺省全部不可）。 */
   let affordances: Readonly<BehaviorAffordances> = normalizeBehaviorAffordances(undefined);
+  let foregroundSince: number | null = null;
 
   /** 載入時重新仲裁所揭露的小怪癖事件，隨下一次 Tick 送出。 */
   let pendingReveals: readonly GameEvent[] = [];
@@ -785,7 +798,7 @@ export function createGameEngine(deps: GameEngineDependencies): GameEngine {
     runtime = createBehaviorRuntimeState();
     sleepDisturb = NO_SLEEP_DISTURB;
     const at = state.pet.lastSimulatedAt;
-    const evaluation = evaluateBehavior({ state: runtime, pet: state.pet, now: at, timezoneOffsetMinutes: tz, rng, affordances });
+    const evaluation = evaluateBehavior({ state: runtime, pet: state.pet, now: at, timezoneOffsetMinutes: tz, rng, affordances, foregroundSince });
     runtime = evaluation.state;
     lastDecision = evaluation.decision;
     pendingReveals = quirkRevealedEvents(state.pet, evaluation.pet, at);
@@ -805,6 +818,9 @@ export function createGameEngine(deps: GameEngineDependencies): GameEngine {
     let sleepDisturbed = false;
     /** 本 Tick 貓答應玩球。 */
     let toyAccepted = false;
+    /** 本 Tick 倒了飼料或水、在家丟玩具（打盹即醒）。 */
+    let nudged = false;
+    let foodPoured: 'eaten' | 'uneaten' | undefined;
     let nextDecision = lastDecision;
     let nextViewModelAt = viewModel.updatedAt;
     const events: GameEvent[] = [];
@@ -915,8 +931,13 @@ export function createGameEngine(deps: GameEngineDependencies): GameEngine {
         continue;
       }
 
-      if (command.type === 'TriggerLanding' || command.type === 'PokePet') {
-        // Q2-A：回撥 Tick 之 PokePet／TriggerLanding 不記帳
+      if (
+        command.type === 'TriggerLanding' ||
+        command.type === 'PokePet' ||
+        command.type === 'DestinationReached' ||
+        command.type === 'TapFloor'
+      ) {
+        // Q2-A：回撥 Tick 之第 2 層指令不記帳
         if (!rollbackTick) stimuli.push(command);
         outcomes.push(outcomeOf(command, [], { inNegativeCooldown, recordedToMemory: false, rollbackTick, ignored: rollbackTick }));
         continue;
@@ -925,6 +946,7 @@ export function createGameEngine(deps: GameEngineDependencies): GameEngine {
       // 丟玩具：只判定是否答應（在外面者回家，不動出門時段），不套用陪玩——平台於貓開始玩時另送 `PlayWithPet`；
       // 回撥 Tick 不判定，交由 EconomyEngine 拒絕。
       if (command.type === 'PlayToy' && !rollbackTick) {
+        if (command.location === 'home') nudged = true;
         const situation = command.location === 'away' ? 'away' : isAsleepNow() ? 'asleep' : 'awake';
         const joined =
           situation === 'away'
@@ -974,6 +996,12 @@ export function createGameEngine(deps: GameEngineDependencies): GameEngine {
         inNegativeCooldown,
         ...(bowlItem !== undefined ? { bowlItemCategory: bowlItem.gameBalance.category } : {}),
       });
+      if (bowlItem !== undefined && memory !== null) {
+        nudged = true;
+        if (bowlItem.gameBalance.category !== 'water') {
+          foodPoured = executed.events.some((e) => e.type === 'PetSelfFed' && e.bowl === 'food') ? 'eaten' : 'uneaten';
+        }
+      }
       if (memory?.type === 'PetCat') sightings.push({ trait: 'affection', timestamp: ts });
       if (memory !== null) pet = applyMemoryInteraction(pet, memory, config.breeds, ts, tz);
       const kind = careKindOf(command, executed.events, memory);
@@ -1023,6 +1051,9 @@ export function createGameEngine(deps: GameEngineDependencies): GameEngine {
         staleBowl: !pet.isCarePaused && hasUnwantedStaleBowl(pet, config, ts),
         sleepDisturbed,
         toyAccepted,
+        nudged,
+        foregroundSince,
+        ...(foodPoured !== undefined ? { foodPoured } : {}),
       });
       nextRuntime = evaluation.state;
       nextDecision = evaluation.decision;
@@ -1152,6 +1183,10 @@ export function createGameEngine(deps: GameEngineDependencies): GameEngine {
     getLastDecision: () => lastDecision,
     setAffordances: (next: BehaviorAffordances | undefined): void => {
       affordances = normalizeBehaviorAffordances(next);
+    },
+    setForeground: (since: number | null): void => {
+      if (since !== null) assertTimestamp(since, 'since');
+      foregroundSince = since;
     },
     requestLitter: (input: LitterRequestInput): LitterRequestResult => {
       if (!isPlainObject(input)) fail('INVALID_ADOPTION', 'input must be an object.');

@@ -1,7 +1,7 @@
 /**
  * GameCommand 指令契約（Master PRD v2.1.29 §0、§8.B.1、§8.C.3）。
  *
- * Phase A 完整 16 種指令判別聯集；本檔不含任何指令執行或結算邏輯。
+ * 完整 18 種指令判別聯集；本檔不含任何指令執行或結算邏輯。
  */
 
 import type { ItemId } from './catalog';
@@ -25,6 +25,8 @@ export const GAME_COMMAND_TYPES = Object.freeze([
   'SetHomeDoor',
   'CleanLitterBox',
   'PlayToy',
+  'DestinationReached',
+  'TapFloor',
 ] as const);
 export type GameCommandType = (typeof GAME_COMMAND_TYPES)[number];
 
@@ -112,7 +114,15 @@ export interface PlayToyCommand extends CommandBase<'PlayToy'> {
   readonly location: PetLocation;
 }
 
-/** Phase A 完整 GameCommand 判別聯集（16 種）。 */
+/** 宿主通知：貓走到 `BehaviorDecision.destination`，或到不了（PRD v2.1.44 §8.B.5）；沒有在走去某處時無作用。 */
+export interface DestinationReachedCommand extends CommandBase<'DestinationReached'> {
+  readonly reached: boolean;
+}
+
+/** 玩家點貓家地板空白處（PRD v2.1.44 §8.B.5 第 8 點）；位置由宿主記住，走到時對應目的地 `tap`。 */
+export type TapFloorCommand = CommandBase<'TapFloor'>;
+
+/** 完整 GameCommand 判別聯集（18 種）。 */
 export type GameCommand =
   | FeedPetCommand
   | DrinkWaterCommand
@@ -129,4 +139,6 @@ export type GameCommand =
   | EmptyBowlCommand
   | SetHomeDoorCommand
   | CleanLitterBoxCommand
-  | PlayToyCommand;
+  | PlayToyCommand
+  | DestinationReachedCommand
+  | TapFloorCommand;
