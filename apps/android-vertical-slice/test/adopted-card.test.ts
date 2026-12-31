@@ -85,8 +85,9 @@ describe('領養完成畫面', () => {
 
   it('App：命名成功與貓家同一次更新才蓋上，失敗不出現；放在內容之後，重置時清掉', () => {
     const app = readFileSync(join(import.meta.dirname, '..', 'src', 'App.tsx'), 'utf8');
-    expect(app).toContain("onConfirm={() => run([{ type: 'CONFIRM_NAME', name }], () => setAdoptedCard(true))}");
+    expect(app).toContain("onConfirm={() => run([{ type: 'CONFIRM_NAME', name }], onNamed)}");
+    expect(app).toMatch(/const onNamed = \(\): void => \{\s+setAdoptedCard\(true\);/);
     expect(app.indexOf('{adoptedCard ? <AdoptedCard')).toBeGreaterThan(app.lastIndexOf('</ScrollView>'));
-    expect(app).toMatch(/const clearUiState = [\s\S]*?setAdoptedCard\(false\);\s+\};/);
+    expect(app).toMatch(/const clearUiState = [\s\S]*?setAdoptedCard\(false\);\s+setGuide\(null\);\s+\};/);
   });
 });

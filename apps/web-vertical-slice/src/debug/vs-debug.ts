@@ -18,6 +18,8 @@ export interface StageDebugInfo {
   readonly runtimeVersion: string | null;
   readonly coreAnimIndex: number | null;
   readonly isIdle: boolean | null;
+  /** 舞台目前顯示的體型等級；尚未就緒為 null。 */
+  readonly bodyLevel: number | null;
 }
 
 export interface BootDebugInfo {

@@ -39,7 +39,7 @@ function item(
 ): FoodCatalogItem {
   return {
     itemId,
-    vendorInfo: { productType: free ? 'free' : 'regular' },
+    vendorInfo: { productType: free ? 'free' : 'regular', nutrition: { crudeProteinPercent: 28, crudeFatPercent: 12, moisturePercent: 10 } },
     gameBalance: { category, price: free ? 0 : 10, gameEffect, status },
   } as unknown as FoodCatalogItem;
 }
@@ -107,11 +107,13 @@ describe('TC-BOWL-02：每份效果', () => {
       expect(after.hydration).toBe(35);
 
       const settled = settleBowl(pet('food', 'normal', 60, bowlAt(FREE_KIBBLE, 3, freshness)), 'food', FREE_KIBBLE, NOW, 'fill');
-      expect(settled.servings).toHaveLength(1);
-      expect(settled.pet.foodBowl?.servings).toBe(2);
-      expect(settled.pet.needs.hunger).toBeCloseTo(60 + hunger, 9);
-      expect(settled.pet.needs.mood).toBeCloseTo(50 + mood, 9);
-      expect(settled.pet.needs.hydration).toBe(45);
+      // 新鮮度低時 1 份不足以達到停止門檻 85，會接著吃；這裡只看第 1 份的效果與扣除份數
+      const first = settled.servings[0]!.needsAfter;
+      expect(first.hunger).toBeCloseTo(60 + hunger, 9);
+      expect(first.mood).toBeCloseTo(50 + mood, 9);
+      expect(first.hydration).toBe(45);
+      expect(settled.servings).toHaveLength(freshness >= 70 ? 1 : 2);
+      expect(settled.pet.foodBowl?.servings).toBe(3 - settled.servings.length);
     },
   );
 
@@ -137,7 +139,7 @@ describe('TC-BOWL-02：每份效果', () => {
 });
 
 describe('食性門檻與自己吃喝', () => {
-  const LEVELS = [['low', 35, 65], ['normal', 45, 80], ['high', 55, 90]] as const;
+  const LEVELS = [['low', 60, 80], ['normal', 70, 85], ['high', 75, 95]] as const;
   // 每份 +5，便於觀察精確停止點
   const SMALL_FOOD = item('small_food', 'kibble', false, { hunger: 5, hydration: 0, mood: 0 });
   const SMALL_WATER = item('small_water', 'water', false, { hunger: 0, hydration: 5, mood: 0 });
@@ -163,8 +165,8 @@ describe('食性門檻與自己吃喝', () => {
   }
 
   it('停止門檻的浮點誤差在容差內視為已達', () => {
-    const settled = settleBowl(pet('food', 'normal', 30 - 5e-10, bowlAt(FREE_KIBBLE, 3, 100)), 'food', FREE_KIBBLE, NOW, 'auto');
-    expect(settled.servings).toHaveLength(2); // 30 → 55 → 80
+    const settled = settleBowl(pet('food', 'normal', 35 - 5e-10, bowlAt(FREE_KIBBLE, 3, 100)), 'food', FREE_KIBBLE, NOW, 'auto');
+    expect(settled.servings).toHaveLength(2); // 35 → 60 → 85
   });
 
   it('碗空即停並設為 null；空碗不吃', () => {
@@ -205,16 +207,16 @@ describe('放入當下的吃喝', () => {
     expect(r.pet.selfFeedingStats?.meals).toBe(1);
   });
 
-  it('high、hunger 31：吃 1 份至 56 即停，meals +1', () => {
-    const r = fill('high', 31);
-    expect(r.servings.map((s) => s.needsAfter.hunger)).toEqual([56]);
-    expect(r.pet.foodBowl?.servings).toBe(2);
+  it('normal、hunger 35：吃 2 份至 85 即停，meals +1', () => {
+    const r = fill('normal', 35);
+    expect(r.servings.map((s) => s.needsAfter.hunger)).toEqual([60, 85]);
+    expect(r.pet.foodBowl?.servings).toBe(1);
     expect(r.pet.selfFeedingStats?.meals).toBe(1);
   });
 
-  it('數值 >= 80 不吃，略低於 80 吃 1 份', () => {
-    expect(fill('high', 80).servings).toHaveLength(0);
-    expect(fill('high', 79.9).servings).toHaveLength(1);
+  it.each([['low', 60], ['normal', 70], ['high', 75]] as const)('%s：恰為開始門檻 %d 才吃，略高不吃', (level, start) => {
+    expect(fill(level, start).servings).toHaveLength(1);
+    expect(fill(level, start + 0.001).servings).toHaveLength(0);
   });
 
   it('生病：hunger 30 吃 2 份至 80；高於開始門檻仍連續吃到 80；80 以上不吃', () => {
@@ -224,6 +226,7 @@ describe('放入當下的吃喝', () => {
       expect(r.pet.foodBowl?.servings).toBe(1);
       expect(r.pet.selfFeedingStats?.meals).toBe(1);
       expect(fill('high', 50, extra).servings).toHaveLength(2);
+      expect(fill('high', 79, extra).servings).toHaveLength(1); // 陪吃：高於 low 的開始門檻 60 也吃
       expect(fill('high', 80, extra).servings).toHaveLength(0);
     }
   });

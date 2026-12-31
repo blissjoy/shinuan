@@ -150,6 +150,40 @@
             },
             "recordedAt": "2026-12-30",
             "capturedFrom": "original-record"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "程式合成使用個人 ChatGPT Plus 標準方案，無另訂合約。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D12"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "OpenAI 個人條款 2026-01-01 生效，核對輸出權利，未推定排他性。 私存官方 HTML，SHA-256 d082ff7a12063485d01fb8c415a5c758f4717caca095fc086ebcb09a56b2c8fb。",
+            "ref": {
+              "type": "url",
+              "url": "https://openai.com/policies/terms-of-use/",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "OpenAI Service Terms 2026-12-14 更新。§4 程式生成須查第三方授權。音訊由程式合成，未取用 §8 語音對話輸出。 私存官方 HTML，SHA-256 617ba2fe5a2864070078187cf7a33ac71c09f78e5d5ebd4c7af9f9365d3d723e。",
+            "ref": {
+              "type": "url",
+              "url": "https://openai.com/policies/service-terms/",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
           }
         ]
       },
@@ -315,6 +349,40 @@
             },
             "recordedAt": "2026-12-30",
             "capturedFrom": "original-record"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "程式合成使用個人 ChatGPT Plus 標準方案，無另訂合約。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D12"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "OpenAI 個人條款 2026-01-01 生效，核對輸出權利，未推定排他性。 私存官方 HTML，SHA-256 d082ff7a12063485d01fb8c415a5c758f4717caca095fc086ebcb09a56b2c8fb。",
+            "ref": {
+              "type": "url",
+              "url": "https://openai.com/policies/terms-of-use/",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "OpenAI Service Terms 2026-12-14 更新。§4 程式生成須查第三方授權。音訊由程式合成，未取用 §8 語音對話輸出。 私存官方 HTML，SHA-256 617ba2fe5a2864070078187cf7a33ac71c09f78e5d5ebd4c7af9f9365d3d723e。",
+            "ref": {
+              "type": "url",
+              "url": "https://openai.com/policies/service-terms/",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
           }
         ]
       },
@@ -480,6 +548,40 @@
             },
             "recordedAt": "2026-12-30",
             "capturedFrom": "original-record"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "程式合成使用個人 ChatGPT Plus 標準方案，無另訂合約。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D12"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "OpenAI 個人條款 2026-01-01 生效，核對輸出權利，未推定排他性。 私存官方 HTML，SHA-256 d082ff7a12063485d01fb8c415a5c758f4717caca095fc086ebcb09a56b2c8fb。",
+            "ref": {
+              "type": "url",
+              "url": "https://openai.com/policies/terms-of-use/",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "OpenAI Service Terms 2026-12-14 更新。§4 程式生成須查第三方授權。音訊由程式合成，未取用 §8 語音對話輸出。 私存官方 HTML，SHA-256 617ba2fe5a2864070078187cf7a33ac71c09f78e5d5ebd4c7af9f9365d3d723e。",
+            "ref": {
+              "type": "url",
+              "url": "https://openai.com/policies/service-terms/",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
           }
         ]
       },
@@ -658,6 +760,40 @@
             },
             "recordedAt": "2026-12-30",
             "capturedFrom": "original-record"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "程式合成使用個人 ChatGPT Plus 標準方案，無另訂合約。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D12"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "OpenAI 個人條款 2026-01-01 生效，核對輸出權利，未推定排他性。 私存官方 HTML，SHA-256 d082ff7a12063485d01fb8c415a5c758f4717caca095fc086ebcb09a56b2c8fb。",
+            "ref": {
+              "type": "url",
+              "url": "https://openai.com/policies/terms-of-use/",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "OpenAI Service Terms 2026-12-14 更新。§4 程式生成須查第三方授權。音訊由程式合成，未取用 §8 語音對話輸出。 私存官方 HTML，SHA-256 617ba2fe5a2864070078187cf7a33ac71c09f78e5d5ebd4c7af9f9365d3d723e。",
+            "ref": {
+              "type": "url",
+              "url": "https://openai.com/policies/service-terms/",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
           }
         ]
       },
@@ -836,6 +972,40 @@
             },
             "recordedAt": "2026-12-30",
             "capturedFrom": "original-record"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "程式合成使用個人 ChatGPT Plus 標準方案，無另訂合約。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D12"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "OpenAI 個人條款 2026-01-01 生效，核對輸出權利，未推定排他性。 私存官方 HTML，SHA-256 d082ff7a12063485d01fb8c415a5c758f4717caca095fc086ebcb09a56b2c8fb。",
+            "ref": {
+              "type": "url",
+              "url": "https://openai.com/policies/terms-of-use/",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "OpenAI Service Terms 2026-12-14 更新。§4 程式生成須查第三方授權。音訊由程式合成，未取用 §8 語音對話輸出。 私存官方 HTML，SHA-256 617ba2fe5a2864070078187cf7a33ac71c09f78e5d5ebd4c7af9f9365d3d723e。",
+            "ref": {
+              "type": "url",
+              "url": "https://openai.com/policies/service-terms/",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
           }
         ]
       },
@@ -1014,6 +1184,40 @@
             },
             "recordedAt": "2026-12-30",
             "capturedFrom": "original-record"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "程式合成使用個人 ChatGPT Plus 標準方案，無另訂合約。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D12"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "OpenAI 個人條款 2026-01-01 生效，核對輸出權利，未推定排他性。 私存官方 HTML，SHA-256 d082ff7a12063485d01fb8c415a5c758f4717caca095fc086ebcb09a56b2c8fb。",
+            "ref": {
+              "type": "url",
+              "url": "https://openai.com/policies/terms-of-use/",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "OpenAI Service Terms 2026-12-14 更新。§4 程式生成須查第三方授權。音訊由程式合成，未取用 §8 語音對話輸出。 私存官方 HTML，SHA-256 617ba2fe5a2864070078187cf7a33ac71c09f78e5d5ebd4c7af9f9365d3d723e。",
+            "ref": {
+              "type": "url",
+              "url": "https://openai.com/policies/service-terms/",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
           }
         ]
       },
@@ -1192,6 +1396,40 @@
             },
             "recordedAt": "2026-12-30",
             "capturedFrom": "original-record"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "程式合成使用個人 ChatGPT Plus 標準方案，無另訂合約。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D12"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "OpenAI 個人條款 2026-01-01 生效，核對輸出權利，未推定排他性。 私存官方 HTML，SHA-256 d082ff7a12063485d01fb8c415a5c758f4717caca095fc086ebcb09a56b2c8fb。",
+            "ref": {
+              "type": "url",
+              "url": "https://openai.com/policies/terms-of-use/",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "OpenAI Service Terms 2026-12-14 更新。§4 程式生成須查第三方授權。音訊由程式合成，未取用 §8 語音對話輸出。 私存官方 HTML，SHA-256 617ba2fe5a2864070078187cf7a33ac71c09f78e5d5ebd4c7af9f9365d3d723e。",
+            "ref": {
+              "type": "url",
+              "url": "https://openai.com/policies/service-terms/",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
           }
         ]
       },
@@ -1370,6 +1608,40 @@
             },
             "recordedAt": "2026-12-30",
             "capturedFrom": "original-record"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "程式合成使用個人 ChatGPT Plus 標準方案，無另訂合約。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D12"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "OpenAI 個人條款 2026-01-01 生效，核對輸出權利，未推定排他性。 私存官方 HTML，SHA-256 d082ff7a12063485d01fb8c415a5c758f4717caca095fc086ebcb09a56b2c8fb。",
+            "ref": {
+              "type": "url",
+              "url": "https://openai.com/policies/terms-of-use/",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "OpenAI Service Terms 2026-12-14 更新。§4 程式生成須查第三方授權。音訊由程式合成，未取用 §8 語音對話輸出。 私存官方 HTML，SHA-256 617ba2fe5a2864070078187cf7a33ac71c09f78e5d5ebd4c7af9f9365d3d723e。",
+            "ref": {
+              "type": "url",
+              "url": "https://openai.com/policies/service-terms/",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
           }
         ]
       },
@@ -1548,6 +1820,40 @@
             },
             "recordedAt": "2026-12-30",
             "capturedFrom": "original-record"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "程式合成使用個人 ChatGPT Plus 標準方案，無另訂合約。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D12"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "OpenAI 個人條款 2026-01-01 生效，核對輸出權利，未推定排他性。 私存官方 HTML，SHA-256 d082ff7a12063485d01fb8c415a5c758f4717caca095fc086ebcb09a56b2c8fb。",
+            "ref": {
+              "type": "url",
+              "url": "https://openai.com/policies/terms-of-use/",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "OpenAI Service Terms 2026-12-14 更新。§4 程式生成須查第三方授權。音訊由程式合成，未取用 §8 語音對話輸出。 私存官方 HTML，SHA-256 617ba2fe5a2864070078187cf7a33ac71c09f78e5d5ebd4c7af9f9365d3d723e。",
+            "ref": {
+              "type": "url",
+              "url": "https://openai.com/policies/service-terms/",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
           }
         ]
       },
@@ -1726,6 +2032,40 @@
             },
             "recordedAt": "2026-12-30",
             "capturedFrom": "original-record"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "程式合成使用個人 ChatGPT Plus 標準方案，無另訂合約。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D12"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "OpenAI 個人條款 2026-01-01 生效，核對輸出權利，未推定排他性。 私存官方 HTML，SHA-256 d082ff7a12063485d01fb8c415a5c758f4717caca095fc086ebcb09a56b2c8fb。",
+            "ref": {
+              "type": "url",
+              "url": "https://openai.com/policies/terms-of-use/",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "OpenAI Service Terms 2026-12-14 更新。§4 程式生成須查第三方授權。音訊由程式合成，未取用 §8 語音對話輸出。 私存官方 HTML，SHA-256 617ba2fe5a2864070078187cf7a33ac71c09f78e5d5ebd4c7af9f9365d3d723e。",
+            "ref": {
+              "type": "url",
+              "url": "https://openai.com/policies/service-terms/",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
           }
         ]
       },
@@ -1904,6 +2244,40 @@
             },
             "recordedAt": "2026-12-30",
             "capturedFrom": "original-record"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "程式合成使用個人 ChatGPT Plus 標準方案，無另訂合約。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D12"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "OpenAI 個人條款 2026-01-01 生效，核對輸出權利，未推定排他性。 私存官方 HTML，SHA-256 d082ff7a12063485d01fb8c415a5c758f4717caca095fc086ebcb09a56b2c8fb。",
+            "ref": {
+              "type": "url",
+              "url": "https://openai.com/policies/terms-of-use/",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "OpenAI Service Terms 2026-12-14 更新。§4 程式生成須查第三方授權。音訊由程式合成，未取用 §8 語音對話輸出。 私存官方 HTML，SHA-256 617ba2fe5a2864070078187cf7a33ac71c09f78e5d5ebd4c7af9f9365d3d723e。",
+            "ref": {
+              "type": "url",
+              "url": "https://openai.com/policies/service-terms/",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
           }
         ]
       },
@@ -2082,6 +2456,40 @@
             },
             "recordedAt": "2026-12-30",
             "capturedFrom": "original-record"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "程式合成使用個人 ChatGPT Plus 標準方案，無另訂合約。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D12"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "OpenAI 個人條款 2026-01-01 生效，核對輸出權利，未推定排他性。 私存官方 HTML，SHA-256 d082ff7a12063485d01fb8c415a5c758f4717caca095fc086ebcb09a56b2c8fb。",
+            "ref": {
+              "type": "url",
+              "url": "https://openai.com/policies/terms-of-use/",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "OpenAI Service Terms 2026-12-14 更新。§4 程式生成須查第三方授權。音訊由程式合成，未取用 §8 語音對話輸出。 私存官方 HTML，SHA-256 617ba2fe5a2864070078187cf7a33ac71c09f78e5d5ebd4c7af9f9365d3d723e。",
+            "ref": {
+              "type": "url",
+              "url": "https://openai.com/policies/service-terms/",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
           }
         ]
       },
@@ -2247,6 +2655,40 @@
             },
             "recordedAt": "2026-12-30",
             "capturedFrom": "original-record"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "程式合成使用個人 ChatGPT Plus 標準方案，無另訂合約。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D12"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "OpenAI 個人條款 2026-01-01 生效，核對輸出權利，未推定排他性。 私存官方 HTML，SHA-256 d082ff7a12063485d01fb8c415a5c758f4717caca095fc086ebcb09a56b2c8fb。",
+            "ref": {
+              "type": "url",
+              "url": "https://openai.com/policies/terms-of-use/",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "OpenAI Service Terms 2026-12-14 更新。§4 程式生成須查第三方授權。音訊由程式合成，未取用 §8 語音對話輸出。 私存官方 HTML，SHA-256 617ba2fe5a2864070078187cf7a33ac71c09f78e5d5ebd4c7af9f9365d3d723e。",
+            "ref": {
+              "type": "url",
+              "url": "https://openai.com/policies/service-terms/",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
           }
         ]
       },
@@ -2412,6 +2854,40 @@
             },
             "recordedAt": "2026-12-30",
             "capturedFrom": "original-record"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "程式合成使用個人 ChatGPT Plus 標準方案，無另訂合約。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D12"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "OpenAI 個人條款 2026-01-01 生效，核對輸出權利，未推定排他性。 私存官方 HTML，SHA-256 d082ff7a12063485d01fb8c415a5c758f4717caca095fc086ebcb09a56b2c8fb。",
+            "ref": {
+              "type": "url",
+              "url": "https://openai.com/policies/terms-of-use/",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "OpenAI Service Terms 2026-12-14 更新。§4 程式生成須查第三方授權。音訊由程式合成，未取用 §8 語音對話輸出。 私存官方 HTML，SHA-256 617ba2fe5a2864070078187cf7a33ac71c09f78e5d5ebd4c7af9f9365d3d723e。",
+            "ref": {
+              "type": "url",
+              "url": "https://openai.com/policies/service-terms/",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
           }
         ]
       },
@@ -2577,6 +3053,40 @@
             },
             "recordedAt": "2026-12-30",
             "capturedFrom": "original-record"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "程式合成使用個人 ChatGPT Plus 標準方案，無另訂合約。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D12"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "OpenAI 個人條款 2026-01-01 生效，核對輸出權利，未推定排他性。 私存官方 HTML，SHA-256 d082ff7a12063485d01fb8c415a5c758f4717caca095fc086ebcb09a56b2c8fb。",
+            "ref": {
+              "type": "url",
+              "url": "https://openai.com/policies/terms-of-use/",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "OpenAI Service Terms 2026-12-14 更新。§4 程式生成須查第三方授權。音訊由程式合成，未取用 §8 語音對話輸出。 私存官方 HTML，SHA-256 617ba2fe5a2864070078187cf7a33ac71c09f78e5d5ebd4c7af9f9365d3d723e。",
+            "ref": {
+              "type": "url",
+              "url": "https://openai.com/policies/service-terms/",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
           }
         ]
       },

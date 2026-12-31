@@ -9,9 +9,12 @@
 import {
   CatRiveLoadError,
   createCatRiveWeb,
+  loadWebgl2Runtime,
   type CatRiveDiagnostics,
   type CatRiveWebHandle,
+  type DecodedImageLike,
   type LoadWebgl2RuntimeOptions,
+  type RiveFileAssetLike,
   type RiveRuntimeFacade,
   type SlotSource,
 } from '@shinuan/cat-rive-web';
@@ -105,6 +108,11 @@ export interface CatStage {
    * 值改變即寫入 `isHealthCritical` 並重新推導表情；其後 applyAction 的 patch 內 isHealthCritical 一律以此值為準。
    */
   setHealthCritical(value: boolean): void;
+  /**
+   * 執行中換掉部分槽位的圖，不重建 Rive（體型等級改變）。新圖全部解碼好才一次換上；
+   * 解碼失敗、舞台已釋放、`isCurrent()` 為 false 或中途換圖失敗時保留舊圖並回 false。
+   */
+  replaceSlots(slots: MountStageOptions['slots'], isCurrent?: () => boolean): Promise<boolean>;
   idleCheck(): StageIdleCheck;
   resizeToCanvas(): void;
   dispose(): void;
@@ -121,6 +129,16 @@ function seededRandom(seed: number): () => number {
     t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
+}
+
+function release(images: Iterable<DecodedImageLike>): void {
+  for (const image of images) {
+    try {
+      image.unref?.();
+    } catch {
+      // 單張釋放失敗不影響其餘影像
+    }
+  }
 }
 
 function msg(e: unknown): string {
@@ -147,13 +165,41 @@ export async function mountCatStage(options: MountStageOptions): Promise<CatStag
   for (const s of options.slots) sources[s.slot] = { pngBytes: s.pngBytes, origin: s.origin };
 
   let handle: CatRiveWebHandle;
+  let runtime: RiveRuntimeFacade;
+  /** 載入時 Rive 給的圖片資產與目前顯示的影像，供執行中換圖。 */
+  const assets = new Map<string, RiveFileAssetLike>();
+  const shown = new Map<string, DecodedImageLike>();
   try {
+    const base = options.runtime ?? (await loadWebgl2Runtime(options.runtimeOptions));
+    runtime = {
+      packageName: base.packageName,
+      version: base.version,
+      decodeImage: (bytes) => base.decodeImage(bytes),
+      createRive: (params) =>
+        base.createRive({
+          ...params,
+          assetLoader: (asset, bytes) => {
+            if (!asset.isImage || typeof asset.setRenderImage !== 'function') return params.assetLoader(asset, bytes);
+            assets.set(asset.name, asset);
+            return params.assetLoader(
+              {
+                name: asset.name,
+                isImage: true,
+                setRenderImage: (image) => {
+                  asset.setRenderImage?.(image);
+                  shown.set(asset.name, image);
+                },
+              },
+              bytes,
+            );
+          },
+        }),
+    };
     handle = await createCatRiveWeb({
       canvas: options.canvas,
       rivBytes,
       slotImages: { sources },
-      ...(options.runtime ? { runtime: options.runtime } : {}),
-      ...(options.runtimeOptions ? { runtimeOptions: options.runtimeOptions } : {}),
+      runtime,
       ...(options.loadTimeoutMs !== undefined ? { loadTimeoutMs: options.loadTimeoutMs } : {}),
       ...(options.onAdvance ? { onAdvance: options.onAdvance } : {}),
       ...(options.bodyShapeIndex !== undefined ? { initialBodyShapeIndex: options.bodyShapeIndex } : {}),
@@ -167,11 +213,15 @@ export async function mountCatStage(options: MountStageOptions): Promise<CatStag
   stats.created += 1;
 
   let disposed = false;
+  /** 執行中換上的影像由本檔釋放；載入時的影像由 handle 釋放。 */
+  const replaced = new Map<string, DecodedImageLike>();
   const dispose = (): void => {
     if (disposed) return;
     disposed = true;
     stats.disposed += 1;
     handle.dispose();
+    release(replaced.values());
+    replaced.clear();
   };
 
   const summary = summarizeSlots(handle.diagnostics);
@@ -465,6 +515,34 @@ export async function mountCatStage(options: MountStageOptions): Promise<CatStag
       // N4：翻肚（localMotionIndex≠0）進行中只寫屬性，不覆寫翻肚自帶表情；翻肚結束後的下一次推導才套用。
       if (patched.localMotionIndex !== 0) return;
       writeExpression();
+    },
+    replaceSlots: async (slots, isCurrent = () => true) => {
+      const decoded = await Promise.allSettled(slots.map((s) => runtime.decodeImage(s.pngBytes)));
+      const images = decoded.flatMap((d) => (d.status === 'fulfilled' ? [d.value] : []));
+      if (disposed || images.length !== slots.length || !isCurrent() || slots.some((s) => !assets.has(s.slot) || !shown.has(s.slot))) {
+        release(images);
+        return false;
+      }
+      // 以下全部同步：同一格內換完，不會有新舊各半的畫面。
+      const before = slots.map((s) => shown.get(s.slot)!);
+      try {
+        slots.forEach((s, i) => assets.get(s.slot)!.setRenderImage!(images[i]!));
+      } catch {
+        try {
+          slots.forEach((s, i) => assets.get(s.slot)!.setRenderImage!(before[i]!));
+        } catch {
+          // 換回舊圖也失敗時沒有其他圖可用
+        }
+        release(images);
+        return false;
+      }
+      slots.forEach((s, i) => {
+        const old = replaced.get(s.slot);
+        if (old) release([old]);
+        replaced.set(s.slot, images[i]!);
+        shown.set(s.slot, images[i]!);
+      });
+      return true;
     },
     idleCheck: () => {
       const v = readInputs()['coreAnimIndex'];

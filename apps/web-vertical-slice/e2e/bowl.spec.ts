@@ -30,10 +30,11 @@ async function reloadWith(page: Page, patch: Patch): Promise<void> {
   expect(await waitStageSettled(page)).toBe('ready');
 }
 
-test('餓了放飼料：貓低頭吃、碗裡少一份；重新整理後碗還在', async ({ page }, info) => {
+test('餓了放飼料：貓低頭吃、碗裡變少；重新整理後碗還在', async ({ page }, info) => {
   await startAtHour(page, 12);
   await adoptToHome(page);
-  await reloadWith(page, { hunger: 45, hydration: 90 });
+  // 50 → 75 → 100：三種食性都吃 2 份、剩 1 份，不受載入期間的少量衰退影響。
+  await reloadWith(page, { hunger: 50, hydration: 90 });
   await page.getByTestId('btn-home-food').click();
   await page.getByTestId('btn-bowl-fill').click();
   await expect.poll(async () => (await readVm(page))['coreAnimIndex'], { intervals: [50] }).toBe(4);
@@ -46,15 +47,16 @@ test('餓了放飼料：貓低頭吃、碗裡少一份；重新整理後碗還�
   await expect(page.getByTestId('home-prop-food_bowl')).toHaveAttribute('data-image', 'food_bowl__half');
 });
 
-test('不新鮮：碗變暗、說明改變；太舊時貓聞一聞不吃', async ({ page }, info) => {
+test('不新鮮：飼料變色、冒臭味線、說明改變；太舊時貓聞一聞不吃', async ({ page }, info) => {
   await startAtHour(page, 12);
   await adoptToHome(page);
   const bowl = page.getByTestId('home-prop-food_bowl');
   const levels = ['stale', 'spoiled'] as const;
-  for (const [i, ageHours] of [15, 40].entries()) {
+  for (const [i, ageHours] of [18, 40].entries()) {
     await reloadWith(page, { hunger: ageHours === 40 ? 45 : 100, hydration: 100, food: { itemId: 'free_basic_kibble', servings: 3, ageHours } });
     await expect(bowl).toHaveAttribute('data-freshness', levels[i]!);
-    await expect(bowl.locator('.home-shadow')).toHaveCount(1);
+    await expect(bowl.getByTestId('bowl-stale-food_bowl')).toHaveAttribute('data-stale', i === 0 ? 'dull' : 'spoiled');
+    await expect(bowl.getByTestId('home-food-smell')).toBeVisible();
     await page.getByTestId('btn-food_bowl').click();
     await expect(page.getByTestId('bowl-panel')).toHaveAccessibleName(i === 0 ? '飼料・不太新鮮了' : '飼料・該換新的了');
     await page.screenshot({ path: info.outputPath(levels[i] + '.png') });

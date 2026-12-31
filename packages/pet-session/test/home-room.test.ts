@@ -19,7 +19,6 @@ import {
   CUE_MAX_OFFSET,
   HOME_PERCHES,
   furnitureImageRect,
-  bowlFreshnessLayer,
   HOME_ROOM_SIZE,
   BALL_ROLL,
   BALL_TAP_RECT,
@@ -306,24 +305,6 @@ describe('首頁道具', () => {
 
 describe('碗的狀態', () => {
   const bowls = HOME_PROPS.filter((p) => p.id !== 'toy_ball_yarn');
-
-  it('新鮮、空碗與毛線球沒有變色層；不新鮮的變色層落在碗的不透明範圍內，越舊越深', () => {
-    const alpha = (color: string): number => Number(/([\d.]+)\)$/.exec(color)![1]);
-    expect(bowlFreshnessLayer(HOME_PROPS.find((p) => p.id === 'toy_ball_yarn')!, 'full', 'spoiled')).toBeNull();
-    for (const p of bowls) {
-      expect(bowlFreshnessLayer(p, 'empty', null)).toBeNull();
-      for (const level of ['half', 'full'] as const) {
-        expect(bowlFreshnessLayer(p, level, 'fresh')).toBeNull();
-        const stale = bowlFreshnessLayer(p, level, 'stale')!;
-        const spoiled = bowlFreshnessLayer(p, level, 'spoiled')!;
-        expect(stale.rect).toEqual(spoiled.rect);
-        expect(alpha(spoiled.color)).toBeGreaterThan(alpha(stale.color));
-        expect(stale.rect.left).toBeGreaterThan(p.target.left);
-        expect(stale.rect.left + stale.rect.width).toBeLessThan(p.target.right);
-        expect(stale.rect.top + stale.rect.height).toBeLessThan(p.target.bottom);
-      }
-    }
-  });
 
   it('點擊範圍包住各自的碗且互不重疊', () => {
     for (const p of bowls) {

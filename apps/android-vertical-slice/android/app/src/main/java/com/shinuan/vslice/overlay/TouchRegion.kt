@@ -11,8 +11,9 @@ internal enum class TouchRegion(val lookX: Float, val lookY: Float, val tilt: Fl
  * @param shapeIndex `CatMainVM.bodyShapeIndex`。
  * @param otherDy 頭、尾的點擊範圍下移量（畫布比例）。
  * @param torsoDy 軀幹的點擊範圍下移量（畫布比例）。
+ * @param level 體型等級（PRD §8.C.6）；變胖時身體的點擊範圍變大。
  */
-internal data class OverlayBody(val shapeIndex: Float, val otherDy: Float, val torsoDy: Float) {
+internal data class OverlayBody(val shapeIndex: Float, val otherDy: Float, val torsoDy: Float, val level: Int = 0) {
   companion object {
     val NORMAL = OverlayBody(0f, 0f, 0f)
 
@@ -21,6 +22,9 @@ internal data class OverlayBody(val shapeIndex: Float, val otherDy: Float, val t
       val valid = (shapeIndex == 0.0 || shapeIndex == 1.0) && listOf(otherDy, torsoDy).all { it.isFinite() && it in -0.5..0.5 }
       return if (valid) OverlayBody(shapeIndex.toFloat(), otherDy.toFloat(), torsoDy.toFloat()) else NORMAL
     }
+
+    /** 體型等級只有 0、1、2；缺漏或不合法時視為 0。 */
+    fun levelOf(value: Double): Int = if (value == 1.0 || value == 2.0) value.toInt() else 0
   }
 }
 
@@ -136,6 +140,65 @@ private val SIDE_REGIONS_SHORT = mapOf(
   ),
 )
 
+/** 變胖後多出來的身體，依序為等級 1、等級 2；數值與用途同 `touch.ts` 的 `FAT_BODY`。 */
+private val FAT_BODY = mapOf(
+  "front" to listOf(
+    listOf(RegionEllipse(TouchRegion.BACK, 0.5f, 0.614f, 0.32f, 0.267f), RegionEllipse(TouchRegion.BACK, 0.5f, 0.674f, 0.343f, 0.192f)),
+    listOf(RegionEllipse(TouchRegion.BACK, 0.5f, 0.608f, 0.358f, 0.272f), RegionEllipse(TouchRegion.BACK, 0.5f, 0.666f, 0.368f, 0.178f)),
+  ),
+  "sit" to listOf(
+    listOf(RegionEllipse(TouchRegion.BACK, 0.5f, 0.65f, 0.32f, 0.148f), RegionEllipse(TouchRegion.BACK, 0.5f, 0.794f, 0.229f, 0.095f)),
+    listOf(RegionEllipse(TouchRegion.BACK, 0.5f, 0.671f, 0.341f, 0.22f), RegionEllipse(TouchRegion.BACK, 0.5f, 0.85f, 0.204f, 0.04f)),
+  ),
+  "sleep" to listOf(
+    listOf(RegionEllipse(TouchRegion.BACK, 0.57f, 0.747f, 0.183f, 0.164f), RegionEllipse(TouchRegion.BACK, 0.774f, 0.789f, 0.179f, 0.088f)),
+    listOf(RegionEllipse(TouchRegion.BACK, 0.42f, 0.633f, 0.069f, 0.145f), RegionEllipse(TouchRegion.BACK, 0.548f, 0.7f, 0.197f, 0.147f)),
+  ),
+  "side_sleep" to listOf(
+    listOf(RegionEllipse(TouchRegion.BACK, 0.534f, 0.689f, 0.337f, 0.112f), RegionEllipse(TouchRegion.BACK, 0.213f, 0.832f, 0.146f, 0.045f)),
+    listOf(RegionEllipse(TouchRegion.BACK, 0.554f, 0.707f, 0.247f, 0.146f), RegionEllipse(TouchRegion.BACK, 0.3f, 0.853f, 0.228f, 0.043f)),
+  ),
+  "loaf" to listOf(
+    listOf(RegionEllipse(TouchRegion.BACK, 0.69f, 0.833f, 0.061f, 0.062f), RegionEllipse(TouchRegion.BACK, 0.324f, 0.702f, 0.072f, 0.185f)),
+    listOf(RegionEllipse(TouchRegion.BACK, 0.694f, 0.751f, 0.146f, 0.144f), RegionEllipse(TouchRegion.BACK, 0.347f, 0.673f, 0.112f, 0.226f)),
+  ),
+  "play" to listOf(
+    listOf(RegionEllipse(TouchRegion.BACK, 0.686f, 0.749f, 0.06f, 0.141f), RegionEllipse(TouchRegion.BACK, 0.288f, 0.62f, 0.086f, 0.251f)),
+    listOf(RegionEllipse(TouchRegion.BACK, 0.693f, 0.769f, 0.057f, 0.115f), RegionEllipse(TouchRegion.BACK, 0.282f, 0.598f, 0.091f, 0.286f)),
+  ),
+  "turn" to listOf(
+    listOf(RegionEllipse(TouchRegion.BACK, 0.287f, 0.665f, 0.132f, 0.229f), RegionEllipse(TouchRegion.BACK, 0.782f, 0.611f, 0.055f, 0.257f)),
+    listOf(RegionEllipse(TouchRegion.BACK, 0.272f, 0.74f, 0.118f, 0.16f), RegionEllipse(TouchRegion.BACK, 0.784f, 0.67f, 0.068f, 0.206f)),
+  ),
+  "side_crouch" to listOf(
+    listOf(RegionEllipse(TouchRegion.BACK, 0.547f, 0.589f, 0.306f, 0.186f), RegionEllipse(TouchRegion.BACK, 0.707f, 0.598f, 0.087f, 0.104f)),
+    listOf(RegionEllipse(TouchRegion.BACK, 0.309f, 0.689f, 0.117f, 0.188f), RegionEllipse(TouchRegion.BACK, 0.554f, 0.594f, 0.315f, 0.2f)),
+  ),
+  "side_stand" to listOf(
+    listOf(RegionEllipse(TouchRegion.BACK, 0.393f, 0.616f, 0.274f, 0.232f), RegionEllipse(TouchRegion.BACK, 0.489f, 0.609f, 0.366f, 0.216f)),
+    listOf(RegionEllipse(TouchRegion.BACK, 0.297f, 0.625f, 0.157f, 0.24f), RegionEllipse(TouchRegion.BACK, 0.481f, 0.613f, 0.378f, 0.244f)),
+  ),
+  "turn_short" to listOf(
+    listOf(RegionEllipse(TouchRegion.BACK, 0.28f, 0.731f, 0.104f, 0.166f), RegionEllipse(TouchRegion.BACK, 0.777f, 0.706f, 0.06f, 0.162f)),
+    listOf(RegionEllipse(TouchRegion.BACK, 0.78f, 0.712f, 0.072f, 0.164f), RegionEllipse(TouchRegion.BACK, 0.273f, 0.701f, 0.135f, 0.199f)),
+  ),
+  "side_crouch_short" to listOf(
+    listOf(RegionEllipse(TouchRegion.BACK, 0.498f, 0.667f, 0.262f, 0.198f), RegionEllipse(TouchRegion.BACK, 0.764f, 0.587f, 0.095f, 0.147f)),
+    listOf(RegionEllipse(TouchRegion.BACK, 0.554f, 0.631f, 0.313f, 0.174f), RegionEllipse(TouchRegion.BACK, 0.522f, 0.679f, 0.322f, 0.189f)),
+  ),
+  "side_stand_short" to listOf(
+    listOf(RegionEllipse(TouchRegion.BACK, 0.332f, 0.662f, 0.164f, 0.149f), RegionEllipse(TouchRegion.BACK, 0.406f, 0.623f, 0.228f, 0.155f)),
+    listOf(RegionEllipse(TouchRegion.BACK, 0.491f, 0.673f, 0.351f, 0.174f), RegionEllipse(TouchRegion.BACK, 0.411f, 0.569f, 0.198f, 0.109f)),
+  ),
+)
+private val FAT_BY_CORE = mapOf(2f to "sit", 3f to "sleep", 14f to "side_sleep", 6f to "loaf", 7f to "play")
+private val FAT_BY_SIDE = mapOf(
+  SideGroup.TURN_TO_SIDE to "turn",
+  SideGroup.SIDE_CROUCH to "side_crouch",
+  SideGroup.SIDE_STAND to "side_stand",
+  SideGroup.TURN_TO_FRONT to "turn",
+)
+
 /**
  * 規則與 `cat-rive-bridge/src/touch.ts` 相同，以 `tests/fixtures/behavior-layer/touch-body/` 對照。
  *
@@ -159,19 +222,28 @@ internal fun touchRegion(
     val dy = (y - cy) / ry
     return dx * dx + dy * dy <= 1f
   }
+  // 原範圍全部落空才比變胖的身體：頭與尾巴的範圍不會被身體蓋掉
+  fun fatBack(group: String?, px: Float = x, bodyDy: Float = 0f): TouchRegion? {
+    if (body.level == 0 || group == null) return null
+    val hit = FAT_BODY.getValue(group)[body.level - 1].any { inside(it.cx, it.cy + bodyDy, it.rx, it.ry, px) }
+    return if (hit) TouchRegion.BACK else null
+  }
   val side = SIDE_GROUPS[local]
   if (side != null) {
-    val table = if (body.otherDy == 0f) SIDE_REGIONS else SIDE_REGIONS_SHORT
+    val short = body.otherDy != 0f
     val px = if (facing == -1) 1f - x else x
-    return table.getValue(side).firstOrNull { inside(it.cx, it.cy, it.rx, it.ry, px) }?.region
+    val group = FAT_BY_SIDE.getValue(side) + if (short) "_short" else ""
+    return (if (short) SIDE_REGIONS_SHORT else SIDE_REGIONS).getValue(side).firstOrNull { inside(it.cx, it.cy, it.rx, it.ry, px) }?.region
+      ?: fatBack(group, px)
   }
+  val fatGroup = if (isLocal) (if (isPose) null else "front") else FAT_BY_CORE[core] ?: "front"
   val lying = if (isLocal) null else LYING_REGIONS[core]
-  if (lying != null) return lying.firstOrNull { inside(it.cx, it.cy, it.rx, it.ry) }?.region
+  if (lying != null) return lying.firstOrNull { inside(it.cx, it.cy, it.rx, it.ry) }?.region ?: fatBack(fatGroup)
   return when {
     inside(0.5f, 0.36f + other, 0.29f, 0.24f) -> TouchRegion.HEAD
     inside(0.5f, 0.66f + torso, 0.29f, 0.23f) -> TouchRegion.BACK
     inside(0.83f, 0.68f + tail, 0.12f, 0.2f) -> TouchRegion.TAIL
-    else -> null
+    else -> fatBack(fatGroup, bodyDy = torso)
   }
 }
 

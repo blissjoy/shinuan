@@ -42,6 +42,18 @@ class CatWindowTest {
     }
   }
 
+  /** 體型等級 1、2 的身體較寬，視窗要放得下；頭與尾不變，款式不明時涵蓋全部。 */
+  @Test fun fatBodyHasItsOwnBounds() {
+    fun fat(body: String) = CatOutline(CatLook(body, "standard_round", "short_bobtail", fat = true), shapeOf(body))
+    for (body in bodies) for ((core, local) in poses) {
+      val b = fat(body).bounds(core, local)!!
+      assertTrue("$body $core $local", CatOutline(CatLook("?", fat = true), shapeOf(body)).bounds(core, local)!!.holds(b))
+    }
+    val thin = outline(tail = "short_bobtail").bounds()!!
+    val wide = fat("normal").bounds()!!
+    assertTrue("坐姿加寬 $thin $wide", wide.left < thin.left && wide.holds(thin))
+  }
+
   @Test fun unknownPoseUsesTheWholeSquare() {
     for (core in listOf(-1f, 21f, 0.5f)) assertNull(outline().bounds(core = core))
     for (local in listOf(-1f, 11f, 2.5f)) assertNull(outline().bounds(local = local))

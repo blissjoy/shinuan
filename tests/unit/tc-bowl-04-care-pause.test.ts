@@ -20,7 +20,7 @@ const START = localToUtcMs(TZ, 2026, 3, 10, 9);
 const PAUSE_HOURS = 50;
 
 const CATALOG = [
-  { itemId: 'kibble', vendorInfo: { productType: 'free' }, gameBalance: { category: 'kibble', price: 0, status: 'active', gameEffect: { hunger: 25, hydration: -5, mood: 2 } } },
+  { itemId: 'kibble', vendorInfo: { productType: 'free', nutrition: { crudeProteinPercent: 28, crudeFatPercent: 12, moisturePercent: 10 } }, gameBalance: { category: 'kibble', price: 0, status: 'active', gameEffect: { hunger: 25, hydration: -5, mood: 2 } } },
   { itemId: 'water', vendorInfo: { productType: 'free' }, gameBalance: { category: 'water', price: 0, status: 'active', gameEffect: { hunger: 0, hydration: 25, mood: 2 } } },
 ] as unknown as readonly FoodCatalogItem[];
 
@@ -104,8 +104,8 @@ describe('TC-BOWL-04 照護暫停', () => {
     expect(hungry.events.map((e) => e.type)).toEqual(['CarePauseToggled', 'PetSelfFed', 'PetSelfFed', 'NeedsUpdated']);
     hungry.events.forEach((e) => expect(e.timestamp).toBe(resumedAt));
 
-    const full = resume(refill(60), resumedAt).pet; // 60 < 80，但不補做
-    expect(full.needs.hunger).toBe(60);
+    const full = resume(refill(71), resumedAt).pet; // 高於開始門檻 70，不補做
+    expect(full.needs.hunger).toBe(71);
     expect(full.foodBowl!.servings).toBe(3);
   });
 

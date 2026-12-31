@@ -65,6 +65,7 @@ const io = vi.hoisted(() => ({
 }));
 
 vi.mock('../src/compositing/compose-service', () => ({
+  peekCardImageUrl: () => null,
   getStageImages: (view: { kitten: { kittenId: string } }, side: { enabled: boolean }) =>
     new Promise((resolve, reject) => {
       io.composes.push({ kittenId: view.kitten.kittenId, side: side.enabled, resolve, reject });

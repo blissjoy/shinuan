@@ -80,6 +80,8 @@ export const BEHAVIOR_CONSTANTS = Object.freeze({
   YAWN_PROBABILITY: 0.2,
   /** §8.B.1-A：`waking` 2,300 ms（07:00 自然醒或夜間睡眠中被有效互動喚醒；D-263-70(3)）。 */
   WAKING_DURATION_MS: 2_300,
+  /** 答應玩球後最久保持清醒、等 `PlayWithPet` 的時間（SHINUAN-HOME-LIFE-01 丙1b；僅夜間有作用）。 */
+  TOY_WAIT_MS: 30_000,
 
   /** 碗內不新鮮而不吃之撇頭（v2.1.35 §8.B.1「貓自己吃喝的呈現」）：2,000 ms；冷卻 10,000 ms，自開始播放起算。 */
   STALE_BOWL_SNIFF_DURATION_MS: 2_000,
@@ -146,6 +148,7 @@ export const BEHAVIOR_VARIANTS = Object.freeze([
   'SELF_FEED_SNIFF',
   'STALE_BOWL_SNIFF',
   'PUT_DOWN_STAND',
+  'TOY_WAIT',
   'PUT_DOWN_WALK',
 ] as const);
 export type BehaviorVariant = (typeof BEHAVIOR_VARIANTS)[number];
