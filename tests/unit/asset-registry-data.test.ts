@@ -19,6 +19,7 @@ const AUDIO_COUNT = 15; // #418 配樂 2、道具 5、貓聲 8
 const D45_COUNT = 110;
 const D46_COUNT = 12;
 const D47_COUNT = 659;
+const D48_COUNT = 21; // #434 batch-431-groom 三款理毛姿勢（face / chest / leg 各 7 張）
 let schema: any;
 let validate: any;
 let canon: any;
@@ -89,7 +90,7 @@ describe('assets/registry 資料（T8 S1 部分）', () => {
     const all = docs.filter((d) => d.doc.kind === 'collection').flatMap((d) => d.doc.assets ?? []);
     expect(new Set(all.map((a) => a.assetId)).size).toBe(all.length);
     for (const a of all) expect('productionEligible' in a).toBe(false);
-    // 沒有 production；approved 為 D45 的 110 筆加上 D47 的 659 筆（全部正式 PNG＋音訊共 769 筆）；verified 授權為字型 2 筆（OFL 1.1）與 D45＋D47 共 769 筆；provisional 僅剩 Rive 6 筆與參考圖 6 筆（共 12 筆）；reserved 全數依 D45／D46／D47 升格為 0
+    // 沒有 production；approved 為 D45（110）＋D47（659）＋D48（21）共 790 筆（全部正式 PNG＋音訊）；verified 授權為字型 2 筆（OFL 1.1）與 D45＋D47＋D48 共 790 筆；provisional 僅剩 Rive 6 筆與參考圖 6 筆（共 12 筆）；reserved 為 0
     const dist = (key: (a: any) => string) => all.reduce((m: Record<string, number>, a) => ((m[key(a)] = (m[key(a)] ?? 0) + 1), m), {});
     const status = dist((a) => a.status);
     const d45 = all.filter((a) => Array.isArray(a.approvals.po) && a.approvals.po.some((r: any) =>
@@ -103,13 +104,17 @@ describe('assets/registry 資料（T8 S1 部分）', () => {
       r.basis?.some((b: any) => b.type === 'po-decision' && b.task === 'SHINUAN-AUDIO-02' && b.decision === 'D47')));
     expect(d47).toHaveLength(D47_COUNT);
     expect(d47.every((a) => a.status === 'approved' && a.license.status === 'verified')).toBe(true);
-    expect(status.approved ?? 0).toBe(D45_COUNT + D47_COUNT);
+    const d48 = all.filter((a) => Array.isArray(a.approvals.po) && a.approvals.po.some((r: any) =>
+      r.basis?.some((b: any) => b.type === 'po-decision' && b.task === 'SHINUAN-AUDIO-02' && b.decision === 'D48')));
+    expect(d48).toHaveLength(D48_COUNT);
+    expect(d48.every((a) => a.status === 'approved' && a.license.status === 'verified')).toBe(true);
+    expect(status.approved ?? 0).toBe(D45_COUNT + D47_COUNT + D48_COUNT);
     expect(status.processed).toBe(8); // fonts 2 + rive 6
     expect(status.raw).toBe(6); // art_references 6
     expect(status.reserved ?? 0).toBe(0);
     const verified = all.filter((a) => a.license.status === 'verified');
-    expect(verified.filter((a) => !d45.includes(a) && !d47.includes(a)).map((a) => a.assetId.split(':')[0])).toEqual(['fonts', 'fonts']);
-    expect(verified).toHaveLength(2 + D45_COUNT + D47_COUNT);
+    expect(verified.filter((a) => !d45.includes(a) && !d47.includes(a) && !d48.includes(a)).map((a) => a.assetId.split(':')[0])).toEqual(['fonts', 'fonts']);
+    expect(verified).toHaveLength(2 + D45_COUNT + D47_COUNT + D48_COUNT);
     const provisional = all.filter((a) => a.license.status === 'provisional');
     expect(provisional).toHaveLength(12); // rive 6 + art_references 6
     expect(provisional.every((a) => a.assetId.startsWith('rive:') || a.assetId.startsWith('art_references:'))).toBe(true);

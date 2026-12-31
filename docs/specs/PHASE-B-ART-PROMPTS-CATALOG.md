@@ -19,6 +19,7 @@
 | 章節 | 來源 Issue / 規格 | 狀態 | 主題與產出範圍 | Prompt 數量 |
 | --- | --- | --- | --- | --- |
 | [附錄｜Antigravity 索引](#agy-index) | [#423](https://github.com/blissjoy/shinuan/issues/423) | 查核紀錄 | 161 項資產，含候選及母圖對照 | 120 段工具指令（與定稿批次有重疊，不另加總） |
+| [二十一、`#434`（`#431`）](#sec-434) | [#434](https://github.com/blissjoy/shinuan/issues/434) | 定稿收錄（2026-12-31 入庫） | 理毛動作三款身體姿勢 `pose_groom_face`／`pose_groom_chest`／`pose_groom_leg`：毛底、線稿與 5 款花色遮罩（`batch-431-groom`） | 21 張（21 段 Prompt） |
 | [二十、`#419`（`#410`）](#sec-419) | [#419](https://github.com/blissjoy/shinuan/issues/419) | 定稿收錄（2026-12-29 入庫） | 貓家「貓砂鏟」按鈕圖示（`batch-410-litter-scoop`） | 1 張（1 段 Prompt） |
 | [十九、`#411`（`#410`）](#sec-411) | [#411](https://github.com/blissjoy/shinuan/issues/411) | 定稿收錄（2026-12-29 入庫） | 貓家「貓砂盆（乾淨／便便／尿塊／便便＋尿塊）」4 態家具圖（`batch-410-litter-box`） | 4 張（4 段 Prompt） |
 | [十八、`#402`（`#395`）](#sec-402) | [#402](https://github.com/blissjoy/shinuan/issues/402) | 定稿收錄（2026-12-28 入庫） | 貓家「倒掉飼料／倒掉水」按鈕圖示（`batch-395-bowl-pour`） | 2 張（2 段 Prompt） |
@@ -5559,6 +5560,241 @@ CANVAS & NEGATIVE CONSTRAINTS:
 - Isolated on a 100% pure flat solid white background (#FFFFFF) for clean background removal (including inside the sifting slots).
 - NO text, NO letters, NO numbers, NO cast shadow, NO drop shadow, NO UI border, NO frame, NO dust, NO dust clouds, NO litter granules, NO poop, NO cat, NO hands, NO sparkles, NO background objects.
 ```
+
+---
+
+<a id="sec-434"></a>
+
+## 第二十一章 #434｜理毛動作三款姿勢（`pose_groom_face` / `chest` / `leg`，21 張）（Refs #431）
+
+- **來源 Issue：** [#434](https://github.com/blissjoy/shinuan/issues/434)（關聯母單 [#431](https://github.com/blissjoy/shinuan/issues/431)）
+- **決策依據：** `D48`（`SHINUAN-AUDIO-02`，PO 2026-12-31 驗收通過並核准比照 #423 商業化入庫）
+- **成品規格：** `1024 × 1024` PNG RGBA 8-bit（`colorType 6`），無頭無尾、輪廓溢邊 `0 px`、三花 A/B 互斥 `0 px` 重疊
+- **QC 摘要：** `pose_groom_face`（`p50=0.875`、線稿對齊誤差 `0.0%`、暖色 `1.0`、三花重疊 `34188→0 px`）；`pose_groom_chest`（`p50=0.867`、誤差 `0.0%`、暖色 `1.0`、三花重疊 `582→0 px`）；`pose_groom_leg`（`p50=0.867`、誤差 `0.0%`、暖色 `1.0`、三花重疊 `0→0 px`）
+
+### 21.1 總覽與 21 張資產清冊（`1024×1024` PNG RGBA 8-bit `colorType 6`）
+
+- **共通鐵律：** 無頭、無尾（預留乾淨實心圓潤肩頸與臀部接點供動態套用全品種頭型／尾型）、無外框線（毛底層）、無爪子／肉球、無地面陰影。
+- **母片優先原則：** 每款先定稿 `fur_base`（共 3 張），再以像素鎖定方式產出對應的 `linework` 與 5 張花色遮罩（共 18 張）；定稿後完整 Prompt 須同步收錄至 `docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md`。
+
+| # | 姿勢 | 目標路徑與檔名（Repo 相對路徑） | 層級 | 狀態 |
+| --- | --- | --- | --- | --- |
+| 1 | `pose_groom_face`（3/4 側坐舉前爪舔手洗臉） | `assets/cats/poses/body_torso__pose_groom_face__fur_base.png` | 毛底母片 | ✅ 已入庫（`D48`） |
+| 2 | `pose_groom_face` | `assets/cats/poses/body_torso__pose_groom_face__linework.png` | 暖棕線稿 | ✅ 已入庫（`D48`） |
+| 3 | `pose_groom_face` | `assets/cats/poses/body_torso__pose_groom_face__mask_tabby_mackerel.png` | 虎斑遮罩 | ✅ 已入庫（`D48`） |
+| 4 | `pose_groom_face` | `assets/cats/poses/body_torso__pose_groom_face__mask_bicolor_tuxedo.png` | 雙色遮罩 | ✅ 已入庫（`D48`） |
+| 5 | `pose_groom_face` | `assets/cats/poses/body_torso__pose_groom_face__mask_calico_patch_a.png` | 三花 A 遮罩 | ✅ 已入庫（`D48`） |
+| 6 | `pose_groom_face` | `assets/cats/poses/body_torso__pose_groom_face__mask_calico_patch_b.png` | 三花 B 遮罩 | ✅ 已入庫（`D48`） |
+| 7 | `pose_groom_face` | `assets/cats/poses/body_torso__pose_groom_face__mask_starry_rare.png` | 星空遮罩 | ✅ 已入庫（`D48`） |
+| 8 | `pose_groom_chest`（3/4 側坐低頭舔胸口） | `assets/cats/poses/body_torso__pose_groom_chest__fur_base.png` | 毛底母片 | ✅ 已入庫（`D48`） |
+| 9 | `pose_groom_chest` | `assets/cats/poses/body_torso__pose_groom_chest__linework.png` | 暖棕線稿 | ✅ 已入庫（`D48`） |
+| 10 | `pose_groom_chest` | `assets/cats/poses/body_torso__pose_groom_chest__mask_tabby_mackerel.png` | 虎斑遮罩 | ✅ 已入庫（`D48`） |
+| 11 | `pose_groom_chest` | `assets/cats/poses/body_torso__pose_groom_chest__mask_bicolor_tuxedo.png` | 雙色遮罩 | ✅ 已入庫（`D48`） |
+| 12 | `pose_groom_chest` | `assets/cats/poses/body_torso__pose_groom_chest__mask_calico_patch_a.png` | 三花 A 遮罩 | ✅ 已入庫（`D48`） |
+| 13 | `pose_groom_chest` | `assets/cats/poses/body_torso__pose_groom_chest__mask_calico_patch_b.png` | 三花 B 遮罩 | ✅ 已入庫（`D48`） |
+| 14 | `pose_groom_chest` | `assets/cats/poses/body_torso__pose_groom_chest__mask_starry_rare.png` | 星空遮罩 | ✅ 已入庫（`D48`） |
+| 15 | `pose_groom_leg`（坐姿舉後腿「拉大提琴」） | `assets/cats/poses/body_torso__pose_groom_leg__fur_base.png` | 毛底母片 | ✅ 已入庫（`D48`） |
+| 16 | `pose_groom_leg` | `assets/cats/poses/body_torso__pose_groom_leg__linework.png` | 暖棕線稿 | ✅ 已入庫（`D48`） |
+| 17 | `pose_groom_leg` | `assets/cats/poses/body_torso__pose_groom_leg__mask_tabby_mackerel.png` | 虎斑遮罩 | ✅ 已入庫（`D48`） |
+| 18 | `pose_groom_leg` | `assets/cats/poses/body_torso__pose_groom_leg__mask_bicolor_tuxedo.png` | 雙色遮罩 | ✅ 已入庫（`D48`） |
+| 19 | `pose_groom_leg` | `assets/cats/poses/body_torso__pose_groom_leg__mask_calico_patch_a.png` | 三花 A 遮罩 | ✅ 已入庫（`D48`） |
+| 20 | `pose_groom_leg` | `assets/cats/poses/body_torso__pose_groom_leg__mask_calico_patch_b.png` | 三花 B 遮罩 | ✅ 已入庫（`D48`） |
+| 21 | `pose_groom_leg` | `assets/cats/poses/body_torso__pose_groom_leg__mask_starry_rare.png` | 星空遮罩 | ✅ 已入庫（`D48`） |
+
+---
+
+### 21.2 `pose_groom_face`（3/4 側坐＋舉前爪舔手洗臉｜7 張）
+
+#### 1. `assets/cats/poses/body_torso__pose_groom_face__fur_base.png`
+- **參考圖 1：** `docs/art-references/ANCHOR_01_master_grayscale_cat.jpg`
+- **參考圖 2：** `assets/cats/poses/body_torso__pose_loaf__fur_base.png`
+
+```text
+Generate a 1024x1024 square 2D game modular character part: ONLY the isolated seated grooming cat BODY torso in a 3/4 view facing slightly left, raising one curved front paw to lick/wash its face. Use ANCHOR_01_master_grayscale_cat.jpg and body_torso__pose_loaf__fur_base.png strictly for soft storybook painterly fur texture, proportions, and canvas margin. POSE: Plump, cozy seated fluffy cat torso leaning very slightly forward; the near front paw (left paw) is gently lifted and bent inward at the wrist/elbow up to upper-chest/chin height like a real cat about to lick its paw, while the far front paw rests steadily palm-down on the ground; hind legs are neatly tucked in a seated posture. Reserve a smooth, solid, rounded fluffy shoulder/neck dome at upper-left-center (no hollow cut hole, no collar ring) for a separate swappable head to overlay. STRICT ANATOMY RULES: Include ONLY the solid furry torso and 4 fluffy legs/paws. COMPLETELY REMOVE the head, face, ears, eyes, nose, mouth, whiskers, and tail. Render a smooth, clean, rounded fluffy rump with ZERO tail, ZERO bobtail, ZERO stub, ZERO pom-pom. All 4 paws must be plump, soft, fur-covered rounded mittens—STRICTLY NO extended claws, NO sharp nails, NO bare paw pads, NO toe beans. STYLE MATCH: Soft velvety painterly dry-pastel and gouache storybook rendering with smooth blended fur volume and delicate fluffy edge softness—STRICTLY NO photorealistic fur, NO pen-and-ink style, NO colored-pencil hatching, NO cross-hatching, NO sketchy hair strokes, NO dark outline border. COLOR & BACKGROUND: STRICTLY NEUTRAL GRAYSCALE ONLY (0% saturation), medium-light tonal range (#9E9E9E to #E2E2E2, average mid-light gray around #C8C8C8 so coat tinting stays rich—NO washed-out pure white fur interior, NO pure black). Centered cleanly on 100% pure solid flat white background (#FFFFFF) with generous margin. NO ground shadow, NO floor, NO checkerboard, NO text.
+```
+
+#### 2. `assets/cats/poses/body_torso__pose_groom_face__linework.png`
+- **參考圖 1：** `docs/art-references/mom_exotic_cream.jpg`
+- **參考圖 2（像素鎖定）：** `assets/cats/poses/body_torso__pose_groom_face__fur_base.png`
+
+```text
+Using the uploaded grayscale grooming cat body (body_torso__pose_groom_face__fur_base.png) as an EXACT pixel-locked silhouette guide, generate a 1024x1024 2D linework-only overlay layer. Trace ONLY an ultra-thin, soft, delicate warm dark-brown (#3A281E) storybook outer contour and minimal gentle raised-paw bend, toe-divider, and seated haunch crease hints matching mom_exotic_cream.jpg's finest soft stroke weight—position, scale, and shape must align 100% identically without moving or resizing. STRICTLY NO dense fur hatching, NO cross-hatching, NO sketchy inner hair lines, NO thick black ink outlines, NO hollow neck collar ring, NO tail stub, NO claws, NO paw pads or toe beans. NO fur fill, NO gray shading—interior and background must be 100% pure solid flat white (#FFFFFF). Still NO head, ears, face, or tail. NO checkerboard, NO shadows.
+```
+
+#### 3. `assets/cats/poses/body_torso__pose_groom_face__mask_tabby_mackerel.png`
+- **參考圖 1（像素鎖定）：** `assets/cats/poses/body_torso__pose_groom_face__fur_base.png`
+
+```text
+Using the uploaded grayscale grooming cat body (body_torso__pose_groom_face__fur_base.png) as an EXACT pixel-locked silhouette guide (zero pose, scale, or position change), generate a 1024x1024 pure grayscale pattern mask on a 100% solid pure black (#000000) background. Paint ONLY soft-edged painterly mackerel tabby stripes curving naturally across the seated back, flank, tucked haunch, raised front foreleg, and planted front leg in pure white (#FFFFFF) with soft feathered dry-pastel fur brush edges, STRICTLY confined inside the body silhouette with ZERO spillover outside the edge. Keep the rest of the body and entire background 100% pure black (#000000). 0% saturation, NO outline border, NO gray background halo, NO face, NO text.
+```
+
+#### 4. `assets/cats/poses/body_torso__pose_groom_face__mask_bicolor_tuxedo.png`
+- **參考圖 1（像素鎖定）：** `assets/cats/poses/body_torso__pose_groom_face__fur_base.png`
+
+```text
+Using the uploaded grayscale grooming cat body (body_torso__pose_groom_face__fur_base.png) as an EXACT pixel-locked silhouette guide (zero pose, scale, or position change), generate a 1024x1024 pure grayscale pattern mask on a 100% solid pure black (#000000) background. Paint ONLY the tuxedo/bicolor white fur areas (chest bib, lower belly, inner side of the raised front paw sock, and planted paw socks) in clean soft-feathered pure white (#FFFFFF), STRICTLY confined inside the body silhouette with ZERO spillover outside the edge. Keep the upper back, flanks, upper haunch, and entire background 100% pure black (#000000). 0% saturation, NO outline border, NO gray halo, NO text.
+```
+
+#### 5. `assets/cats/poses/body_torso__pose_groom_face__mask_calico_patch_a.png`
+- **參考圖 1（像素鎖定）：** `assets/cats/poses/body_torso__pose_groom_face__fur_base.png`
+
+```text
+Using the uploaded grayscale grooming cat body (body_torso__pose_groom_face__fur_base.png) as an EXACT pixel-locked silhouette guide (zero pose, scale, or position change), generate a 1024x1024 pure grayscale pattern mask on a 100% solid pure black (#000000) background. Paint ONLY 2 to 3 organic rounded calico Patch-A coat spots (primary color patches placed on the upper shoulder/mid-back and outer side of the raised foreleg) in clean soft-feathered pure white (#FFFFFF), leaving generous black space on the lower rump and side flank for Patch-B. STRICTLY confined inside the body silhouette with ZERO spillover outside the edge. Keep the rest of the body and entire background 100% pure black (#000000). 0% saturation, NO outline border, NO gray halo, NO text.
+```
+
+#### 6. `assets/cats/poses/body_torso__pose_groom_face__mask_calico_patch_b.png`
+- **參考圖 1（像素鎖定）：** `assets/cats/poses/body_torso__pose_groom_face__fur_base.png`
+- **參考圖 2（互斥避讓）：** `assets/cats/poses/body_torso__pose_groom_face__mask_calico_patch_a.png`
+
+```text
+Using body_torso__pose_groom_face__fur_base.png as an EXACT pixel-locked silhouette guide and body_torso__pose_groom_face__mask_calico_patch_a.png as a STRICT exclusion map (ZERO overlap with Patch-A white areas), generate a 1024x1024 pure grayscale pattern mask on a 100% solid pure black (#000000) background. Paint ONLY 2 to 3 organic rounded calico Patch-B coat spots (secondary color patches placed on the seated rear rump/haunch and lower side flank, cleanly separated from Patch-A) in soft-feathered pure white (#FFFFFF), STRICTLY confined inside the body silhouette with ZERO spillover outside the edge and ZERO overlap with Patch-A. Keep the rest of the body and entire background 100% pure black (#000000). 0% saturation, NO outline border, NO gray halo, NO text.
+```
+
+#### 7. `assets/cats/poses/body_torso__pose_groom_face__mask_starry_rare.png`
+- **參考圖 1（像素鎖定）：** `assets/cats/poses/body_torso__pose_groom_face__fur_base.png`
+
+```text
+Using the uploaded grayscale grooming cat body (body_torso__pose_groom_face__fur_base.png) as an EXACT pixel-locked silhouette guide (zero pose, scale, or position change), generate a 1024x1024 pure grayscale pattern mask on a 100% solid pure black (#000000) background. Paint ONLY delicate dreamy starry sparkles, tiny soft nebula flecks, and gentle constellation dots scattered naturally along the seated back, flank, and raised foreleg in pure white (#FFFFFF), STRICTLY confined inside the body silhouette with ZERO dots or spillover outside the edge. Keep the rest of the body and entire background 100% pure black (#000000). 0% saturation, NO outline border, NO gray halo, NO text.
+```
+
+---
+
+### 21.3 `pose_groom_chest`（3/4 側坐＋微拱背低頭舔胸口｜7 張）
+
+#### 8. `assets/cats/poses/body_torso__pose_groom_chest__fur_base.png`
+- **參考圖 1：** `docs/art-references/ANCHOR_01_master_grayscale_cat.jpg`
+- **參考圖 2：** `assets/cats/poses/body_torso__pose_loaf__fur_base.png`
+
+```text
+Generate a 1024x1024 square 2D game modular character part: ONLY the isolated seated chest-grooming cat BODY torso in a 3/4 view facing slightly left. Use ANCHOR_01_master_grayscale_cat.jpg and body_torso__pose_loaf__fur_base.png strictly for soft storybook painterly fur texture, proportions, and canvas margin. POSE: Cozy upright-seated fluffy cat torso with a gently rounded, forward-hunched upper back and soft puffed-out chest; both plump front legs/paws rest closely together palm-down in front on the ground, hind legs neatly tucked behind; the smooth, solid, rounded fluffy shoulder/neck dome sits slightly lower and forward (upper-left-center, no hollow cut hole, no collar ring) so a separate swappable cat head overlaid there naturally dips down to lick the fluffy chest. STRICT ANATOMY RULES: Include ONLY the solid furry torso and 4 fluffy legs/paws. COMPLETELY REMOVE the head, face, ears, eyes, nose, mouth, whiskers, and tail. Render a smooth, clean, rounded fluffy rump with ZERO tail, ZERO bobtail, ZERO stub, ZERO pom-pom. All paws must be plump, soft, fur-covered rounded mittens—STRICTLY NO extended claws, NO sharp nails, NO bare paw pads, NO toe beans. STYLE MATCH: Soft velvety painterly dry-pastel and gouache storybook rendering with smooth blended fur volume and delicate fluffy edge softness—STRICTLY NO photorealistic fur, NO pen-and-ink style, NO colored-pencil hatching, NO cross-hatching, NO sketchy hair strokes, NO dark outline border. COLOR & BACKGROUND: STRICTLY NEUTRAL GRAYSCALE ONLY (0% saturation), medium-light tonal range (#9E9E9E to #E2E2E2, average mid-light gray around #C8C8C8 so coat tinting stays rich—NO washed-out pure white fur interior, NO pure black). Centered cleanly on 100% pure solid flat white background (#FFFFFF) with generous margin. NO ground shadow, NO floor, NO checkerboard, NO text.
+```
+
+#### 9. `assets/cats/poses/body_torso__pose_groom_chest__linework.png`
+- **參考圖 1：** `docs/art-references/mom_exotic_cream.jpg`
+- **參考圖 2（像素鎖定）：** `assets/cats/poses/body_torso__pose_groom_chest__fur_base.png`
+
+```text
+Using the uploaded grayscale chest-grooming cat body (body_torso__pose_groom_chest__fur_base.png) as an EXACT pixel-locked silhouette guide, generate a 1024x1024 2D linework-only overlay layer. Trace ONLY an ultra-thin, soft, delicate warm dark-brown (#3A281E) storybook outer contour and minimal gentle front-leg separation, paw toe-divider, and seated haunch crease hints matching mom_exotic_cream.jpg's finest soft stroke weight—position, scale, and shape must align 100% identically without moving or resizing. STRICTLY NO dense fur hatching, NO cross-hatching, NO sketchy inner hair lines, NO thick black ink outlines, NO hollow neck collar ring, NO tail stub, NO claws, NO paw pads or toe beans. NO fur fill, NO gray shading—interior and background must be 100% pure solid flat white (#FFFFFF). Still NO head, ears, face, or tail. NO checkerboard, NO shadows.
+```
+
+#### 10. `assets/cats/poses/body_torso__pose_groom_chest__mask_tabby_mackerel.png`
+- **參考圖 1（像素鎖定）：** `assets/cats/poses/body_torso__pose_groom_chest__fur_base.png`
+
+```text
+Using the uploaded grayscale chest-grooming cat body (body_torso__pose_groom_chest__fur_base.png) as an EXACT pixel-locked silhouette guide (zero pose, scale, or position change), generate a 1024x1024 pure grayscale pattern mask on a 100% solid pure black (#000000) background. Paint ONLY soft-edged painterly mackerel tabby stripes curving naturally across the gently hunched upper back, flank, seated haunch, and front legs in pure white (#FFFFFF) with soft feathered dry-pastel fur brush edges, STRICTLY confined inside the body silhouette with ZERO spillover outside the edge. Keep the rest of the body and entire background 100% pure black (#000000). 0% saturation, NO outline border, NO gray background halo, NO face, NO text.
+```
+
+#### 11. `assets/cats/poses/body_torso__pose_groom_chest__mask_bicolor_tuxedo.png`
+- **參考圖 1（像素鎖定）：** `assets/cats/poses/body_torso__pose_groom_chest__fur_base.png`
+
+```text
+Using the uploaded grayscale chest-grooming cat body (body_torso__pose_groom_chest__fur_base.png) as an EXACT pixel-locked silhouette guide (zero pose, scale, or position change), generate a 1024x1024 pure grayscale pattern mask on a 100% solid pure black (#000000) background. Paint ONLY the tuxedo/bicolor white fur areas (puffed front chest bib, lower belly, and front/hind paw socks) in clean soft-feathered pure white (#FFFFFF), STRICTLY confined inside the body silhouette with ZERO spillover outside the edge. Keep the hunched upper back, side flank, haunch, and entire background 100% pure black (#000000). 0% saturation, NO outline border, NO gray halo, NO text.
+```
+
+#### 12. `assets/cats/poses/body_torso__pose_groom_chest__mask_calico_patch_a.png`
+- **參考圖 1（像素鎖定）：** `assets/cats/poses/body_torso__pose_groom_chest__fur_base.png`
+
+```text
+Using the uploaded grayscale chest-grooming cat body (body_torso__pose_groom_chest__fur_base.png) as an EXACT pixel-locked silhouette guide (zero pose, scale, or position change), generate a 1024x1024 pure grayscale pattern mask on a 100% solid pure black (#000000) background. Paint ONLY 2 to 3 organic rounded calico Patch-A coat spots (primary color patches placed on the upper hunched back/shoulder and upper side flank) in clean soft-feathered pure white (#FFFFFF), leaving generous black space on the lower rear haunch and outer front leg for Patch-B. STRICTLY confined inside the body silhouette with ZERO spillover outside the edge. Keep the rest of the body and entire background 100% pure black (#000000). 0% saturation, NO outline border, NO gray halo, NO text.
+```
+
+#### 13. `assets/cats/poses/body_torso__pose_groom_chest__mask_calico_patch_b.png`
+- **參考圖 1（像素鎖定）：** `assets/cats/poses/body_torso__pose_groom_chest__fur_base.png`
+- **參考圖 2（互斥避讓）：** `assets/cats/poses/body_torso__pose_groom_chest__mask_calico_patch_a.png`
+
+```text
+Using body_torso__pose_groom_chest__fur_base.png as an EXACT pixel-locked silhouette guide and body_torso__pose_groom_chest__mask_calico_patch_a.png as a STRICT exclusion map (ZERO overlap with Patch-A white areas), generate a 1024x1024 pure grayscale pattern mask on a 100% solid pure black (#000000) background. Paint ONLY 2 to 3 organic rounded calico Patch-B coat spots (secondary color patches placed on the seated rear rump/haunch and outer front foreleg, cleanly separated from Patch-A) in soft-feathered pure white (#FFFFFF), STRICTLY confined inside the body silhouette with ZERO spillover outside the edge and ZERO overlap with Patch-A. Keep the rest of the body and entire background 100% pure black (#000000). 0% saturation, NO outline border, NO gray halo, NO text.
+```
+
+#### 14. `assets/cats/poses/body_torso__pose_groom_chest__mask_starry_rare.png`
+- **參考圖 1（像素鎖定）：** `assets/cats/poses/body_torso__pose_groom_chest__fur_base.png`
+
+```text
+Using the uploaded grayscale chest-grooming cat body (body_torso__pose_groom_chest__fur_base.png) as an EXACT pixel-locked silhouette guide (zero pose, scale, or position change), generate a 1024x1024 pure grayscale pattern mask on a 100% solid pure black (#000000) background. Paint ONLY delicate dreamy starry sparkles, tiny soft nebula flecks, and gentle constellation dots scattered naturally along the hunched back, flank, and haunch in pure white (#FFFFFF), STRICTLY confined inside the body silhouette with ZERO dots or spillover outside the edge. Keep the rest of the body and entire background 100% pure black (#000000). 0% saturation, NO outline border, NO gray halo, NO text.
+```
+
+---
+
+### 21.4 `pose_groom_leg`（坐姿舉後腿「拉大提琴」理毛｜7 張）
+
+#### 15. `assets/cats/poses/body_torso__pose_groom_leg__fur_base.png`
+- **參考圖 1：** `docs/art-references/ANCHOR_01_master_grayscale_cat.jpg`
+- **參考圖 2：** `assets/cats/poses/body_torso__pose_loaf__fur_base.png`
+
+```text
+Generate a 1024x1024 square 2D game modular character part: ONLY the isolated iconic "cello-playing" leg-grooming seated cat BODY torso in a 3/4 front-left view. Use ANCHOR_01_master_grayscale_cat.jpg and body_torso__pose_loaf__fur_base.png strictly for soft storybook painterly fur texture, proportions, and canvas margin. POSE: Plump, round, adorable cat seated comfortably back on its soft rear hip; ONE fluffy chubby hind leg is lifted diagonally upward toward the upper-right in the classic real-cat grooming pose (keep the lifted leg cute, chubby, and compactly proportioned—NOT overly skinny or long—so it looks adorable on both standard and short-legged cat breeds); the other hind leg rests curled softly on the ground, and both plump front paws rest gently down near the belly/ground for balance. Reserve a smooth, solid, rounded fluffy shoulder/neck dome at upper-left-center (no hollow cut hole, no collar ring) for a separate swappable head to overlay. STRICT ANATOMY RULES: Include ONLY the solid furry torso and 4 fluffy legs/paws. COMPLETELY REMOVE the head, face, ears, eyes, nose, mouth, whiskers, and tail. Render a smooth, clean, rounded fluffy rump with ZERO tail, ZERO bobtail, ZERO stub, ZERO pom-pom. All 4 paws must be plump, soft, fur-covered rounded mittens—STRICTLY NO extended claws, NO sharp nails, NO bare paw pads, NO toe beans. STYLE MATCH: Soft velvety painterly dry-pastel and gouache storybook rendering with smooth blended fur volume and delicate fluffy edge softness—STRICTLY NO photorealistic fur, NO pen-and-ink style, NO colored-pencil hatching, NO cross-hatching, NO sketchy hair strokes, NO dark outline border. COLOR & BACKGROUND: STRICTLY NEUTRAL GRAYSCALE ONLY (0% saturation), medium-light tonal range (#9E9E9E to #E2E2E2, average mid-light gray around #C8C8C8 so coat tinting stays rich—NO washed-out pure white fur interior, NO pure black). Centered cleanly on 100% pure solid flat white background (#FFFFFF) with generous margin. NO ground shadow, NO floor, NO checkerboard, NO text.
+```
+
+#### 16. `assets/cats/poses/body_torso__pose_groom_leg__linework.png`
+- **參考圖 1：** `docs/art-references/mom_exotic_cream.jpg`
+- **參考圖 2（像素鎖定）：** `assets/cats/poses/body_torso__pose_groom_leg__fur_base.png`
+
+```text
+Using the uploaded grayscale leg-grooming cat body (body_torso__pose_groom_leg__fur_base.png) as an EXACT pixel-locked silhouette guide, generate a 1024x1024 2D linework-only overlay layer. Trace ONLY an ultra-thin, soft, delicate warm dark-brown (#3A281E) storybook outer contour and minimal gentle lifted-hind-leg crease, rounded belly fold, and paw toe-divider hints matching mom_exotic_cream.jpg's finest soft stroke weight—position, scale, and shape must align 100% identically without moving or resizing. STRICTLY NO dense fur hatching, NO cross-hatching, NO sketchy inner hair lines, NO thick black ink outlines, NO hollow neck collar ring, NO tail stub, NO claws, NO paw pads or toe beans. NO fur fill, NO gray shading—interior and background must be 100% pure solid flat white (#FFFFFF). Still NO head, ears, face, or tail. NO checkerboard, NO shadows.
+```
+
+#### 17. `assets/cats/poses/body_torso__pose_groom_leg__mask_tabby_mackerel.png`
+- **參考圖 1（像素鎖定）：** `assets/cats/poses/body_torso__pose_groom_leg__fur_base.png`
+
+```text
+Using the uploaded grayscale leg-grooming cat body (body_torso__pose_groom_leg__fur_base.png) as an EXACT pixel-locked silhouette guide (zero pose, scale, or position change), generate a 1024x1024 pure grayscale pattern mask on a 100% solid pure black (#000000) background. Paint ONLY soft-edged painterly mackerel tabby stripes curving naturally across the outer shoulder, side flank, lifted chubby hind leg, curled lower hind leg, and front legs in pure white (#FFFFFF) with soft feathered dry-pastel fur brush edges, STRICTLY confined inside the body silhouette with ZERO spillover outside the edge. Keep the soft center belly and entire background 100% pure black (#000000). 0% saturation, NO outline border, NO gray background halo, NO face, NO text.
+```
+
+#### 18. `assets/cats/poses/body_torso__pose_groom_leg__mask_bicolor_tuxedo.png`
+- **參考圖 1（像素鎖定）：** `assets/cats/poses/body_torso__pose_groom_leg__fur_base.png`
+
+```text
+Using the uploaded grayscale leg-grooming cat body (body_torso__pose_groom_leg__fur_base.png) as an EXACT pixel-locked silhouette guide (zero pose, scale, or position change), generate a 1024x1024 pure grayscale pattern mask on a 100% solid pure black (#000000) background. Paint ONLY the tuxedo/bicolor white fur areas (chest bib, round belly center, inner side and paw sock of the lifted hind leg, and all remaining paw socks) in clean soft-feathered pure white (#FFFFFF), STRICTLY confined inside the body silhouette with ZERO spillover outside the edge. Keep the outer back, outer shoulder, outer thigh, and entire background 100% pure black (#000000). 0% saturation, NO outline border, NO gray halo, NO text.
+```
+
+#### 19. `assets/cats/poses/body_torso__pose_groom_leg__mask_calico_patch_a.png`
+- **參考圖 1（像素鎖定）：** `assets/cats/poses/body_torso__pose_groom_leg__fur_base.png`
+
+```text
+Using the uploaded grayscale leg-grooming cat body (body_torso__pose_groom_leg__fur_base.png) as an EXACT pixel-locked silhouette guide (zero pose, scale, or position change), generate a 1024x1024 pure grayscale pattern mask on a 100% solid pure black (#000000) background. Paint ONLY 2 to 3 organic rounded calico Patch-A coat spots (primary color patches placed on the outer upper shoulder/back and upper-outer part of the lifted hind leg) in clean soft-feathered pure white (#FFFFFF), leaving generous black space on the lower hip and opposite flank for Patch-B. STRICTLY confined inside the body silhouette with ZERO spillover outside the edge. Keep the rest of the body and entire background 100% pure black (#000000). 0% saturation, NO outline border, NO gray halo, NO text.
+```
+
+#### 20. `assets/cats/poses/body_torso__pose_groom_leg__mask_calico_patch_b.png`
+- **參考圖 1（像素鎖定）：** `assets/cats/poses/body_torso__pose_groom_leg__fur_base.png`
+- **參考圖 2（互斥避讓）：** `assets/cats/poses/body_torso__pose_groom_leg__mask_calico_patch_a.png`
+
+```text
+Using body_torso__pose_groom_leg__fur_base.png as an EXACT pixel-locked silhouette guide and body_torso__pose_groom_leg__mask_calico_patch_a.png as a STRICT exclusion map (ZERO overlap with Patch-A white areas), generate a 1024x1024 pure grayscale pattern mask on a 100% solid pure black (#000000) background. Paint ONLY 2 to 3 organic rounded calico Patch-B coat spots (secondary color patches placed on the lower hip/curled hind leg and outer front foreleg, cleanly separated from Patch-A) in soft-feathered pure white (#FFFFFF), STRICTLY confined inside the body silhouette with ZERO spillover outside the edge and ZERO overlap with Patch-A. Keep the rest of the body and entire background 100% pure black (#000000). 0% saturation, NO outline border, NO gray halo, NO text.
+```
+
+#### 21. `assets/cats/poses/body_torso__pose_groom_leg__mask_starry_rare.png`
+- **參考圖 1（像素鎖定）：** `assets/cats/poses/body_torso__pose_groom_leg__fur_base.png`
+
+```text
+Using the uploaded grayscale leg-grooming cat body (body_torso__pose_groom_leg__fur_base.png) as an EXACT pixel-locked silhouette guide (zero pose, scale, or position change), generate a 1024x1024 pure grayscale pattern mask on a 100% solid pure black (#000000) background. Paint ONLY delicate dreamy starry sparkles, tiny soft nebula flecks, and gentle constellation dots scattered naturally along the outer shoulder, flank, and lifted chubby hind leg in pure white (#FFFFFF), STRICTLY confined inside the body silhouette with ZERO dots or spillover outside the edge. Keep the rest of the body and entire background 100% pure black (#000000). 0% saturation, NO outline border, NO gray halo, NO text.
+```
+
+### 21.5 成品 SHA-256 與位元組清冊（`batch-431-groom`）
+
+| # | 成品路徑（Repo 相對） | Bytes | SHA-256 |
+| --- | --- | --- | --- |
+| 1 | `assets/cats/poses/body_torso__pose_groom_face__fur_base.png` | 263341 | `d20f9f8d05e91d8a40ec6d9eaa21b874683a7b7d72b9c6efe14a68f3b34963c1` |
+| 2 | `assets/cats/poses/body_torso__pose_groom_face__linework.png` | 90468 | `5701976bf3e170c7c353e8bcad249b5aeca82a57725bcbd93c90a96abd7f67dd` |
+| 3 | `assets/cats/poses/body_torso__pose_groom_face__mask_tabby_mackerel.png` | 162813 | `0b0b1602f0552ba5dbe637937eabb7fab6cad2d2bcd514f15bcd916f7eae0ce9` |
+| 4 | `assets/cats/poses/body_torso__pose_groom_face__mask_bicolor_tuxedo.png` | 67630 | `67500b8a849f877007dd164579aca4bd81af458cc7611a8d05c824dfa00c7e4a` |
+| 5 | `assets/cats/poses/body_torso__pose_groom_face__mask_calico_patch_a.png` | 34666 | `9c6532e8e74c209abacc2bdc1350d0b12d3d836e79fb7aa734b7359052094f80` |
+| 6 | `assets/cats/poses/body_torso__pose_groom_face__mask_calico_patch_b.png` | 19080 | `988ca5e065c8a25240d07ce7a83c75cd305fc99a3d6edcdd6522dee16012ae9e` |
+| 7 | `assets/cats/poses/body_torso__pose_groom_face__mask_starry_rare.png` | 50623 | `1cd2363aab772c8d012439d26380c62eaf794ec1a23231980f9a7632a6dc471b` |
+| 8 | `assets/cats/poses/body_torso__pose_groom_chest__fur_base.png` | 311904 | `5b1e933b79d79aaa1c9947b6591922437bce5124d2e5c1d061a5c5668dc83cef` |
+| 9 | `assets/cats/poses/body_torso__pose_groom_chest__linework.png` | 98221 | `e6a25a4f4d6a40239a0f4bd38c9fa895537cda779330f0e06f92f012e136ec3a` |
+| 10 | `assets/cats/poses/body_torso__pose_groom_chest__mask_tabby_mackerel.png` | 207921 | `7c7232ae14b8526c3963e6ac2d4f37a64653734547c82ebe615c0a4829887841` |
+| 11 | `assets/cats/poses/body_torso__pose_groom_chest__mask_bicolor_tuxedo.png` | 48235 | `48fbc7c5dc77b429973031bc2c0b2bb7eceb47fcbcca63617f48f89162e54616` |
+| 12 | `assets/cats/poses/body_torso__pose_groom_chest__mask_calico_patch_a.png` | 32685 | `341cb442c4dfd42d291f131df3b0219a9c5f9bdddfaee307a23ef579af05ad3a` |
+| 13 | `assets/cats/poses/body_torso__pose_groom_chest__mask_calico_patch_b.png` | 27138 | `a7ec0d2de882b4dea4b49876244fa27c1540ba83208e69665bc4f2fc698acd3a` |
+| 14 | `assets/cats/poses/body_torso__pose_groom_chest__mask_starry_rare.png` | 16571 | `e4e050f02ed3690a6c9ba6441d8a4d8b1eb4a623e9643fe8fbba0bbba15953e6` |
+| 15 | `assets/cats/poses/body_torso__pose_groom_leg__fur_base.png` | 306193 | `9e6fe43e1e00d8d4afac54abba29a042b9897926ae56f7418341c89dc50af57c` |
+| 16 | `assets/cats/poses/body_torso__pose_groom_leg__linework.png` | 87795 | `60c61801916b5579bbfd1a1fdd5e906cb24bd53ec47e4901a6567637251791d4` |
+| 17 | `assets/cats/poses/body_torso__pose_groom_leg__mask_tabby_mackerel.png` | 160430 | `c3363972bffeb5e33680eaef5cf3d75f0f80db286fb3fd141e4ce691a643699d` |
+| 18 | `assets/cats/poses/body_torso__pose_groom_leg__mask_bicolor_tuxedo.png` | 86522 | `3bbe75d7763660647d26540dea539d693d722ad96ac98c105585de4cbd3fcb4a` |
+| 19 | `assets/cats/poses/body_torso__pose_groom_leg__mask_calico_patch_a.png` | 34819 | `c2909aa91984b16497d159b26b99b416f6fdddeb67b8959bb2eb2ab408a11135` |
+| 20 | `assets/cats/poses/body_torso__pose_groom_leg__mask_calico_patch_b.png` | 29694 | `d2aac25a4ffd8f248038f1cfda15d158527fea3898a33350579194919c753513` |
+| 21 | `assets/cats/poses/body_torso__pose_groom_leg__mask_starry_rare.png` | 46558 | `1fc6e993904f5ac0d4d1d63f3be386d164a823d4223e791a92d5d5d42f00410a` |
+
 
 ---
 
