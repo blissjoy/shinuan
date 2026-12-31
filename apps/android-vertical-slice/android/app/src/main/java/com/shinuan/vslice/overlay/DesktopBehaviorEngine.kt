@@ -221,7 +221,7 @@ class DesktopBehaviorEngine internal constructor(
 
   private val sidePlayback = SideWalkPlayback()
 
-  /** 減少動態（系統動畫縮放 0）：只眨眼、不張望；轉身與歪頭立即到位。 */
+  /** 減少動態（系統動畫縮放 0）：不走不跑、只眨眼、不張望；轉身與歪頭立即到位。 */
   fun setReducedMotion(reduced: Boolean) {
     if (reducedMotion == reduced) return
     reducedMotion = reduced
@@ -230,8 +230,12 @@ class DesktopBehaviorEngine internal constructor(
     if (reduced) {
       haltNow()
       sidePlayback.reset()
+    } else if (lastReply?.outcome?.reply?.motionIntent.moves()) {
+      applied = null // 剛才沒走的決策，下一筆回覆時重新起步
     }
   }
+
+  private fun BridgeMotionIntent?.moves(): Boolean = this == BridgeMotionIntent.WALK || this == BridgeMotionIntent.RUN
 
   /** 螢幕尺寸與貓寬變更（旋轉、換尺寸）。 */
   fun setScreen(widthPx: Float, heightPx: Float, catWidthPx: Float) {
@@ -490,7 +494,7 @@ class DesktopBehaviorEngine internal constructor(
       stimuli,
       BridgeMotion(m?.phase ?: MotionPhase.GROUNDED, currentPlatformId),
       BridgeAffordances(
-        can?.canWalk ?: false,
+        can?.canWalk == true && !reducedMotion,
         canJumpAllowed && can?.canJump ?: false,
         can?.onPlatform ?: false,
         canGoFavorite = can?.canWalk == true && !reducedMotion && !hidden,
@@ -538,7 +542,9 @@ class DesktopBehaviorEngine internal constructor(
     }
     val follow = reply.riveFollowUp
     val followAt = r.outcome.riveFollowUpAtUptimeMs
-    if (follow != null && followAt != null && uptimeMs() >= followAt) {
+    if (reducedMotion && reply.motionIntent.moves()) {
+      if (isNew || shownRive != null) showNeutral() // 不走也不在原地踏步
+    } else if (follow != null && followAt != null && uptimeMs() >= followAt) {
       writeRive(follow.rive) // 到達時已過期：直接用後段姿勢，不閃回前段
     } else {
       writeRive(reply.rive)
@@ -586,6 +592,7 @@ class DesktopBehaviorEngine internal constructor(
   /** 新決策的移動意圖。先 Hold 再 Walk/Run，確保 L2 重新抽方向；不能走時留在原地，由回覆的姿勢表現。 */
   private fun applyIntent(next: BridgeMotionIntent) {
     stopWalking()
+    if (reducedMotion) return
     val want = when (next) {
       BridgeMotionIntent.WALK -> MotionIntent.Walk
       BridgeMotionIntent.RUN -> MotionIntent.Run
@@ -630,7 +637,7 @@ class DesktopBehaviorEngine internal constructor(
     stopWalking()
     stopping = false
     if (simple) {
-      startSimple(walking = false)
+      startSimple(wantsWalk = false)
       return
     }
     applied = null
@@ -691,7 +698,7 @@ class DesktopBehaviorEngine internal constructor(
     physicsOwnsPose = false
     stopping = false
     if (simple) {
-      startSimple(walking = false)
+      startSimple(wantsWalk = false)
       return
     }
     val r = held
@@ -736,10 +743,11 @@ class DesktopBehaviorEngine internal constructor(
     applied = null
     held = null
     followUpRive = null
-    if (motion != null && !physicsOwnsPose) startSimple(walking = false)
+    if (motion != null && !physicsOwnsPose) startSimple(wantsWalk = false)
   }
 
-  private fun startSimple(walking: Boolean) {
+  private fun startSimple(wantsWalk: Boolean) {
+    val walking = wantsWalk && !reducedMotion
     simpleWalking = walking
     simpleLeftMs = if (walking) SIMPLE_WALK_MS else SIMPLE_HOLD_MS
     stopLife()
@@ -770,7 +778,7 @@ class DesktopBehaviorEngine internal constructor(
     if (physicsOwnsPose || stopping || pressed) return
     simpleLeftMs -= dtMs
     if (simpleLeftMs <= 0) {
-      startSimple(walking = !simpleWalking)
+      startSimple(wantsWalk = !simpleWalking)
     } else if (simpleWalking && motion?.phase != MotionPhase.WALKING && intent != MotionIntent.Hold) {
       showSimplePose() // 走路範圍消失：剩餘時間原地待機
     }

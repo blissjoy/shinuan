@@ -78,6 +78,7 @@ class DesktopBehaviorEngineFavoriteTest {
     r.e.setReducedMotion(true)
     r.app.run(r.e, 1.2f)
     assertNull(r.app.sent.last().destinations)
+    assertEquals(false, r.app.sent.last().canWalk)
     r.show(go("left"))
     assertEquals("設定剛改、App 還沒知道時也不走", listOf(false), r.reached)
     assertEquals(BehaviorState.IDLE, r.e.state)

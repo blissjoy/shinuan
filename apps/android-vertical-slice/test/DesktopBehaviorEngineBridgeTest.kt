@@ -47,6 +47,7 @@ internal class Sent(json: String) {
   val stimuli = MiniJson.arr(root["stimuli"]).map { MiniJson.obj(it) }
   val phase = MiniJson.obj(root["motion"])["phase"] as String
   val platformId = MiniJson.obj(root["motion"])["platformId"] as String?
+  val canWalk = MiniJson.obj(root["affordances"])["canWalk"] as Boolean
   val canJump = MiniJson.obj(root["affordances"])["canJump"] as Boolean
   val destinations = MiniJson.obj(root["affordances"])["destinations"]
   val touching = root["touching"]

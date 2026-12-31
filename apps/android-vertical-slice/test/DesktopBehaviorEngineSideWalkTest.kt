@@ -7,7 +7,6 @@ import com.shinuan.vslice.overlay.motion.MotionPhase
 import com.shinuan.vslice.overlay.motion.MotionRandom
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -335,25 +334,37 @@ class DesktopBehaviorEngineSideWalkTest {
 
   // ---- 減少動態、簡易模式 ----
 
-  @Test fun reducedMotionShowsFrontAtOnce() {
+  @Test fun reducedMotionStopsAtOnceAndStaysPut() {
     val r = Rig().turning()
     r.e.setReducedMotion(true)
     assertEquals(BehaviorState.IDLE, r.e.state)
     r.assertFront("開啟減少動態", coreIndex = 0f)
 
-    val mark = r.rec.log.size
-    r.say(FakeBridge.WALK)
-    assertEquals(BehaviorState.WALK, r.e.state)
-    assertEquals(1f, r.core)
-    r.e.setReducedMotion(false)
-    repeat(100) { r.app.tick(r.e, FAST) }
-    assertEquals(BehaviorState.WALK, r.e.state)
-    assertTrue("該趟維持正面", r.locals(mark).isEmpty())
-    assertNotEquals(0f, r.turn)
+    val x = r.e.centerX
+    for (a in listOf(FakeBridge.WALK, FakeBridge.WALK.copy(intent = "run"))) {
+      r.say(a)
+      repeat(100) { r.app.tick(r.e, FAST) }
+      assertEquals(BehaviorState.IDLE, r.e.state)
+      r.assertFront("不走也不原地踏步", coreIndex = 0f)
+      assertEquals(x, r.e.centerX, 0f)
+    }
+    r.say(FakeBridge.SIT)
+    assertEquals("靜止姿勢照換", 2f, r.core)
 
-    r.say(FakeBridge.SIT).until("坐下") { r.core == 2f }
     r.say(FakeBridge.WALK)
-    assertEquals("下次起步才側走", 6f, r.local)
+    r.e.setReducedMotion(false)
+    r.untilLocal(6f)
+    assertEquals("關閉後恢復走路", BehaviorState.WALK, r.e.state)
+  }
+
+  @Test fun reducedMotionStaysPutInSimpleMode() {
+    val r = Rig(online = false)
+    r.e.setReducedMotion(true)
+    r.until("站定") { r.e.state == BehaviorState.IDLE }
+    val x = r.e.centerX
+    repeat(1200) { r.app.tick(r.e, 0.05f) }
+    assertEquals(BehaviorState.IDLE, r.e.state)
+    assertEquals(x, r.e.centerX, 0f)
   }
 
   @Test fun simpleModeWalksSideways() {
