@@ -39,7 +39,7 @@ const NAV_TREE = [
       { id: 'docs/specs/PHASE-A-SPEC-MAP.md', label: 'Phase A 規格拆解地圖', badge: '地圖' },
       { id: 'docs/acceptance/PHASE-A-CLOSEOUT-REPORT.md', label: 'Phase A 結案報告', badge: 'VERIFIED' },
       { id: 'ROADMAP.md', label: 'Phase A～E 進度看板', badge: '進度' },
-      { id: 'docs/PRD/AI_虛擬桌寵專案規格與需求書 (Master PRD).md', label: 'Master PRD v2.1.42', badge: '唯一正式' },
+      { id: 'docs/PRD/AI_虛擬桌寵專案規格與需求書 (Master PRD).md', label: 'Master PRD v2.1.43', badge: '唯一正式' },
     ],
   },
   {
@@ -105,8 +105,10 @@ const NAV_TREE = [
       { id: 'docs/decisions/ADR-002-mobile-native-bridge-architecture.md', label: 'ADR-002 雙平台原生橋接', badge: 'ADR' },
       { id: 'docs/decisions/ADR-003-save-storage-json-to-sqlite.md', label: 'ADR-003 JSON → SQLite 存檔', badge: 'ADR' },
       { id: 'docs/decisions/ADR-004-rive-data-binding-migration.md', label: 'ADR-004 Rive Data Binding 遷移', badge: 'ADR' },
+      { id: 'docs/decisions/ADR-005-android-native-png-codec.md', label: 'ADR-005 Android 原生 PNG 編解碼', badge: 'ADR' },
       { id: 'docs/decisions/ADR-006-phase-b-vertical-slice-delivery-strategy.md', label: 'ADR-006 Phase B 垂直切片交付策略', badge: 'ADR' },
       { id: 'docs/decisions/ADR-007-adoption-live-source-and-r1-persistence.md', label: 'ADR-007 領養執行期 Game Core 與 R1 持久化', badge: 'ADR' },
+      { id: 'docs/decisions/ADR-008-android-native-background-compositor.md', label: 'ADR-008 Android 原生背景像素合成', badge: 'ADR' },
     ],
   },
 ];

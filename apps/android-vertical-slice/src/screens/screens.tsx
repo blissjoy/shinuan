@@ -1,10 +1,11 @@
 /** 垂直切片各步驟畫面（繁體中文）。流程狀態由 App 以 @shinuan/adoption-flow 派發；本檔只負責呈現。 */
 import React from 'react';
-import { AccessibilityInfo, ActivityIndicator, Animated, BackHandler, Easing, Image, PanResponder, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { AccessibilityInfo, Animated, BackHandler, Easing, Image, PanResponder, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import type { KittenView } from '@shinuan/adoption-flow';
 import { CatStage, type CatStageController, type StageRect, type StageSnapshot } from '../rive-stage/CatStage';
 import { bodyShapeIndexOf, touchRegion, type TouchRegion } from '@shinuan/cat-rive-bridge';
 import {
+  HOME_GUIDE_LABELS,
   HOME_RESET_LABEL,
   BALL_ROLL,
   BALL_TAP_RECT,
@@ -34,7 +35,12 @@ import {
   toRoomPoint,
   PLAY_MS,
   ballRollDegrees,
-  bowlFreshnessLayer,
+  bowlAlertRect,
+  bowlStaleImage,
+  bowlStaleImages,
+  foodSmell,
+  SMELL_RECT,
+  type BowlStaleImageId,
   catRegionAt,
   catRoomRect,
   createHomeDrag,
@@ -49,7 +55,6 @@ import {
   homeToolbarItems,
   isBallRolling,
   movingToy,
-  isHomeSleeping,
   isOnCat,
   onDragStart,
   propShadowLayers,
@@ -73,13 +78,16 @@ import {
   type NeedsAndCoins,
   type ShadowLayer,
 } from '@shinuan/pet-session';
+import type { BodyLevel } from '../compose/compose-service';
 import type { OverlayState, PerchGridPresetId } from '../overlay/overlay-bridge';
+import { useLocalNight } from '../platform/local-night';
 import { BODY_LAYOUT_OFFSETS, resolveBodyVariant } from '../view-model/snapshot-layout';
+import { FoodSmell } from './food-smell';
 import { HomeDoorArt } from './home-door';
 import { DOOR_PROMPT_LATER, DOOR_PROMPT_OPEN, DOOR_PROMPT_TEXT, type DoorPrompt } from '../view-model/adoption-ux';
 import { HomeStatusFrame } from './home-status-bar';
-import { BowlPopup, FeatherWand, HomeToolbar, LitterBoxPopup, MenuBackdrop, SettingsButton, SettingsPanel, ToyMenu, toolbarItemCenter, type MenuView } from './home-toolbar';
-import { useStageSlots } from './hooks';
+import { BowlPopup, FeatherWand, HomeToolbar, LitterBoxPopup, MenuBackdrop, RoamBubble, SettingsButton, SettingsPanel, ToyMenu, toolbarItemCenter, type MenuView } from './home-toolbar';
+import { useStageSlots, useStillCat } from './hooks';
 import { Button, COLORS, ErrorBox, styles as ui } from './ui';
 
 /** 鍵與 @shinuan/pet-session 的 HOME_FURNITURE 一一對應（Metro 需要字面 require 路徑）。 */
@@ -102,6 +110,17 @@ const PROP_SOURCES: Record<HomePropImageId, number> = {
   toy_ball_yarn: require('../../../../assets/scene/furniture/furn_toy_ball_yarn.png'),
 };
 
+const STALE_SOURCES: Record<BowlStaleImageId, number> = {
+  water_bowl__half_dull: require('../../../../assets/scene/furniture/furn_water_bowl__half_dull.png'),
+  water_bowl__half_spoiled: require('../../../../assets/scene/furniture/furn_water_bowl__half_spoiled.png'),
+  water_bowl__full_dull: require('../../../../assets/scene/furniture/furn_water_bowl__full_dull.png'),
+  water_bowl__full_spoiled: require('../../../../assets/scene/furniture/furn_water_bowl__full_spoiled.png'),
+  food_bowl__half_dull: require('../../../../assets/scene/furniture/furn_food_bowl__half_dull.png'),
+  food_bowl__half_spoiled: require('../../../../assets/scene/furniture/furn_food_bowl__half_spoiled.png'),
+  food_bowl__full_dull: require('../../../../assets/scene/furniture/furn_food_bowl__full_dull.png'),
+  food_bowl__full_spoiled: require('../../../../assets/scene/furniture/furn_food_bowl__full_spoiled.png'),
+};
+
 /** 鍵與 @shinuan/pet-session 的 LITTER_BOX_PATHS 一一對應。 */
 const LITTER_BOX_SOURCES: Record<LitterBoxLevel, number> = {
   clean: require('../../../../assets/scene/furniture/furn_litter_box__clean.png'),
@@ -122,9 +141,9 @@ const ICON_SOURCES: Record<NonNullable<ReturnType<typeof homeCueIcon>>, number> 
   sweat: require('../../../../assets/scene/status-icons/icon_sweat.png'),
 };
 
-/** 毛線球：影子跟著左右移動，球身另外旋轉。滾動路線由共用的 `BALL_ROLL` 決定。 */
-function YarnBall(props: { prop: HomeProp; rolling: boolean; sleeping: boolean; stageWidth: number; shadow: (layer: ShadowLayer, key: string) => React.JSX.Element }): React.JSX.Element {
-  const { prop, rolling, stageWidth } = props;
+/** 毛線球：影子跟著左右移動，球身另外旋轉。滾動路線由共用的 `BALL_ROLL` 決定，`run` 改變時從頭滾。 */
+function YarnBall(props: { prop: HomeProp; rolling: boolean; run: number; night: boolean; stageWidth: number; shadow: (layer: ShadowLayer, key: string) => React.JSX.Element }): React.JSX.Element {
+  const { prop, rolling, run, stageWidth } = props;
   const progress = React.useRef(new Animated.Value(0)).current;
   React.useEffect(() => {
     if (!rolling) return undefined;
@@ -139,7 +158,7 @@ function YarnBall(props: { prop: HomeProp; rolling: boolean; sleeping: boolean; 
       roll.stop();
       progress.setValue(0);
     };
-  }, [rolling, progress]);
+  }, [rolling, run, progress]);
   const inputRange = BALL_ROLL.map(k => k.at);
   const translateX = progress.interpolate({ inputRange, outputRange: BALL_ROLL.map(k => toStageRect({ left: k.dx, top: 0, width: 0, height: 0 }, stageWidth).left) });
   const rotate = progress.interpolate({ inputRange, outputRange: BALL_ROLL.map(k => `${ballRollDegrees(k.dx)}deg`) });
@@ -149,7 +168,7 @@ function YarnBall(props: { prop: HomeProp; rolling: boolean; sleeping: boolean; 
     <Animated.View pointerEvents="none" testID="home-ball" style={[StyleSheet.absoluteFill, { transform: [{ translateX }] }]}>
       {propShadowLayers(prop).map((layer, i) => props.shadow(layer, `ball-${i}`))}
       <Animated.Image style={[...rect, { transform: [{ rotate }] }]} resizeMethod="resize" fadeDuration={0} source={source} />
-      {props.sleeping ? <Image style={[...rect, s.nightTint]} resizeMethod="resize" fadeDuration={0} source={source} /> : null}
+      {props.night ? <Image style={[...rect, s.nightTint]} resizeMethod="resize" fadeDuration={0} source={source} /> : null}
     </Animated.View>
   );
 }
@@ -210,6 +229,8 @@ function AlertCue({ id, style }: { id: AlertCueId; style: React.ComponentProps<t
 /** 單實例 Rive 舞台區塊：換貓（kittenKey 改變）時 CatStage 先卸載舊實例；合成／載入失敗顯示階段與訊息，不留白。 */
 export function StageBox(props: {
   view: KittenView;
+  /** 目前的體型等級；只影響貓的圖與點擊範圍。 */
+  bodyLevel?: BodyLevel | undefined;
   stageRef: React.RefObject<CatStageController | null>;
   catPosition: CatPosition;
   snapshot: StageSnapshot | null;
@@ -228,8 +249,6 @@ export function StageBox(props: {
   onPlay?: (() => void) | undefined;
   onBowl?: ((bowl: BowlKind) => void) | undefined;
   onLitterBox?: (() => void) | undefined;
-  /** 領養完成畫面還蓋著：不畫載入文字，淡入時才不會透出來（#408）。 */
-  covered?: boolean | undefined;
   /** 家門；未提供時不畫。沒有 onPress 時不能切換。 */
   door?: { locked: boolean; onPress?: (() => void) | undefined } | undefined;
 }): React.JSX.Element {
@@ -240,7 +259,10 @@ export function StageBox(props: {
   const { home } = props;
   const away = props.away === true;
   const body = resolveBodyVariant(props.view.kitten.genetics.appearance);
+  const bodyLevel = props.bodyLevel ?? 0;
+  const { slots, error, level: stageLevel, nextLevel, swap } = useStageSlots(props.view, bodyLevel);
   const touchPose = {
+    bodyLevel: stageLevel,
     offsets: BODY_LAYOUT_OFFSETS[body],
     coreAnimIndex: home?.pose?.rive.coreAnimIndex ?? home?.coreAnimIndex,
     localMotionIndex: home?.pose?.rive.localMotionIndex,
@@ -250,7 +272,7 @@ export function StageBox(props: {
       return props.stageRef.current?.tailStateIndex;
     },
   };
-  const sleeping = home !== undefined && !away && isHomeSleeping(home);
+  const night = useLocalNight();
   const cueId = home === undefined || away ? null : homeCueIcon(home);
   const cue = cueId === null ? null : ICON_SOURCES[cueId];
   const care = props.care ?? null;
@@ -290,44 +312,53 @@ export function StageBox(props: {
     const part = touchRegion(x, y, catSide, catSide, tapPose());
     if (part) props.onPress?.(part);
   };
-  const { slots, error } = useStageSlots(props.view);
   const kittenKey = props.view.kitten.kittenId;
   const snap = props.snapshot && props.snapshot.kittenKey === kittenKey ? props.snapshot : null;
+  const waiting = !error && (snap === null || snap.status === 'loading' || snap.status === 'idle');
+  const ready = snap?.status === 'ready';
+  const still = useStillCat(props.view, ready, ready ? nextLevel : stageLevel);
+  // 舞台掛載前就要換好圖，所以用 layout effect。
+  React.useLayoutEffect(() => swap?.setAway(away), [swap, away]);
+  React.useLayoutEffect(() => swap?.setLevel(bodyLevel), [swap, bodyLevel]);
   return (
     <View onLayout={e => setContentWidth(e.nativeEvent.layout.width)}>
       <View style={[s.stage, stage]} testID="stage" collapsable={false}>
         {/* 日夜兩張都先掛載、只切換透明度，換圖時才不會閃一下空白。 */}
-        <Image style={[...at(HOME_BACKGROUND_RECT), sleeping && s.hidden]} resizeMethod="resize" fadeDuration={0} source={require('../../../../assets/scene/backgrounds/room_bg__warm_day_empty.png')} />
-        <Image style={[...at(HOME_BACKGROUND_RECT), !sleeping && s.hidden]} resizeMethod="resize" fadeDuration={0} source={require('../../../../assets/scene/backgrounds/room_bg__cozy_night_empty.png')} />
+        <Image style={[...at(HOME_BACKGROUND_RECT), night && s.hidden]} resizeMethod="resize" fadeDuration={0} source={require('../../../../assets/scene/backgrounds/room_bg__warm_day_empty.png')} />
+        <Image style={[...at(HOME_BACKGROUND_RECT), !night && s.hidden]} resizeMethod="resize" fadeDuration={0} source={require('../../../../assets/scene/backgrounds/room_bg__cozy_night_empty.png')} />
         {HOME_FURNITURE.map(f => (
           <React.Fragment key={f.id}>
             <Image style={at(furnitureImageRect(f))} resizeMethod="resize" fadeDuration={0} source={FURNITURE_SOURCES[f.id]} />
-            {sleeping ? (
+            {night ? (
               <Image style={[...at(furnitureImageRect(f)), s.nightTint]} resizeMethod="resize" fadeDuration={0} source={FURNITURE_SOURCES[f.id]} />
             ) : null}
           </React.Fragment>
         ))}
         {door ? (
           <View pointerEvents="none" style={at(furnitureImageRect(HOME_DOOR_SPRITE))}>
-            <HomeDoorArt locked={door.locked} night={sleeping} />
+            <HomeDoorArt locked={door.locked} night={night} />
           </View>
         ) : null}
         {HOME_BOWLS.flatMap(p => propShadowLayers(p).map((layer, i) => shadow(layer, `${p.id}-${i}`)))}
         {HOME_BOWLS.map(p => {
           const rect = at(furnitureImageRect(p));
           const visible = visiblePropImage(p.id, bowlLevels);
-          const stale = care === null ? null : bowlFreshnessLayer(p, bowlLevels[p.id], care.bowls[BOWL_KIND[p.id]].freshness);
+          const stale = bowlStaleImage(p.id, bowlLevels[p.id], care?.bowls[BOWL_KIND[p.id]]);
+          const smell = p.id === 'food_bowl' ? foodSmell(care) : null;
           return (
             <React.Fragment key={p.id}>
               {/* 各狀態圖先全部掛載、只切換透明度，換圖時才不會閃一下空白。 */}
               {p.images.map(image => (
                 <Image key={image} style={[...rect, image !== visible && s.hidden]} resizeMethod="resize" fadeDuration={0} source={PROP_SOURCES[image]} />
               ))}
-              {stale === null ? null : shadow(stale, 'freshness')}
-              {sleeping ? (
+              {bowlStaleImages(p.id).map(image => (
+                <Image key={image} testID={image === stale ? `bowl-stale-${image}` : undefined} style={[...rect, image !== stale && s.hidden]} resizeMethod="resize" fadeDuration={0} source={STALE_SOURCES[image]} />
+              ))}
+              {night ? (
                 <Image style={[...rect, s.nightTint]} resizeMethod="resize" fadeDuration={0} source={PROP_SOURCES[visible]} />
               ) : null}
-              {alerts[BOWL_KIND[p.id]] ? <AlertCue id={p.id} style={at(ALERT_CUE_RECTS[p.id])} /> : null}
+              {smell === null ? null : <FoodSmell heavy={smell.heavy} scale={toStageRect(SMELL_RECT, stage.width).width / SMELL_RECT.width} style={at(SMELL_RECT)} />}
+              {alerts[BOWL_KIND[p.id]] ? <AlertCue id={p.id} style={at(bowlAlertRect(p.id, care))} /> : null}
             </React.Fragment>
           );
         })}
@@ -335,7 +366,7 @@ export function StageBox(props: {
         {LITTER_BOX_LEVELS.map(level => (
           <Image key={level} testID={`litter-box-${level}`} style={[...litterBoxRect, level !== litterBox.level && s.hidden]} resizeMethod="resize" fadeDuration={0} source={LITTER_BOX_SOURCES[level]} />
         ))}
-        {sleeping ? (
+        {night ? (
           <Image testID="litter-box-night" style={[...litterBoxRect, s.nightTint]} resizeMethod="resize" fadeDuration={0} source={LITTER_BOX_SOURCES[litterBox.level]} />
         ) : null}
         {alerts.litterBox === 'alert' ? <AlertCue id="litter_box" style={at(ALERT_CUE_RECTS.litter_box)} /> : null}
@@ -346,15 +377,23 @@ export function StageBox(props: {
               <CatGrab style={at(catRoomRect())} drag={props.drag} stageWidth={stage.width} onCat={(x, y) => isOnCat(x / catSide, y / catSide, tapPose())} onTap={tapCat}>
                 <Pressable disabled={!props.onPress} style={StyleSheet.absoluteFill} accessibilityRole="button" accessibilityLabel={HOME_A11Y_LABELS.cat} testID="btn-home-cat"
                   onPress={({ nativeEvent: { locationX, locationY } }) => (locationX === undefined ? props.onPress?.() : tapCat(locationX, locationY))}>
-                  <CatStage ref={props.stageRef} slots={slots} kittenKey={kittenKey} bodyShapeIndex={bodyShapeIndexOf(body)} onState={props.onState} onStageRect={props.onStageRect} onSideReady={props.onSideReady} />
+                  {/* 動畫就緒前只看得到靜態圖，就緒時同一次更新一起換，不會同時看到兩隻。 */}
+                  <View style={[StyleSheet.absoluteFill, waiting && s.hidden]} testID="home-cat-stage">
+                    <CatStage ref={props.stageRef} slots={slots} kittenKey={kittenKey} bodyShapeIndex={bodyShapeIndexOf(body)} onState={props.onState} onStageRect={props.onStageRect} onSideReady={props.onSideReady} />
+                  </View>
+                  {waiting && still !== null ? (
+                    <View style={StyleSheet.absoluteFill} pointerEvents="none">
+                      <Image source={{ uri: still }} style={s.stillCat} resizeMode="contain" resizeMethod="resize" fadeDuration={0} testID="home-cat-still" />
+                    </View>
+                  ) : null}
                 </Pressable>
               </CatGrab>
-              {home !== undefined && movingToy(home) === 'wand' ? <FeatherWand position={props.catPosition} stageWidth={stage.width} /> : null}
+              {home !== undefined && movingToy(home) === 'wand' ? <FeatherWand key={home.toyRuns} position={props.catPosition} stageWidth={stage.width} /> : null}
             </CatLayer>
           </>
         )}
         {HOME_BALLS.map(p => (
-          <YarnBall key={p.id} prop={p} rolling={home !== undefined && isBallRolling(home)} sleeping={sleeping} stageWidth={stage.width} shadow={shadow} />
+          <YarnBall key={p.id} prop={p} rolling={home !== undefined && isBallRolling(home)} run={home?.toyRuns ?? 0} night={night} stageWidth={stage.width} shadow={shadow} />
         ))}
         {care !== null && props.onBowl ? (Object.keys(BOWL_TAP_RECTS) as HomeBowlId[]).map(id => (
           <CatGrab key={id} style={at(BOWL_TAP_RECTS[id])} drag={props.drag} stageWidth={stage.width} onCat={(x, y) => catIn(BOWL_TAP_RECTS[id], x, y) !== null} onTap={(x, y) => catFirst(BOWL_TAP_RECTS[id], x, y, () => props.onBowl?.(BOWL_KIND[id]))}>
@@ -385,12 +424,6 @@ export function StageBox(props: {
             <Image source={cue} style={s.cueImage} resizeMode="contain" />
           </View>
         </CatLayer>}
-        {!away && !error && props.covered !== true && (snap === null || snap.status === 'loading' || snap.status === 'idle') ? (
-          <View style={s.overlay} pointerEvents="none">
-            <ActivityIndicator />
-            <Text style={ui.secondary}>載入小貓中…</Text>
-          </View>
-        ) : null}
       </View>
       {error ? <ErrorBox title="合成失敗（compose）" message={error} testID="stage-error" /> : null}
       {!away && snap?.error ? <ErrorBox title={`Rive 載入失敗（階段：${snap.error.phase}）`} message={snap.error.message} testID="stage-error" /> : null}
@@ -400,14 +433,16 @@ export function StageBox(props: {
 
 export function HomeScreen(props: {
   name: string;
+  /** 狀態面板底部的日記入口。 */
+  diary: React.ReactNode;
   kitten: KittenView;
+  /** 目前的體型等級。 */
+  bodyLevel?: BodyLevel | undefined;
   home: HomeState;
   stageRef: React.RefObject<CatStageController | null>;
   catPosition: CatPosition;
   drag: HomeDragTarget;
   snapshot: StageSnapshot | null;
-  /** 領養完成畫面還蓋著（#408）。 */
-  covered: boolean;
   onState: (s: StageSnapshot) => void;
   onStageRect: (r: StageRect | null) => void;
   onSideReady: (ready: boolean) => void;
@@ -434,6 +469,10 @@ export function HomeScreen(props: {
   futureLocked?: boolean;
   /** 選單打開或改變大小：捲到看得見整個選單。 */
   onMenuLayout?: ((menu: MenuView) => void) | undefined;
+  /** 齒輪選單最上方的聲音開關（D-HL-23）。 */
+  audioSwitches: React.ReactNode;
+  /** 齒輪選單的「新手引導」。 */
+  onGuide: () => void;
   /** 齒輪選單的「重置」；由 App 先跳確認。 */
   onReset: () => void;
   /** 重置確認視窗開啟時為 true：收起選單。 */
@@ -474,13 +513,13 @@ export function HomeScreen(props: {
     });
     return () => back.remove();
   }, [menuOpen]);
-  const status = { name: props.name, needs: props.needs ?? null, care: props.care ?? null, open: statusOpen, onToggle: () => { closeMenus(); setStatusOpen(v => !v); },
+  const status = { name: props.name, needs: props.needs ?? null, care: props.care ?? null, diary: props.diary, open: statusOpen, onToggle: () => { closeMenus(); setStatusOpen(v => !v); },
     settings: <SettingsButton expanded={menu === 'settings'} onPress={() => { closeMenus(); setStatusOpen(false); setMenu(menu === 'settings' ? null : 'settings'); }} /> };
   // 拖起貓就收合，貓才不會被面板蓋住。
   const drag = onDragStart(props.drag, () => setStatusOpen(false));
   // 家門只在能放養的手機版出現。
   const doorLocked = overlay === undefined ? undefined : props.care?.doorLocked;
-  const door = doorLocked === undefined ? undefined : away ? { locked: doorLocked } : {
+  const door = doorLocked === undefined ? undefined : {
     locked: doorLocked,
     onPress: homeStageTapDisabled(props.futureLocked === true) ? undefined : () => props.onDoor?.(!doorLocked),
   };
@@ -490,6 +529,9 @@ export function HomeScreen(props: {
   const stageLeft = (contentWidth - stage.width) / 2;
   const phase = overlay?.state.phase;
   const items = homeToolbarItems({ toy: props.toy, futureLocked: props.futureLocked === true, noBowls: props.care === null, roam: overlay === undefined ? undefined : { away, disabled: phase === 'starting' || phase === 'stopping' } });
+  const feedback = away ? home.feedback ?? AWAY_TEXT : homeFeedbackText(home, props.care);
+  /** 泡泡會蓋到回饋文字與選單，那時先不顯示。 */
+  const roamHint = overlay?.hint === true && !away && items.some(item => item.id === 'door' && !item.disabled) && toolbarTop > 0 && !prompt && !menuOpen && !statusOpen && feedback === null;
   /** 選單指向工具列的圖示，或房間裡的碗與貓砂盆。 */
   const toolbarAnchor = (id: HomeToolbarItemId) => ({ x: stageLeft + toolbarItemCenter(items.findIndex(item => item.id === id), items.length, stage.width), top: toolbarTop });
   const roomAnchor = (rect: Parameters<typeof toStageRect>[0]) => {
@@ -512,11 +554,11 @@ export function HomeScreen(props: {
       <View onLayout={e => setContentWidth(e.nativeEvent.layout.width)}>
         {/* 不可省略 collapsable：切換報讀屬性時原生會增減這一層，貓的畫面會重新掛載而閃掉。 */}
         <View collapsable={false} importantForAccessibility={menuOpen ? 'no-hide-descendants' : 'auto'} accessibilityElementsHidden={menuOpen}>
-          <StageBox view={props.kitten} stageRef={props.stageRef} catPosition={props.catPosition} snapshot={props.snapshot} covered={props.covered} onState={props.onState} onStageRect={props.onStageRect} onSideReady={props.onSideReady} onPress={homeStageTapDisabled(props.futureLocked === true) ? undefined : props.onPet} home={home} away={away}
+          <StageBox view={props.kitten} bodyLevel={props.bodyLevel} stageRef={props.stageRef} catPosition={props.catPosition} snapshot={props.snapshot} onState={props.onState} onStageRect={props.onStageRect} onSideReady={props.onSideReady} onPress={homeStageTapDisabled(props.futureLocked === true) ? undefined : props.onPet} home={home} away={away}
             drag={homeStageTapDisabled(props.futureLocked === true) ? undefined : drag}
-            care={props.care} onBowl={locked ? undefined : bowl => { setBowlFromToolbar(false); props.onBowl(bowl); }} onLitterBox={locked ? undefined : props.onLitterBox} onPlay={locked || away ? undefined : () => props.onPlay('yarn')} door={door} />
+            care={props.care} onBowl={locked ? undefined : bowl => { setBowlFromToolbar(false); props.onBowl(bowl); }} onLitterBox={locked ? undefined : props.onLitterBox} onPlay={locked ? undefined : () => props.onPlay('yarn')} door={door} />
           <Text style={s.feedback} testID="home-feedback" accessibilityLiveRegion="polite">
-            {(away ? home.feedback : homeFeedbackText(home, props.care)) ?? ' '}
+            {feedback ?? ' '}
           </Text>
           <HomeToolbar items={items} width={stage.width} openMenu={menu === 'toy' ? 'toy' : bowlFromToolbar ? openBowl?.bowl ?? null : null} onLayout={e => setToolbarTop(e.nativeEvent.layout.y)}
             onPress={{ water: openToolbarBowl('water'), food: openToolbarBowl('food'), toy: openToy, door: () => (away ? overlay?.onStop() : overlay?.onStart()) }} />
@@ -539,12 +581,15 @@ export function HomeScreen(props: {
             <Button label={DOOR_PROMPT_LATER} testID="btn-door-prompt-later" variant="secondary" onPress={prompt.onLater} style={s.actionBtn} />
           </View>
         ) : null}
+        {roamHint ? <RoamBubble anchor={toolbarAnchor('door')} containerWidth={contentWidth} onPress={() => overlay?.onStart()} /> : null}
         {menuOpen ? <MenuBackdrop onClose={closeMenus} /> : null}
         {menu === 'toy' ? <ToyMenu onReveal={props.onMenuLayout} toy={props.toy} anchor={toolbarAnchor('toy')} containerWidth={contentWidth} onSelect={toy => { setMenu(null); props.onPlay(toy); }} /> : null}
         {menu === 'settings' ? (
           <SettingsPanel style={{ top: 0, right: 0, width: Math.min(320, contentWidth), maxHeight: stage.height }}>
+            {props.audioSwitches}
             {/* 預覽的格線與權限提示都在面板後面，按了先收合。 */}
             {overlay ? <GridControls overlay={{ ...overlay, onPreviewGrid: () => { setMenu(null); overlay.onPreviewGrid(); } }} /> : null}
+            <Button label={HOME_GUIDE_LABELS.title} testID="btn-guide" variant="secondary" onPress={() => { setMenu(null); props.onGuide(); }} />
             <Button label={HOME_RESET_LABEL} testID="btn-reset" variant="secondary" onPress={() => { setMenu(null); props.onReset(); }} />
           </SettingsPanel>
         ) : null}
@@ -554,6 +599,9 @@ export function HomeScreen(props: {
     </HomeStatusFrame>
   );
 }
+
+/** 放養中沒有其他回饋時顯示（#421）。 */
+const AWAY_TEXT = '牠在手機桌面玩';
 
 const GRID_LABELS: ReadonlyArray<{ id: PerchGridPresetId; label: string }> = [
   { id: '4x5', label: '4×5' },
@@ -587,7 +635,10 @@ function GridControls(props: { overlay: HomeOverlayProps }): React.JSX.Element {
 /** HomeScreen 放養區塊所需（純展示，狀態由 App 的 overlay controller 提供）。 */
 export interface HomeOverlayProps {
   state: OverlayState;
+  /** 按下放養圖示或泡泡。 */
   onStart: () => void;
+  /** 第一次放養前，圖示上方的小泡泡。 */
+  hint?: boolean;
   onStop: () => void;
   onOpenSettings: () => void;
   onGridPreset: (preset: PerchGridPresetId) => void;
@@ -598,13 +649,13 @@ const s = StyleSheet.create({
   row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' },
   layer: { position: 'absolute' },
   hidden: { opacity: 0 },
+  stillCat: { width: '100%', height: '100%' },
   nightTint: { tintColor: HOME_NIGHT_TINT.color, opacity: HOME_NIGHT_TINT.opacity },
   alertCue: { borderRadius: 999, borderWidth: 2, borderColor: ALERT_CUE_COLORS.ring, backgroundColor: ALERT_CUE_COLORS.fill, alignItems: 'center', justifyContent: 'center' },
   alertCueBar: { width: '16%', height: '38%', borderRadius: 999, backgroundColor: ALERT_CUE_COLORS.mark },
   alertCueDot: { width: '17%', aspectRatio: 1, marginTop: '9%', borderRadius: 999, backgroundColor: ALERT_CUE_COLORS.mark },
   cueImage: { width: '100%', height: '100%' },
   stage: { alignSelf: 'center', backgroundColor: COLORS.card, borderRadius: 14, overflow: 'hidden' },
-  overlay: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
   feedback: { fontSize: 16, color: COLORS.text, minHeight: 28, marginVertical: 6, textAlign: 'center' },
   actionBtn: { marginRight: 8, marginTop: 6 },
   doorPrompt: { position: 'absolute', top: 56, left: 16, right: 16, padding: 12, borderRadius: 14, backgroundColor: COLORS.card, borderWidth: 1, borderColor: COLORS.coral, elevation: 6 },

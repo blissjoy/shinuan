@@ -1,8 +1,13 @@
 /** @shinuan/pet-session — 手機與網頁共用的養成程式與首頁房間版面（#338、#350）；純 TypeScript，不依賴平台 API。 */
 export * from './adopted-save';
+export * from './audio';
 export * from './behavior-rive';
+export * from './cat-diary';
+export * from './bowl-stale';
+export * from './day-night';
 export * from './decision-player';
 export * from './double-tap';
+export * from './early-stage';
 export * from './foreground-ticker';
 export * from './game-session';
 export * from './home-controller';
@@ -15,6 +20,8 @@ export * from './home-room';
 export * from './home-status';
 export * from './adopted-card';
 export * from './home-toolbar';
+export * from './home-guide';
+export * from './roam-intro';
 export * from './home-view';
 export * from './pet-care-host';
 export * from './session-host';

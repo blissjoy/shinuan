@@ -19,6 +19,8 @@ import {
   DEFAULT_HOME_TOY,
   HOME_RESET_LABEL,
   FUTURE_SAVE_NOTICE,
+  createCatDiary,
+  createHomeGuideSeen,
   createHomeController,
   isToyInUse,
   NO_AFFORDANCES,
@@ -32,20 +34,28 @@ import {
   type HomeToyId,
   type NeedsAndCoins,
 } from '@shinuan/pet-session';
+import { normalizeBodyLevel } from '@shinuan/cat-compositor';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { releaseComposeCaches } from './compositing/compose-service';
+import { createWebEarlyStage } from './compositing/early-stage';
+import type { BodyLevel } from './compositing/kitten-compositor';
 import { DiagnosticsPanel } from './components/DiagnosticsPanel';
 import { CorruptRecordNotice, AdoptedCard, TestModeBanner, ResetConfirmDialog, TestToolsSection } from './components/r1-ui';
 import { Button, ErrorBanner, PageActions, TopBar } from './components/ui';
 import { withCatRoomMock } from './debug/cat-room-mock';
 import { withEasterEggMock } from './debug/litter-egg-mock';
 import { VS_DEBUG, logGameSession, notifyDebug } from './debug/vs-debug';
+import { createWebAudio } from './platform/audio';
+import { startWebAudio } from './platform/audio-player';
 import { createPageAppState } from './platform/page-app-state';
 import { sessionHost, sessionLifecycle } from './platform/session-host';
 import { createBrowserExternalSave, toAsyncStorage } from './platform/session-store';
 import type { HomeStageHandle } from './rive-stage/RiveStage';
 import { HubScreen } from './screens/hub';
 import { BirthTransition, LeaveKittenImage, LitterRoomScreen, NamingModal } from './screens/litter-room';
+import { HomeAudioSwitches } from './screens/home-audio';
+import { HomeDiary } from './screens/home-diary';
+import { HomeGuide } from './screens/home-guide';
 import { HomeScreen, PlaceholderScreen } from './screens/screens';
 import {
   abandonPendingLitter,
@@ -109,6 +119,8 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
   const [toy, setToy] = useState<HomeToyId>(DEFAULT_HOME_TOY);
   /** 剛領養完成，正在顯示「愛你，喵定了！」。 */
   const [adoptedCard, setAdoptedCard] = useState(false);
+  /** 新手引導：PENDING＝剛命名完成，正在確認是否看過。 */
+  const [guide, setGuide] = useState<'PENDING' | 'OPEN' | null>(null);
   /** 目前貓家的舞台已就緒或載入失敗。 */
   const [catSettled, setCatSettled] = useState(false);
   const [returnRoute, setReturnRoute] = useState<UiRoute>('FLOW');
@@ -128,6 +140,10 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
   const [corrupt, setCorrupt] = useState<string | null>(corruptReason);
   const [home, setHome] = useState<HomeState>(INITIAL_HOME);
   const [needs, setNeeds] = useState<NeedsAndCoins | null>(null);
+  /** 目前這隻貓的體型等級；換成另一隻貓時不沿用。 */
+  const [fatness, setFatness] = useState<{ readonly petId: string; readonly level: BodyLevel } | null>(() =>
+    save.kind === 'ok' ? { petId: save.gameState.pet.id, level: normalizeBodyLevel(save.gameState.pet.body?.level) } : null,
+  );
   const [care, setCare] = useState<HomeCareView | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [futureLocked, setFutureLocked] = useState(save.kind === 'future');
@@ -140,12 +156,27 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
   const prevAdoptedIdRef = useRef<string | null>(null);
   const lastClockRef = useRef<ClockSample>(bootClock);
   // #338：養成流程（session、結算、補算、定時推進、危急旗標）與手機共用 `@shinuan/pet-session` 的同一份。
+  const diary = useMemo(() => createCatDiary({ kv: toAsyncStorage(kv), sampleClock: async () => sampleClock(), log: logGameSession }), [kv, sampleClock]);
+  const guideSeen = useMemo(() => createHomeGuideSeen({ kv: toAsyncStorage(kv), log: logGameSession }), [kv]);
+  // 啟動時已有領養存檔的是既有玩家，之後重新領養也不自動出現。
+  useEffect(() => {
+    if (save.kind !== 'none') void guideSeen.markSeen();
+  }, [guideSeen, save]);
+  const onNamed = (): void => {
+    setAdoptedCard(true);
+    setGuide('PENDING');
+    void guideSeen.claimFirst().then((first) => setGuide((g) => (g === 'PENDING' ? (first ? 'OPEN' : null) : g)));
+  };
+  // D-HL-23：領養流程與貓家共用同一個聲音控制；瀏覽器要等使用者操作後才能出聲。
+  const audio = useMemo(() => createWebAudio(toAsyncStorage(kv), logGameSession), [kv]);
+  useEffect(() => startWebAudio(audio, document, () => navigator.userActivation?.hasBeenActive ?? true), [audio]);
   const petCare = useMemo(
     () =>
       createPetCareHost({
         config: source.r1.config,
         kv: toAsyncStorage(kv),
         sampleClock: async () => (lastClockRef.current = sampleClock()),
+        diary,
         sessions: sessionHost,
         lifecycle: sessionLifecycle,
         appState: createPageAppState(document, window),
@@ -153,7 +184,15 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
         clearInterval: (h) => window.clearInterval(h as number),
         setTimer: (fn, ms) => window.setTimeout(fn, ms),
         clearTimer: (h) => window.clearTimeout(h as number),
-        onNeeds: setNeeds,
+        onNeeds: (next) => {
+          setNeeds(next);
+          // 離開貓家時沒有 session，等級維持不變，回來才不會先看到瘦的貓。
+          const engine = sessionHost.getSession()?.getEngine();
+          if (!engine) return;
+          const petId = engine.getState().pet.id;
+          const level = normalizeBodyLevel(engine.getViewModel().bodyLevel);
+          setFatness((cur) => (cur?.petId === petId && cur.level === level ? cur : { petId, level }));
+        },
         onCare: setCare,
         pushCritical: (v) => stageRef.current?.setHealthCritical(v) ?? Promise.resolve(null),
         onNotice: setNotice,
@@ -163,7 +202,7 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
         reducedMotion: () => window.matchMedia('(prefers-reduced-motion: reduce)').matches,
         externalSave: createBrowserExternalSave(),
       }),
-    [source, kv, sampleClock],
+    [source, kv, sampleClock, diary],
   );
   useEffect(() => {
     const query = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -257,10 +296,11 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
       interact: petCare.interact,
       needsBowlConfirm: petCare.needsBowlConfirm,
       litterBox: petCare.litterBox,
-      joinsPlay: petCare.joinsPlay,
+      throwToy: () => petCare.throwToy(),
       reducedMotion: () => window.matchMedia('(prefers-reduced-motion: reduce)').matches,
       setTimer: (fn, ms) => window.setTimeout(fn, ms),
       clearTimer: (h) => window.clearTimeout(h as number),
+      onSfx: audio.playSfx,
       onChange: setHome,
     });
     homeRef.current = ctrl;
@@ -270,7 +310,12 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
       ctrl.dispose();
       if (homeRef.current === ctrl) homeRef.current = null;
     };
-  }, [adoptedId, petCare, catPosition]);
+  }, [adoptedId, petCare, catPosition, audio]);
+
+  // 進命名畫面就先在背景製作貓家用圖（TC-HOME-06）；返回或改選時取消，領養後交給貓家。
+  const earlyStage = useMemo(createWebEarlyStage, []);
+  useEffect(() => earlyStage.update(flow), [earlyStage, flow]);
+  useEffect(() => earlyStage.dispose, [earlyStage]);
 
   useEffect(() => petCare.start(), [petCare]);
   // 已領養貓的 Game Session：啟動用存檔的 GameState；新領養由共用流程建立並寫入存檔。
@@ -279,7 +324,7 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
     prevAdoptedIdRef.current = adoptedId;
     const adopted = flowRef.current.adopted;
     if (adoptedId === null || adopted === null) {
-      if (previousId !== null) void petCare.release();
+      if (previousId !== null) void petCare.forget();
       return undefined;
     }
     const bootSave = bootSaveRef.current;
@@ -365,6 +410,7 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
       setRoute('FLOW');
       setReturnRoute('FLOW');
       setConfirm(null);
+      setGuide(null);
       setPicking(null);
       setSeed('');
       setName('');
@@ -537,7 +583,7 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
                   error={error}
                   onName={setName}
                   onBack={() => act({ type: 'BACK' })}
-                  onConfirm={() => void run([{ type: 'CONFIRM_NAME', name }], () => setAdoptedCard(true))}
+                  onConfirm={() => void run([{ type: 'CONFIRM_NAME', name }], onNamed)}
                 />
               ) : null
             }
@@ -551,6 +597,9 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
         <HomeScreen
           name={flow.adopted.name}
           kitten={flow.adopted.kitten}
+          bodyLevel={fatness?.petId === flow.adopted.kitten.kitten.kittenId ? fatness.level : 0}
+          audioSwitches={<HomeAudioSwitches audio={audio} />}
+          diary={<HomeDiary diary={diary} kittenId={flow.adopted.kitten.kitten.kittenId} />}
           home={home}
           needs={needs}
           care={care}
@@ -572,6 +621,7 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
             if (!isToyInUse(home)) setToy(next); // 玩具還在用時不換，圖示也不換
             void homeRef.current?.play(next);
           }}
+          onGuide={() => setGuide('OPEN')}
           onReset={() => setConfirm('reset')}
           onShop={() => openPlaceholder('SHOP')} onSettings={() => openPlaceholder('SETTINGS')}
         />
@@ -663,6 +713,7 @@ export function App({ source, initialFlow, store, seedProvider, sampleClock, tes
       ) : null}
       {noTitleBar && <PageActions dataSource={dataSource} />}
       {adoptedCard && <AdoptedCard catSettled={catSettled} onDone={() => setAdoptedCard(false)} />}
+      {guide === 'OPEN' && !adoptedCard && screen === 'ADOPTED' && <HomeGuide onClose={() => setGuide(null)} />}
       {confirm === 'reset' && !locked ? (
         <ResetConfirmDialog
           onConfirm={() => {

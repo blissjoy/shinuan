@@ -80,7 +80,7 @@ export function homeToolbarItems(options: {
   const items: HomeToolbarItem[] = [
     { id: 'water', icon: 'water', label: '換水', disabled: off.water || noBowls },
     { id: 'food', icon: 'food', label: '放食物', disabled: off.eat || noBowls },
-    { id: 'toy', icon: toy, label: '玩具', disabled: off.play || roam?.away === true },
+    { id: 'toy', icon: toy, label: '玩具', disabled: off.play },
   ];
   if (roam !== undefined) {
     items.push({ id: 'door', icon: roam.away ? 'house' : 'door', label: roam.away ? '叫牠回家' : '出門玩', disabled: roam.disabled });

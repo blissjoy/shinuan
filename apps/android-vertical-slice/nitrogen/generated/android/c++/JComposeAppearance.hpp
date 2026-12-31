@@ -62,6 +62,8 @@ namespace margelo::nitro::shinuan::pngcodec {
       jni::local_ref<JComposeFeatureColor> noseColor = this->getFieldValue(fieldNoseColor);
       static const auto fieldPawPadColor = clazz->getField<JComposeFeatureColor>("pawPadColor");
       jni::local_ref<JComposeFeatureColor> pawPadColor = this->getFieldValue(fieldPawPadColor);
+      static const auto fieldBodyLevel = clazz->getField<jni::JDouble>("bodyLevel");
+      jni::local_ref<jni::JDouble> bodyLevel = this->getFieldValue(fieldBodyLevel);
       return ComposeAppearance(
         head->toStdString(),
         ears->toStdString(),
@@ -76,7 +78,8 @@ namespace margelo::nitro::shinuan::pngcodec {
         saturationDelta != nullptr ? std::make_optional(saturationDelta->value()) : std::nullopt,
         coatLength != nullptr ? std::make_optional(coatLength->toStdString()) : std::nullopt,
         noseColor != nullptr ? std::make_optional(noseColor->toCpp()) : std::nullopt,
-        pawPadColor != nullptr ? std::make_optional(pawPadColor->toCpp()) : std::nullopt
+        pawPadColor != nullptr ? std::make_optional(pawPadColor->toCpp()) : std::nullopt,
+        bodyLevel != nullptr ? std::make_optional(bodyLevel->value()) : std::nullopt
       );
     }
 
@@ -86,7 +89,7 @@ namespace margelo::nitro::shinuan::pngcodec {
      */
     [[maybe_unused]]
     static jni::local_ref<JComposeAppearance::javaobject> fromCpp(const ComposeAppearance& value) {
-      using JSignature = JComposeAppearance(jni::alias_ref<jni::JString>, jni::alias_ref<jni::JString>, jni::alias_ref<jni::JString>, jni::alias_ref<jni::JString>, jni::alias_ref<jni::JString>, jni::alias_ref<jni::JString>, jni::alias_ref<jni::JString>, jni::alias_ref<jni::JString>, jni::alias_ref<jni::JString>, jni::alias_ref<jni::JDouble>, jni::alias_ref<jni::JDouble>, jni::alias_ref<jni::JString>, jni::alias_ref<JComposeFeatureColor>, jni::alias_ref<JComposeFeatureColor>);
+      using JSignature = JComposeAppearance(jni::alias_ref<jni::JString>, jni::alias_ref<jni::JString>, jni::alias_ref<jni::JString>, jni::alias_ref<jni::JString>, jni::alias_ref<jni::JString>, jni::alias_ref<jni::JString>, jni::alias_ref<jni::JString>, jni::alias_ref<jni::JString>, jni::alias_ref<jni::JString>, jni::alias_ref<jni::JDouble>, jni::alias_ref<jni::JDouble>, jni::alias_ref<jni::JString>, jni::alias_ref<JComposeFeatureColor>, jni::alias_ref<JComposeFeatureColor>, jni::alias_ref<jni::JDouble>);
       static const auto clazz = javaClassStatic();
       static const auto create = clazz->getStaticMethod<JSignature>("fromCpp");
       return create(
@@ -104,7 +107,8 @@ namespace margelo::nitro::shinuan::pngcodec {
         value.saturationDelta.has_value() ? jni::JDouble::valueOf(value.saturationDelta.value()) : nullptr,
         value.coatLength.has_value() ? jni::make_jstring(value.coatLength.value()) : nullptr,
         value.noseColor.has_value() ? JComposeFeatureColor::fromCpp(value.noseColor.value()) : nullptr,
-        value.pawPadColor.has_value() ? JComposeFeatureColor::fromCpp(value.pawPadColor.value()) : nullptr
+        value.pawPadColor.has_value() ? JComposeFeatureColor::fromCpp(value.pawPadColor.value()) : nullptr,
+        value.bodyLevel.has_value() ? jni::JDouble::valueOf(value.bodyLevel.value()) : nullptr
       );
     }
   };

@@ -224,6 +224,58 @@ class PosePointTest {
     println("stage lines compared=${actual.size}")
   }
 
+  // D-HL-24：體型等級。變形與完整合成的像素雜湊須與 TypeScript 完全相同。
+  @Test fun bodyLevelsMatchTypeScript() {
+    writeReferences("writes body level hashes", "SHINUAN_BODY_LEVEL_REFERENCE")
+    fun digest(img: RgbaImage) = "${img.width}x${img.height} " +
+      MessageDigest.getInstance("SHA-256").digest(img.data).joinToString("") { "%02x".format(it) }
+    val levels = 0..2
+    val bodies = listOf("normal", "chubby", "short_legs", "large_fluffy", "giant_fluffy", "mystery")
+    val actual = ArrayList<String>()
+
+    for (width in listOf(1024, 512, 256, 300)) {
+      val image = RgbaImage(width, width, ByteArray(width * width * 4) { (it * 31L % 251).toByte() })
+      for (body in bodies) for (slot in BodyLevel.SLOTS + "slot_head") for (level in levels) {
+        val out = BodyLevel.fit(image, slot, level, body)
+        if (level == 0 || slot == "slot_head") assertTrue("$slot 等級 $level 須原樣回傳", out === image)
+        actual.add("fit $width $body $slot $level ${digest(out)}")
+      }
+    }
+
+    val dirs = listOf("exotic_flat_face", "shared_variants", "poses").map {
+      File("../../../assets/cats/$it").absoluteFile.normalize()
+    }
+    val sideFiles = File("../../../assets/cats/side_rig").absoluteFile.normalize()
+      .listFiles { f -> f.extension == "png" }.orEmpty().associateBy { it.nameWithoutExtension }
+    val side = SideAssetPool(sideFiles.keys, 512) { GoldenPixelTest.decodePng(sideFiles.getValue(it)) }
+    NativeCompositorEngine(GoldenPixelTest.DecodingMasterSource(dirs)).use { engine ->
+      for (body in bodies) for (coat in listOf("short", "long")) for (level in levels) {
+        val cat = CatAppearance("flat_face", "small_round", "big_round", body, "short_bobtail", "tabby_mackerel", "amber",
+          "#E89246", "#A8572A", coatLength = coat, bodyLevel = level)
+        val id = "$body $coat $level"
+        val stage = HashMap<String, String>()
+        engine.composeStageSlots(id, cat, includePoseSlots = true, includeSideSlots = true, sideAssets = side) { slot, img ->
+          if (slot in BodyLevel.SLOTS) stage[slot] = digest(img)
+        }
+        for (slot in BodyLevel.SLOTS) actual.add("stage $id $slot ${stage[slot]}")
+        actual.add("card $id ${digest(engine.composeCard(id, cat).image)}")
+      }
+    }
+
+    val expected = File(references.root, "body_level.txt").readText().split("\n")
+    assertEquals(expected.size, actual.size)
+    val different = expected.indices.filter { expected[it] != actual[it] }
+    println("body level compared=${actual.size} different=${different.size}")
+    assertTrue(different.take(20).joinToString("\n") { "TS ${expected[it]}\nKt ${actual[it]}" }, different.isEmpty())
+  }
+
+  @Test fun bodyLevelInputIsNormalized() {
+    assertEquals(listOf(1, 2), listOf(1.0, 2.0).map { BodyLevel.normalize(it) })
+    for (value in listOf(null, 0.0, 3.0, -1.0, 1.5, Double.NaN)) assertEquals("$value", 0, BodyLevel.normalize(value))
+    val pixel = createTransparentPixel()
+    assertTrue(BodyLevel.fit(pixel, "slot_chest_ruff", 2, "normal") === pixel)
+  }
+
   // #391：案例與 cat-compositor-pose-slots.test.ts 一致。
   @Test fun maskEdgesMatchTypeScript() {
     writeReferences("writes mask edge references", "SHINUAN_EDGE_REFERENCE")

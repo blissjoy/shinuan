@@ -26,7 +26,7 @@ import java.lang.ref.WeakReference
 /**
  * 桌面懸浮窗 JS 橋（#248 Stage 1）。模組名稱 `ShinuanOverlay`；事件 `ShinuanOverlayStateChanged`、
  * `ShinuanBehaviorRequest`（#325 PR-2c，由 `submitBehaviorDecision` 回覆）、`ShinuanOutingSlot`（#370，背景中進入新時段）、
- * `ShinuanOutAgain`（#405，自己回家吃喝滿 60 秒）。
+ * `ShinuanOutAgain`（#405，在家停留時間到；由 `scheduleOutAgain` 排定）。
  *
  * 錯誤碼：E_OVERLAY_PERMISSION（未授權 SYSTEM_ALERT_WINDOW）、E_OVERLAY_ASSETS（資產準備失敗）、
  * E_OVERLAY_RUNNING（放養中不可重新準備資產）、E_OVERLAY（其他）。
@@ -172,7 +172,7 @@ class OverlayModule(private val ctx: ReactApplicationContext) : ReactContextBase
   }
 
   /**
-   * @param configJson `{ "kittenId": string, "kittenName": string, "sizeDp"?: number(預設136，64..240), "initialCoreAnimIndex"?: number(預設0), "presetId"?: "4x5"|"4x6"|"5x6"(預設沿用目前，初始 4x6), "statusText"?: string(通知內文), "body"?: { "shapeIndex": number, "otherDy": number, "torsoDy": number }(預設一般體型；位移為畫布比例), "look"?: { "body": string, "head": string, "tail": string }(外觀名稱；缺漏時視窗取全部款式的聯集) }`
+   * @param configJson `{ "kittenId": string, "kittenName": string, "sizeDp"?: number(預設136，64..240), "initialCoreAnimIndex"?: number(預設0), "presetId"?: "4x5"|"4x6"|"5x6"(預設沿用目前，初始 4x6), "statusText"?: string(通知內文), "body"?: { "shapeIndex": number, "otherDy": number, "torsoDy": number }(預設一般體型；位移為畫布比例), "look"?: { "body": string, "head": string, "tail": string, "bodyLevel"?: 1|2 }(外觀名稱與體型等級；名稱缺漏時視窗取全部款式的聯集；體型等級也決定點擊範圍，缺漏或不合法時視為 0) }`
    * 須先呼叫 prepareOverlayAssets。未授權 SYSTEM_ALERT_WINDOW 時 reject E_OVERLAY_PERMISSION。
    */
   @ReactMethod
@@ -327,6 +327,34 @@ class OverlayModule(private val ctx: ReactApplicationContext) : ReactContextBase
     promise.resolve(m)
   }
 
+  /** 取走暫存的回家紀錄 `[{ kittenId, reason, at }]`；取出即刪除。 */
+  @ReactMethod
+  fun getPendingReturns(promise: Promise) {
+    try {
+      val list = Arguments.createArray()
+      for (e in PendingReturns.read(ctx)) {
+        val m = Arguments.createMap()
+        m.putString("kittenId", e.kittenId)
+        m.putString("reason", e.reason)
+        m.putDouble("at", e.at.toDouble())
+        list.pushMap(m)
+      }
+      promise.resolve(list)
+    } catch (e: Exception) {
+      promise.reject("E_OVERLAY", "getPendingReturns 失敗：${e.message}", e)
+    }
+  }
+
+  @ReactMethod
+  fun clearPendingReturns(through: Double, promise: Promise) {
+    try {
+      PendingReturns.clear(ctx, through.toLong())
+      promise.resolve(null)
+    } catch (e: Exception) {
+      promise.reject("E_OVERLAY", "clearPendingReturns 失敗：${e.message}", e)
+    }
+  }
+
   /** App 端 Game Core 的回覆（JSON）；轉主執行緒交給執行中的 Service，不在或已停止時忽略。 */
   @ReactMethod
   fun submitBehaviorDecision(replyJson: String) {
@@ -337,6 +365,13 @@ class OverlayModule(private val ctx: ReactApplicationContext) : ReactContextBase
   @ReactMethod
   fun updateStatusText(text: String) {
     Handler(Looper.getMainLooper()).post { CatOverlayService.updateStatusText(text) }
+  }
+
+  /** 貓回家後，[delayMs] 毫秒後以 `ShinuanOutAgain` 通知 JS；重新排定會取代前一次，開始放養即取消。不喚醒裝置，休眠期間順延。 */
+  @ReactMethod
+  fun scheduleOutAgain(delayMs: Double) {
+    outAgainHandler.removeCallbacks(outAgain)
+    outAgainHandler.postDelayed(outAgain, delayMs.toLong().coerceAtLeast(0L))
   }
 
   // NativeEventEmitter 需要
@@ -395,8 +430,8 @@ class OverlayModule(private val ctx: ReactApplicationContext) : ReactContextBase
     fun emitState(running: Boolean, kittenId: String?, reason: String) {
       val rc = reactContextRef?.get() ?: return
       if (!rc.hasActiveReactInstance()) return
-      outAgainHandler.removeCallbacks(outAgain)
-      if (!running && reason == "self-feeding") outAgainHandler.postDelayed(outAgain, OutingSlot.OUT_AGAIN_DELAY_MS)
+      // 停止事件可能晚於 stopOverlay 完成，不得取消 JS 剛排好的計時。
+      if (running) outAgainHandler.removeCallbacks(outAgain)
       try {
         val m = Arguments.createMap()
         m.putBoolean("running", running)

@@ -13,13 +13,19 @@
 import './platform/globals';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AppState, SafeAreaView, ScrollView, StatusBar, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
+import { normalizeBodyLevel } from '@shinuan/cat-compositor';
+import type { BodyLevel } from './compose/compose-service';
 import { overlayBodyOf, overlayLookOf, prepareOverlayAssetsFor } from './overlay/overlay-assets';
 import {
   INITIAL_OVERLAY_STATE,
+  createGridPresetStore,
   createOverlayController,
   createRnOverlayDeps,
+  getRnOverlayNative,
+  outingPhaseOf,
   rnSubscribeOutAgain,
   rnSubscribeOutingSlot,
+  takePendingReturns,
   type OutingTrigger,
   type OverlayController,
   type OverlayKitten,
@@ -48,6 +54,10 @@ import {
   DEFAULT_HOME_TOY,
   HOME_RESET_LABEL,
   FUTURE_SAVE_NOTICE,
+  createCatDiary,
+  createHomeGuideSeen,
+  createRoamIntro,
+  INITIAL_ROAM_INTRO,
   createHomeController,
   isToyInUse,
   NO_AFFORDANCES,
@@ -65,6 +75,7 @@ import {
 } from '@shinuan/pet-session';
 import { buildLiveSource, layerKeysFromFileNames } from './boot/live-source';
 import { COMPOSE_LOG, POOL_TIMINGS, releaseComposeCaches } from './compose/compose-service';
+import { createAppEarlyStage } from './compose/early-stage';
 import { PART_ASSETS, clearStaleSlotFiles, installRnComposeEnv } from './compose/parts-assets';
 import { verifyDecode, verifyEncode, type VerifyDeps } from './debug/codec-verify';
 import { createRnVerifyDeps } from './debug/codec-verify-rn';
@@ -74,6 +85,7 @@ import { buildReadPayload } from './perf/read-payload';
 import { CARDS_SHOWN } from './perf/card-shown-tracker';
 import { handleDeepLink, type ActionOutcome, type DeepLinkActions } from './debug/deeplink-handler';
 import { subscribeDeepLinks } from './debug/deeplink-listener';
+import { createAppAudio } from './platform/app-audio';
 import { createClockSampler } from './platform/clock';
 import { seedButtonsEnabled, selectDiagnosticSeed } from './platform/diagnostic-seed';
 import { createAsyncStorageSessionStore, createUxKeyValueStorage, instrumentSessionStore } from './platform/session-store';
@@ -106,6 +118,10 @@ import {
 } from './screens/r1-ui';
 import { AdoptedCard } from './screens/adopted-card';
 import { AdoptHubScreen } from './screens/hub-ui';
+import { HomeAudioSwitches } from './screens/home-audio';
+import { HomeDiary } from './screens/home-diary';
+import { HomeGuide } from './screens/home-guide';
+import { RoamCard } from './screens/roam-card';
 import { HomeScreen } from './screens/screens';
 import type { MenuView } from './screens/home-toolbar';
 import { BirthTransition, LitterRoomScreen, NamingModal } from './screens/litter-room-ui';
@@ -131,10 +147,10 @@ const INITIAL_HOME: HomeState = { coreAnimIndex: 0, isSleeping: false, feedback:
 const NOTICE_CLEAR_MS = 4000;
 
 /** 目前領養的貓交給懸浮窗的資料；未領養時為 null。 */
-const overlayKittenOf = ({ adopted }: FlowState): OverlayKitten | null => {
+const overlayKittenOf = ({ adopted }: FlowState, level: BodyLevel): OverlayKitten | null => {
   if (!adopted) return null;
   const { kitten } = adopted.kitten;
-  return { kittenId: kitten.kittenId, kittenName: adopted.name, look: overlayLookOf(kitten.genetics.appearance), body: overlayBodyOf(kitten.genetics.appearance) };
+  return { kittenId: kitten.kittenId, kittenName: adopted.name, look: overlayLookOf(kitten.genetics.appearance, level), body: overlayBodyOf(kitten.genetics.appearance) };
 };
 
 type Parents = { fatherParentId: string; motherParentId: string };
@@ -282,6 +298,9 @@ export default function App(): React.JSX.Element {
   );
 }
 
+/** 養成流程目前的體型等級；尚未開好時為 0。 */
+const sessionBodyLevel = (): BodyLevel => normalizeBodyLevel(sessionHost.getSession()?.getEngine().getViewModel().bodyLevel);
+
 function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
   const { source, store, seedProvider, allowed } = boot;
   const pairs = useMemo(() => getSelectableParentPairs(source), [source]);
@@ -291,6 +310,9 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
   // D1：移除開始領養過渡頁，啟動即進流程（依 startupRoute 已決定 flow.step）
   const [route, setRoute] = useState<UiRoute>('FLOW');
   const kv = useMemo(() => createUxKeyValueStorage(), []);
+  // D-HL-23：領養流程與貓家共用一份，換畫面時配樂不中斷。
+  const { audio, start: startAudio } = useMemo(() => createAppAudio({ kv, appState: AppState, log: (message) => logEvent('AUDIO', { message }) }), [kv]);
+  useEffect(() => startAudio(), [startAudio]);
   /** 最後一次選定的父母（D2）；僅在使用者換爸媽或按誕生時更新。 */
   const lastParentsRef = useRef<LastParents | null>(boot.persisted.lastParents);
   const [flow, setFlowState] = useState<FlowState>(boot.flow);
@@ -353,16 +375,21 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
   const prevAdoptedIdRef = useRef<string | null>(null);
   const bootSaveRef = useRef<AdoptedSaveLoad | null>(boot.save);
   const overlayRef = useRef<OverlayController | null>(null);
+  /** 體型等級；養成流程開好以前先用存檔裡的值，第一次做圖才不會做錯等級。 */
+  const [bodyLevel, setBodyLevel] = useState<BodyLevel>(() => (sessionHost.getSession() === null && boot.save.kind === 'ok' ? normalizeBodyLevel(boot.save.gameState.pet.body?.level) : sessionBodyLevel()));
+  const bodyLevelRef = useRef(bodyLevel);
   /** 放養通知內文（#380）；控制器建立前就可能有值。 */
   const awayTextRef = useRef<string | null>(null);
   // #338：養成流程（session、結算、補算、定時推進、危急旗標）與網頁共用 `@shinuan/pet-session` 的同一份。
   // #325 PR-2c：session 由模組層 `sessionHost` 持有（懸浮窗橋接共用）；畫面卸載不清除，同一隻貓重新掛載時沿用。
+  const diary = useMemo(() => createCatDiary({ kv, sampleClock: sampleClockAsync, log: (message) => logEvent('GAME_SESSION', { message }) }), [kv]);
   const petCare = useMemo(
     () =>
       createPetCareHost({
         config: source.r1.config,
         kv,
         sampleClock: sampleClockAsync,
+        diary,
         sessions: sessionHost,
         lifecycle: sessionLifecycle,
         appState: AppState,
@@ -372,6 +399,8 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
         clearTimer: (h) => clearTimeout(h as ReturnType<typeof setTimeout>),
         onNeeds: (n) => {
           setNeeds(n);
+          bodyLevelRef.current = n === null ? 0 : sessionBodyLevel();
+          setBodyLevel(bodyLevelRef.current);
           // 放養時 App 在背景，畫面不一定會重繪，通知內文直接更新。
           awayTextRef.current = n === null ? null : awayNotificationText(bridgeTestControls.displayNeeds(n));
           overlayRef.current?.setStatusText(awayTextRef.current);
@@ -385,7 +414,7 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
         affordances: () => homeRef.current?.affordances() ?? NO_AFFORDANCES,
         reducedMotion: () => reduceMotionRef.current,
       }),
-    [source, kv],
+    [source, kv, diary],
   );
   useEffect(() => petCare.refreshPose(), [petCare, reduceMotion]);
   const corruptRef = useRef<string | null>(boot.corruptReason);
@@ -396,6 +425,18 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
   const [picking, setPicking] = useState<'father' | 'mother' | null>(null);
   /** 剛領養完成，正在顯示「愛你，喵定了！」。 */
   const [adoptedCard, setAdoptedCard] = useState(false);
+  /** 新手引導：PENDING＝剛命名完成，正在確認是否看過。 */
+  const [guide, setGuide] = useState<'PENDING' | 'OPEN' | null>(null);
+  const guideSeen = useMemo(() => createHomeGuideSeen({ kv, log: (message) => logEvent('HOME_GUIDE', { message }) }), [kv]);
+  // 啟動時已有領養存檔的是既有玩家，之後重新領養也不自動出現。
+  useEffect(() => {
+    if (boot.save.kind !== 'none') void guideSeen.markSeen();
+  }, [guideSeen, boot.save]);
+  const onNamed = (): void => {
+    setAdoptedCard(true);
+    setGuide('PENDING');
+    void guideSeen.claimFirst().then((first) => setGuide((g) => (g === 'PENDING' ? (first ? 'OPEN' : null) : g)));
+  };
   /** 避開系統列後的畫面大小。 */
   const [safeSize, setSafeSize] = useState({ width: 0, height: 0 });
   const resetAsk = useMemo(() => createResetAsk(() => busyRef.current || corruptRef.current !== null, setResetAsking), []);
@@ -440,15 +481,27 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
       interact: petCare.interact,
       needsBowlConfirm: petCare.needsBowlConfirm,
       litterBox: petCare.litterBox,
-      joinsPlay: petCare.joinsPlay,
+      throwToy: () => petCare.throwToy(),
+      // #421：貓在桌面時丟玩具；答應時 Game Core 已把貓算成在家，不再另外記錄回家。
+      outing: {
+        phase: () => outingPhaseOf(overlayRef.current?.getState().phase),
+        throwToy: () => petCare.throwToy('away'),
+        bringHome: (stay) => overlayRef.current?.returnToPlay(adoptedId, stay) ?? Promise.resolve(false),
+      },
       reducedMotion: () => reduceMotionRef.current,
       setTimer: (fn, ms) => setTimeout(fn, ms),
       clearTimer: (h) => clearTimeout(h as ReturnType<typeof setTimeout>),
       onChange: setHome,
+      onSfx: audio.playSfx,
     });
     homeRef.current = ctrl;
     setHome(ctrl.getState());
+    // #408、#421：選了玩具還沒開始玩就把 App 切到背景，回來不補玩；貓在外面時也要聽，所以不跟著首頁是否有貓。
+    const sub = AppState.addEventListener('change', (st) => {
+      if (st === 'background') ctrl.cancelQueuedToy();
+    });
     return () => {
+      sub.remove();
       ctrl.dispose();
       if (homeRef.current === ctrl) homeRef.current = null;
     };
@@ -460,15 +513,21 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
     const previousId = prevAdoptedIdRef.current;
     prevAdoptedIdRef.current = adoptedId;
     const adopted = flowRef.current.adopted;
+    // #421：App 沒收到的回家紀錄只補日記；重置、換貓時直接丟棄（別隻貓的由日記濾掉）。
+    const pendingFailed = (e: unknown): void => logEvent('GAME_SESSION', { message: `補記回家失敗：${e instanceof Error ? e.message : String(e)}` });
     if (adoptedId === null || adopted === null) {
       // 本次掛載中離開領養（重置、換貓）才清除；剛掛載即無領養貓時保留持有者的 session。
-      if (previousId !== null) void petCare.release();
+      if (previousId !== null) {
+        void takePendingReturns(getRnOverlayNative(), async () => true).catch(pendingFailed);
+        void petCare.forget();
+      }
       return undefined;
     }
+    void takePendingReturns(getRnOverlayNative(), (returns) => diary.recordReturns(adoptedId, returns)).catch(pendingFailed);
     const bootSave = bootSaveRef.current;
     bootSaveRef.current = null;
     return petCare.openAdopted({ adopted, bootSave, sample: clockRef.current });
-  }, [adoptedId, petCare]);
+  }, [adoptedId, petCare, diary]);
   // 提示文字數秒後自動清除。
   useEffect(() => {
     if (notice === null) return undefined;
@@ -493,10 +552,22 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
       prepareAssets: async (k) => {
         const v = adoptedViewRef.current;
         if (!v || v.kitten.kittenId !== k.kittenId) throw new Error('找不到目前領養的貓');
-        return prepareOverlayAssetsFor(v);
+        return prepareOverlayAssetsFor(v, k.look.bodyLevel);
       },
-      onDeparting: () => petCare.beginOuting(),
-      onReturnedHome: (kittenId, how) => void petCare.recordHomeReturn(kittenId, how),
+      onDeparting: () => {
+        homeRef.current?.cancelQueuedToy(); // 自己出門也算；只檢查、沒有出門時不取消
+        return petCare.beginOuting();
+      },
+      onReturnedHome: (kittenId, how) => {
+        if (how === 'called') audio.playSfx('sfx_cat_door_open');
+        return petCare.recordHomeReturn(kittenId, how);
+      },
+      onWentOut: (kittenId, byItself) => {
+        // 手動放養時這裡還在前景，接著才回桌面；自動出門時 App 在背景，控制器不會出聲。
+        audio.playSfx('sfx_cat_door_open');
+        void petCare.recordWentOut(kittenId, byItself);
+      },
+      gridPresetStore: createGridPresetStore(kv),
     });
     if (!deps) return undefined; // 非 Android 或 APK 未含模組：不顯示放養入口
     canDrawOverlaysRef.current = () => deps.native.canDrawOverlays();
@@ -505,9 +576,9 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
     ctrl.setStatusText(awayTextRef.current);
     const unsub = ctrl.subscribe(setOverlayState);
     void ctrl.refresh();
-    // #370：進入背景時、以及背景中每進入新的時段，判定貓要不要自己出門；#405：自己回家吃喝滿 60 秒後再出門。
+    // #370：進入背景時、以及背景中每進入新的時段，判定貓要不要自己出門；#405：回家後停留時間到再出門。
     const tryOuting = (trigger: OutingTrigger): void => {
-      const kitten = overlayKittenOf(flowRef.current);
+      const kitten = overlayKittenOf(flowRef.current, bodyLevelRef.current);
       const kittenId = kitten?.kittenId ?? '';
       ctrl
         .tryOuting(trigger, kitten, {
@@ -536,9 +607,37 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
       ctrl.dispose();
       if (overlayRef.current === ctrl) overlayRef.current = null;
     };
-  }, [petCare]);
+  }, [petCare, kv]);
 
   const canDrawOverlays = (): Promise<boolean> => canDrawOverlaysRef.current?.() ?? Promise.resolve(false);
+  /** 第一次放養的泡泡、說明卡與權限說明。 */
+  const [roamIntro, setRoamIntro] = useState(INITIAL_ROAM_INTRO);
+  const roam = useMemo(
+    () =>
+      createRoamIntro({
+        kv,
+        canRoam: () => canDrawOverlaysRef.current?.() ?? Promise.resolve(false),
+        openSettings: () => void overlayRef.current?.openPermissionSettings(),
+        start: () => {
+          const kitten = overlayKittenOf(flowRef.current, bodyLevelRef.current);
+          if (kitten === null) return;
+          homeRef.current?.cancelQueuedToy();
+          void overlayRef.current?.start(kitten);
+        },
+        onChange: setRoamIntro,
+        log: (message) => logEvent('ROAM_INTRO', { message }),
+      }),
+    [kv],
+  );
+  useEffect(() => {
+    if (overlayState.phase === 'running') void roam.wentOut();
+  }, [roam, overlayState.phase]);
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (st) => {
+      if (st === 'active') void roam.resumed();
+    });
+    return () => sub.remove();
+  }, [roam]);
   /** 開得了門就結束提醒；沒有權限則依 `otherwise` 引導或結束（維持上鎖）。 */
   const answerDoorPrompt = async (otherwise: 'PERMISSION' | null): Promise<void> => {
     const opened = await openDoorIfPermitted(canDrawOverlays, () => homeRef.current?.setDoor(false));
@@ -563,12 +662,7 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
       visit: () => homeRef.current?.visitLitterBox() ?? false,
       cancel: () => homeRef.current?.cancelLitterVisit(),
     });
-    // #408：跳躍途中選了玩具又把 App 切到背景，回來不補玩（與離開貓家相同）。
-    const sub = AppState.addEventListener('change', (st) => {
-      if (st === 'background') homeRef.current?.cancelQueuedToy();
-    });
     return () => {
-      sub.remove();
       stopIdle();
       ctrl?.setVisible(false);
     };
@@ -617,6 +711,7 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
   const act = (action: FlowAction): void => run([action]);
 
   const clearUiState = (): void => {
+    roam.cancel();
     releaseComposeCaches();
     CARDS_SHOWN.reset();
     setRoute('FLOW');
@@ -629,12 +724,14 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
     setHome(INITIAL_HOME);
     setToy(DEFAULT_HOME_TOY);
     setAdoptedCard(false);
+    setGuide(null);
   };
 
   const doReset = async (): Promise<ActionOutcome> => {
     if (busyRef.current) return { ok: false, error: 'BUSY' };
     busyRef.current = true;
     setBusy(true);
+    homeRef.current?.cancelQueuedToy();
     try {
       try {
         await overlayRef.current?.stopIfRunning(); // #248／D1：放養中重設須先確認關閉懸浮窗，失敗即中止
@@ -673,6 +770,7 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
    */
   const clearAllAndRestart = async (): Promise<void> => {
     if (busyRef.current) return;
+    homeRef.current?.cancelQueuedToy();
     const restoreSession = petCare.capture(flowRef.current.adopted, clockRef.current);
     const cleared = await stopThenClearAll(async () => {
       await overlayRef.current?.stopIfRunning();
@@ -949,6 +1047,11 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
     if (actions.length > 0) run(actions);
   }, [route, busy, flow.step, flow.session]);
 
+  // 命名時先做貓家用圖。貓家的 effect 先執行並取用結果，這裡才交接；因此不可改在 cleanup 取消。
+  const earlyStage = useMemo(createAppEarlyStage, []);
+  useEffect(() => earlyStage.update(flow), [earlyStage, flow]);
+  useEffect(() => earlyStage.dispose, [earlyStage]);
+
   const screen = screenOf(route, flow);
   useEffect(() => namingScroll.screen(screen), [namingScroll, screen]);
   // 確認視窗只屬於開啟它的畫面：換頁、忙碌或存檔損壞時關閉。
@@ -1044,7 +1147,7 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
                   error={error}
                   onName={setName}
                   onBack={() => act({ type: 'BACK' })}
-                  onConfirm={() => run([{ type: 'CONFIRM_NAME', name }], () => setAdoptedCard(true))}
+                  onConfirm={() => run([{ type: 'CONFIRM_NAME', name }], onNamed)}
                 />
               ) : null
             }
@@ -1060,12 +1163,14 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
         <HomeScreen
           name={flow.adopted.name}
           kitten={flow.adopted.kitten}
+          bodyLevel={bodyLevel}
+          diary={<HomeDiary diary={diary} kittenId={flow.adopted.kitten.kitten.kittenId} />}
+          audioSwitches={<HomeAudioSwitches audio={audio} />}
           home={home}
           stageRef={stageRef}
           catPosition={catPosition}
           drag={dragTarget}
           snapshot={snap}
-          covered={adoptedCard}
           onState={snapshot => {
             setSnap(snapshot);
             // A replacement VM starts at idle even when Home is asleep.
@@ -1087,7 +1192,7 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
               if (!opened && adoptedId !== null) setDoorPrompt({ kittenId: adoptedId, step: 'PERMISSION' });
             });
           }}
-          doorPrompt={doorPrompt === null ? undefined : {
+          doorPrompt={doorPrompt === null || guide !== null ? undefined : { // 開門提醒排在新手引導之後
             step: doorPrompt.step,
             onOpen: () => void answerDoorPrompt('PERMISSION'),
             onOpenSettings: () => {
@@ -1103,6 +1208,7 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
           onLitterBox={() => homeRef.current?.tapLitterBox()}
           onLitterBoxButton={(button) => void homeRef.current?.pressLitterBox(button)}
           onMenuLayout={revealMenu}
+          onGuide={() => setGuide('OPEN')}
           onReset={onReset}
           menusClosed={resetAsking}
           notice={futureLocked ? FUTURE_SAVE_NOTICE : notice}
@@ -1111,10 +1217,8 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
             overlayRef.current
               ? {
                   state: overlayState,
-                  onStart: () => {
-                    const kitten = overlayKittenOf(flow);
-                    if (kitten !== null) void overlayRef.current?.start(kitten);
-                  },
+                  onStart: () => void roam.press(),
+                  hint: roamIntro.bubble && guide === null && !adoptedCard, // 放養泡泡排在新手引導之後
                   onStop: () => void overlayRef.current?.stop(),
                   onOpenSettings: () => void overlayRef.current?.openPermissionSettings(),
                   onGridPreset: (p) => void overlayRef.current?.setGridPreset(p),
@@ -1215,6 +1319,8 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
         {allowed ? <Text style={styles.footer}>拾暖伴伴垂直切片（Android）</Text> : null}
       </ScrollView>
       {adoptedCard ? <AdoptedCard reduceMotion={reduceMotion} catSettled={snap?.status === 'ready' || snap?.status === 'error'} onDone={() => setAdoptedCard(false)} /> : null}
+      {guide === 'OPEN' && !adoptedCard && screen === 'ADOPTED' ? <HomeGuide roam={overlayRef.current !== null} onClose={() => setGuide(null)} /> : null}
+      {screen === 'ADOPTED' && (roamIntro.step === 'ASK' || roamIntro.step === 'PERMISSION') ? <RoamCard step={roamIntro.step} onOk={() => void roam.accept()} onLater={roam.cancel} /> : null}
       <ResetConfirmModal visible={resetAsking && !locked} safeSize={safeSize} onConfirm={() => resetAsk.confirm(runReset)} onCancel={resetAsk.cancel} />
     </View>
   );

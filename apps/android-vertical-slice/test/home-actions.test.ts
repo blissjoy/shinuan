@@ -91,7 +91,7 @@ describe('home-actions', () => {
     expect(interact).toHaveBeenCalledTimes(2);
   });
 
-  it('睡覺中與哈氣中不能玩；結算失敗時球不滾', async () => {
+  it('睡覺中與哈氣中不能玩；結算失敗時球照滾，貓不做玩耍動作', async () => {
     const calls: InteractKind[] = [];
     const asleep = setup(async (k) => (calls.push(k), { ok: true, hiss: false }));
     await asleep.c.sleep();
@@ -103,7 +103,7 @@ describe('home-actions', () => {
     expect(isBallRolling(angry.c.getState())).toBe(false);
     const failed = setup(async () => ({ ok: false, message: 'x' }));
     await failed.c.play();
-    expect(isBallRolling(failed.c.getState())).toBe(false);
+    expect(isBallRolling(failed.c.getState())).toBe(true);
     expect(failed.applied).toEqual([]);
   });
 

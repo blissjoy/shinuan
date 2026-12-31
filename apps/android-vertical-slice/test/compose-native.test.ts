@@ -4,7 +4,7 @@
  * 不含任何像素運算（原生行為由 Kotlin 單元／實機測試負責）；開發自測不等於獨立 QA 驗收。
  */
 import { createFixtureDataSource, parseFixtureCore, type KittenView } from '@shinuan/adoption-flow';
-import { ALL_STAGE_SLOT_NAMES, FACE_LINE_SLOT_NAMES, POSE_SLOT_VARIANTS, SLOT_NAMES as BASE_SLOT_NAMES } from '@shinuan/cat-compositor';
+import { ALL_STAGE_SLOT_NAMES, BODY_FIT_TAG, FACE_LINE_SLOT_NAMES, POSE_SLOT_VARIANTS, SLOT_NAMES as BASE_SLOT_NAMES } from '@shinuan/cat-compositor';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import fixtureJson from '../../../packages/adoption-flow/fixtures/fixture-core.v1.json';
 import {
@@ -221,6 +221,19 @@ describe('getCardImageUri／getStageSlots（原生）', () => {
     expect(COMPOSE_LOG[0]!.purpose).toBe('card');
     expect(COMPOSE_LOG[0]!.runtimeWarnings.map((w) => `${w.code}:${w.field}`)).toEqual(view.placeholderWarnings.map((w) => `${w.code}:${w.field}`));
     expect(COMPOSE_LOG[0]!.comparison.equal).toBe(true);
+  });
+
+  it('體型等級：等級 0 與不傳等級是同一張、不帶 bodyLevel；等級 1、2 各自合成', async () => {
+    const view = firstKitten();
+    const plain = await getCardImageUri(view, 'g');
+    expect(await getCardImageUri(view, 'g', 0)).toBe(plain);
+    await getCardImageUri(view, 'g', 1);
+    await getCardImageUri(view, 'g', 2);
+    const [zero, one, two] = native.card.mock.calls as unknown as [string, string, Record<string, unknown>][];
+    expect(native.card).toHaveBeenCalledTimes(3);
+    expect(zero![2]).not.toHaveProperty('bodyLevel');
+    expect([one![2], two![2]]).toEqual([{ ...zero![2], bodyLevel: 1 }, { ...zero![2], bodyLevel: 2 }]);
+    expect([one![1], two![1]]).toEqual([`${zero![1]}|body-1-${BODY_FIT_TAG}`, `${zero![1]}|body-2-${BODY_FIT_TAG}`]);
   });
 
   it('#260 rebuilds cached cards and stage slots for the same kitten after a 26 to 33 slot upgrade', async () => {

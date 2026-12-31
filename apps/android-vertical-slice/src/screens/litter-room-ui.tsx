@@ -19,7 +19,7 @@ import {
   type LitterRoomState,
 } from '../view-model/litter-room';
 import { PET_NAME_MAX_LENGTH_HINT, getPetNameErrorMessage, pickNextRandomPetName } from '../view-model/naming';
-import { personalityWords } from '../view-model/kitten-card';
+import { namingPersonalityText } from '@shinuan/pet-session';
 import {
   DOUBLE_TAP_WINDOW_MS,
   EMPTY_PICK_STATE,
@@ -659,7 +659,7 @@ export function NamingModal({ viewRef, kitten, name, error, onName, onBack, onCo
           </Text>
         </View>
         <Text style={st.caption} testID="naming-personality">
-          個性：{personalityWords(kitten.kitten.basePersonality).join('・')}
+          個性：{namingPersonalityText(kitten.kitten.basePersonality)}
         </Text>
         <Text style={st.caption}>名字（{PET_NAME_MAX_LENGTH_HINT}）</Text>
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>

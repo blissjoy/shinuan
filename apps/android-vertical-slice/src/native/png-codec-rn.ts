@@ -5,7 +5,7 @@
  */
 import { NitroModules } from 'react-native-nitro-modules';
 import { perfNow, STAGE_TIMING } from '../perf/stage-timing-runtime';
-import { createComposeCodec, type ComposeCodec, type NativePngCodecApi } from './png-codec-core';
+import { createComposeCodec, type CodecTarget, type ComposeCodec, type NativePngCodecApi } from './png-codec-core';
 import type { NativeComposeApi } from '../compose/compose-service';
 import type { ShinuanPngCodec } from './ShinuanPngCodec.nitro';
 
@@ -33,6 +33,11 @@ export function createRnComposeNative(): NativeComposeApi {
     cancelGroup: (groupId) => getComposeNative().cancelGroup(groupId),
   };
 }
+
+/** 讀回與刪除 App 自己寫出的合成圖（跨啟動保存用）。 */
+export const readOwnImage = (target: CodecTarget, fileName: string): Promise<ArrayBuffer> => getComposeNative().readOwnFile(target, fileName);
+export const removeOwnImage = (target: CodecTarget, fileName: string): Promise<void> => getComposeNative().removeFile(target, fileName);
+export const clearOwnImages = (target: CodecTarget): Promise<void> => getComposeNative().clearDir(target);
 
 /** 建立 App 實際使用的 codec（原生實體於第一次使用時才建立）。 */
 export function createRnComposeCodec(): ComposeCodec {

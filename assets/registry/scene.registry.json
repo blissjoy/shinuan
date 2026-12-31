@@ -93,6 +93,18 @@
             "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D18"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
           }
         ]
       },
@@ -211,6 +223,18 @@
               "decision": "D2"
             },
             "recordedAt": "2026-12-27",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D18"
+            },
+            "recordedAt": "2026-12-30",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
           }
@@ -336,6 +360,18 @@
               "decision": "D2"
             },
             "recordedAt": "2026-12-27",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
           }
@@ -468,6 +504,18 @@
             "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
           }
         ]
       },
@@ -578,6 +626,18 @@
             "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D29"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
           }
         ]
       },
@@ -683,6 +743,18 @@
             "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D29"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
           }
         ]
       },
@@ -708,6 +780,230 @@
             "note": "PO 於 2026-12-24 驗收通過去背成品並授權入庫（D1）；雜湊綁定本次入庫位元組"
           }
         ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "scene:furn_food_bowl__full_dull",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/scene/manifest.json",
+        "keyField": "path",
+        "key": "assets/scene/furniture/furn_food_bowl__full_dull.png"
+      },
+      "output": {
+        "file": "assets/scene/furniture/furn_food_bowl__full_dull.png",
+        "sha256": "bb3bb9409cbe5f9a17702ccffe79bdfbb2b345f430100fec66d9204a2cc70984"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "由登錄在案的碗圖以程式換算而得（非另行生圖或手繪）；schema 無程序化來源類別"
+        },
+        "rawPath": {
+          "state": "na",
+          "reason": "沒有外部原圖，全部輸入為 dependsOn 所列碗圖"
+        },
+        "rawSha256": {
+          "state": "na",
+          "reason": "沒有外部原圖，全部輸入為 dependsOn 所列碗圖"
+        },
+        "rawStage": {
+          "state": "na",
+          "reason": "沒有外部原圖"
+        },
+        "prompt": {
+          "state": "na",
+          "reason": "程式換算，無生圖提示詞"
+        },
+        "generator": {
+          "state": "na",
+          "reason": "程式換算，無生成式模型"
+        },
+        "references": {
+          "state": "na",
+          "reason": "全部輸入為 dependsOn 所列碗圖"
+        },
+        "retouch": {
+          "state": "na",
+          "reason": "程式換算，無人工修圖"
+        }
+      },
+      "processing": [
+        {
+          "stage": "build",
+          "tool": {
+            "name": "make-stale-bowls",
+            "version": "v1"
+          },
+          "parameters": {
+            "values": {
+              "content": "飼料",
+              "level": "full",
+              "tone": "dull"
+            }
+          },
+          "linkage": {
+            "method": "reproducible-rerun",
+            "basis": [
+              {
+                "type": "repo-file",
+                "path": "scripts/art-pipeline/make-stale-bowls.mjs"
+              }
+            ]
+          }
+        }
+      ],
+      "dependsOn": [
+        {
+          "assetId": "scene:furn_food_bowl__full",
+          "relation": "base-layer",
+          "boundSha256": "7d36704456aba99bf22a892184422b54051c5866009faaf5f3a51bb9287d5e04"
+        }
+      ],
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "衍生自碗圖，使用權同母片：依 ART-01 D9 記為暫定，條款版本、帳號方案與 Prompt 逐張紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "變色做法依 SHINUAN-HOME-LIFE-01 D-HL-18；本次換算成品尚未逐檔核可"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "scene:furn_food_bowl__full_spoiled",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/scene/manifest.json",
+        "keyField": "path",
+        "key": "assets/scene/furniture/furn_food_bowl__full_spoiled.png"
+      },
+      "output": {
+        "file": "assets/scene/furniture/furn_food_bowl__full_spoiled.png",
+        "sha256": "d1a4049144036e8120ed0b6b75dd298ee03ce94e14a8a2ea3035e7a785ae001e"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "由登錄在案的碗圖以程式換算而得（非另行生圖或手繪）；schema 無程序化來源類別"
+        },
+        "rawPath": {
+          "state": "na",
+          "reason": "沒有外部原圖，全部輸入為 dependsOn 所列碗圖"
+        },
+        "rawSha256": {
+          "state": "na",
+          "reason": "沒有外部原圖，全部輸入為 dependsOn 所列碗圖"
+        },
+        "rawStage": {
+          "state": "na",
+          "reason": "沒有外部原圖"
+        },
+        "prompt": {
+          "state": "na",
+          "reason": "程式換算，無生圖提示詞"
+        },
+        "generator": {
+          "state": "na",
+          "reason": "程式換算，無生成式模型"
+        },
+        "references": {
+          "state": "na",
+          "reason": "全部輸入為 dependsOn 所列碗圖"
+        },
+        "retouch": {
+          "state": "na",
+          "reason": "程式換算，無人工修圖"
+        }
+      },
+      "processing": [
+        {
+          "stage": "build",
+          "tool": {
+            "name": "make-stale-bowls",
+            "version": "v1"
+          },
+          "parameters": {
+            "values": {
+              "content": "飼料",
+              "level": "full",
+              "tone": "spoiled"
+            }
+          },
+          "linkage": {
+            "method": "reproducible-rerun",
+            "basis": [
+              {
+                "type": "repo-file",
+                "path": "scripts/art-pipeline/make-stale-bowls.mjs"
+              }
+            ]
+          }
+        }
+      ],
+      "dependsOn": [
+        {
+          "assetId": "scene:furn_food_bowl__full",
+          "relation": "base-layer",
+          "boundSha256": "7d36704456aba99bf22a892184422b54051c5866009faaf5f3a51bb9287d5e04"
+        }
+      ],
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "衍生自碗圖，使用權同母片：依 ART-01 D9 記為暫定，條款版本、帳號方案與 Prompt 逐張紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "變色做法依 SHINUAN-HOME-LIFE-01 D-HL-18；本次換算成品尚未逐檔核可"
+        }
       },
       "history": {
         "state": "na",
@@ -788,6 +1084,18 @@
             "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D29"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
           }
         ]
       },
@@ -813,6 +1121,230 @@
             "note": "PO 於 2026-12-24 驗收通過去背成品並授權入庫（D1）；雜湊綁定本次入庫位元組"
           }
         ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "scene:furn_food_bowl__half_dull",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/scene/manifest.json",
+        "keyField": "path",
+        "key": "assets/scene/furniture/furn_food_bowl__half_dull.png"
+      },
+      "output": {
+        "file": "assets/scene/furniture/furn_food_bowl__half_dull.png",
+        "sha256": "9f6bb9705360afa89501f97428b2243b4fc3ad25f6d86cbb724d46936218dd18"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "由登錄在案的碗圖以程式換算而得（非另行生圖或手繪）；schema 無程序化來源類別"
+        },
+        "rawPath": {
+          "state": "na",
+          "reason": "沒有外部原圖，全部輸入為 dependsOn 所列碗圖"
+        },
+        "rawSha256": {
+          "state": "na",
+          "reason": "沒有外部原圖，全部輸入為 dependsOn 所列碗圖"
+        },
+        "rawStage": {
+          "state": "na",
+          "reason": "沒有外部原圖"
+        },
+        "prompt": {
+          "state": "na",
+          "reason": "程式換算，無生圖提示詞"
+        },
+        "generator": {
+          "state": "na",
+          "reason": "程式換算，無生成式模型"
+        },
+        "references": {
+          "state": "na",
+          "reason": "全部輸入為 dependsOn 所列碗圖"
+        },
+        "retouch": {
+          "state": "na",
+          "reason": "程式換算，無人工修圖"
+        }
+      },
+      "processing": [
+        {
+          "stage": "build",
+          "tool": {
+            "name": "make-stale-bowls",
+            "version": "v1"
+          },
+          "parameters": {
+            "values": {
+              "content": "飼料",
+              "level": "half",
+              "tone": "dull"
+            }
+          },
+          "linkage": {
+            "method": "reproducible-rerun",
+            "basis": [
+              {
+                "type": "repo-file",
+                "path": "scripts/art-pipeline/make-stale-bowls.mjs"
+              }
+            ]
+          }
+        }
+      ],
+      "dependsOn": [
+        {
+          "assetId": "scene:furn_food_bowl__half",
+          "relation": "base-layer",
+          "boundSha256": "4d25ebf0011d375ac8736d9105e0f25d5b804082d83b657cded16f35bd38e148"
+        }
+      ],
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "衍生自碗圖，使用權同母片：依 ART-01 D9 記為暫定，條款版本、帳號方案與 Prompt 逐張紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "變色做法依 SHINUAN-HOME-LIFE-01 D-HL-18；本次換算成品尚未逐檔核可"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "scene:furn_food_bowl__half_spoiled",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/scene/manifest.json",
+        "keyField": "path",
+        "key": "assets/scene/furniture/furn_food_bowl__half_spoiled.png"
+      },
+      "output": {
+        "file": "assets/scene/furniture/furn_food_bowl__half_spoiled.png",
+        "sha256": "392fc65425865eb2066f87c59d1ef0c51ecd5df584376015f3c34ce5337e7382"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "由登錄在案的碗圖以程式換算而得（非另行生圖或手繪）；schema 無程序化來源類別"
+        },
+        "rawPath": {
+          "state": "na",
+          "reason": "沒有外部原圖，全部輸入為 dependsOn 所列碗圖"
+        },
+        "rawSha256": {
+          "state": "na",
+          "reason": "沒有外部原圖，全部輸入為 dependsOn 所列碗圖"
+        },
+        "rawStage": {
+          "state": "na",
+          "reason": "沒有外部原圖"
+        },
+        "prompt": {
+          "state": "na",
+          "reason": "程式換算，無生圖提示詞"
+        },
+        "generator": {
+          "state": "na",
+          "reason": "程式換算，無生成式模型"
+        },
+        "references": {
+          "state": "na",
+          "reason": "全部輸入為 dependsOn 所列碗圖"
+        },
+        "retouch": {
+          "state": "na",
+          "reason": "程式換算，無人工修圖"
+        }
+      },
+      "processing": [
+        {
+          "stage": "build",
+          "tool": {
+            "name": "make-stale-bowls",
+            "version": "v1"
+          },
+          "parameters": {
+            "values": {
+              "content": "飼料",
+              "level": "half",
+              "tone": "spoiled"
+            }
+          },
+          "linkage": {
+            "method": "reproducible-rerun",
+            "basis": [
+              {
+                "type": "repo-file",
+                "path": "scripts/art-pipeline/make-stale-bowls.mjs"
+              }
+            ]
+          }
+        }
+      ],
+      "dependsOn": [
+        {
+          "assetId": "scene:furn_food_bowl__half",
+          "relation": "base-layer",
+          "boundSha256": "4d25ebf0011d375ac8736d9105e0f25d5b804082d83b657cded16f35bd38e148"
+        }
+      ],
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "衍生自碗圖，使用權同母片：依 ART-01 D9 記為暫定，條款版本、帳號方案與 Prompt 逐張紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "變色做法依 SHINUAN-HOME-LIFE-01 D-HL-18；本次換算成品尚未逐檔核可"
+        }
       },
       "history": {
         "state": "na",
@@ -903,6 +1435,18 @@
               "decision": "D2"
             },
             "recordedAt": "2026-12-27",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D18"
+            },
+            "recordedAt": "2026-12-30",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
           }
@@ -1022,6 +1566,18 @@
             "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D18"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
           }
         ]
       },
@@ -1139,6 +1695,18 @@
             "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D18"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
           }
         ]
       },
@@ -1254,6 +1822,18 @@
               "decision": "D2"
             },
             "recordedAt": "2026-12-27",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D18"
+            },
+            "recordedAt": "2026-12-30",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
           }
@@ -1379,6 +1959,18 @@
               "decision": "D2"
             },
             "recordedAt": "2026-12-27",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
           }
@@ -1511,6 +2103,18 @@
             "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
           }
         ]
       },
@@ -1641,6 +2245,18 @@
             "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
           }
         ]
       },
@@ -1751,6 +2367,18 @@
             "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D29"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
           }
         ]
       },
@@ -1854,6 +2482,18 @@
               "decision": "D2"
             },
             "recordedAt": "2026-12-27",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D29"
+            },
+            "recordedAt": "2026-12-30",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
           }
@@ -1961,6 +2601,18 @@
             "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D29"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
           }
         ]
       },
@@ -1986,6 +2638,230 @@
             "note": "PO 於 2026-12-24 驗收通過去背成品並授權入庫（D1）；雜湊綁定本次入庫位元組"
           }
         ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "scene:furn_water_bowl__full_dull",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/scene/manifest.json",
+        "keyField": "path",
+        "key": "assets/scene/furniture/furn_water_bowl__full_dull.png"
+      },
+      "output": {
+        "file": "assets/scene/furniture/furn_water_bowl__full_dull.png",
+        "sha256": "b3847be361e3ed0c78d786bd7560615c13bf43dfde5aead39155fecc905a72a4"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "由登錄在案的碗圖以程式換算而得（非另行生圖或手繪）；schema 無程序化來源類別"
+        },
+        "rawPath": {
+          "state": "na",
+          "reason": "沒有外部原圖，全部輸入為 dependsOn 所列碗圖"
+        },
+        "rawSha256": {
+          "state": "na",
+          "reason": "沒有外部原圖，全部輸入為 dependsOn 所列碗圖"
+        },
+        "rawStage": {
+          "state": "na",
+          "reason": "沒有外部原圖"
+        },
+        "prompt": {
+          "state": "na",
+          "reason": "程式換算，無生圖提示詞"
+        },
+        "generator": {
+          "state": "na",
+          "reason": "程式換算，無生成式模型"
+        },
+        "references": {
+          "state": "na",
+          "reason": "全部輸入為 dependsOn 所列碗圖"
+        },
+        "retouch": {
+          "state": "na",
+          "reason": "程式換算，無人工修圖"
+        }
+      },
+      "processing": [
+        {
+          "stage": "build",
+          "tool": {
+            "name": "make-stale-bowls",
+            "version": "v1"
+          },
+          "parameters": {
+            "values": {
+              "content": "水",
+              "level": "full",
+              "tone": "dull"
+            }
+          },
+          "linkage": {
+            "method": "reproducible-rerun",
+            "basis": [
+              {
+                "type": "repo-file",
+                "path": "scripts/art-pipeline/make-stale-bowls.mjs"
+              }
+            ]
+          }
+        }
+      ],
+      "dependsOn": [
+        {
+          "assetId": "scene:furn_water_bowl__full",
+          "relation": "base-layer",
+          "boundSha256": "602c7f2b41b11832dbb2bfdda9afa6b593f16f1719d53c69358afe7560580d5d"
+        }
+      ],
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "衍生自碗圖，使用權同母片：依 ART-01 D9 記為暫定，條款版本、帳號方案與 Prompt 逐張紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "變色做法依 SHINUAN-HOME-LIFE-01 D-HL-18；本次換算成品尚未逐檔核可"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "scene:furn_water_bowl__full_spoiled",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/scene/manifest.json",
+        "keyField": "path",
+        "key": "assets/scene/furniture/furn_water_bowl__full_spoiled.png"
+      },
+      "output": {
+        "file": "assets/scene/furniture/furn_water_bowl__full_spoiled.png",
+        "sha256": "9e56edacf2c59ca4e9a4c837826a3bfb74bc808b996d7a508f203cd87234b92d"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "由登錄在案的碗圖以程式換算而得（非另行生圖或手繪）；schema 無程序化來源類別"
+        },
+        "rawPath": {
+          "state": "na",
+          "reason": "沒有外部原圖，全部輸入為 dependsOn 所列碗圖"
+        },
+        "rawSha256": {
+          "state": "na",
+          "reason": "沒有外部原圖，全部輸入為 dependsOn 所列碗圖"
+        },
+        "rawStage": {
+          "state": "na",
+          "reason": "沒有外部原圖"
+        },
+        "prompt": {
+          "state": "na",
+          "reason": "程式換算，無生圖提示詞"
+        },
+        "generator": {
+          "state": "na",
+          "reason": "程式換算，無生成式模型"
+        },
+        "references": {
+          "state": "na",
+          "reason": "全部輸入為 dependsOn 所列碗圖"
+        },
+        "retouch": {
+          "state": "na",
+          "reason": "程式換算，無人工修圖"
+        }
+      },
+      "processing": [
+        {
+          "stage": "build",
+          "tool": {
+            "name": "make-stale-bowls",
+            "version": "v1"
+          },
+          "parameters": {
+            "values": {
+              "content": "水",
+              "level": "full",
+              "tone": "spoiled"
+            }
+          },
+          "linkage": {
+            "method": "reproducible-rerun",
+            "basis": [
+              {
+                "type": "repo-file",
+                "path": "scripts/art-pipeline/make-stale-bowls.mjs"
+              }
+            ]
+          }
+        }
+      ],
+      "dependsOn": [
+        {
+          "assetId": "scene:furn_water_bowl__full",
+          "relation": "base-layer",
+          "boundSha256": "602c7f2b41b11832dbb2bfdda9afa6b593f16f1719d53c69358afe7560580d5d"
+        }
+      ],
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "衍生自碗圖，使用權同母片：依 ART-01 D9 記為暫定，條款版本、帳號方案與 Prompt 逐張紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "變色做法依 SHINUAN-HOME-LIFE-01 D-HL-18；本次換算成品尚未逐檔核可"
+        }
       },
       "history": {
         "state": "na",
@@ -2066,6 +2942,18 @@
             "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D29"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
           }
         ]
       },
@@ -2091,6 +2979,230 @@
             "note": "PO 於 2026-12-24 驗收通過去背成品並授權入庫（D1）；雜湊綁定本次入庫位元組"
           }
         ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "scene:furn_water_bowl__half_dull",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/scene/manifest.json",
+        "keyField": "path",
+        "key": "assets/scene/furniture/furn_water_bowl__half_dull.png"
+      },
+      "output": {
+        "file": "assets/scene/furniture/furn_water_bowl__half_dull.png",
+        "sha256": "e9058237211b2cb7dfdb9a0748d6119afc122aedb0c1bce982413fde67e1c37d"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "由登錄在案的碗圖以程式換算而得（非另行生圖或手繪）；schema 無程序化來源類別"
+        },
+        "rawPath": {
+          "state": "na",
+          "reason": "沒有外部原圖，全部輸入為 dependsOn 所列碗圖"
+        },
+        "rawSha256": {
+          "state": "na",
+          "reason": "沒有外部原圖，全部輸入為 dependsOn 所列碗圖"
+        },
+        "rawStage": {
+          "state": "na",
+          "reason": "沒有外部原圖"
+        },
+        "prompt": {
+          "state": "na",
+          "reason": "程式換算，無生圖提示詞"
+        },
+        "generator": {
+          "state": "na",
+          "reason": "程式換算，無生成式模型"
+        },
+        "references": {
+          "state": "na",
+          "reason": "全部輸入為 dependsOn 所列碗圖"
+        },
+        "retouch": {
+          "state": "na",
+          "reason": "程式換算，無人工修圖"
+        }
+      },
+      "processing": [
+        {
+          "stage": "build",
+          "tool": {
+            "name": "make-stale-bowls",
+            "version": "v1"
+          },
+          "parameters": {
+            "values": {
+              "content": "水",
+              "level": "half",
+              "tone": "dull"
+            }
+          },
+          "linkage": {
+            "method": "reproducible-rerun",
+            "basis": [
+              {
+                "type": "repo-file",
+                "path": "scripts/art-pipeline/make-stale-bowls.mjs"
+              }
+            ]
+          }
+        }
+      ],
+      "dependsOn": [
+        {
+          "assetId": "scene:furn_water_bowl__half",
+          "relation": "base-layer",
+          "boundSha256": "5cdbeb1b9ce30d5da2346bcec84d7b551f259df2e3de11db7b0d0d96d1387629"
+        }
+      ],
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "衍生自碗圖，使用權同母片：依 ART-01 D9 記為暫定，條款版本、帳號方案與 Prompt 逐張紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "變色做法依 SHINUAN-HOME-LIFE-01 D-HL-18；本次換算成品尚未逐檔核可"
+        }
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "scene:furn_water_bowl__half_spoiled",
+      "version": 1,
+      "status": "processed",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/scene/manifest.json",
+        "keyField": "path",
+        "key": "assets/scene/furniture/furn_water_bowl__half_spoiled.png"
+      },
+      "output": {
+        "file": "assets/scene/furniture/furn_water_bowl__half_spoiled.png",
+        "sha256": "89318469d525ec22fe696a7059703a3ff7bccb8f73134f2626d728d273e542f2"
+      },
+      "source": {
+        "origin": {
+          "state": "unknown",
+          "reason": "由登錄在案的碗圖以程式換算而得（非另行生圖或手繪）；schema 無程序化來源類別"
+        },
+        "rawPath": {
+          "state": "na",
+          "reason": "沒有外部原圖，全部輸入為 dependsOn 所列碗圖"
+        },
+        "rawSha256": {
+          "state": "na",
+          "reason": "沒有外部原圖，全部輸入為 dependsOn 所列碗圖"
+        },
+        "rawStage": {
+          "state": "na",
+          "reason": "沒有外部原圖"
+        },
+        "prompt": {
+          "state": "na",
+          "reason": "程式換算，無生圖提示詞"
+        },
+        "generator": {
+          "state": "na",
+          "reason": "程式換算，無生成式模型"
+        },
+        "references": {
+          "state": "na",
+          "reason": "全部輸入為 dependsOn 所列碗圖"
+        },
+        "retouch": {
+          "state": "na",
+          "reason": "程式換算，無人工修圖"
+        }
+      },
+      "processing": [
+        {
+          "stage": "build",
+          "tool": {
+            "name": "make-stale-bowls",
+            "version": "v1"
+          },
+          "parameters": {
+            "values": {
+              "content": "水",
+              "level": "half",
+              "tone": "spoiled"
+            }
+          },
+          "linkage": {
+            "method": "reproducible-rerun",
+            "basis": [
+              {
+                "type": "repo-file",
+                "path": "scripts/art-pipeline/make-stale-bowls.mjs"
+              }
+            ]
+          }
+        }
+      ],
+      "dependsOn": [
+        {
+          "assetId": "scene:furn_water_bowl__half",
+          "relation": "base-layer",
+          "boundSha256": "5cdbeb1b9ce30d5da2346bcec84d7b551f259df2e3de11db7b0d0d96d1387629"
+        }
+      ],
+      "license": {
+        "status": "provisional",
+        "evidence": [
+          {
+            "kind": "po-statement",
+            "summary": "衍生自碗圖，使用權同母片：依 ART-01 D9 記為暫定，條款版本、帳號方案與 Prompt 逐張紀錄尚未取得",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫尚無獨立 QA 紀錄"
+        },
+        "po": {
+          "state": "unknown",
+          "reason": "變色做法依 SHINUAN-HOME-LIFE-01 D-HL-18；本次換算成品尚未逐檔核可"
+        }
       },
       "history": {
         "state": "na",
@@ -2227,6 +3339,18 @@
               "decision": "D2"
             },
             "recordedAt": "2026-12-27",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
           }
@@ -2441,6 +3565,18 @@
             "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
           }
         ]
       },
@@ -2651,6 +3787,18 @@
               "decision": "D2"
             },
             "recordedAt": "2026-12-27",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
           }
@@ -2865,6 +4013,18 @@
             "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
           }
         ]
       },
@@ -3075,6 +4235,18 @@
               "decision": "D2"
             },
             "recordedAt": "2026-12-27",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
           }
@@ -3289,6 +4461,18 @@
             "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
           }
         ]
       },
@@ -3495,6 +4679,30 @@
               "decision": "D2"
             },
             "recordedAt": "2026-12-27",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "po-statement",
+            "summary": "Gemini 網頁版合圖，整批驗收後入庫，缺原始指令。驗收日不代替生成日。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D38"
+            },
+            "recordedAt": "2026-12-30",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
           }
@@ -3705,6 +4913,30 @@
             "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "po-statement",
+            "summary": "Gemini 網頁版合圖，整批驗收後入庫，缺原始指令。驗收日不代替生成日。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D38"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
           }
         ]
       },
@@ -3911,6 +5143,30 @@
               "decision": "D2"
             },
             "recordedAt": "2026-12-27",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "po-statement",
+            "summary": "Gemini 網頁版合圖，整批驗收後入庫，缺原始指令。驗收日不代替生成日。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D38"
+            },
+            "recordedAt": "2026-12-30",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
           }
@@ -4121,6 +5377,30 @@
             "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "po-statement",
+            "summary": "Gemini 網頁版合圖，整批驗收後入庫，缺原始指令。驗收日不代替生成日。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D38"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
           }
         ]
       },
@@ -4327,6 +5607,30 @@
               "decision": "D2"
             },
             "recordedAt": "2026-12-27",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "po-statement",
+            "summary": "Gemini 網頁版合圖，整批驗收後入庫，缺原始指令。驗收日不代替生成日。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D38"
+            },
+            "recordedAt": "2026-12-30",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
           }
@@ -4537,6 +5841,30 @@
             "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "po-statement",
+            "summary": "Gemini 網頁版合圖，整批驗收後入庫，缺原始指令。驗收日不代替生成日。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D38"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
           }
         ]
       },
@@ -4745,6 +6073,30 @@
             "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "po-statement",
+            "summary": "Gemini 網頁版合圖，整批驗收後入庫，缺原始指令。驗收日不代替生成日。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D38"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
           }
         ]
       },
@@ -4860,34 +6212,15 @@
         "rawStage": "cutout",
         "prompt": {
           "state": "unknown",
-          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第八章（Issue #165）第 2 批只有進度勾選，章首註明第 1～4 批未在 Issue 貼出個別 prompt"
+          "reason": "D32 僅查得母圖指令與母圖像素對照，未重跑切圖，無法由成品雜湊證明對應呼叫。母圖紀錄不列為個別成品的指令證據。"
         },
         "generator": {
-          "service": "gemini-web",
-          "model": {
-            "state": "unknown",
-            "reason": "Gemini 網頁版生圖未留存模型紀錄（依 ART-01 D9 PO 聲明記為 gemini-web）"
-          },
-          "parameters": {
-            "state": "unknown",
-            "reason": "Gemini 網頁版生圖未留存參數紀錄"
-          },
-          "basis": [
-            {
-              "type": "po-decision",
-              "task": "SHINUAN-ART-01",
-              "decision": "D9"
-            },
-            {
-              "type": "po-decision",
-              "task": "SHINUAN-ART-DEV1",
-              "decision": "D3"
-            }
-          ]
+          "state": "unknown",
+          "reason": "更正先前網頁版推定。母圖由 Antigravity generate_image 產生，缺可直接登錄的模型版本與庫內呼叫副本。見 SHINUAN-AUDIO-02 D32。"
         },
         "references": {
           "state": "unknown",
-          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
+          "reason": "封存母圖呼叫有上傳參考圖。切圖未另行生圖，個別切圖未綁定參考圖雜湊。"
         },
         "retouch": {
           "state": "unknown",
@@ -4965,6 +6298,30 @@
               "decision": "D2"
             },
             "recordedAt": "2026-12-27",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。 ART-01 D9 為當時缺件紀錄。D32 補充方案及母圖日期，未補齊切圖對應或條款版本，仍為暫定授權。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D32"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "generation-date",
+            "summary": "母圖於 2026-12-07 由 Antigravity 生成，已比對合圖像素及切圖成品雜湊。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D32"
+            },
+            "recordedAt": "2026-12-30",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
           }
@@ -5110,34 +6467,15 @@
         "rawStage": "cutout",
         "prompt": {
           "state": "unknown",
-          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第八章（Issue #165）第 2 批只有進度勾選，章首註明第 1～4 批未在 Issue 貼出個別 prompt"
+          "reason": "D32 僅查得母圖指令與母圖像素對照，未重跑切圖，無法由成品雜湊證明對應呼叫。母圖紀錄不列為個別成品的指令證據。"
         },
         "generator": {
-          "service": "gemini-web",
-          "model": {
-            "state": "unknown",
-            "reason": "Gemini 網頁版生圖未留存模型紀錄（依 ART-01 D9 PO 聲明記為 gemini-web）"
-          },
-          "parameters": {
-            "state": "unknown",
-            "reason": "Gemini 網頁版生圖未留存參數紀錄"
-          },
-          "basis": [
-            {
-              "type": "po-decision",
-              "task": "SHINUAN-ART-01",
-              "decision": "D9"
-            },
-            {
-              "type": "po-decision",
-              "task": "SHINUAN-ART-DEV1",
-              "decision": "D3"
-            }
-          ]
+          "state": "unknown",
+          "reason": "更正先前網頁版推定。母圖由 Antigravity generate_image 產生，缺可直接登錄的模型版本與庫內呼叫副本。見 SHINUAN-AUDIO-02 D32。"
         },
         "references": {
           "state": "unknown",
-          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
+          "reason": "封存母圖呼叫有上傳參考圖。切圖未另行生圖，個別切圖未綁定參考圖雜湊。"
         },
         "retouch": {
           "state": "unknown",
@@ -5215,6 +6553,30 @@
               "decision": "D2"
             },
             "recordedAt": "2026-12-27",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。 ART-01 D9 為當時缺件紀錄。D32 補充方案及母圖日期，未補齊切圖對應或條款版本，仍為暫定授權。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D32"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "generation-date",
+            "summary": "母圖於 2026-12-07 由 Antigravity 生成，已比對合圖像素及切圖成品雜湊。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D32"
+            },
+            "recordedAt": "2026-12-30",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
           }
@@ -5360,34 +6722,15 @@
         "rawStage": "cutout",
         "prompt": {
           "state": "unknown",
-          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第八章（Issue #165）第 2 批只有進度勾選，章首註明第 1～4 批未在 Issue 貼出個別 prompt"
+          "reason": "D32 僅查得母圖指令與母圖像素對照，未重跑切圖，無法由成品雜湊證明對應呼叫。母圖紀錄不列為個別成品的指令證據。"
         },
         "generator": {
-          "service": "gemini-web",
-          "model": {
-            "state": "unknown",
-            "reason": "Gemini 網頁版生圖未留存模型紀錄（依 ART-01 D9 PO 聲明記為 gemini-web）"
-          },
-          "parameters": {
-            "state": "unknown",
-            "reason": "Gemini 網頁版生圖未留存參數紀錄"
-          },
-          "basis": [
-            {
-              "type": "po-decision",
-              "task": "SHINUAN-ART-01",
-              "decision": "D9"
-            },
-            {
-              "type": "po-decision",
-              "task": "SHINUAN-ART-DEV1",
-              "decision": "D3"
-            }
-          ]
+          "state": "unknown",
+          "reason": "更正先前網頁版推定。母圖由 Antigravity generate_image 產生，缺可直接登錄的模型版本與庫內呼叫副本。見 SHINUAN-AUDIO-02 D32。"
         },
         "references": {
           "state": "unknown",
-          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
+          "reason": "封存母圖呼叫有上傳參考圖。切圖未另行生圖，個別切圖未綁定參考圖雜湊。"
         },
         "retouch": {
           "state": "unknown",
@@ -5465,6 +6808,30 @@
               "decision": "D2"
             },
             "recordedAt": "2026-12-27",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。 ART-01 D9 為當時缺件紀錄。D32 補充方案及母圖日期，未補齊切圖對應或條款版本，仍為暫定授權。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D32"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "generation-date",
+            "summary": "母圖於 2026-12-07 由 Antigravity 生成，已比對合圖像素及切圖成品雜湊。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D32"
+            },
+            "recordedAt": "2026-12-30",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
           }
@@ -5610,34 +6977,15 @@
         "rawStage": "cutout",
         "prompt": {
           "state": "unknown",
-          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第八章（Issue #165）第 2 批只有進度勾選，章首註明第 1～4 批未在 Issue 貼出個別 prompt"
+          "reason": "D32 僅查得母圖指令與母圖像素對照，未重跑切圖，無法由成品雜湊證明對應呼叫。母圖紀錄不列為個別成品的指令證據。"
         },
         "generator": {
-          "service": "gemini-web",
-          "model": {
-            "state": "unknown",
-            "reason": "Gemini 網頁版生圖未留存模型紀錄（依 ART-01 D9 PO 聲明記為 gemini-web）"
-          },
-          "parameters": {
-            "state": "unknown",
-            "reason": "Gemini 網頁版生圖未留存參數紀錄"
-          },
-          "basis": [
-            {
-              "type": "po-decision",
-              "task": "SHINUAN-ART-01",
-              "decision": "D9"
-            },
-            {
-              "type": "po-decision",
-              "task": "SHINUAN-ART-DEV1",
-              "decision": "D3"
-            }
-          ]
+          "state": "unknown",
+          "reason": "更正先前網頁版推定。母圖由 Antigravity generate_image 產生，缺可直接登錄的模型版本與庫內呼叫副本。見 SHINUAN-AUDIO-02 D32。"
         },
         "references": {
           "state": "unknown",
-          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
+          "reason": "封存母圖呼叫有上傳參考圖。切圖未另行生圖，個別切圖未綁定參考圖雜湊。"
         },
         "retouch": {
           "state": "unknown",
@@ -5715,6 +7063,30 @@
               "decision": "D2"
             },
             "recordedAt": "2026-12-27",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。 ART-01 D9 為當時缺件紀錄。D32 補充方案及母圖日期，未補齊切圖對應或條款版本，仍為暫定授權。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D32"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "generation-date",
+            "summary": "母圖於 2026-12-07 由 Antigravity 生成，已比對合圖像素及切圖成品雜湊。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D32"
+            },
+            "recordedAt": "2026-12-30",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
           }
@@ -5860,34 +7232,15 @@
         "rawStage": "cutout",
         "prompt": {
           "state": "unknown",
-          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第八章（Issue #165）第 2 批只有進度勾選，章首註明第 1～4 批未在 Issue 貼出個別 prompt"
+          "reason": "D32 僅查得母圖指令與母圖像素對照，未重跑切圖，無法由成品雜湊證明對應呼叫。母圖紀錄不列為個別成品的指令證據。"
         },
         "generator": {
-          "service": "gemini-web",
-          "model": {
-            "state": "unknown",
-            "reason": "Gemini 網頁版生圖未留存模型紀錄（依 ART-01 D9 PO 聲明記為 gemini-web）"
-          },
-          "parameters": {
-            "state": "unknown",
-            "reason": "Gemini 網頁版生圖未留存參數紀錄"
-          },
-          "basis": [
-            {
-              "type": "po-decision",
-              "task": "SHINUAN-ART-01",
-              "decision": "D9"
-            },
-            {
-              "type": "po-decision",
-              "task": "SHINUAN-ART-DEV1",
-              "decision": "D3"
-            }
-          ]
+          "state": "unknown",
+          "reason": "更正先前網頁版推定。母圖由 Antigravity generate_image 產生，缺可直接登錄的模型版本與庫內呼叫副本。見 SHINUAN-AUDIO-02 D32。"
         },
         "references": {
           "state": "unknown",
-          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
+          "reason": "封存母圖呼叫有上傳參考圖。切圖未另行生圖，個別切圖未綁定參考圖雜湊。"
         },
         "retouch": {
           "state": "unknown",
@@ -5965,6 +7318,30 @@
               "decision": "D2"
             },
             "recordedAt": "2026-12-27",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。 ART-01 D9 為當時缺件紀錄。D32 補充方案及母圖日期，未補齊切圖對應或條款版本，仍為暫定授權。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D32"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "generation-date",
+            "summary": "母圖於 2026-12-07 由 Antigravity 生成，已比對合圖像素及切圖成品雜湊。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D32"
+            },
+            "recordedAt": "2026-12-30",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
           }
@@ -6110,34 +7487,15 @@
         "rawStage": "cutout",
         "prompt": {
           "state": "unknown",
-          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第八章（Issue #165）第 2 批只有進度勾選，章首註明第 1～4 批未在 Issue 貼出個別 prompt"
+          "reason": "D32 僅查得母圖指令與母圖像素對照，未重跑切圖，無法由成品雜湊證明對應呼叫。母圖紀錄不列為個別成品的指令證據。"
         },
         "generator": {
-          "service": "gemini-web",
-          "model": {
-            "state": "unknown",
-            "reason": "Gemini 網頁版生圖未留存模型紀錄（依 ART-01 D9 PO 聲明記為 gemini-web）"
-          },
-          "parameters": {
-            "state": "unknown",
-            "reason": "Gemini 網頁版生圖未留存參數紀錄"
-          },
-          "basis": [
-            {
-              "type": "po-decision",
-              "task": "SHINUAN-ART-01",
-              "decision": "D9"
-            },
-            {
-              "type": "po-decision",
-              "task": "SHINUAN-ART-DEV1",
-              "decision": "D3"
-            }
-          ]
+          "state": "unknown",
+          "reason": "更正先前網頁版推定。母圖由 Antigravity generate_image 產生，缺可直接登錄的模型版本與庫內呼叫副本。見 SHINUAN-AUDIO-02 D32。"
         },
         "references": {
           "state": "unknown",
-          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
+          "reason": "封存母圖呼叫有上傳參考圖。切圖未另行生圖，個別切圖未綁定參考圖雜湊。"
         },
         "retouch": {
           "state": "unknown",
@@ -6215,6 +7573,30 @@
               "decision": "D2"
             },
             "recordedAt": "2026-12-27",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。 ART-01 D9 為當時缺件紀錄。D32 補充方案及母圖日期，未補齊切圖對應或條款版本，仍為暫定授權。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D32"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "generation-date",
+            "summary": "母圖於 2026-12-07 由 Antigravity 生成，已比對合圖像素及切圖成品雜湊。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D32"
+            },
+            "recordedAt": "2026-12-30",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
           }
@@ -6360,34 +7742,15 @@
         "rawStage": "cutout",
         "prompt": {
           "state": "unknown",
-          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第八章（Issue #165）第 2 批只有進度勾選，章首註明第 1～4 批未在 Issue 貼出個別 prompt"
+          "reason": "D32 僅查得母圖指令與母圖像素對照，未重跑切圖，無法由成品雜湊證明對應呼叫。母圖紀錄不列為個別成品的指令證據。"
         },
         "generator": {
-          "service": "gemini-web",
-          "model": {
-            "state": "unknown",
-            "reason": "Gemini 網頁版生圖未留存模型紀錄（依 ART-01 D9 PO 聲明記為 gemini-web）"
-          },
-          "parameters": {
-            "state": "unknown",
-            "reason": "Gemini 網頁版生圖未留存參數紀錄"
-          },
-          "basis": [
-            {
-              "type": "po-decision",
-              "task": "SHINUAN-ART-01",
-              "decision": "D9"
-            },
-            {
-              "type": "po-decision",
-              "task": "SHINUAN-ART-DEV1",
-              "decision": "D3"
-            }
-          ]
+          "state": "unknown",
+          "reason": "更正先前網頁版推定。母圖由 Antigravity generate_image 產生，缺可直接登錄的模型版本與庫內呼叫副本。見 SHINUAN-AUDIO-02 D32。"
         },
         "references": {
           "state": "unknown",
-          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
+          "reason": "封存母圖呼叫有上傳參考圖。切圖未另行生圖，個別切圖未綁定參考圖雜湊。"
         },
         "retouch": {
           "state": "unknown",
@@ -6465,6 +7828,30 @@
               "decision": "D2"
             },
             "recordedAt": "2026-12-27",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。 ART-01 D9 為當時缺件紀錄。D32 補充方案及母圖日期，未補齊切圖對應或條款版本，仍為暫定授權。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D32"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "generation-date",
+            "summary": "母圖於 2026-12-07 由 Antigravity 生成，已比對合圖像素及切圖成品雜湊。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D32"
+            },
+            "recordedAt": "2026-12-30",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
           }
@@ -6610,34 +7997,15 @@
         "rawStage": "cutout",
         "prompt": {
           "state": "unknown",
-          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第八章（Issue #165）第 2 批只有進度勾選，章首註明第 1～4 批未在 Issue 貼出個別 prompt"
+          "reason": "D32 僅查得母圖指令與母圖像素對照，未重跑切圖，無法由成品雜湊證明對應呼叫。母圖紀錄不列為個別成品的指令證據。"
         },
         "generator": {
-          "service": "gemini-web",
-          "model": {
-            "state": "unknown",
-            "reason": "Gemini 網頁版生圖未留存模型紀錄（依 ART-01 D9 PO 聲明記為 gemini-web）"
-          },
-          "parameters": {
-            "state": "unknown",
-            "reason": "Gemini 網頁版生圖未留存參數紀錄"
-          },
-          "basis": [
-            {
-              "type": "po-decision",
-              "task": "SHINUAN-ART-01",
-              "decision": "D9"
-            },
-            {
-              "type": "po-decision",
-              "task": "SHINUAN-ART-DEV1",
-              "decision": "D3"
-            }
-          ]
+          "state": "unknown",
+          "reason": "更正先前網頁版推定。母圖由 Antigravity generate_image 產生，缺可直接登錄的模型版本與庫內呼叫副本。見 SHINUAN-AUDIO-02 D32。"
         },
         "references": {
           "state": "unknown",
-          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
+          "reason": "封存母圖呼叫有上傳參考圖。切圖未另行生圖，個別切圖未綁定參考圖雜湊。"
         },
         "retouch": {
           "state": "unknown",
@@ -6715,6 +8083,30 @@
               "decision": "D2"
             },
             "recordedAt": "2026-12-27",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。 ART-01 D9 為當時缺件紀錄。D32 補充方案及母圖日期，未補齊切圖對應或條款版本，仍為暫定授權。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D32"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "generation-date",
+            "summary": "母圖於 2026-12-07 由 Antigravity 生成，已比對合圖像素及切圖成品雜湊。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D32"
+            },
+            "recordedAt": "2026-12-30",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
           }
@@ -6860,11 +8252,31 @@
         "rawStage": "cutout",
         "prompt": {
           "state": "unknown",
-          "reason": "PO 提供的成品圖，未附 prompt"
+          "reason": "已保存 PO 事後提供的指令與雜湊，無平台原始呼叫紀錄，見 D36。"
         },
         "generator": {
-          "state": "unknown",
-          "reason": "PO 說明為 AI 圖、自製 LINE 貼圖（D-395-09）；未提供服務與模型"
+          "service": "other",
+          "serviceDetail": "ChatGPT 圖像生成，含文字及印章。",
+          "model": {
+            "state": "unknown",
+            "reason": "未留存模型版本"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "未留存生成參數"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D34"
+            },
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D35"
+            }
+          ]
         },
         "references": {
           "state": "unknown",
@@ -6909,6 +8321,64 @@
             "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "個人 ChatGPT Plus 製作，曾以一般原創貼圖發行，未參與聯名或活動。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D34"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "generation-date",
+            "summary": "製作日為 2025-07-09，與上架日期分開記錄。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D37"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "prompt-record",
+            "summary": "製作指令由 PO 事後提供，依 D36 對照成品，原文限私有查核。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D36"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "OpenAI 個人條款 2024-12-11 生效，核對製作日的輸出權利，未推定排他性。 私存官方 HTML，SHA-256 25f7654cd760a53a4ce65b2dc3e403bf2fa751e819fdf41e140e4a21f0818ef8。",
+            "ref": {
+              "type": "url",
+              "url": "https://openai.com/policies/row-terms-of-use/revisions/2024-12-11/",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "LINE Creators Market 2026-07-01 更新，§8.9 平台使用授權與 §8.10 合作條款分列。依 D34 為一般貼圖。僅供現行對照，未證實首次上架時版本。 私存官方 HTML，SHA-256 17421347de80fac33118ac9d6df479dde45c7468f0f24c98000aebc17ed67ac8。",
+            "ref": {
+              "type": "url",
+              "url": "https://creator.line.me/zh-hant/terms/",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
           }
         ]
       },
@@ -6961,34 +8431,15 @@
         "rawStage": "cutout",
         "prompt": {
           "state": "unknown",
-          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第八章（Issue #165）第 2 批只有進度勾選，章首註明第 1～4 批未在 Issue 貼出個別 prompt"
+          "reason": "D32 僅查得母圖指令與母圖像素對照，未重跑切圖，無法由成品雜湊證明對應呼叫。母圖紀錄不列為個別成品的指令證據。"
         },
         "generator": {
-          "service": "gemini-web",
-          "model": {
-            "state": "unknown",
-            "reason": "Gemini 網頁版生圖未留存模型紀錄（依 ART-01 D9 PO 聲明記為 gemini-web）"
-          },
-          "parameters": {
-            "state": "unknown",
-            "reason": "Gemini 網頁版生圖未留存參數紀錄"
-          },
-          "basis": [
-            {
-              "type": "po-decision",
-              "task": "SHINUAN-ART-01",
-              "decision": "D9"
-            },
-            {
-              "type": "po-decision",
-              "task": "SHINUAN-ART-DEV1",
-              "decision": "D3"
-            }
-          ]
+          "state": "unknown",
+          "reason": "更正先前網頁版推定。母圖由 Antigravity generate_image 產生，缺可直接登錄的模型版本與庫內呼叫副本。見 SHINUAN-AUDIO-02 D32。"
         },
         "references": {
           "state": "unknown",
-          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
+          "reason": "封存母圖呼叫有上傳參考圖。切圖未另行生圖，個別切圖未綁定參考圖雜湊。"
         },
         "retouch": {
           "state": "unknown",
@@ -7066,6 +8517,30 @@
               "decision": "D2"
             },
             "recordedAt": "2026-12-27",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。 ART-01 D9 為當時缺件紀錄。D32 補充方案及母圖日期，未補齊切圖對應或條款版本，仍為暫定授權。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D32"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "generation-date",
+            "summary": "母圖於 2026-12-07 由 Antigravity 生成，已比對合圖像素及切圖成品雜湊。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D32"
+            },
+            "recordedAt": "2026-12-30",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
           }
@@ -7265,6 +8740,18 @@
             "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D18"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
           }
         ]
       },
@@ -7317,34 +8804,15 @@
         "rawStage": "cutout",
         "prompt": {
           "state": "unknown",
-          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第八章（Issue #165）第 2 批只有進度勾選，章首註明第 1～4 批未在 Issue 貼出個別 prompt"
+          "reason": "D32 僅查得母圖指令與母圖像素對照，未重跑切圖，無法由成品雜湊證明對應呼叫。母圖紀錄不列為個別成品的指令證據。"
         },
         "generator": {
-          "service": "gemini-web",
-          "model": {
-            "state": "unknown",
-            "reason": "Gemini 網頁版生圖未留存模型紀錄（依 ART-01 D9 PO 聲明記為 gemini-web）"
-          },
-          "parameters": {
-            "state": "unknown",
-            "reason": "Gemini 網頁版生圖未留存參數紀錄"
-          },
-          "basis": [
-            {
-              "type": "po-decision",
-              "task": "SHINUAN-ART-01",
-              "decision": "D9"
-            },
-            {
-              "type": "po-decision",
-              "task": "SHINUAN-ART-DEV1",
-              "decision": "D3"
-            }
-          ]
+          "state": "unknown",
+          "reason": "更正先前網頁版推定。母圖由 Antigravity generate_image 產生，缺可直接登錄的模型版本與庫內呼叫副本。見 SHINUAN-AUDIO-02 D32。"
         },
         "references": {
           "state": "unknown",
-          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
+          "reason": "封存母圖呼叫有上傳參考圖。切圖未另行生圖，個別切圖未綁定參考圖雜湊。"
         },
         "retouch": {
           "state": "unknown",
@@ -7422,6 +8890,30 @@
               "decision": "D2"
             },
             "recordedAt": "2026-12-27",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。 ART-01 D9 為當時缺件紀錄。D32 補充方案及母圖日期，未補齊切圖對應或條款版本，仍為暫定授權。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D32"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "generation-date",
+            "summary": "母圖於 2026-12-07 由 Antigravity 生成，已比對合圖像素及切圖成品雜湊。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D32"
+            },
+            "recordedAt": "2026-12-30",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
           }
@@ -7632,6 +9124,18 @@
             "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D18"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
           }
         ]
       },
@@ -7749,6 +9253,18 @@
             "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D18"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
           }
         ]
       },
@@ -7801,34 +9317,15 @@
         "rawStage": "cutout",
         "prompt": {
           "state": "unknown",
-          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第八章（Issue #165）第 2 批只有進度勾選，章首註明第 1～4 批未在 Issue 貼出個別 prompt"
+          "reason": "D32 僅查得母圖指令與母圖像素對照，未重跑切圖，無法由成品雜湊證明對應呼叫。母圖紀錄不列為個別成品的指令證據。"
         },
         "generator": {
-          "service": "gemini-web",
-          "model": {
-            "state": "unknown",
-            "reason": "Gemini 網頁版生圖未留存模型紀錄（依 ART-01 D9 PO 聲明記為 gemini-web）"
-          },
-          "parameters": {
-            "state": "unknown",
-            "reason": "Gemini 網頁版生圖未留存參數紀錄"
-          },
-          "basis": [
-            {
-              "type": "po-decision",
-              "task": "SHINUAN-ART-01",
-              "decision": "D9"
-            },
-            {
-              "type": "po-decision",
-              "task": "SHINUAN-ART-DEV1",
-              "decision": "D3"
-            }
-          ]
+          "state": "unknown",
+          "reason": "更正先前網頁版推定。母圖由 Antigravity generate_image 產生，缺可直接登錄的模型版本與庫內呼叫副本。見 SHINUAN-AUDIO-02 D32。"
         },
         "references": {
           "state": "unknown",
-          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
+          "reason": "封存母圖呼叫有上傳參考圖。切圖未另行生圖，個別切圖未綁定參考圖雜湊。"
         },
         "retouch": {
           "state": "unknown",
@@ -7906,6 +9403,30 @@
               "decision": "D2"
             },
             "recordedAt": "2026-12-27",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。 ART-01 D9 為當時缺件紀錄。D32 補充方案及母圖日期，未補齊切圖對應或條款版本，仍為暫定授權。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D32"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "generation-date",
+            "summary": "母圖於 2026-12-07 由 Antigravity 生成，已比對合圖像素及切圖成品雜湊。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D32"
+            },
+            "recordedAt": "2026-12-30",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
           }
@@ -8116,6 +9637,18 @@
             "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D18"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
           }
         ]
       },
@@ -8168,34 +9701,15 @@
         "rawStage": "cutout",
         "prompt": {
           "state": "unknown",
-          "reason": "目錄 PHASE-B-ART-PROMPTS-CATALOG.md 第八章（Issue #165）第 2 批只有進度勾選，章首註明第 1～4 批未在 Issue 貼出個別 prompt"
+          "reason": "D32 僅查得母圖指令與母圖像素對照，未重跑切圖，無法由成品雜湊證明對應呼叫。母圖紀錄不列為個別成品的指令證據。"
         },
         "generator": {
-          "service": "gemini-web",
-          "model": {
-            "state": "unknown",
-            "reason": "Gemini 網頁版生圖未留存模型紀錄（依 ART-01 D9 PO 聲明記為 gemini-web）"
-          },
-          "parameters": {
-            "state": "unknown",
-            "reason": "Gemini 網頁版生圖未留存參數紀錄"
-          },
-          "basis": [
-            {
-              "type": "po-decision",
-              "task": "SHINUAN-ART-01",
-              "decision": "D9"
-            },
-            {
-              "type": "po-decision",
-              "task": "SHINUAN-ART-DEV1",
-              "decision": "D3"
-            }
-          ]
+          "state": "unknown",
+          "reason": "更正先前網頁版推定。母圖由 Antigravity generate_image 產生，缺可直接登錄的模型版本與庫內呼叫副本。見 SHINUAN-AUDIO-02 D32。"
         },
         "references": {
           "state": "unknown",
-          "reason": "非 Antigravity 生成，沒有機器可讀的上傳參考紀錄；PROMPTS 文件的「上傳 1／上傳 2」清單是文件記載、非機器欄位（WP-A-report 第 145 行），依 PO 裁定 SHINUAN-ART-DEV3 D3（Q22 A）不回填"
+          "reason": "封存母圖呼叫有上傳參考圖。切圖未另行生圖，個別切圖未綁定參考圖雜湊。"
         },
         "retouch": {
           "state": "unknown",
@@ -8273,6 +9787,30 @@
               "decision": "D2"
             },
             "recordedAt": "2026-12-27",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。 ART-01 D9 為當時缺件紀錄。D32 補充方案及母圖日期，未補齊切圖對應或條款版本，仍為暫定授權。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D32"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "generation-date",
+            "summary": "母圖於 2026-12-07 由 Antigravity 生成，已比對合圖像素及切圖成品雜湊。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D32"
+            },
+            "recordedAt": "2026-12-30",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
           }
@@ -8515,6 +10053,18 @@
               "decision": "D2"
             },
             "recordedAt": "2026-12-27",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
           }
@@ -8786,6 +10336,18 @@
             "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D16"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
           }
         ]
       },
@@ -9002,6 +10564,18 @@
             "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
           }
         ]
       },
@@ -9156,6 +10730,18 @@
               "decision": "D2"
             },
             "recordedAt": "2026-12-27",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
           }
@@ -9353,6 +10939,18 @@
             "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
           }
         ]
       },
@@ -9546,6 +11144,18 @@
               "decision": "D2"
             },
             "recordedAt": "2026-12-27",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
           }
@@ -9801,6 +11411,18 @@
             "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D16"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
           }
         ]
       },
@@ -10003,6 +11625,18 @@
             "recordedAt": "2026-12-27",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
           }
         ]
       },
@@ -10165,6 +11799,30 @@
               "decision": "D2"
             },
             "recordedAt": "2026-12-27",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "po-statement",
+            "summary": "Gemini 網頁版合圖，整批驗收後入庫，缺原始指令。驗收日不代替生成日。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D38"
+            },
+            "recordedAt": "2026-12-30",
             "capturedFrom": "after-the-fact-statement",
             "statedBy": "PO"
           }

@@ -589,10 +589,11 @@ describe('走動時的點擊與圖示', () => {
     expect(catRegionAt({ ...head, y: head.y - 0.2 * (HOME_ROOM_VIEW.bottom - HOME_ROOM_VIEW.top) }, at(0, -0.2), NORMAL)).toBe('head');
   });
 
-  it('貓在中央時兩個碗的中心都點得到碗', () => {
-    for (const r of Object.values(BOWL_TAP_RECTS)) {
-      expect(catRegionAt({ x: r.left + r.width / 2, y: r.top + r.height / 2 }, at(0), NORMAL)).toBeNull();
-    }
+  it('貓在中央時兩個碗的中心都點得到碗，變胖後也一樣', () => {
+    for (const r of Object.values(BOWL_TAP_RECTS))
+      for (const bodyLevel of [undefined, 1, 2] as const)
+        for (const otherDy of [0, 95])
+          expect(catRegionAt({ x: r.left + r.width / 2, y: r.top + r.height / 2 }, at(0), { offsets: { otherDy, torsoDy: 0 }, bodyLevel })).toBeNull();
   });
 
   it('舞台比例與房間座標互相換算一致', () => {

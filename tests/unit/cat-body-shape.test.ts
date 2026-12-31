@@ -164,6 +164,7 @@ describe('(c) 點擊範圍 fixture（Kotlin 共用）', () => {
     grid: number;
     cases: Array<{ core: number; local: number; rows: string[] }>;
     sideCases: Array<{ name: string; local: number; short: boolean; facing: -1 | 1; x: number; y: number; region: string | null }>;
+    levelCases: Array<{ name: string; core: number; local: number; level: 1 | 2; short: boolean; facing: -1 | 1; x: number; y: number; region: string | null }>;
   };
   /** 側面動作另列於 `sideCases`（#292 B4）。 */
   const SIDE: readonly number[] = [6, 7, 8, 9, 10];
@@ -204,6 +205,21 @@ describe('(c) 點擊範圍 fixture（Kotlin 共用）', () => {
     const offsets = c.short ? ANDROID_OFFSETS.short_legs : ANDROID_OFFSETS.normal;
     expect(touchRegion(c.x, c.y, 1, 1, { offsets, coreAnimIndex: 0, localMotionIndex: c.local, facing: c.facing })).toBe(c.region);
   });
+
+  it('體型等級：兩級都有各姿勢胖出的身體與空白，等級 2 另有頭、背、尾', () => {
+    expect(fx.levelCases).toHaveLength(249);
+    const POSES = ['站', '坐', '蜷睡', '側睡', '趴', '玩', '跳起', '翻肚', '轉向側面', '側蹲', '側站', '側走', '轉回正面'];
+    for (const level of [1, 2]) {
+      const poses = new Set(fx.levelCases.filter((c) => c.level === level && c.name.endsWith('胖出的身體')).map((c) => c.name.split('：')[0]));
+      expect([...poses], `等級 ${level}`).toEqual(level === 2 ? POSES : POSES.filter((n) => n !== '玩')); // 玩的等級 1 只多出一兩格，太窄不取樣
+    }
+    expect(new Set(fx.levelCases.filter((c) => c.level === 2).map((c) => c.region))).toEqual(new Set(['head', 'back', 'tail', null]));
+  });
+
+  it.each(fx.levelCases)('等級 $level 短腿 $short 朝向 $facing 動作 $core/$local：$name', (c) => {
+    const offsets = c.short ? ANDROID_OFFSETS.short_legs : ANDROID_OFFSETS.normal;
+    expect(touchRegion(c.x, c.y, 1, 1, { offsets, coreAnimIndex: c.core, localMotionIndex: c.local, facing: c.facing, bodyLevel: c.level })).toBe(c.region);
+  });
 });
 
 describe('(b) 首頁、網頁與放養皆傳入體型（漏傳即失敗）', () => {
@@ -215,7 +231,7 @@ describe('(b) 首頁、網頁與放養皆傳入體型（漏傳即失敗）', () 
   const RULES: ReadonlyArray<readonly [string, string[], RegExp]> = [
     ['手機首頁 → CatStage', [...A, 'screens', 'screens.tsx'], /<CatStage\b[^>]*\bbodyShapeIndex=\{bodyShapeIndexOf\(body\)\}/],
     ['手機首頁體型來源', [...A, 'screens', 'screens.tsx'], /const body = resolveBodyVariant\(props\.view\.kitten\.genetics\.appearance\)/],
-    ['手機首頁點擊判定的體型', [...A, 'screens', 'screens.tsx'], /const touchPose = \{\s*offsets: BODY_LAYOUT_OFFSETS\[body\],\s*coreAnimIndex:/],
+    ['手機首頁點擊判定的體型', [...A, 'screens', 'screens.tsx'], /const touchPose = \{\s*bodyLevel: stageLevel,\s*offsets: BODY_LAYOUT_OFFSETS\[body\],\s*coreAnimIndex:/],
     ['手機首頁點擊判定', [...A, 'screens', 'screens.tsx'], /const tapPose = \(\) => \{\s*const \{ side \} = props\.catPosition\.get\(\);\s*return side === null \? touchPose : \{ \.\.\.touchPose, coreAnimIndex: 0, \.\.\.side \};\s*\};[\s\S]*?touchRegion\(x, y, catSide, catSide, tapPose\(\)\)/],
     ['手機點碗時的貓身判定', [...A, 'screens', 'screens.tsx'], /catRegionAt\([\s\S]*?props\.catPosition\.get\(\), touchPose\)/],
     ['網頁首頁點碗與抓貓判定的體型', [...W, 'screens', 'screens.tsx'], /const touchPose = \{\s*offsets: BODY_LAYOUT_OFFSETS\[resolveBodyVariant\(kitten\.kitten\.genetics\.appearance\)\],\s*coreAnimIndex:/],
@@ -227,7 +243,7 @@ describe('(b) 首頁、網頁與放養皆傳入體型（漏傳即失敗）', () 
     ['網頁點擊判定', [...W, 'rive-stage', 'RiveStage.tsx'], /touchRegion\([\s\S]*?\{\s*offsets: BODY_LAYOUT_OFFSETS\[body\],\s*coreAnimIndex: [^,]+,\s*localMotionIndex:/],
     ['網頁掛載寫入', [...W, 'rive-stage', 'stage-controller.ts'], /initialBodyShapeIndex: options\.bodyShapeIndex/],
     ['網頁動作寫入保留體型', [...W, 'rive-stage', 'stage-controller.ts'], /writeProperties\(\{ \.\.\.patch,[^}]*bodyShapeIndex: options\.bodyShapeIndex \?\? 0/],
-    ['放養 App → 橋接', [...A, 'App.tsx'], /overlayKittenOf = [\s\S]*?return \{[^}]*\bbody: overlayBodyOf\(kitten\.genetics\.appearance\) \};[\s\S]*const kitten = overlayKittenOf\(flow\);\s*if \(kitten !== null\) void overlayRef\.current\?\.start\(kitten\);/],
+    ['放養 App → 橋接', [...A, 'App.tsx'], /overlayKittenOf = [\s\S]*?return \{[^}]*\bbody: overlayBodyOf\(kitten\.genetics\.appearance\) \};[\s\S]*const kitten = overlayKittenOf\(flowRef\.current, bodyLevelRef\.current\);\s*if \(kitten === null\) return;[^}]*?void overlayRef\.current\?\.start\(kitten\);/],
     ['放養橋接 → 原生設定', [...A, 'overlay', 'overlay-bridge.ts'], /startOverlay\(\s*JSON\.stringify\(\{[^}]*\bbody: kitten\.body\b/],
     ['放養服務讀取設定', [...KT, 'CatOverlayService.kt'], /body = OverlayBody\.of\(it\.optDouble\("shapeIndex"\), it\.optDouble\("otherDy"\), it\.optDouble\("torsoDy"\)\)/],
     ['放養第一格前寫入', [...KT, 'CatOverlayService.kt'], /load = \{ rootView\?\.load\(riv, it\) \},\s*beforeRetry = \{[\s\S]*?replaceCatView\(\)\s*\},\s*\)\s+rootView\?\.setNumber\("bodyShapeIndex", body\.shapeIndex\)/],

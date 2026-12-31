@@ -439,7 +439,7 @@ describe('D3 首頁入口與側面退回（派工包 §5.4）', () => {
 
   it('首頁 hook 與 CatStage 走上述兩個函式（元件依賴原生模組，改讀原始碼文字）', () => {
     const src = (p: string): string => readFileSync(join(import.meta.dirname, '..', 'src', p), 'utf8');
-    expect(src('screens/hooks.ts')).toMatch(/loadStageSlots\(view, group, \(\) => cancelled\)/);
+    expect(src('screens/hooks.ts')).toMatch(/loadStageSlots\(view, group, \(\) => cancelled, SIDE_WALK_LOAD_OPTIONS, next\)/);
     expect(src('rive-stage/CatStage.tsx')).toMatch(/mountWithSideFallback\(\s*slots,/);
   });
 });

@@ -1,7 +1,7 @@
 /** 首頁畫面狀態的共用推導（手機與網頁顯示一致，#338）。 */
 import { CORE_ANIM_INDEX_MAP, touchRegion, type TouchBodyPose, type TouchRegion } from '@shinuan/cat-rive-bridge';
 import { isOnFluffyTail } from './cat-fluffy-tail';
-import { isOnCat } from './cat-silhouette';
+import { isOnCat, isOnFatBody } from './cat-silhouette';
 import { isBowlEmpty, type BowlKind, type HomeCareView, type LitterBoxView } from './home-care';
 import { ANIM_PET, ANIM_PLAY, type HomeState } from './home-controller';
 import type { HomePose } from './home-pose';
@@ -11,7 +11,7 @@ import { catRoomRect, HOME_ROOM_SIZE, HOME_ROOM_VIEW, type HomeBowlId, type Home
 
 export const SLEEPING_FEEDBACK = '😴 呼嚕呼嚕…';
 
-/** 正在睡（玩家按的趴睡，或 Game Core 決定的睡眠）：夜間背景與 Zzz。 */
+/** 正在睡（玩家按的趴睡，或 Game Core 決定的睡眠）：顯示 Zzz；窗外日夜另看當地時間（D-HL-06）。 */
 export function isHomeSleeping(home: HomeState): boolean {
   return home.isSleeping || home.pose?.isSleeping === true;
 }
@@ -26,12 +26,12 @@ export function homeCueIcon(home: HomeState): HomePose['iconId'] {
 }
 
 /**
- * 房間裡的提示：空碗與髒了的貓砂盆上方顯示驚嘆號，太久沒清改為生氣符號（`overdue`）。
+ * 房間裡的提示：空碗、`spoiled` 的碗與髒了的貓砂盆上方顯示驚嘆號，太久沒清改為生氣符號（`overdue`）。
  * 開著它自己的選單時先收起來，不和按鈕疊在一起。
  */
 export function homeAlerts(care: HomeCareView | null, home: HomeState | undefined): { readonly food: boolean; readonly water: boolean; readonly litterBox: 'alert' | 'overdue' | null } {
   if (care === null) return { food: false, water: false, litterBox: null };
-  const bowl = (kind: BowlKind): boolean => isBowlEmpty(care, kind) && home?.bowlPanel?.bowl !== kind;
+  const bowl = (kind: BowlKind): boolean => (isBowlEmpty(care, kind) || care.bowls[kind].freshness === 'spoiled') && home?.bowlPanel?.bowl !== kind;
   const { level, overdue } = care.litterBox;
   return { food: bowl('food'), water: bowl('water'), litterBox: home?.litterBoxOpen === true || level === 'clean' ? null : overdue ? 'overdue' : 'alert' };
 }
@@ -47,12 +47,12 @@ export function playingToy(home: HomeState): HomeToyId | null {
   return playing ? (home.toy ?? DEFAULT_HOME_TOY) : null;
 }
 
-/** 正在動的玩具：貓在玩，或貓不想玩、玩具自己動；沒有為 null。 */
+/** 正在動的玩具：貓在玩，或玩具自己動；沒有為 null。 */
 export function movingToy(home: HomeState): HomeToyId | null {
-  return playingToy(home) ?? (home.toyCall?.coming === false ? home.toyCall.toy : null);
+  return playingToy(home) ?? home.toyMoving ?? null;
 }
 
-/** 玩具已經拿出來，這時不能換：貓在玩、正走過來，或玩具自己在動。 */
+/** 玩具正在用，這時不能換：貓在玩，或答應了正要過來。 */
 export function isToyInUse(home: HomeState): boolean {
   return playingToy(home) !== null || home.toyCall !== undefined;
 }
@@ -75,8 +75,11 @@ export function catRegionAt(point: { readonly x: number; readonly y: number }, c
     ? { ...pose, coreAnimIndex: CORE_ANIM_INDEX_MAP.idle, localMotionIndex: side.localMotionIndex, facing: side.facing }
     : pose;
   if (!isOnCat(x / cat.width, y / cat.height, shown)) return null;
-  return touchRegion(x, y, cat.width, cat.height, shown)
-    ?? (isOnFluffyTail(x / cat.width, y / cat.height, shown) ? 'tail' : 'head'); // 其餘為耳朵尖等在輪廓內、但不在頭背尾範圍的地方
+  const onTail = isOnFluffyTail(x / cat.width, y / cat.height, shown);
+  if (!onTail && isOnFatBody(x / cat.width, y / cat.height, shown)) return 'back'; // 變胖才多出來的身體；先於粗略的頭、尾範圍
+  const region = touchRegion(x, y, cat.width, cat.height, shown);
+  if (region !== null) return region;
+  return onTail ? 'tail' : 'head'; // 其餘為耳朵尖等在輪廓內、但不在頭背尾範圍的地方
 }
 
 export const BOWL_KIND: Readonly<Record<HomeBowlId, BowlKind>> = { food_bowl: 'food', water_bowl: 'water' };

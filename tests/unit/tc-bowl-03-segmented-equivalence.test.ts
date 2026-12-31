@@ -25,7 +25,7 @@ import { MS_PER_HOUR as HOUR, MS_PER_MINUTE, localToUtcMs } from '../../packages
 const item = (itemId: string, category: FoodCategory, gameEffect: FoodGameEffect): FoodCatalogItem =>
   ({
     itemId,
-    vendorInfo: { productType: 'free' },
+    vendorInfo: { productType: 'free', nutrition: { crudeProteinPercent: 28, crudeFatPercent: 12, moisturePercent: 10 } },
     gameBalance: { category, price: 0, gameEffect, status: 'active' },
   }) as unknown as FoodCatalogItem;
 
@@ -198,9 +198,9 @@ describe('TC-BOWL-03 一次補算與分段補算', () => {
     const meals = b.events.filter((e) => e.type === 'PetSelfFed').map((e) => e.timestamp);
     expect(meals.some((t) => t < cross.toTimestamp)).toBe(true);
     expect(meals.some((t) => t > cross.toTimestamp)).toBe(true);
-    // 跌破 40 後改採 low：高食慾貓經過 55 時不吃，到 35 才吃
+    // 跌破 40 後改採 low：高食慾貓經過 80 時不吃，到 60 才吃
     const later = b.segments.find((s) => meals.includes(s.toTimestamp) && s.toTimestamp > cross.toTimestamp)!;
-    expect(later.needsAtEnd.hunger).toBe(35);
+    expect(later.needsAtEnd.hunger).toBe(60);
   });
 });
 
@@ -211,14 +211,14 @@ describe('TC-BOWL-03 交點與零時差結算', () => {
   const water = (servings: number, placedAt = start): BowlState => ({ itemId: 'water', servings, placedAt });
   const at = (pet: PetState, t: number) => advancePetStateTo(pet, t, tz, { foodCatalog: CATALOG, traceSegments: true });
 
-  it.each([['low', 35, 1], ['normal', 45, 1], ['high', 55, 1]] as const)(
+  it.each([['low', 60, 1], ['normal', 70, 1], ['high', 75, 1]] as const)(
     '%s：抵達開始門檻 %d 才開始吃',
     (appetite, threshold, meals) => {
       const pet = bowlPet({ seed: seedOf(appetite, 'low'), lastSimulatedAt: start, needs: { hunger: threshold + 4 }, foodBowl: food(3) });
       const { events, pet: after, segments } = at(pet, start + 2 * HOUR);
       const crossing = segments.find((s) => s.thresholdHits.some((h) => h.field === 'hunger' && h.threshold === threshold))!;
       const fed = events.filter((e) => e.type === 'PetSelfFed');
-      expect(fed.map((e) => e.remainingServings)).toEqual([2, 1]); // 皆需 2 份：35→85、45→95、55→100（80 未達 90）
+      expect(fed.map((e) => e.remainingServings)).toEqual([2]); // 皆 1 份：60→85、70→95、75→100
       fed.forEach((e) => expect(e.timestamp).toBe(crossing.toTimestamp));
       expect(after.selfFeedingStats!.meals).toBe(meals);
       // 抵達門檻前一刻不吃
@@ -227,19 +227,19 @@ describe('TC-BOWL-03 交點與零時差結算', () => {
   );
 
   it('health 抵達 40 後改採 low 門檻', () => {
-    const base = { seed: seedOf('high', 'low'), lastSimulatedAt: start, needs: { hunger: 50 }, foodBowl: food(3) };
-    expect(settleBowlsAt(bowlPet({ ...base, health: 40.5 }), start, CATALOG).pet.foodBowl!.servings).toBe(1);
+    const base = { seed: seedOf('high', 'low'), lastSimulatedAt: start, needs: { hunger: 70 }, foodBowl: food(3) };
+    expect(settleBowlsAt(bowlPet({ ...base, health: 40.5 }), start, CATALOG).pet.foodBowl!.servings).toBe(2);
     expect(settleBowlsAt(bowlPet({ ...base, health: 40 }), start, CATALOG).pet.foodBowl!.servings).toBe(3);
   });
 
   it('吃食物使水分降到開始門檻時，同一時間點接著喝水', () => {
-    const pet = bowlPet({ lastSimulatedAt: start, needs: { hunger: 45, hydration: 54 }, foodBowl: food(3), waterBowl: water(4) });
+    const pet = bowlPet({ lastSimulatedAt: start, needs: { hunger: 45, hydration: 74 }, foodBowl: food(3), waterBowl: water(4) });
     const { pet: after, events } = settleBowlsAt(pet, start, CATALOG);
     expect(events.map((e) => (e.type === 'PetSelfFed' ? `${e.bowl}${e.remainingServings}` : e.type))).toEqual([
-      'food2', 'food1', 'water3', 'water2', 'NeedsUpdated',
+      'food2', 'food1', 'water3', 'NeedsUpdated',
     ]);
     expect(after.needs.hunger).toBe(95);
-    expect(after.needs.hydration).toBe(94);
+    expect(after.needs.hydration).toBe(89);
     expect(after.selfFeedingStats).toMatchObject({ meals: 1, drinks: 1 });
     // 穩定後再次結算無變化
     const again = settleBowlsAt(after, start, CATALOG);
@@ -278,10 +278,10 @@ describe('TC-BOWL-03 交點與零時差結算', () => {
   });
 
   it('碗內食物不新鮮時不吃、不建立開始門檻交點', () => {
-    const pet = bowlPet({ lastSimulatedAt: start, needs: { hunger: 46 }, foodBowl: food(3, start - 22 * HOUR) });
+    const pet = bowlPet({ lastSimulatedAt: start, needs: { hunger: 71 }, foodBowl: food(3, start - 22 * HOUR) });
     const { pet: after, segments } = at(pet, start + 2 * HOUR);
     expect(after.foodBowl!.servings).toBe(3);
-    expect(segments.flatMap((s) => s.thresholdHits).some((h) => h.threshold === 45)).toBe(false);
+    expect(segments.flatMap((s) => s.thresholdHits).some((h) => h.threshold === 70)).toBe(false);
   });
 
   it('有份數卻缺目錄、查無商品或類別不符時拋 TimeEngineError', () => {
