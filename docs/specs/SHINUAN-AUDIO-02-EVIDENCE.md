@@ -22,5 +22,6 @@
 | D38 | P-05 八項按 Gemini 同批驗收紀錄處理，原始合圖指令缺失，未將驗收日列為製作日。 |
 | D45 | 2026-12-31 核准 110 筆升格。合計升格 110 筆：15 支音訊、1 張領養貼圖、94 張 AGY 美術（82 張有 Antigravity 紀錄，12 張 D32 切圖依 D46）。94 張美術另附三份官方條款快照，SHA-256：Google 服務條款 `64664ef8a803674696ced8f528fee0bd26f60b001731b05260ef9a9f51b1f0fc`；Google One 服務條款 `c6e315bad259ee1ead641427a938113e2b4f8a0c3191edb39d41cc88ba47ca85`；Antigravity 服務條款 `25eb414aba8f23fa81008b93dca6dfe0d07f7e0b41c1deb5646c1d5071cb4cbb`。不含合併或全庫發布授權。 |
 | D46 | 2026-12-31 同意以具名事後聲明，將母合圖的 Antigravity 指令紀錄列為 D32 12 張切圖（8 張狀態圖示、4 張道具圖）的 prompt-record 依據，指令原文見 `PHASE-B-ART-PROMPTS-CATALOG.md`。僅就授權證據取代 D32「不能逐件認定原始指令」的限制；未重跑裁切，登錄冊的 `source.prompt` 仍為 unknown。其中 11 張原為 reserved，升為 approved 時依 schema 移除 reserved 區塊，不代表已接線。不含合併或全庫發布授權。 |
+| D47 | 2026-12-31 PO 核准依本機 492 個 Antigravity 對話紀錄跨對話盤點（含 8 張 `pattern_masks:ear_L__*` 與同批 `ear_R__*` 同源對稱對應），為全部剩餘正式 PNG 美術母圖（287 筆）補齊 `generation-date`、`prompt-record`（原紀錄／具名事後聲明）與前述 3 份 Google／Google One／Antigravity 官方條款快照 `terms-version`，並將該 287 筆母圖＋372 筆程式衍生切圖（合計 659 筆，含 17 筆原 `reserved` 移出 `reserved` 區塊）升格為 `license.status=verified`、`status=approved` 並綁定現行 `output.sha256` 與版本號。Rive（6 筆，含 2 筆正式貓咪檔與 4 筆測試檔）與參考圖（6 筆 `art_references`）維持原狀。不含合併或全庫發布授權。 |
 
-條款版本及官方網址見各筆 terms-version。2026-12-31 取得的四份官方網頁以原始 HTML 位元組計算 SHA-256，供核對私存快照。網站日後回傳的內容可能不同。LINE 現行版本僅供比對，首次上架適用版本仍待查。D45 以前的補證均保留原授權與核准狀態。D45 升格範圍見上表。
+條款版本及官方網址見各筆 terms-version。2026-12-31 取得的官方網頁以原始 HTML 位元組計算 SHA-256，供核對私存快照。網站日後回傳的內容可能不同。LINE 現行版本僅供比對，首次上架適用版本仍待查。D45 以前的補證均保留原授權與核准狀態。D45／D46／D47 升格範圍見上表。

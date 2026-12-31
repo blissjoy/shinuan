@@ -15,9 +15,10 @@ const REG = join(ROOT, 'assets', 'registry');
 
 type Doc = { kind: string; collection?: string; assets?: any[] };
 const AUDIO_COUNT = 15; // #418 配樂 2、道具 5、貓聲 8
-// D45 核准 110 筆；其中 D32 的 12 張切圖依 D46 以母合圖指令紀錄補 prompt-record 後升格。
+// D45 核准 110 筆（含 D32 12 張依 D46 補 prompt-record）；D47 依跨對話盤點與 PO 具名聲明再升格 659 筆正式 PNG（含 17 筆原 reserved）。
 const D45_COUNT = 110;
 const D46_COUNT = 12;
+const D47_COUNT = 659;
 let schema: any;
 let validate: any;
 let canon: any;
@@ -88,15 +89,9 @@ describe('assets/registry 資料（T8 S1 部分）', () => {
     const all = docs.filter((d) => d.doc.kind === 'collection').flatMap((d) => d.doc.assets ?? []);
     expect(new Set(all.map((a) => a.assetId)).size).toBe(all.length);
     for (const a of all) expect('productionEligible' in a).toBe(false);
-    // 沒有 production；approved 為 D13 的 poses 加上 SHINUAN-AUDIO-02 D45 的 110 筆；verified 授權為字型 2 筆（OFL 1.1）與 D45 的 110 筆；reserved 17 張（D8；逗貓棒已於 #395 接線，cozy_night 背景與 D32 的 11 張依 D45／D46 升格）
+    // 沒有 production；approved 為 D45 的 110 筆加上 D47 的 659 筆（全部正式 PNG＋音訊共 769 筆）；verified 授權為字型 2 筆（OFL 1.1）與 D45＋D47 共 769 筆；provisional 僅剩 Rive 6 筆與參考圖 6 筆（共 12 筆）；reserved 全數依 D45／D46／D47 升格為 0
     const dist = (key: (a: any) => string) => all.reduce((m: Record<string, number>, a) => ((m[key(a)] = (m[key(a)] ?? 0) + 1), m), {});
     const status = dist((a) => a.status);
-    const patternMaskCount = all.filter((a) => a.assetId.startsWith('pattern_masks:')).length;
-    const staleD13Count = all.filter((a) => Array.isArray(a.approvals.po) && a.approvals.po.some((r: any) =>
-      r.decision === 'approved' && typeof r.boundSha256 === 'string' &&
-      r.basis?.some((b: any) => b.type === 'po-decision' && b.decision === 'D13') &&
-      r.boundSha256 !== a.output.sha256
-    )).length;
     const d45 = all.filter((a) => Array.isArray(a.approvals.po) && a.approvals.po.some((r: any) =>
       r.basis?.some((b: any) => b.type === 'po-decision' && b.task === 'SHINUAN-AUDIO-02' && b.decision === 'D45')));
     expect(d45).toHaveLength(D45_COUNT);
@@ -104,19 +99,24 @@ describe('assets/registry 資料（T8 S1 部分）', () => {
     const d46 = d45.filter((a) => a.approvals.po.some((r: any) => r.basis?.some((b: any) => b.task === 'SHINUAN-AUDIO-02' && b.decision === 'D46')));
     expect(d46).toHaveLength(D46_COUNT);
     expect(d46.every((a) => a.license.evidence.some((e: any) => e.kind === 'prompt-record' && e.ref.decision === 'D46' && e.statedBy === 'PO'))).toBe(true);
-    expect(status.approved ?? 0).toBe(21 - staleD13Count + D45_COUNT);
-    expect(status.processed).toBe(161 + 28 + 31 + 31 + 7 + 32 + 7 + 2 + 325 + 3 + 2 + 1 + 1 + 4 + 1 + patternMaskCount + staleD13Count + 8 + AUDIO_COUNT - 98); // + 8 為 #421 不新鮮碗內容疊圖 8 張；- 98 為 D45／D46 由 processed 升 approved
-    expect(status.raw).toBe(6);
-    expect(status.reserved).toBe(17);
-    expect(all.filter((a) => a.status === 'approved' && !d45.includes(a)).every((a) => a.assetId.startsWith('poses:'))).toBe(true);
+    const d47 = all.filter((a) => Array.isArray(a.approvals.po) && a.approvals.po.some((r: any) =>
+      r.basis?.some((b: any) => b.type === 'po-decision' && b.task === 'SHINUAN-AUDIO-02' && b.decision === 'D47')));
+    expect(d47).toHaveLength(D47_COUNT);
+    expect(d47.every((a) => a.status === 'approved' && a.license.status === 'verified')).toBe(true);
+    expect(status.approved ?? 0).toBe(D45_COUNT + D47_COUNT);
+    expect(status.processed).toBe(8); // fonts 2 + rive 6
+    expect(status.raw).toBe(6); // art_references 6
+    expect(status.reserved ?? 0).toBe(0);
     const verified = all.filter((a) => a.license.status === 'verified');
-    expect(verified.filter((a) => !d45.includes(a)).map((a) => a.assetId.split(':')[0])).toEqual(['fonts', 'fonts']);
-    expect(verified).toHaveLength(2 + D45_COUNT);
-    expect(all.filter((a) => a.license.status === 'provisional')).toHaveLength(204 + 28 + 31 + 31 + 7 + 32 + 7 + 2 + 325 + 3 + 2 + 1 + 4 + 1 + patternMaskCount + 6 + 6 + 8 + AUDIO_COUNT - D45_COUNT); // #421 不新鮮碗內容疊圖 8 張比照同一暫定授權；#419 貓砂鏟圖示 1 張比照同一暫定授權；#411 貓砂盆 4 態比照同一暫定授權；#404 領養完成圖 1 張（PO 付費自製）比照同一暫定授權； #395 倒掉圖示 2 張比照同一暫定授權； #398 D2（PO 2026-12-27）：花色遮罩、Rive 6、參考圖 6 由 unknown 補記為 provisional；#370 小貓門與小房子 3 張比照同一暫定授權；#371 無耳圓頭 2 張與 #292 side_rig 325 張比照同一暫定授權；#347 房間生活道具 7 張比照同一暫定授權；#331 side_walk 變體 32 張比照同一暫定授權；#335 房間背景與家具 7 張比照同一暫定授權； 階段 2 新增 31 張 mask 比照同一暫定授權；#316 side_walk stage1 31 張（poses +8、side_walk +23）比照同一暫定授權；#262 PR-B 新姿勢 28 張比照 ART-01 D9 暫定授權（D-262-08）
-    expect(all.filter((a) => a.assetId.startsWith('pattern_masks:')).every((a) => a.license.status === 'provisional')).toBe(true);
-    // approved 的雜湊綁定必須等於目前 output.sha256（D13）
+    expect(verified.filter((a) => !d45.includes(a) && !d47.includes(a)).map((a) => a.assetId.split(':')[0])).toEqual(['fonts', 'fonts']);
+    expect(verified).toHaveLength(2 + D45_COUNT + D47_COUNT);
+    const provisional = all.filter((a) => a.license.status === 'provisional');
+    expect(provisional).toHaveLength(12); // rive 6 + art_references 6
+    expect(provisional.every((a) => a.assetId.startsWith('rive:') || a.assetId.startsWith('art_references:'))).toBe(true);
+    expect(all.filter((a) => a.assetId.startsWith('pattern_masks:')).every((a) => a.license.status === 'verified')).toBe(true);
+    // approved 的雜湊綁定必須等於目前 output.sha256（D13／D45／D46／D47）
     for (const a of all.filter((x) => x.status === 'approved')) {
-      expect(a.approvals.po.some((r: any) => r.decision === 'approved' && r.boundSha256 === a.output.sha256)).toBe(true);
+      expect(a.approvals.po.some((r: any) => r.decision === 'approved' && r.boundSha256 === a.output.sha256 && r.assetVersion === a.version)).toBe(true);
     }
   }, HEAVY_TIMEOUT);
 
