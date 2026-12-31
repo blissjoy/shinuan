@@ -15,8 +15,9 @@ const REG = join(ROOT, 'assets', 'registry');
 
 type Doc = { kind: string; collection?: string; assets?: any[] };
 const AUDIO_COUNT = 15; // #418 配樂 2、道具 5、貓聲 8
-// D45 原列 110 筆；D32 的 12 筆缺 prompt-record，依 schema R5 不得標 verified，故為 98。
-const D45_COUNT = 98;
+// D45 核准 110 筆；其中 D32 的 12 張切圖依 D46 以母合圖指令紀錄補 prompt-record 後升格。
+const D45_COUNT = 110;
+const D46_COUNT = 12;
 let schema: any;
 let validate: any;
 let canon: any;
@@ -87,7 +88,7 @@ describe('assets/registry 資料（T8 S1 部分）', () => {
     const all = docs.filter((d) => d.doc.kind === 'collection').flatMap((d) => d.doc.assets ?? []);
     expect(new Set(all.map((a) => a.assetId)).size).toBe(all.length);
     for (const a of all) expect('productionEligible' in a).toBe(false);
-    // 沒有 production；approved 為 D13 的 poses 加上 SHINUAN-AUDIO-02 D45 的 98 筆；verified 授權為字型 2 筆（OFL 1.1）與 D45 的 98 筆；reserved 28 張（D8；逗貓棒已於 #395 接線，cozy_night 背景依 D45 升格）
+    // 沒有 production；approved 為 D13 的 poses 加上 SHINUAN-AUDIO-02 D45 的 110 筆；verified 授權為字型 2 筆（OFL 1.1）與 D45 的 110 筆；reserved 17 張（D8；逗貓棒已於 #395 接線，cozy_night 背景與 D32 的 11 張依 D45／D46 升格）
     const dist = (key: (a: any) => string) => all.reduce((m: Record<string, number>, a) => ((m[key(a)] = (m[key(a)] ?? 0) + 1), m), {});
     const status = dist((a) => a.status);
     const patternMaskCount = all.filter((a) => a.assetId.startsWith('pattern_masks:')).length;
@@ -100,10 +101,13 @@ describe('assets/registry 資料（T8 S1 部分）', () => {
       r.basis?.some((b: any) => b.type === 'po-decision' && b.task === 'SHINUAN-AUDIO-02' && b.decision === 'D45')));
     expect(d45).toHaveLength(D45_COUNT);
     expect(d45.every((a) => a.status === 'approved' && a.license.status === 'verified')).toBe(true);
+    const d46 = d45.filter((a) => a.approvals.po.some((r: any) => r.basis?.some((b: any) => b.task === 'SHINUAN-AUDIO-02' && b.decision === 'D46')));
+    expect(d46).toHaveLength(D46_COUNT);
+    expect(d46.every((a) => a.license.evidence.some((e: any) => e.kind === 'prompt-record' && e.ref.decision === 'D46' && e.statedBy === 'PO'))).toBe(true);
     expect(status.approved ?? 0).toBe(21 - staleD13Count + D45_COUNT);
-    expect(status.processed).toBe(161 + 28 + 31 + 31 + 7 + 32 + 7 + 2 + 325 + 3 + 2 + 1 + 1 + 4 + 1 + patternMaskCount + staleD13Count + 8 + AUDIO_COUNT - 97); // + 8 為 #421 不新鮮碗內容疊圖 8 張；- 97 為 D45 由 processed 升 approved
+    expect(status.processed).toBe(161 + 28 + 31 + 31 + 7 + 32 + 7 + 2 + 325 + 3 + 2 + 1 + 1 + 4 + 1 + patternMaskCount + staleD13Count + 8 + AUDIO_COUNT - 98); // + 8 為 #421 不新鮮碗內容疊圖 8 張；- 98 為 D45／D46 由 processed 升 approved
     expect(status.raw).toBe(6);
-    expect(status.reserved).toBe(28);
+    expect(status.reserved).toBe(17);
     expect(all.filter((a) => a.status === 'approved' && !d45.includes(a)).every((a) => a.assetId.startsWith('poses:'))).toBe(true);
     const verified = all.filter((a) => a.license.status === 'verified');
     expect(verified.filter((a) => !d45.includes(a)).map((a) => a.assetId.split(':')[0])).toEqual(['fonts', 'fonts']);
