@@ -1,13 +1,21 @@
 /** 聲音單音 A（D-HL-23、Issue #418 §3）：開關、配樂的播放與暫停、音效。以假播放器測試；開發自測不等於獨立 QA 驗收。 */
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   ADOPTED_STORAGE_KEY,
+  AUDIO_FILES,
   AUDIO_SETTINGS_KEY,
   BGM_FADE_MS,
+  CAT_SFX_COOLDOWN_MS,
+  PROP_SFX_MS,
   createAudioController,
   createHomeController,
   parseAudioSettings,
+  resolveHomePose,
   type BowlKind,
+  type CatCue,
+  type CatSfxId,
   type InteractOutcome,
   type ToyThrowOutcome,
   type SfxId,
@@ -295,9 +303,121 @@ describe('音效', () => {
   });
 });
 
+const CATS: readonly CatSfxId[] = [
+  'sfx_cat_happy_meow', 'sfx_cat_content_purr', 'sfx_cat_protest', 'sfx_cat_food_anticipation',
+  'sfx_cat_play_invite', 'sfx_cat_wake_up', 'sfx_cat_curious', 'sfx_cat_angry',
+];
+
+describe('貓叫', () => {
+  it('8 支都有檔名，音檔都在', () => {
+    for (const id of CATS) {
+      expect(AUDIO_FILES[id]).toBe(`${id}__v01__r001.wav`);
+      expect(existsSync(join(import.meta.dirname, '../../../assets/audio', AUDIO_FILES[id]))).toBe(true);
+    }
+  });
+
+  it('先停掉上一聲；1200 毫秒內任何貓叫都不再播', async () => {
+    const r = rig();
+    await r.start();
+    r.controller.playCat('sfx_cat_curious');
+    expect(r.calls.slice(-2)).toEqual(['stop', 'sfx:sfx_cat_curious@0.4']);
+    await r.run(CAT_SFX_COOLDOWN_MS - 1);
+    r.controller.playCat('sfx_cat_curious');
+    r.controller.playCat('sfx_cat_angry');
+    expect(r.sfxCalls()).toHaveLength(1);
+    await r.run(1);
+    r.controller.playCat('sfx_cat_angry');
+    expect(r.calls.slice(-2)).toEqual(['stop', 'sfx:sfx_cat_angry@0.4']);
+  });
+
+  it('被摸得開心時喵與呼嚕輪流；冷卻中沒播的不算一次', async () => {
+    const r = rig();
+    await r.start();
+    for (let i = 0; i < 3; i++) {
+      r.controller.playCat('pleased');
+      r.controller.playCat('pleased');
+      await r.run(CAT_SFX_COOLDOWN_MS);
+    }
+    expect(r.sfxCalls()).toEqual(['sfx:sfx_cat_happy_meow@0.4', 'sfx:sfx_cat_content_purr@0.4', 'sfx:sfx_cat_happy_meow@0.4']);
+  });
+
+  it('道具聲還在播時等它播完，只留最新的一聲', async () => {
+    const r = rig();
+    await r.start();
+    r.controller.playSfx('sfx_pour_kibble');
+    r.controller.playCat('sfx_cat_curious');
+    r.controller.playCat('sfx_cat_food_anticipation');
+    await r.run(PROP_SFX_MS.sfx_pour_kibble - 1);
+    expect(r.sfxCalls()).toEqual(['sfx:sfx_pour_kibble@0.4']);
+    await r.run(1);
+    expect(r.sfxCalls()).toEqual(['sfx:sfx_pour_kibble@0.4', 'sfx:sfx_cat_food_anticipation@0.4']);
+    await r.run(5000);
+    expect(r.sfxCalls()).toHaveLength(2);
+  });
+
+  it('關掉音效、退到背景、被中斷、停止：立即停掉，等著的也取消，之後不出聲', async () => {
+    const cuts: ((r: ReturnType<typeof rig>, stop: () => void) => unknown)[] = [
+      (r) => r.controller.setEnabled('sfx', false),
+      (r) => r.to('background'),
+      (r) => r.controller.setInterrupted(true),
+      (_, stop) => stop(),
+    ];
+    for (const cut of cuts) {
+      for (const waiting of [false, true]) {
+        const r = rig();
+        const stop = await r.start();
+        if (waiting) r.controller.playSfx('sfx_ball_toss');
+        r.controller.playCat('sfx_cat_play_invite');
+        r.calls.length = 0;
+        await cut(r, stop);
+        expect(r.calls).toContain('stop');
+        await r.run(5000);
+        r.controller.playCat('sfx_cat_curious');
+        expect(r.sfxCalls()).toEqual([]);
+      }
+    }
+  });
+
+  it('出門的貓門聲在背景播完，等著的貓叫取消', async () => {
+    const r = rig();
+    await r.start();
+    r.controller.playSfx('sfx_cat_door_open');
+    r.controller.playCat('sfx_cat_curious');
+    r.calls.length = 0;
+    await r.to('background');
+    expect(r.calls).not.toContain('stop');
+    await r.run(5000);
+    expect(r.sfxCalls()).toEqual([]);
+  });
+
+  it('放養：App 在背景或畫面關掉仍播，不播配樂；開關、中斷與冷卻照樣有效', async () => {
+    const r = rig();
+    const stop = await r.start();
+    await r.to('background');
+    r.calls.length = 0;
+    r.controller.playCat('sfx_cat_curious', true);
+    r.controller.playCat('sfx_cat_angry', true);
+    expect(r.calls).toEqual(['stop', 'sfx:sfx_cat_curious@0.4']);
+    await r.run(5000);
+    r.controller.setInterrupted(true);
+    r.controller.playCat('sfx_cat_curious', true);
+    r.controller.setInterrupted(false);
+    expect(r.sfxCalls()).toHaveLength(1);
+    stop();
+    r.controller.playCat('sfx_cat_angry', true);
+    expect(r.sfxCalls()).toHaveLength(2);
+    await r.run(5000);
+    await r.controller.setEnabled('sfx', false);
+    r.controller.playCat('sfx_cat_angry', true);
+    expect(r.sfxCalls()).toHaveLength(2);
+    expect(r.calls.some((c) => c.startsWith('bgm:'))).toBe(false);
+  });
+});
+
 describe('首頁動作的音效', () => {
   function home(outcome: InteractOutcome, throwToy?: () => Promise<ToyThrowOutcome>) {
     const heard: SfxId[] = [];
+    const cats: CatCue[] = [];
     let state = { coreAnimIndex: 0 };
     const timers: (() => void)[] = [];
     const c = createHomeController({
@@ -305,12 +425,13 @@ describe('首頁動作的音效', () => {
       setSleeping: async () => undefined,
       interact: async () => outcome,
       onSfx: (sfx) => heard.push(sfx),
+      onCat: (cue) => cats.push(cue),
       ...(throwToy !== undefined && { throwToy }),
       setTimer: (fn) => timers.push(fn),
       clearTimer: () => undefined,
       onChange: (s) => void (state = s),
     });
-    return { c, heard, finish: () => timers.splice(0).forEach((fn) => fn()), state: () => state };
+    return { c, heard, cats, finish: () => timers.splice(0).forEach((fn) => fn()), state: () => state };
   }
   const bowl = (value: 'filled' | 'full', reward = 0): InteractOutcome => ({ ok: true, hiss: false, care: { bowl: value, reward } });
 
@@ -367,5 +488,57 @@ describe('首頁動作的音效', () => {
     await h.c.sleep();
     await h.c.play('yarn');
     expect(h.heard).toEqual([]);
+  });
+
+  it('摸貓照結算結果叫，沒有結果就不叫', async () => {
+    const h = home({ ok: true, hiss: false, cue: 'pleased' });
+    await h.c.pet();
+    h.finish();
+    expect(h.cats).toEqual(['pleased']);
+    const quiet = home({ ok: false, message: '存檔失敗' });
+    await quiet.c.pet();
+    expect(quiet.cats).toEqual([]);
+  });
+
+  it('倒飼料先有倒飼料聲，貓才期待', async () => {
+    const h = home({ ...(bowl('filled') as Extract<InteractOutcome, { ok: true }>), cue: 'sfx_cat_food_anticipation' });
+    await h.c.eat();
+    expect([h.heard, h.cats]).toEqual([['sfx_pour_kibble'], ['sfx_cat_food_anticipation']]);
+  });
+
+  it('玩具：開始玩叫一次，不理會不叫，吵到生氣是生氣，睡著被叫醒是睡醒', async () => {
+    const toss = (over: Partial<Extract<ToyThrowOutcome, { ok: true }>>) => async (): Promise<ToyThrowOutcome> => ({ ok: true, joined: true, situation: 'awake', hiss: false, ...over });
+    const cases = [
+      [{}, ['sfx_cat_play_invite']],
+      [{ joined: false }, []],
+      [{ joined: false, hiss: true }, ['sfx_cat_angry']],
+      [{ situation: 'asleep' }, ['sfx_cat_wake_up', 'sfx_cat_play_invite']],
+    ] as const;
+    for (const [over, cats] of cases) {
+      const h = home({ ok: true, hiss: false }, toss(over));
+      await h.c.play('wand');
+      h.finish();
+      expect(h.cats).toEqual(cats);
+    }
+  });
+
+  it('按叫醒才有睡醒聲，按睡覺沒有', async () => {
+    const h = home({ ok: true, hiss: false });
+    await h.c.wake();
+    await h.c.sleep();
+    expect(h.cats).toEqual([]);
+    await h.c.wake();
+    expect(h.cats).toEqual(['sfx_cat_wake_up']);
+  });
+
+  it('待機姿勢自己改變時不叫', () => {
+    const h = home({ ok: true, hiss: false });
+    for (const animationId of ['belly_roll', 'run_chase', 'waking', 'turn_back_angry', 'sleep'] as const) {
+      h.c.setBasePose(resolveHomePose({
+        decision: { animationId, tailState: 'neutral', iconIds: [], soundId: 'purr', durationMs: 0 },
+        display: { isSleeping: animationId === 'sleep', isHealthCritical: false }, startedAt: 0, endsAt: null, motionIntent: 'hold',
+      }, 'IDLE_AND_PATROL', 0, 0, { canWalk: true, canJump: true }).pose);
+    }
+    expect([h.heard, h.cats]).toEqual([[], []]);
   });
 });

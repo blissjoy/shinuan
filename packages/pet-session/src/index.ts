@@ -3,6 +3,7 @@ export * from './adopted-save';
 export * from './audio';
 export * from './behavior-rive';
 export * from './cat-diary';
+export * from './cat-voice';
 export * from './bowl-stale';
 export * from './day-night';
 export * from './decision-player';

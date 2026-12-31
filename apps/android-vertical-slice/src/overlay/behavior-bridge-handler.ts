@@ -9,7 +9,7 @@
  * - 沒有可用 session（含存檔版本較新）回安全 `idle`，不計分；結算例外回上一個有效決策。
  */
 import { mapTouchToStimulus } from '@shinuan/motion-physics/orchestration';
-import { composeRive, createDoubleTap, readSnapshot, type BehaviorSnapshot, type BridgeOps, type GameSession, type SessionActionResult, type SessionHost } from '@shinuan/pet-session';
+import { catCueOf, composeRive, createDoubleTap, readSnapshot, type BehaviorSnapshot, type BridgeOps, type CatCue, type GameSession, type SessionActionResult, type SessionHost } from '@shinuan/pet-session';
 import {
   BRIDGE_SCHEMA_VERSION,
   parseRequest,
@@ -31,6 +31,8 @@ export interface BehaviorBridgeHandlerDeps {
   readonly rollbackResetMs?: number;
   /** 危急旗標的顯示覆寫（測試指令）；只影響回覆內容，不影響結算。預設原值。 */
   readonly displayCritical?: (actual: boolean) => boolean;
+  /** 玩家點了桌面上的貓，貓叫一聲；待機、巡邏與落地不呼叫。 */
+  readonly onCat?: (cue: CatCue) => void;
 }
 
 export interface BehaviorBridgeHandler {
@@ -139,6 +141,7 @@ export function createBehaviorBridgeHandler(deps: BehaviorBridgeHandlerDeps): Be
   };
 
   const applyStimulus = async (
+    session: GameSession,
     ops: BridgeOps,
     stimulus: OverlayStimulus,
     req: BehaviorRequest,
@@ -152,13 +155,19 @@ export function createBehaviorBridgeHandler(deps: BehaviorBridgeHandlerDeps): Be
       case 'landed':
         return ops.applyLanding(stimulus.dropHeightRatio, sample, stimulus.afterDrag === true);
       case 'touch': {
+        const before = session.getEngine().getState().pet;
+        const heard = (kind: 'pet' | 'poke', result: SessionActionResult): SessionActionResult => {
+          const cue = catCueOf(kind, before, result);
+          if (cue !== null) deps.onCat?.(cue);
+          return result;
+        };
         if (mapTouchToStimulus(stimulus.region, now).type === 'PokePet') {
           headTaps.reset();
-          return ops.applyInteraction('poke', sample);
+          return heard('poke', await ops.applyInteraction('poke', sample));
         }
         const result = await ops.applyInteraction('pet', sample, headTaps.isSecond(req.nowMs) ? 'double_tap' : undefined);
         headTaps.note(req.nowMs, result.ok && result.outcome?.status === 'executed');
-        return result;
+        return heard('pet', result);
       }
     }
   };
@@ -198,7 +207,7 @@ export function createBehaviorBridgeHandler(deps: BehaviorBridgeHandlerDeps): Be
     };
     let handled = false;
     for (const stimulus of req.stimuli) {
-      const result = await applyStimulus(ops, stimulus, req, now);
+      const result = await applyStimulus(session, ops, stimulus, req, now);
       if (result === null) continue;
       handled = true;
       note(result);

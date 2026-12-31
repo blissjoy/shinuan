@@ -15,6 +15,7 @@ import {
   type AdoptedGameState,
   type AsyncKeyValueStorage,
   type BridgeOps,
+  type CatCue,
   type GameSession,
 } from '@shinuan/pet-session';
 import { createBehaviorBridgeHandler } from '../src/overlay/behavior-bridge-handler';
@@ -76,11 +77,12 @@ function setup(patch: (s: AdoptedGameState) => AdoptedGameState = (s) => s) {
       initialSample: { wallMs: T0, timezoneOffsetMinutes: TZ },
     });
   const logs: string[] = [];
+  const cats: CatCue[] = [];
   const host = createSessionHost();
   const session = host.ensure('k1', makeSession);
   if (session === null) throw new Error('no session');
-  const bridge = driver(createBehaviorBridgeHandler({ host, log: (m) => logs.push(m) }));
-  return { host, session, makeSession, logs, io, store, pet: () => session.getEngine().getState().pet, ...bridge };
+  const bridge = driver(createBehaviorBridgeHandler({ host, log: (m) => logs.push(m), onCat: (cue) => cats.push(cue) }));
+  return { host, session, makeSession, logs, cats, io, store, pet: () => session.getEngine().getState().pet, ...bridge };
 }
 
 const head = { kind: 'touch', region: 'head' } as const;
@@ -112,6 +114,27 @@ function driver(handler: { handle(json: string): Promise<string | null> }) {
   };
   return { handler, raw, send };
 }
+
+describe('放養的貓叫（SHINUAN-AUDIO-01）', () => {
+  it('只有玩家點貓才叫；待機推進、落地與重送都不叫', async () => {
+    const s = setup();
+    for (let i = 1; i <= 60; i++) await s.send(T0 + i * 5000);
+    await s.send(T0 + 301_000, [{ kind: 'landed', dropHeightRatio: 0.5 }]);
+    expect(s.cats).toEqual([]);
+    await s.send(T0 + 330_000, [head]);
+    await s.send(T0 + 330_000, [head], { seq: 62 });
+    expect(s.cats).toEqual(['pleased']);
+    for (let i = 1; i <= 4; i++) await s.send(T0 + 340_000 + i * 300, [back]);
+    expect(s.cats.slice(1)).toEqual(['sfx_cat_curious', 'sfx_cat_curious', 'sfx_cat_curious', 'sfx_cat_angry']);
+  });
+
+  it('存檔失敗不叫', async () => {
+    const s = setup();
+    s.io.fail = true;
+    await s.send(T0 + 1000, [head]);
+    expect(s.cats).toEqual([]);
+  });
+});
 
 describe('推進與回覆欄位', () => {
   it('tick 推進時間、不寫存檔，並通知訂閱者', async () => {

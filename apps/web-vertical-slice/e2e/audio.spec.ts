@@ -1,6 +1,6 @@
 /** 聲音單音 B（D-HL-23）：齒輪開關、第一次點擊後才播、分頁隱藏時暫停。 */
 import { expect, test, type Page } from '@playwright/test';
-import { ConsoleWatch, adoptToHome, birthAndWaitCards, startAtHour, waitStageSettled } from './helpers';
+import { ADOPTED_STORAGE_KEY, ConsoleWatch, adoptToHome, birthAndWaitCards, callToPlay, petByKeyboard, setPlayful, startAtHour, waitStageSettled } from './helpers';
 
 /** 記下每次播放呼叫與用到的音訊元素（它們不在 DOM 裡）。 */
 async function spyAudio(page: Page): Promise<void> {
@@ -107,5 +107,61 @@ test('第一次點擊後才播；開關立即生效；分頁隱藏時暫停', as
   await page.getByTestId('btn-home-settings').click();
   await page.getByRole('switch', { name: '音效' }).click();
   await expect.poll(async () => (await playing(page)).filter((f) => f.startsWith('sfx_'))).toEqual([]);
+  watch.assertClean();
+});
+
+test('貓叫：領養完成、摸貓輪流、玩耍、餓了等吃、心情低時抗議與生氣；待機與關掉音效時不叫', async ({ page }) => {
+  test.setTimeout(240_000);
+  const watch = new ConsoleWatch(page);
+  await startAtHour(page, 12);
+  await spyAudio(page);
+  const id = page.getByTestId.bind(page);
+  /** 播過的貓叫（不含貓門聲）。 */
+  const cats = async (): Promise<string[]> =>
+    (await calls(page)).flatMap((src) => /sfx_cat_(?!door)(\w+?)__/.exec(src)?.[1] ?? []);
+  const pet = async (): Promise<void> => {
+    await petByKeyboard(page);
+    await page.waitForTimeout(2500); // 摸頭動作與冷卻都過了
+  };
+  const setNeeds = async (needs: Record<string, number>): Promise<void> => {
+    await page.evaluate(([key, patch]) => {
+      const save = JSON.parse(localStorage.getItem(key)!);
+      Object.assign(save.gameState.pet.needs, patch);
+      localStorage.setItem(key, JSON.stringify(save));
+    }, [ADOPTED_STORAGE_KEY, needs] as const);
+    await reloadHome(page);
+  };
+
+  await adoptToHome(page);
+  expect(await cats()).toEqual(['happy_meow']);
+
+  await setPlayful(page);
+  await page.getByTestId('btn-home-settings').click();
+  await page.getByTestId('menu-backdrop').click({ position: { x: 5, y: 5 } });
+  await page.waitForTimeout(8000);
+  expect(await cats()).toEqual([]);
+  await pet();
+  await pet();
+  expect(await cats()).toEqual(['happy_meow', 'content_purr']);
+
+  await callToPlay(page, () => id('btn-toy_ball_yarn').click());
+  await expect.poll(async () => (await cats()).at(-1)).toBe('play_invite');
+
+  await setNeeds({ hunger: 40, mood: 30 });
+  await id('btn-home-food').click();
+  await id('btn-bowl-fill').click();
+  await expect.poll(cats).toEqual(['food_anticipation']);
+  await setNeeds({ hunger: 100, mood: 30 });
+  await pet();
+  expect(await cats()).toEqual(['protest']);
+  await setNeeds({ mood: 10 });
+  await pet();
+  expect(await cats()).toEqual(['angry']);
+
+  await id('btn-home-settings').click();
+  await page.getByRole('switch', { name: '音效' }).click();
+  await id('menu-backdrop').click({ position: { x: 5, y: 5 } });
+  await pet();
+  expect(await cats()).toEqual(['angry']);
   watch.assertClean();
 });

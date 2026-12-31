@@ -27,6 +27,7 @@ import { createDecisionPlayer, type DecisionPlayer, type PolledPose } from './de
 import { createDoubleTap } from './double-tap';
 import { createCriticalPusher, createForegroundTicker, createTickRunner, type TickerAppState } from './foreground-ticker';
 import { SAVE_FAILED_MESSAGE, createGameSession, type GameSession, type GameSessionEvents, type HomeReturnReason, type HomeStay, type NeedsAndCoins, type ToyLocation, type ToySituation } from './game-session';
+import { catCueOf } from './cat-voice';
 import { outcomeFromSession, type HeadTap, type InteractKind, type InteractOutcome } from './home-controller';
 import { createLitterWalks, type LitterWalkStage, type LitterWalks } from './litter-walks';
 import { bowlActionNeedsConfirm, homeCareView, type BowlAction, type BowlKind, type HomeCareView, type LitterBoxView } from './home-care';
@@ -295,6 +296,7 @@ export function createPetCareHost(deps: PetCareHostDeps): PetCareHost {
       if (sessions.getSession() !== sess) return { ok: false, message: '' }; // 取樣途中已重置或換貓，不是存檔失敗
       if (once && !second && (kind === 'pet' || kind === 'play') && isQueued(sess, kind, sample.wallMs)) return { ok: true, hiss: false, shown: true };
       const before = sess.getEngine().getBehaviorState();
+      const petBefore = sess.getEngine().getState().pet;
       const r = await sess.applyInteraction(kind, sample, second ? 'double_tap' : undefined);
       if (tapAt !== null) headTaps.note(tapAt, r.ok && r.outcome?.status === 'executed');
       else if (animated) headTaps.reset();
@@ -305,7 +307,9 @@ export function createPetCareHost(deps: PetCareHostDeps): PetCareHost {
       syncCritical();
       const shown = animated && outcome.ok && playsByDecision(sess, before.activeCategory === 'PLAYER_INTERACTION' ? before.activeStartedAt : null);
       if (!animated || shown) idlePlayer?.pollNow(); // 放碗後貓可能立刻去吃；反應由決策播放
-      return outcome.ok && shown ? { ...outcome, shown } : outcome;
+      if (!outcome.ok) return outcome;
+      const cue = catCueOf(kind, petBefore, r);
+      return { ...outcome, ...(shown && { shown }), ...(cue !== null && { cue }) };
     });
   };
 

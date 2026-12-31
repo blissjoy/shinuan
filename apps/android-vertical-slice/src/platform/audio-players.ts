@@ -1,5 +1,5 @@
 /**
- * 背景音樂與道具音效的手機播放器（聲音單 D-HL-23）：把共用層的 `BgmPlayer`、`SfxPlayer` 接到原生 `ShinuanAudio`（AudioModule.kt）。
+ * 背景音樂、道具音效與貓叫的手機播放器（聲音單 D-HL-23）：把共用層的 `BgmPlayer`、`SfxPlayer` 接到原生 `ShinuanAudio`（AudioModule.kt）。
  * 本檔可在 Node 載入：`react-native` 只在預設綁定被呼叫時才延遲 require。
  */
 import { AUDIO_FILES, type BgmPlayer, type SfxPlayer } from '@shinuan/pet-session';

@@ -6,10 +6,11 @@
  * - 重置與換貓經 `sessionLifecycle.release`：完成後才可清除或寫入存檔。
  */
 import { VIEW_MODEL_HEALTH_CRITICAL_BELOW } from '@shinuan/game-core';
-import type { SessionHost } from '@shinuan/pet-session';
+import type { CatCue, SessionHost } from '@shinuan/pet-session';
 import { sessionHost } from '../game-session/session-host';
 import { logEvent } from '../debug/deeplink';
 import { createBehaviorBridgeHandler } from './behavior-bridge-handler';
+import { roamingSfx } from './roaming-sfx';
 import { getRnOverlayNative, rnSubscribeBehaviorRequest, type OverlayNative } from './overlay-bridge';
 
 /** `bridge-fault` 測試指令的狀態（D-263-82 Q2）。 */
@@ -67,6 +68,8 @@ export interface BehaviorBridgeInstallDeps {
   readonly subscribe: (listener: (payload: unknown) => void) => () => void;
   readonly host: SessionHost;
   readonly log: (message: string) => void;
+  /** 玩家點了桌面上的貓時的貓叫。 */
+  readonly onCat?: (cue: CatCue) => void;
   /** 測試指令注入點；未提供即無作用。 */
   readonly testControls?: Pick<BridgeTestControls, 'beforeReply' | 'displayCritical'>;
 }
@@ -91,6 +94,7 @@ export function createBehaviorBridgeInstaller(): (deps: BehaviorBridgeInstallDep
       const handler = createBehaviorBridgeHandler({
         host: deps.host,
         log,
+        ...(deps.onCat ? { onCat: deps.onCat } : {}),
         ...(deps.testControls ? { displayCritical: deps.testControls.displayCritical } : {}),
       });
       deps.subscribe((payload) => {
@@ -121,7 +125,7 @@ const installOnce = createBehaviorBridgeInstaller();
 export function installRnBehaviorBridge(): void {
   const log = (message: string): void => logEvent('BEHAVIOR_BRIDGE', { message });
   try {
-    installOnce({ native: getRnOverlayNative(), subscribe: rnSubscribeBehaviorRequest, host: sessionHost, log, testControls: bridgeTestControls });
+    installOnce({ native: getRnOverlayNative(), subscribe: rnSubscribeBehaviorRequest, host: sessionHost, log, onCat: roamingSfx.play, testControls: bridgeTestControls });
   } catch (e) {
     log(`安裝失敗（${errorText(e)}）`);
   }
