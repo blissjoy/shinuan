@@ -4,7 +4,7 @@ import { FACE_LINE_SLOT_NAMES, SIDE_SLOT_NAMES, SIDE_WALK_LOAD_OPTIONS, slotUniq
 import { SIDE_WALK_SPEED_DEFAULT } from '@shinuan/cat-rive-bridge';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { buildOverlayAssets, buildSlotUriMap, overlayBodyOf, overlayLookOf, SAFE_UNIQUE_NAME } from '../src/overlay/overlay-assets';
-import { BASE_SLOT_NAMES, POSE_SLOT_NAMES, SLOT_NAMES, selectStageSlots, slotUniqueName } from '../src/rive-stage/contract';
+import { BASE_SLOT_NAMES, POSED_SLOT_NAMES, SLOT_NAMES, selectStageSlots, slotUniqueName } from '../src/rive-stage/contract';
 
 const filesOf = (names: readonly string[]) => names.map((slot) => ({ slot: slot as (typeof SLOT_NAMES)[number], fileUri: `file:///data/cache/${slot}.png` }));
 const base = filesOf(BASE_SLOT_NAMES);
@@ -58,11 +58,11 @@ describe('overlay-assets（#248，PIT-015：基本 17 槽與 9 張嘴線、閉�
     expect(src('overlay/overlay-assets.ts')).toContain('getStageImages(v, undefined, side, level)');
   });
 
-  it('33 槽：姿勢槽 18..24 uniqueName 與 Kotlin 完全一致，26 槽不受影響（PIT-015）', () => {
-    const poseSlots = POSE_SLOT_NAMES.map((slot) => ({ slot, fileUri: `file:///data/cache/${slot}.png` }));
+  it('36 槽：姿勢槽 18..24 與理毛槽 54..56 uniqueName 與 Kotlin 完全一致，26 槽不受影響（PIT-015）', () => {
+    const poseSlots = POSED_SLOT_NAMES.map((slot) => ({ slot, fileUri: `file:///data/cache/${slot}.png` }));
     const map = buildSlotUriMap([...slots, ...poseSlots]);
-    expect(Object.keys(map)).toHaveLength(33);
-    expect(POSE_SLOT_NAMES.map((s) => slotUniqueName(s))).toEqual([
+    expect(Object.keys(map)).toHaveLength(36);
+    expect(POSED_SLOT_NAMES.map((s) => slotUniqueName(s))).toEqual([
       'slot_pose_sleep_curl-18',
       'slot_pose_jump_leap-19',
       'slot_pose_belly_roll-20',
@@ -70,6 +70,9 @@ describe('overlay-assets（#248，PIT-015：基本 17 槽與 9 張嘴線、閉�
       'slot_pose_play-22',
       'slot_pose_side_sleep-23',
       'slot_pose_stretch-24',
+      'slot_pose_groom_face-54',
+      'slot_pose_groom_chest-55',
+      'slot_pose_groom_leg-56',
     ]);
     for (const s of poseSlots) {
       expect(SAFE_UNIQUE_NAME.test(slotUniqueName(s.slot))).toBe(true);
@@ -79,36 +82,36 @@ describe('overlay-assets（#248，PIT-015：基本 17 槽與 9 張嘴線、閉�
   });
 
   it('姿勢槽只給部分時拋錯（不得靜默略過）', () => {
-    const partial = POSE_SLOT_NAMES.slice(0, 2).map((slot) => ({ slot, fileUri: `file:///x/${slot}.png` }));
+    const partial = POSED_SLOT_NAMES.slice(0, 7).map((slot) => ({ slot, fileUri: `file:///x/${slot}.png` }));
     expect(() => buildSlotUriMap([...slots, ...partial])).toThrow(/姿勢槽不齊全/);
   });
 
-  const posed = [...slots, ...POSE_SLOT_NAMES.map((slot) => ({ slot, fileUri: `file:///data/cache/${slot}.png` }))];
+  const posed = [...slots, ...POSED_SLOT_NAMES.map((slot) => ({ slot, fileUri: `file:///data/cache/${slot}.png` }))];
   const sided = SIDE_SLOT_NAMES.map((slot) => ({ slot: slot as never, fileUri: `file:///data/cache/${slot}.png` }));
 
-  it('#292：53 槽通過；側面少一張、錯名、只有側面缺姿勢槽皆拒絕', () => {
-    expect(Object.keys(buildSlotUriMap([...posed, ...sided]))).toHaveLength(53);
+  it('#292：56 槽通過；側面少一張、錯名、只有側面缺姿勢槽皆拒絕', () => {
+    expect(Object.keys(buildSlotUriMap([...posed, ...sided]))).toHaveLength(56);
     expect(() => buildSlotUriMap([...posed, ...sided.slice(1)])).toThrow(/側面槽/);
     expect(() => buildSlotUriMap([...posed, ...sided, { slot: 'slot_side_nope' as never, fileUri: 'file:///x.png' }])).toThrow(/不認得的槽位/);
     expect(() => buildSlotUriMap([...slots, ...sided])).toThrow(/姿勢槽不齊全/);
   });
 
   it('#391：舊版 17／24／44 槽一律拒絕', () => {
-    const pose = filesOf(POSE_SLOT_NAMES);
+    const pose = filesOf(POSED_SLOT_NAMES);
     for (const old of [base, [...base, ...pose], [...base, ...pose, ...sided]]) {
       expect(() => buildSlotUriMap(old)).toThrow(/嘴線與閉眼線不齊全/);
     }
   });
 
-  it.each([...FACE_LINE_SLOT_NAMES])('#391：53 槽缺 %s 即拒絕，並指出缺哪一張', (name) => {
+  it.each([...FACE_LINE_SLOT_NAMES])('#391：56 槽缺 %s 即拒絕，並指出缺哪一張', (name) => {
     const partial = [...posed, ...sided].filter((s) => (s.slot as string) !== name);
-    expect(partial).toHaveLength(52);
+    expect(partial).toHaveLength(55);
     expect(() => buildSlotUriMap(partial)).toThrow(`嘴線與閉眼線不齊全，缺少 ${name}`);
   });
 
   it('#391：三種組合的 9 張固定排在最後，全部槽名與 .riv manifest 一致', () => {
     const pick = (names: readonly string[]) => selectStageSlots([...names, ...FACE_LINE_SLOT_NAMES]);
-    const front = [...BASE_SLOT_NAMES, ...POSE_SLOT_NAMES];
+    const front = [...BASE_SLOT_NAMES, ...POSED_SLOT_NAMES];
     for (const names of [BASE_SLOT_NAMES, front, [...front, ...SIDE_SLOT_NAMES]]) {
       expect(pick(names)).toEqual([...names, ...FACE_LINE_SLOT_NAMES]);
     }
@@ -120,7 +123,7 @@ describe('overlay-assets（#248，PIT-015：基本 17 槽與 9 張嘴線、閉�
     const kt = readFileSync(join(dir, 'OverlaySlots.kt'), 'utf8');
     const list = (name: string) => [...kt.split(`val ${name}`)[1]!.split(')')[0]!.matchAll(/"([^"]+)"/g)].map((m) => m[1]);
     expect(list('BASE_UNIQUE_NAMES')).toEqual(BASE_SLOT_NAMES.map((s) => slotUniqueName(s)));
-    expect(list('POSE_UNIQUE_NAMES')).toEqual(POSE_SLOT_NAMES.map((s) => slotUniqueName(s)));
+    expect([...list('POSE_UNIQUE_NAMES'), ...list('GROOM_UNIQUE_NAMES')]).toEqual(POSED_SLOT_NAMES.map((s) => slotUniqueName(s)));
     expect(list('SIDE_UNIQUE_NAMES')).toEqual(SIDE_SLOT_NAMES.map((s) => pkgSlotUniqueName(s)));
     expect(list('FACE_LINE_UNIQUE_NAMES')).toEqual(FACE_LINE_SLOT_NAMES.map((s) => slotUniqueName(s)));
     const constants = join(__dirname, '../nitro-png-codec/src/main/java/com/shinuan/pngcodec/compositor/Constants.kt');
@@ -144,7 +147,7 @@ describe('overlay-assets（#248，PIT-015：基本 17 槽與 9 張嘴線、閉�
 
 describe('D3 放養素材與側面退回（派工包 §5.4）', () => {
   const ON = { enabled: true, resolution: 512 } as const;
-  const front = filesOf([...BASE_SLOT_NAMES, ...POSE_SLOT_NAMES, ...FACE_LINE_SLOT_NAMES]);
+  const front = filesOf([...BASE_SLOT_NAMES, ...POSED_SLOT_NAMES, ...FACE_LINE_SLOT_NAMES]);
   const side = SIDE_SLOT_NAMES.map((slot) => ({ slot: slot as never, fileUri: `file:///data/cache/${slot}.png` }));
   const loadRivBytes = async (): Promise<Uint8Array> => new Uint8Array([1]);
   let warn: ReturnType<typeof vi.spyOn>;
@@ -161,9 +164,9 @@ describe('D3 放養素材與側面退回（派工包 §5.4）', () => {
     expect(getStageSlots.mock.calls).toEqual([[{}, SIDE_WALK_LOAD_OPTIONS]]);
   });
 
-  it('側面齊全：53 槽', async () => {
+  it('側面齊全：56 槽', async () => {
     const payload = await buildOverlayAssets({} as never, { loadRivBytes, sideOptions: ON, getStageSlots: async () => [...front, ...side] as never });
-    expect(count(payload)).toBe(53);
+    expect(count(payload)).toBe(56);
     expect(warn).not.toHaveBeenCalled();
   });
 
@@ -173,7 +176,7 @@ describe('D3 放養素材與側面退回（派工包 §5.4）', () => {
   ])('側面%s：記一次警告，改帶正面，9 張嘴線與閉眼線仍保留', async (_n, first) => {
     const getStageSlots = vi.fn(async (_v: unknown, o: { enabled: boolean }) => (o.enabled ? await first() : front) as never);
     const payload = await buildOverlayAssets({} as never, { loadRivBytes, sideOptions: ON, getStageSlots });
-    expect(count(payload)).toBe(33);
+    expect(count(payload)).toBe(36);
     for (const name of FACE_LINE_SLOT_NAMES) expect(payload.slotFileUris).toHaveProperty([slotUniqueName(name)]);
     expect(getStageSlots.mock.calls.map((c) => c[1].enabled)).toEqual([true, false]);
     expect(warn).toHaveBeenCalledTimes(1);

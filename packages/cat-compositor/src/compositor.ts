@@ -28,12 +28,12 @@ import {
   SHORT_LEGS_LIMB_VARIANT,
   SIDE_CLOSED_EYE_DARK_GAIN,
   SIDE_CLOSED_EYE_DARK_LUMA,
-  POSE_SLOT_NAMES,
-  POSE_SLOT_VARIANTS,
+  POSED_BODY_SLOTS,
   SLOT_NAMES,
   STARRY_SCREEN_HEX,
   TABBY_FALLBACK_FACTOR,
   type FurPartId,
+  type GroomSlotName,
   type PoseSlotName,
   type SideSlotName,
   type SlotName,
@@ -393,9 +393,9 @@ export interface ComposedCatParts {
   readonly resolved: ResolvedVisualOptions;
   /** 實際使用之品種變體（未知變體已回退至測試貓基準）。 */
   readonly variants: Readonly<{ head: string; ears: string; eyes: string; body: string; tail: string }>;
-  /** 預設 17 槽；`includePoseSlots: true` 時另含 7 張姿勢槽（共 24 槽）；`includeSideSlots: true` 時另含 20 張側面槽。 */
+  /** 預設 17 槽；`includePoseSlots: true` 時另含 7 張姿勢槽與 3 張理毛槽（共 27 槽）；`includeSideSlots: true` 時另含 20 張側面槽。 */
   readonly slots: Readonly<Record<SlotName, RgbaImage>> &
-    Readonly<Partial<Record<PoseSlotName | SideSlotName, RgbaImage>>>;
+    Readonly<Partial<Record<PoseSlotName | GroomSlotName | SideSlotName, RgbaImage>>>;
   readonly warnings: readonly CompositorWarning[];
   /** 建立合成器時提供 `widgetSnapshotLayout` 才會同步輸出（§2.3 iOS Widget 靜態快照），否則為 `null`。 */
   readonly widgetSnapshot: RgbaImage | null;
@@ -516,8 +516,8 @@ export function resolveCompositorVariants(
     };
     const missing = PATTERN_APPLICABLE_PARTS[maskPattern].some(part =>
       patternMaskNames.some(layer => !has(part, partVariants[part], layer)) ||
-      (part === 'body_torso' && resolved.includePoseSlots && POSE_SLOT_NAMES.some(slot =>
-        patternMaskNames.some(layer => !has(part, POSE_SLOT_VARIANTS[slot], layer)))));
+      (part === 'body_torso' && resolved.includePoseSlots && POSED_BODY_SLOTS.some(([, variant]) =>
+        patternMaskNames.some(layer => !has(part, variant, layer)))));
     if (missing) {
       warnings.push({
         code: 'pattern_mask_missing',
@@ -680,7 +680,8 @@ function buildCatCompositor(
       if (!mask) return null;
       const { width, height, template, offsets } = plan;
       if (part === 'head' && fadesChin(pattern, variant)) return chinFadeMask(width, height, template, offsets, mask);
-      if (part === 'body_torso' && fraysPose(pattern, variant)) return furEdgeMask(width, height, template, offsets, mask);
+      const until = part === 'body_torso' ? fraysPose(pattern, variant) : 0;
+      if (until) return furEdgeMask(width, height, template, offsets, mask, 1, until);
       return mask;
     };
 
@@ -780,8 +781,7 @@ function buildCatCompositor(
     // 專用姿勢槽（預設不合成，保護 TC-B1-04 < 20ms）：同一套 composeFur、同一貓毛色／花色。
     const outSlots: Record<string, RgbaImage> = slots;
     if (resolved.includePoseSlots) {
-      for (const poseSlot of POSE_SLOT_NAMES) {
-        const variant = POSE_SLOT_VARIANTS[poseSlot];
+      for (const [poseSlot, variant] of POSED_BODY_SLOTS) {
         if (!hasAll('body_torso', variant, FUR_REQUIRED)) {
           throw new Error(`cat-compositor：includePoseSlots 需要資產池含 body_torso__${variant}__{fur_base,linework}`);
         }
@@ -1134,6 +1134,9 @@ const POSE_PAWS: Readonly<Record<string, readonly Paw[]>> = {
   pose_play: [[32, 215, 24, 18], [85, 223, 26, 19], [235, 215, 24, 22], [192, 208, 18, 12]],
   pose_side_sleep: [[25, 187, 22, 16], [65, 200, 24, 16], [272, 185, 20, 16], [245, 195, 22, 16]],
   pose_stretch: [[40, 252, 26, 19], [102, 265, 28, 19], [242, 215, 24, 22]],
+  pose_groom_face: [[96, 164, 20, 18], [89, 231, 26, 18], [129, 226, 17, 12], [199, 231, 28, 17]],
+  pose_groom_chest: [[92, 258, 22, 18], [127, 264, 26, 19], [188, 259, 27, 17]],
+  pose_groom_leg: [[56, 235, 24, 17], [111, 247, 26, 18], [189, 250, 28, 22], [201, 70, 24, 28]],
 };
 
 function pawMask(plan: TintPlan, socks: Uint8Array, paws: readonly Paw[]): Uint8Array {

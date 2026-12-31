@@ -9,12 +9,14 @@
 
 import {
   FACE_LINE_SLOT_NAMES,
+  GROOM_SLOT_NAMES,
   POSE_SLOT_NAMES as CC_POSE_SLOT_NAMES,
   SIDE_SLOT_NAMES,
   missingFaceLineSlots,
   resolveSideReady,
   slotUniqueName as ccSlotUniqueName,
   type FaceLineSlotName,
+  type GroomSlotName,
   type PoseSlotName,
   type RivSlotName,
   type SideSlotName,
@@ -41,17 +43,19 @@ export type SlotName = (typeof SLOT_NAMES)[number];
  */
 export type { PoseSlotName };
 export const POSE_SLOT_NAMES: readonly PoseSlotName[] = CC_POSE_SLOT_NAMES;
+/** 姿勢組：7 張姿勢槽與 3 張理毛槽（assetId 54..56），合成時一併產出，注入時須整組齊全。 */
+export const POSED_SLOT_NAMES: readonly (PoseSlotName | GroomSlotName)[] = [...CC_POSE_SLOT_NAMES, ...GROOM_SLOT_NAMES];
 
 export type { SideSlotName };
-export type StageInjectSlotName = SlotName | PoseSlotName | SideSlotName | FaceLineSlotName;
+export type StageInjectSlotName = SlotName | PoseSlotName | GroomSlotName | SideSlotName | FaceLineSlotName;
 
-/** 必備基本槽（assetId 1..17）：manifest 槽名扣除姿勢槽、側面槽與 9 張嘴線、閉眼線。 */
-export type BaseSlotName = Exclude<SlotName, PoseSlotName | SideSlotName | FaceLineSlotName>;
-const NON_BASE_SLOT_NAMES: readonly string[] = [...POSE_SLOT_NAMES, ...SIDE_SLOT_NAMES, ...FACE_LINE_SLOT_NAMES];
+/** 必備基本槽（assetId 1..17）：manifest 槽名扣除姿勢組、側面槽與 9 張嘴線、閉眼線。 */
+export type BaseSlotName = Exclude<SlotName, PoseSlotName | GroomSlotName | SideSlotName | FaceLineSlotName>;
+const NON_BASE_SLOT_NAMES: readonly string[] = [...POSED_SLOT_NAMES, ...SIDE_SLOT_NAMES, ...FACE_LINE_SLOT_NAMES];
 export const BASE_SLOT_NAMES: readonly BaseSlotName[] = SLOT_NAMES.filter((s): s is BaseSlotName => !NON_BASE_SLOT_NAMES.includes(s));
 
 /**
- * 依實際提供的槽名決定要注入哪些槽：26（基本＋9 張嘴線、閉眼線）、33（再含全部姿勢槽）或 53（再含全部側面槽）。
+ * 依實際提供的槽名決定要注入哪些槽：26（基本＋9 張嘴線、閉眼線）、36（再含整組姿勢與理毛槽）或 56（再含全部側面槽）。
  * 9 張嘴線與閉眼線永遠必備，缺任何一張即拋錯：`.riv` 沒有內嵌預設圖，缺圖會讓該嘴型或閉眼不顯示（#391）。
  * 姿勢槽或側面槽只給一部分、或有側面槽卻缺姿勢槽，皆拋錯（PIT-015）。基本槽是否齊全由呼叫端逐槽檢查。
  */
@@ -59,12 +63,12 @@ export function selectStageSlots(available: Iterable<string>): readonly StageInj
   const names = new Set(available);
   const missingLines = missingFaceLineSlots(names);
   if (missingLines.length > 0) throw new Error(`嘴線與閉眼線不齊全，缺少 ${missingLines.join('、')}`);
-  const posePresent = POSE_SLOT_NAMES.filter((s) => names.has(s));
-  if (posePresent.length > 0 && posePresent.length !== POSE_SLOT_NAMES.length) {
-    throw new Error(`姿勢槽不齊全，缺少 ${POSE_SLOT_NAMES.filter((s) => !names.has(s)).join('、')}`);
+  const posePresent = POSED_SLOT_NAMES.filter((s) => names.has(s));
+  if (posePresent.length > 0 && posePresent.length !== POSED_SLOT_NAMES.length) {
+    throw new Error(`姿勢槽不齊全，缺少 ${POSED_SLOT_NAMES.filter((s) => !names.has(s)).join('、')}`);
   }
   const sideReady = resolveSideReady(names);
-  if (sideReady && posePresent.length === 0) throw new Error(`姿勢槽不齊全，缺少 ${POSE_SLOT_NAMES.join('、')}（側面槽須與姿勢槽一起提供）`);
+  if (sideReady && posePresent.length === 0) throw new Error(`姿勢槽不齊全，缺少 ${POSED_SLOT_NAMES.join('、')}（側面槽須與姿勢槽一起提供）`);
   return [...BASE_SLOT_NAMES, ...posePresent, ...(sideReady ? SIDE_SLOT_NAMES : []), ...FACE_LINE_SLOT_NAMES];
 }
 
@@ -88,10 +92,12 @@ export const VM_PROPERTIES: readonly VmPropertySpec[] = MANIFEST_VM_PROPERTIES;
 
 /** 契約 §3.2「超出範圍強制 clamp」的 Number 屬性（值域 [-1,+1]）。 */
 export const CLAMPED_PROPERTIES = ['lookX', 'lookY', 'turnDir', 'petTilt'] as const;
-/** 契約 §3.2：`coreAnimIndex` 0..5（Phase B）加 6／7／14（PR-B 放行）；其餘統一安全回退 0（idle）。 */
+/** 契約 §3.2：`coreAnimIndex` 0..5（Phase B）加 6／7／14（PR-B 放行）與 21..25（自主行為）；其餘統一安全回退 0（idle）。 */
 export const CORE_ANIM_PHASE_B_MAX = 5;
 /** PR-B（#262）放行的 Phase C 主軌：6=cat_loaf、7=play、14=side_sleep；8..13 仍回退 0。 */
 export const CORE_ANIM_PR_B_EXTRA: readonly number[] = [6, 7, 14];
+/** 自主行為主軌（PRD §8.B.5）：21=nap、22=stretch、23..25=理毛三姿勢。 */
+export const CORE_ANIM_AUTONOMOUS: readonly number[] = [21, 22, 23, 24, 25];
 
 /** 宿主端寫入前的值域正規化（契約 §3.2）。 */
 export function hostNormalize(name: string, value: number): { value: number; adjusted: boolean; rule: string | null } {
@@ -100,7 +106,7 @@ export function hostNormalize(name: string, value: number): { value: number; adj
     return { value: v, adjusted: v !== value, rule: v !== value ? 'clamp[-1,1]' : null };
   }
   if (name === 'coreAnimIndex') {
-    const ok = Number.isInteger(value) && ((value >= 0 && value <= CORE_ANIM_PHASE_B_MAX) || CORE_ANIM_PR_B_EXTRA.includes(value));
+    const ok = Number.isInteger(value) && ((value >= 0 && value <= CORE_ANIM_PHASE_B_MAX) || CORE_ANIM_PR_B_EXTRA.includes(value) || CORE_ANIM_AUTONOMOUS.includes(value));
     return { value: ok ? value : 0, adjusted: !ok, rule: ok ? null : 'fallback-idle(0)' };
   }
   return { value, adjusted: false, rule: null };

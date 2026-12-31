@@ -63,12 +63,12 @@ function poses(tails) {
   for (const [turnDir, look] of [[-1, -1], [1, 1], [0, 0]]) for (const petTilt of [-0.6, 0.6]) looks.push({ turnDir, lookX: look, lookY: look, petTilt });
   const rest = { turnDir: 0, petTilt: 0, lookX: 0, lookY: 0 };
   for (const t of tails) {
-    for (const c of [0, 1, 2, 3, 4, 5, 6, 7, 14]) {
+    for (const c of [0, 1, 2, 3, 4, 5, 6, 7, 14, 21, 22, 23, 24, 25]) {
       const combos = [...looks.map((set) => ({ set, skip: 3, n: 4, ms: 200 })), { set: rest, skip: 3, n: 8, ms: 250 }];
       if (c === 0 || c === 2 || c === 6) combos.push({ set: { isHealthCritical: true }, skip: 3, n: 5, ms: 250 }, { set: { isHealthCritical: false, isSleeping: true }, skip: 3, n: 5, ms: 250 });
       list.push({ key: `c${c}`, t, pre: { coreAnimIndex: c, tailStateIndex: t, isSleeping: c === 3 || c === 14 }, combos });
     }
-    // 待機滿 60 秒會自動伸懶腰（idle_stretch，1.5 秒），取樣時間須對準；也可能與局部動作重疊
+    // 貓可能正在做自主行為（打盹、伸懶腰、理毛），取樣時間須對準；也可能與局部動作重疊
     const stretch = (key, wait, set, n, ms) => list.push({ key, t, pre: { coreAnimIndex: 2, tailStateIndex: t }, combos: [{ set: { coreAnimIndex: 0 }, skip: 59, n: 0, ms: 1000 }, { set: {}, skip: wait, n: 0, ms: 100 }, { set, skip: 0, n, ms }] });
     for (const turnDir of [-1, 0, 1]) stretch('c0', 0, { turnDir, lookX: turnDir, lookY: turnDir, petTilt: 0.6 * turnDir }, 30, 100);
     for (const local of [1, 2, 3, 4, 5]) stretch(`l${local}`, 12, { localMotionIndex: local }, 24, 50);

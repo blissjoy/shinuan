@@ -375,11 +375,11 @@ describe('AC-1 套件結構、命名契約與純淨度', () => {
       ['sideWalkSpeed', 'Number'],
     ]);
     // CORE_ANIM_INDEX_MAP 嚴格對齊 ANIMATION_IDS 順序
-    expect(Object.keys(CORE_ANIM_INDEX_MAP)).toHaveLength(21);
+    expect(Object.keys(CORE_ANIM_INDEX_MAP)).toHaveLength(24);
     ANIMATION_IDS.forEach((id, i) => expect(CORE_ANIM_INDEX_MAP[id]).toBe(i));
     expect(CORE_ANIM_INDEX_MAP.drag).toBe(8);
     // PRD v2.1.34 新增 6 支接在既有 0..14 之後
-    expect(CORE_ANIM_INDEX_MAP).toMatchObject({ side_sleep: 14, belly_roll: 15, play_pose: 16, run_chase: 17, drowsy: 18, yawn: 19, waking: 20 });
+    expect(CORE_ANIM_INDEX_MAP).toMatchObject({ side_sleep: 14, belly_roll: 15, play_pose: 16, run_chase: 17, drowsy: 18, yawn: 19, waking: 20, nap: 21, stretch: 22, groom: 23 });
     expect([...PHASE_B_IMPLEMENTED_ANIM_INDICES]).toEqual([0, 1, 2, 3, 4, 5]);
     expect([...PHASE_C_RESERVED_ANIM_INDICES]).toEqual([6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]);
     P0_B_ANIMATION_IDS.forEach((id, i) => expect(CORE_ANIM_INDEX_MAP[id]).toBe(i));
@@ -439,7 +439,7 @@ describe('AC-1 套件結構、命名契約與純淨度', () => {
 // ---------------------------------------------------------------------------
 
 describe('TC-B2-03 Phase B 動作範圍與安全降級', () => {
-  it('ANIMATION_IDS 為 21 支（原 15 支順序未變，PRD v2.1.34 新增 6 支接於其後），本地過渡節點不在正式枚舉內', () => {
+  it('ANIMATION_IDS 為 24 支（原順序未變，自主行為 3 支接於最後），本地過渡節點不在正式枚舉內', () => {
     expect([...ANIMATION_IDS]).toEqual([
       'idle',
       'walk',
@@ -462,6 +462,9 @@ describe('TC-B2-03 Phase B 動作範圍與安全降級', () => {
       'drowsy',
       'yawn',
       'waking',
+      'nap',
+      'stretch',
+      'groom',
     ]);
     expect(Object.isFrozen(ANIMATION_IDS)).toBe(true);
     expect(P0_B_ANIMATION_IDS).toHaveLength(6);
@@ -494,6 +497,26 @@ describe('TC-B2-03 Phase B 動作範圍與安全降級', () => {
     }
   });
 
+  it('自主行為：nap 21、stretch 22、理毛依 groomPose 為 23／24／25，缺姿勢用洗臉', () => {
+    const map = (animationId: string, groomPose?: unknown, local = {}) => {
+      const vm = makeViewModel({ animationId });
+      return mapViewModelToRiveInputs({ ...vm, behavior: { ...vm.behavior, groomPose } } as PetViewModel, local);
+    };
+    const look = (s: ReturnType<typeof map>) => [s.coreAnimIndex, s.eyelidExprIndex, s.mouthExprIndex, s.diagnostics.coreAnimFallback];
+    expect(look(map('nap'))).toEqual([21, 2, 0, null]);
+    expect(look(map('stretch'))).toEqual([22, 1, 0, null]);
+    expect(look(map('groom', 'face'))).toEqual([23, 1, 0, null]);
+    expect(look(map('groom', 'chest'))).toEqual([24, 1, 1, null]);
+    expect(look(map('groom', 'leg'))).toEqual([25, 1, 1, null]);
+    for (const bad of [undefined, 'belly']) expect(map('groom', bad).coreAnimIndex).toBe(23);
+    expect(map('idle', 'leg').coreAnimIndex).toBe(0);
+    for (const i of [21, 22, 23, 24, 25]) expect(sanitizeCoreAnimIndex(i)).toEqual({ index: i, fallback: null });
+    // 打盹時 isSleeping 為 false，仍不眨眼
+    const nap = map('nap', undefined, { blinkRequested: true });
+    expect([nap.isSleeping, nap.blinkTrigger, nap.diagnostics.blinkSuppressedBySleep]).toEqual([false, false, true]);
+    expect(map('groom', 'leg', { blinkRequested: true }).blinkTrigger).toBe(true);
+  });
+
   it('數值輸入：8..13、15..20 回退 0（6、7、14 放行）；負值／超界／非整數／NaN／Infinity／非數字回退 0，零崩潰', () => {
     for (const i of [0, 1, 2, 3, 4, 5, 6, 7, 14]) expect(sanitizeCoreAnimIndex(i)).toEqual({ index: i, fallback: null });
     for (const i of [8, 9, 10, 11, 12, 13, 15, 16, 17, 18, 19, 20]) {
@@ -503,7 +526,7 @@ describe('TC-B2-03 Phase B 動作範圍與安全降級', () => {
     const cases: Array<[unknown, string]> = [
       [-1, 'out_of_range'],
       [-100, 'out_of_range'],
-      [21, 'out_of_range'],
+      [26, 'out_of_range'],
       [999, 'out_of_range'],
       [Number.NaN, 'non_integer'],
       [Number.POSITIVE_INFINITY, 'non_integer'],
@@ -531,14 +554,14 @@ describe('TC-B2-03 Phase B 動作範圍與安全降級', () => {
     expect(resolveCoreAnimIndex('pet')).toEqual({ index: 5, fallback: null });
   });
 
-  it('coreAnimIndex（21 支＋非法值）× tailStateIndex（8 種）獨立平行運作', () => {
+  it('coreAnimIndex（24 支＋非法值）× tailStateIndex（8 種）獨立平行運作', () => {
     const anims: unknown[] = [...ANIMATION_IDS, 'bogus', null];
     for (const anim of anims) {
       TAIL_STATES.forEach((tail, ti) => {
         const s = mapViewModelToRiveInputs(makeViewModel({ animationId: anim, tailState: tail }));
         expect(s.tailStateIndex).toBe(ti);
         expect(s.diagnostics.tailStateFallback).toBeNull();
-        const prB: Record<string, number> = { cat_loaf: 6, play: 7, side_sleep: 14 };
+        const prB: Record<string, number> = { cat_loaf: 6, play: 7, side_sleep: 14, nap: 21, stretch: 22, groom: 23 };
         const expectedCore = P0_B_ANIMATION_IDS.indexOf(anim as never);
         const expected = expectedCore >= 0 ? expectedCore : (typeof anim === 'string' && anim in prB ? prB[anim]! : 0);
         expect(s.coreAnimIndex).toBe(expected);

@@ -4,7 +4,7 @@
  * 不含任何像素運算（原生行為由 Kotlin 單元／實機測試負責）；開發自測不等於獨立 QA 驗收。
  */
 import { createFixtureDataSource, parseFixtureCore, type KittenView } from '@shinuan/adoption-flow';
-import { ALL_STAGE_SLOT_NAMES, BODY_FIT_TAG, FACE_LINE_SLOT_NAMES, POSE_SLOT_VARIANTS, SLOT_NAMES as BASE_SLOT_NAMES } from '@shinuan/cat-compositor';
+import { ALL_STAGE_SLOT_NAMES, BODY_FIT_TAG, FACE_LINE_SLOT_NAMES, GROOM_SLOT_NAMES, POSED_BODY_SLOTS, SLOT_NAMES as BASE_SLOT_NAMES } from '@shinuan/cat-compositor';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import fixtureJson from '../../../packages/adoption-flow/fixtures/fixture-core.v1.json';
 import {
@@ -236,13 +236,13 @@ describe('getCardImageUri／getStageSlots（原生）', () => {
     expect([one![1], two![1]]).toEqual([`${zero![1]}|body-1-${BODY_FIT_TAG}`, `${zero![1]}|body-2-${BODY_FIT_TAG}`]);
   });
 
-  it('#260 rebuilds cached cards and stage slots for the same kitten after a 26 to 33 slot upgrade', async () => {
+  it('#260 rebuilds cached cards and stage slots for the same kitten after a 26 to 36 slot upgrade', async () => {
     const view = firstKitten();
     const prior = await getStageSlots(view);
     expect(prior).toHaveLength(26);
     await getCardImageUri(view);
     const files: Record<string, string> = { ...FILES };
-    for (const variant of Object.values(POSE_SLOT_VARIANTS)) {
+    for (const [, variant] of POSED_BODY_SLOTS) {
       for (const layer of ['fur_base', 'linework']) {
         const name = `body_torso__${variant}__${layer}`;
         files[name + '.png'] = name;
@@ -250,11 +250,11 @@ describe('getCardImageUri／getStageSlots（原生）', () => {
     }
     const next = createMockNative();
     next.stage.mockImplementation(async (_group: string, cacheKey: string) => ({
-      cacheKey, warnings: [], slotUris: [...ALL_STAGE_SLOT_NAMES, ...FACE_LINE_SLOT_NAMES].map(slot => `file:///new/${slot}.png`),
+      cacheKey, warnings: [], slotUris: [...ALL_STAGE_SLOT_NAMES, ...GROOM_SLOT_NAMES, ...FACE_LINE_SLOT_NAMES].map(slot => `file:///new/${slot}.png`),
     }));
     configureComposeEnv({ files, fetchBytes: async () => new Uint8Array(), codec, native: next });
     const rebuilt = await getStageSlots(view);
-    expect(rebuilt.map(s => s.slot)).toEqual([...ALL_STAGE_SLOT_NAMES, ...FACE_LINE_SLOT_NAMES]);
+    expect(rebuilt.map(s => s.slot)).toEqual([...ALL_STAGE_SLOT_NAMES, ...GROOM_SLOT_NAMES, ...FACE_LINE_SLOT_NAMES]);
     expect(rebuilt.every(s => s.fileUri.startsWith('file:///new/'))).toBe(true);
     expect(await getStageSlots(view)).toBe(rebuilt);
     await getCardImageUri(view);

@@ -404,7 +404,7 @@ export function releaseStageImages(view: KittenView): boolean {
   return true;
 }
 
-/** Rive 注入用正面、姿勢槽與臉部線稿 PNG（1024，共 33 張），不含側面。 */
+/** Rive 注入用正面、姿勢槽、理毛槽與臉部線稿 PNG（1024，共 36 張），不含側面。 */
 export async function getStageSlots(view: KittenView): Promise<(EncodedSlot | EncodedFaceLineSlot)[]> {
   const { slots, faceSlots } = await getStageImages(view);
   return [...slots, ...faceSlots];

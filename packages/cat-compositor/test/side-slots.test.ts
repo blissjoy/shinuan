@@ -11,6 +11,8 @@ import {
   ALL_STAGE_SLOT_NAMES,
   FACE_LINE_SLOT_ASSET_IDS,
   FACE_LINE_SLOT_NAMES,
+  GROOM_SLOT_ASSET_IDS,
+  GROOM_SLOT_NAMES,
   PATTERN_WHITE_HEX,
   POSE_SLOT_NAMES,
   RIV_SLOT_ASSET_IDS,
@@ -104,9 +106,9 @@ function slot(parts: ComposedCatParts, name: SideSlotName): RgbaImage {
 }
 
 const same = (a: RgbaImage, b: RgbaImage): boolean => Buffer.compare(a.data, b.data) === 0;
-const digest = (parts: ComposedCatParts): string => {
+const digest = (parts: ComposedCatParts, skip: readonly string[] = []): string => {
   const h = createHash('sha256');
-  for (const [k, v] of Object.entries(parts.slots)) h.update(k).update(v.data);
+  for (const [k, v] of Object.entries(parts.slots)) if (!skip.includes(k)) h.update(k).update(v.data);
   return h.digest('hex');
 };
 
@@ -121,8 +123,10 @@ describe('側面槽常數與素材清單', () => {
 
   it('嘴線與閉眼線 9 槽、assetId 45～53，接在側面槽之後；缺哪張就列出哪張（#395）', () => {
     expect(FACE_LINE_SLOT_NAMES.map((n) => FACE_LINE_SLOT_ASSET_IDS[n])).toEqual([45, 46, 47, 48, 49, 50, 51, 52, 53]);
-    expect(RIV_SLOT_NAMES).toEqual([...ALL_STAGE_SLOT_NAMES, ...SIDE_SLOT_NAMES, ...FACE_LINE_SLOT_NAMES]);
-    expect(RIV_SLOT_NAMES.map((n) => RIV_SLOT_ASSET_IDS[n])).toEqual(Array.from({ length: 53 }, (_, i) => i + 1));
+    expect(RIV_SLOT_NAMES).toEqual([...ALL_STAGE_SLOT_NAMES, ...SIDE_SLOT_NAMES, ...FACE_LINE_SLOT_NAMES, ...GROOM_SLOT_NAMES]);
+    expect(RIV_SLOT_NAMES.map((n) => RIV_SLOT_ASSET_IDS[n])).toEqual(Array.from({ length: 56 }, (_, i) => i + 1));
+    expect(GROOM_SLOT_NAMES.map((n) => [n, GROOM_SLOT_ASSET_IDS[n]])).toEqual([['slot_pose_groom_face', 54], ['slot_pose_groom_chest', 55], ['slot_pose_groom_leg', 56]]);
+    expect(slotUniqueName('slot_pose_groom_leg')).toBe('slot_pose_groom_leg-56');
     expect(slotUniqueName('mouth_expr__smile__linework')).toBe('mouth_expr__smile__linework-45');
     expect(slotUniqueName('eyelid_expr__sleepy_half__linework')).toBe('eyelid_expr__sleepy_half__linework-53');
     expect(missingFaceLineSlots(RIV_SLOT_NAMES)).toEqual([]);
@@ -153,6 +157,7 @@ describe('預設行為不變', () => {
   // 基準：5ddef95（改動前）以同一組外觀實際產出的快取鍵與像素摘要。
   // #391 縮短短尾後，像素摘要重新產生（只有 slot_tail 改變；快取鍵不變）。
   // calico（姿勢槽 true）另因 #391 把吐司姿勢的色塊改成毛邊，快取鍵與像素摘要一併重新產生。
+  // 理毛槽是後來新增的圖，不在基準內，摘要排除。
   const BASELINE = [
     ['solid', false, '873c69c84844531deac2aa962e3bfd364f474191bee47f0ec63db8111fff588e', '866e58286d265e8bc77ceb303a471fb5e48c3ab3df395cf39e2287f284efb83a'],
     ['solid', true, '0c49095c72820a9afa5299e9d4c4520a783c3ea0dc5c73fc924e3d6ef4b8a7ae', 'e3859e7d67191e71889b1edb0d09ef732584c484dc600df176ac961da2e865ff'],
@@ -175,7 +180,8 @@ describe('預設行為不變', () => {
     const options: ExtendedVisualOptions = { coatLength: 'long', includePoseSlots, includeSideSlots: false };
     const parts = createCatCompositor(pool, { onWarning: () => undefined }).composeCatParts(look, options);
     expect(parts.cacheKey).toBe(key);
-    expect(digest(parts)).toBe(sha);
+    expect(digest(parts, GROOM_SLOT_NAMES)).toBe(sha);
+    expect(GROOM_SLOT_NAMES.every((name) => name in parts.slots)).toBe(includePoseSlots);
   });
 
   it('要求側面槽只增加 20 槽並改變快取鍵，正面 17 槽像素不變', () => {

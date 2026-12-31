@@ -59,7 +59,7 @@ it('batch-09: every individual pose mask affects its own slot', () => {
     mask_calico_patch_b: 'calico',
   } as const;
   const complete = createCatCompositor(pool);
-  for (const pose of ['pose_sleep_curl', 'pose_jump_leap', 'pose_belly_roll', 'pose_loaf', 'pose_play', 'pose_side_sleep', 'pose_stretch'] as const) {
+  for (const pose of ['pose_sleep_curl', 'pose_jump_leap', 'pose_belly_roll', 'pose_loaf', 'pose_play', 'pose_side_sleep', 'pose_stretch', 'pose_groom_face', 'pose_groom_chest', 'pose_groom_leg'] as const) {
     for (const [layer, coatPattern] of Object.entries(patterns)) {
       const reduced = new Map(pool.layers);
       expect(reduced.delete(`body_torso__${pose}__${layer}`)).toBe(true);
@@ -206,7 +206,7 @@ it('warns once when baseline and selected masks are both absent', () => {
   expect(result.warnings.map(w => w.code)).toEqual(['pattern_mask_missing']);
 });
 
-it('all 40 master calico pairs are disjoint and bounded by fur alpha at 1024', () => {
+it('all 43 master calico pairs are disjoint and bounded by fur alpha at 1024', () => {
   const paths = new Map<string, string>();
   for (const name of ['exotic_flat_face', 'shared_variants', 'poses', 'limb_masks', 'pattern_masks']) {
     const dir = join(import.meta.dirname, '../../assets/cats', name);
@@ -215,7 +215,7 @@ it('all 40 master calico pairs are disjoint and bounded by fur alpha at 1024', (
     }
   }
   const pairs = [...paths.keys()].filter(file => file.endsWith('__mask_calico_patch_a.png'));
-  expect(pairs).toHaveLength(40);
+  expect(pairs).toHaveLength(43);
   for (const file of pairs) {
     const prefix = file.split('__mask_')[0]!;
     const read = (layer: string) => {

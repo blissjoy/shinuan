@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
   "file": "shinuan_cat_core.riv",
-  "versionedFile": "shinuan_cat_core.c299a2ae4c11.riv",
-  "version": "c299a2ae4c11",
-  "sha256": "c299a2ae4c1190ffcce622b3af906936a5180dbf46965c0ee60f38f4b335fa4f",
-  "size": 597385,
+  "versionedFile": "shinuan_cat_core.d695279b0ce0.riv",
+  "version": "d695279b0ce0",
+  "sha256": "d695279b0ce0211ade1edcf92931de83970a7bf50da12596196d8f4f35161531",
+  "size": 604654,
   "sourceSha256": {
-    "scene": "649809e54c0c1c6c450548313b5c8099e02d63f38dfa5b5a5777b13d48d5c6e0",
-    "assets": "49686b321e62c41bca007cfb3649a70f7bf47986a830d80139cce25f86fef64b",
+    "scene": "72b9c818e36a4c1c9ec3bd6acafc679ee723ca125f14c4a7623144480c8ce134",
+    "assets": "caaa854be465d61c841139c13a581cea99a826cbffdef167a29f99702447720b",
     "project": "827a1bdda669e0744c91090412bb82442cf72e07a2280e8deddf003a4b42ee5c"
   },
   "riveCliVersion": "1.12.0",
@@ -279,6 +279,21 @@
       "name": "eyelid_expr__sleepy_half__linework",
       "assetId": 53,
       "uniqueName": "eyelid_expr__sleepy_half__linework-53"
+    },
+    {
+      "name": "slot_pose_groom_face",
+      "assetId": 54,
+      "uniqueName": "slot_pose_groom_face-54"
+    },
+    {
+      "name": "slot_pose_groom_chest",
+      "assetId": 55,
+      "uniqueName": "slot_pose_groom_chest-55"
+    },
+    {
+      "name": "slot_pose_groom_leg",
+      "assetId": 56,
+      "uniqueName": "slot_pose_groom_leg-56"
     }
   ],
   "vmProperties": [

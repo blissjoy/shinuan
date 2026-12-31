@@ -41,7 +41,7 @@
 
 ### 1.2 Phase B 嚴格邊界重申（對齊 `Master PRD v2.1.31` §7／§8.B.3 與 `PHASE-B-SPEC-MAP.md`）
 
-1. **正式 `AnimationId` 交付範圍：** Phase B Rive 主動畫軌（Track 1）**實作 6 支 P0-B 正式動作**（`idle`、`walk`、`sit`、`sleep`、`eat`、`pet`）。`P0-C`（`cat_loaf`、`play`）與 `P1` 的 `side_sleep` 已於 #262 PR-B 提前啟用（`coreAnimIndex` 6／7／14，使用專用姿勢槽）；其餘 `P1`（`drag`、`drop`、`landing`、`turn_back_angry`、`sniff_and_turn_away`、`crouch_alert`）共 6 支正式動作留待 **Phase C**。PRD v2.1.34 §8.B.1-A 新增之 P1 6 支（`belly_roll`、`run_chase`、`play_pose`、`drowsy`、`yawn`、`waking`，`coreAnimIndex` 15～20）目前主動畫軌尚無對應狀態，統一安全回退 `0=idle`（見 §3.2）。idle 持續約 60 秒會由 Rive 內部播放一次伸懶腰（`idle_stretch`，約 1.5 秒，使用專用姿勢槽 `slot_pose_stretch`），不經 ViewModel。
+1. **正式 `AnimationId` 交付範圍：** Phase B Rive 主動畫軌（Track 1）**實作 6 支 P0-B 正式動作**（`idle`、`walk`、`sit`、`sleep`、`eat`、`pet`）。`P0-C`（`cat_loaf`、`play`）與 `P1` 的 `side_sleep` 已於 #262 PR-B 提前啟用（`coreAnimIndex` 6／7／14，使用專用姿勢槽）；其餘 `P1`（`drag`、`drop`、`landing`、`turn_back_angry`、`sniff_and_turn_away`、`crouch_alert`）共 6 支正式動作留待 **Phase C**。PRD v2.1.34 §8.B.1-A 新增之 P1 6 支（`belly_roll`、`run_chase`、`play_pose`、`drowsy`、`yawn`、`waking`，`coreAnimIndex` 15～20）目前主動畫軌尚無對應狀態，統一安全回退 `0=idle`（見 §3.2）。自主行為（PRD v2.1.44 §8.B.5）由 ViewModel 驅動：`nap`＝`coreAnimIndex` 21、`stretch`＝22（沿用姿勢槽 `slot_pose_stretch`）、`groom`＝23（洗臉）／24（舔胸）／25（舔腿），依 `behavior.groomPose` 換算，缺少時用洗臉；Rive 不再自行計時伸懶腰。
 2. **渲染層本地過渡節點分離：** `jump_prep`、`jump_air`、`land_squash` 與 `turn_25d_parallax` 僅透過 `CatMainSM` 的本地物理 ViewModel 屬性（`localMotionIndex`、`turnDir`）驅動，**嚴禁新增或污染 `packages/contracts/src/behavior.ts` 的 `ANIMATION_IDS` 正式枚舉**。`run_chase`、`belly_roll` 依 Master PRD v2.1.34 §8.B.1-A 已為正式 `AnimationId`，不在此限；其 `localMotionIndex` 仍只供渲染層播放。
 
 [↑ 回到頂部](#top)
@@ -172,7 +172,7 @@
 
 ## 三、`SHINUAN-B2-01`｜Rive `.riv` 槽位命名與 `CatMainVM` ViewModel 屬性契約
 
-> **ADR-004 遷移註記（`#169`，依 [ADR-004](../decisions/ADR-004-rive-data-binding-migration.md) P-03～P-05、P-09、P-10）：** `CatMainSM` 已由 State Machine Inputs 全量遷移至 Rive Data Binding，改由 ViewModel `CatMainVM` 的屬性驅動（遷移當時 12 個，現為 14 個，見 §3.2）；外部圖片槽位（遷移當時 17 個，現為 53 個，見 §3.1、§3.1.2、§3.1.3）改以 `referenced` `ImageAsset` 於 RML 明寫 `assetId` 1..53 注入。本節槽位名稱、屬性名稱、值域與資料來源均維持不變。
+> **ADR-004 遷移註記（`#169`，依 [ADR-004](../decisions/ADR-004-rive-data-binding-migration.md) P-03～P-05、P-09、P-10）：** `CatMainSM` 已由 State Machine Inputs 全量遷移至 Rive Data Binding，改由 ViewModel `CatMainVM` 的屬性驅動（遷移當時 12 個，現為 14 個，見 §3.2）；外部圖片槽位（遷移當時 17 個，現為 56 個，見 §3.1、§3.1.2、§3.1.3）改以 `referenced` `ImageAsset` 於 RML 明寫 `assetId` 1..56 注入。本節槽位名稱、屬性名稱、值域與資料來源均維持不變。
 
 ### 3.1 Artboard 與 `referenced` `ImageAsset` 資產槽位命名表
 
@@ -193,13 +193,16 @@
 | `slot_paw_pad_L` / `slot_paw_pad_R` | `13` / `14` | `slot_paw_pad_L-13` / `slot_paw_pad_R-14` | 染色後 `paw_pad_L` / `R` RGBA | 掛載於前掌底部；一般姿勢與靜態快照預設隱藏（`scene.rml` 各動畫 opacity 為 0，`REST_POSE_SLOTS` 不繪製），保留槽位（正面 17／24 槽契約不變）供後續特寫／舉掌互動使用 |
 | `slot_leg_L` / `slot_leg_R` | `15` / `16` | `slot_leg_L-15` / `slot_leg_R-16` | 合成後 `leg_L` / `leg_R` RGBA | 掛載於 `leg_L` / `leg_R` 骨骼 |
 | `slot_tail` | `17` | `slot_tail-17` | 合成後 `tail` RGBA | 綁定 `tail_1 → tail_2 → tail_3` 3 節骨骼（Track 2 獨立運作） |
-| `slot_pose_sleep_curl` | `18` | `slot_pose_sleep_curl-18` | 姿勢母片 `body_torso__pose_sleep_curl` 合成後 RGBA | 專用整身姿勢槽；蜷睡（`sleep` 動作使用）；選配槽位（全無＝正面 17 槽；有則 18..24 須齊全，共正面 24 槽；另須加 §3.1.3 必備 9 槽） |
-| `slot_pose_jump_leap` | `19` | `slot_pose_jump_leap-19` | 姿勢母片 `body_torso__pose_jump_leap` 合成後 RGBA | 專用整身姿勢槽；跳躍（本地 `local_jump_*` 使用）；選配槽位（全無＝正面 17 槽；有則 18..24 須齊全，共正面 24 槽；另須加 §3.1.3 必備 9 槽） |
-| `slot_pose_belly_roll` | `20` | `slot_pose_belly_roll-20` | 姿勢母片 `body_torso__pose_belly_roll` 合成後 RGBA | 專用整身姿勢槽；翻肚（本地 `local_belly_roll` 使用）；選配槽位（全無＝正面 17 槽；有則 18..24 須齊全，共正面 24 槽；另須加 §3.1.3 必備 9 槽） |
-| `slot_pose_loaf` | `21` | `slot_pose_loaf-21` | 姿勢母片 `body_torso__pose_loaf` 合成後 RGBA | 專用整身姿勢槽；臥息（`coreAnimIndex = 6 cat_loaf`）；選配槽位（全無＝正面 17 槽；有則 18..24 須齊全，共正面 24 槽；另須加 §3.1.3 必備 9 槽） |
-| `slot_pose_play` | `22` | `slot_pose_play-22` | 姿勢母片 `body_torso__pose_play` 合成後 RGBA | 專用整身姿勢槽；玩耍（`coreAnimIndex = 7 play`）；選配槽位（全無＝正面 17 槽；有則 18..24 須齊全，共正面 24 槽；另須加 §3.1.3 必備 9 槽） |
-| `slot_pose_side_sleep` | `23` | `slot_pose_side_sleep-23` | 姿勢母片 `body_torso__pose_side_sleep` 合成後 RGBA | 專用整身姿勢槽；側睡（`coreAnimIndex = 14 side_sleep`）；選配槽位（全無＝正面 17 槽；有則 18..24 須齊全，共正面 24 槽；另須加 §3.1.3 必備 9 槽） |
-| `slot_pose_stretch` | `24` | `slot_pose_stretch-24` | 姿勢母片 `body_torso__pose_stretch` 合成後 RGBA | 專用整身姿勢槽；伸懶腰（內部 `idle_stretch`，約 60 秒由 Rive 自行觸發，不經 ViewModel）；選配槽位（全無＝正面 17 槽；有則 18..24 須齊全，共正面 24 槽；另須加 §3.1.3 必備 9 槽） |
+| `slot_pose_sleep_curl` | `18` | `slot_pose_sleep_curl-18` | 姿勢母片 `body_torso__pose_sleep_curl` 合成後 RGBA | 專用整身姿勢槽；蜷睡（`sleep` 動作使用）；選配槽位（全無＝正面 17 槽；有則 18..24 與 54..56 須齊全，共正面 27 槽；另須加 §3.1.3 必備 9 槽） |
+| `slot_pose_jump_leap` | `19` | `slot_pose_jump_leap-19` | 姿勢母片 `body_torso__pose_jump_leap` 合成後 RGBA | 專用整身姿勢槽；跳躍（本地 `local_jump_*` 使用）；選配槽位（全無＝正面 17 槽；有則 18..24 與 54..56 須齊全，共正面 27 槽；另須加 §3.1.3 必備 9 槽） |
+| `slot_pose_belly_roll` | `20` | `slot_pose_belly_roll-20` | 姿勢母片 `body_torso__pose_belly_roll` 合成後 RGBA | 專用整身姿勢槽；翻肚（本地 `local_belly_roll` 使用）；選配槽位（全無＝正面 17 槽；有則 18..24 與 54..56 須齊全，共正面 27 槽；另須加 §3.1.3 必備 9 槽） |
+| `slot_pose_loaf` | `21` | `slot_pose_loaf-21` | 姿勢母片 `body_torso__pose_loaf` 合成後 RGBA | 專用整身姿勢槽；臥息（`coreAnimIndex = 6 cat_loaf`）；選配槽位（全無＝正面 17 槽；有則 18..24 與 54..56 須齊全，共正面 27 槽；另須加 §3.1.3 必備 9 槽） |
+| `slot_pose_play` | `22` | `slot_pose_play-22` | 姿勢母片 `body_torso__pose_play` 合成後 RGBA | 專用整身姿勢槽；玩耍（`coreAnimIndex = 7 play`）；選配槽位（全無＝正面 17 槽；有則 18..24 與 54..56 須齊全，共正面 27 槽；另須加 §3.1.3 必備 9 槽） |
+| `slot_pose_side_sleep` | `23` | `slot_pose_side_sleep-23` | 姿勢母片 `body_torso__pose_side_sleep` 合成後 RGBA | 專用整身姿勢槽；側睡（`coreAnimIndex = 14 side_sleep`）；選配槽位（全無＝正面 17 槽；有則 18..24 與 54..56 須齊全，共正面 27 槽；另須加 §3.1.3 必備 9 槽） |
+| `slot_pose_stretch` | `24` | `slot_pose_stretch-24` | 姿勢母片 `body_torso__pose_stretch` 合成後 RGBA | 專用整身姿勢槽；伸懶腰（`coreAnimIndex = 22 stretch`）；選配槽位（全無＝正面 17 槽；有則 18..24 與 54..56 須齊全，共正面 27 槽；另須加 §3.1.3 必備 9 槽） |
+| `slot_pose_groom_face` | `54` | `slot_pose_groom_face-54` | 姿勢母片 `body_torso__pose_groom_face` 合成後 RGBA | 理毛姿勢槽；洗臉（`coreAnimIndex = 23 groom`）；選配槽位（全無＝正面 17 槽；有則 18..24 與 54..56 須齊全，共正面 27 槽；另須加 §3.1.3 必備 9 槽） |
+| `slot_pose_groom_chest` | `55` | `slot_pose_groom_chest-55` | 姿勢母片 `body_torso__pose_groom_chest` 合成後 RGBA | 理毛姿勢槽；舔胸（`coreAnimIndex = 24 groom`）；選配槽位（全無＝正面 17 槽；有則 18..24 與 54..56 須齊全，共正面 27 槽；另須加 §3.1.3 必備 9 槽） |
+| `slot_pose_groom_leg` | `56` | `slot_pose_groom_leg-56` | 姿勢母片 `body_torso__pose_groom_leg` 合成後 RGBA | 理毛姿勢槽；舔腿（`coreAnimIndex = 25 groom`）；選配槽位（全無＝正面 17 槽；有則 18..24 與 54..56 須齊全，共正面 27 槽；另須加 §3.1.3 必備 9 槽） |
 
 - **內建靜態線稿件（直接打包於 `.riv` 內，不走毛色預合成）：** 只剩 4 張：`eyelid_expr` 3 款（`neutral`、`angry_brow`、`sad_droopy`）與 `whiskers` 1 組。`mouth_expr` 6 款與 `eyelid_expr` 閉眼 3 款（`happy_squint`、`sleep_closed`、`sleepy_half`）自 #395 起改為外部圖片，見 §3.1.3。
 - **頭頂圖示錨點：** 導出 Bone / Node 名稱 `status_icon_anchor`，供前端依 `PetViewModel.behavior.iconIds`（`ICON_IDS` 8 種）掛載狀態氣泡。
@@ -207,8 +210,8 @@
 #### 3.1.1 各端鍵值規則與 R-1（`uniqueName` 單一真相來源）
 
 - **各端鍵值規則：** Web（`@rive-app/webgl2` `assetLoader`）以 `asset.name`（即槽位名稱）比對；Android 新引擎以 `uniqueName`（`<槽位名稱>-<assetId>`）比對；iOS 待 Phase C 實測後補入。三端鍵值必須由同一份常數產生。
-- **R-1（RML 明定 `assetId`）：** `assets/rive/shinuan-cat-rml/assets.rml` 的 53 個 `referenced` `ImageAsset`（上表 24 個＋§3.1.2 側面 20 個＋§3.1.3 臉部線稿 9 個）逐一明寫 `assetId="1"`～`"53"`，使 `uniqueName` 由原始碼決定、不依賴建置時隱性指派；經 `--publish`（零腳本專案寫出未簽章 `.riv`，含浮水印）後，`rive inspect --json --all` 與輸出 sidecar 檔名須精確保留 `1..53` 不漂移。
-- **程式唯一常數：** 53 槽 `assetId`／`uniqueName` 以 `@shinuan/cat-compositor` 匯出之 `STAGE_SLOT_ASSET_IDS`（1..24）、`SIDE_SLOT_ASSET_IDS`（25..44）、`FACE_LINE_SLOT_ASSET_IDS`（45..53）、三者合併之 `RIV_SLOT_ASSET_IDS`（1..53）與 `slotUniqueName()` 為單一真相來源；各端不得各自推算，並由單元測試鎖定與本表一致。
+- **R-1（RML 明定 `assetId`）：** `assets/rive/shinuan-cat-rml/assets.rml` 的 56 個 `referenced` `ImageAsset`（上表 27 個＋§3.1.2 側面 20 個＋§3.1.3 臉部線稿 9 個）逐一明寫 `assetId="1"`～`"56"`，使 `uniqueName` 由原始碼決定、不依賴建置時隱性指派；經 `--publish`（零腳本專案寫出未簽章 `.riv`，含浮水印）後，`rive inspect --json --all` 與輸出 sidecar 檔名須精確保留 `1..56` 不漂移。
+- **程式唯一常數：** 56 槽 `assetId`／`uniqueName` 以 `@shinuan/cat-compositor` 匯出之 `STAGE_SLOT_ASSET_IDS`（1..24）、`SIDE_SLOT_ASSET_IDS`（25..44）、`FACE_LINE_SLOT_ASSET_IDS`（45..53）、`GROOM_SLOT_ASSET_IDS`（54..56）、四者合併之 `RIV_SLOT_ASSET_IDS`（1..56）與 `slotUniqueName()` 為單一真相來源；各端不得各自推算，並由單元測試鎖定與本表一致。
 
 #### 3.1.2 側面槽（#292 A-2；選配 20 槽，`assetId` 25～44）
 
@@ -272,7 +275,7 @@
 | `eyelid_expr__sleepy_half__linework` | `53` | `eyelid_expr__sleepy_half__linework-53` | 睏倦半閉（`5`） |
 
 - **永遠必備：** 9 槽不分外觀、姿勢與側面圖是否可用，每次載入都必須提供；缺任一張、讀取失敗或解碼失敗即拒絕載入，不得以透明圖或舊圖暫代。
-- **合法注入組合：** `26`（基本 17＋線稿 9）、`33`（再加姿勢 7）、`53`（再加側面 20）；其他數量一律拒絕。側面圖失敗退回正面時為 33，9 槽仍須保留。
+- **合法注入組合：** `26`（基本 17＋線稿 9）、`36`（再加姿勢 7 與理毛 3，須整組齊全）、`56`（再加側面 20）；其他數量一律拒絕。側面圖失敗退回正面時為 36，9 槽仍須保留。
 - **圖片內容：** 1024×1024 PNG；深色貓的嘴線與閉眼線依裁定 M-395-3、M-395-6 換成提亮的主色後重新編碼；不換色的花色交付素材原圖。換色不影響槽位與必備規則。
 - **共用常數：** 名稱與 `assetId` 以 `@shinuan/cat-compositor` 的 `FACE_LINE_SLOT_NAMES`、`FACE_LINE_SLOT_ASSET_IDS` 為準，缺圖檢查用 `missingFaceLineSlots()`。
 
@@ -282,13 +285,13 @@
 
 | 分層 | ViewModel 屬性名稱 | 型別 | 合法值域／枚舉對應 | 資料來源與驅動權責 |
 | --- | --- | :---: | --- | --- |
-| **Track 1（主動作）** | `coreAnimIndex` | `Number` | **Phase B 實作（P0-B 6 支）：** `0=idle`, `1=walk`, `2=sit`, `3=sleep`, `4=eat`, `5=pet`<br>**#262 PR-B 提前放行（Phase C 款）：** `6=cat_loaf`, `7=play`, `14=side_sleep`（各自使用專用姿勢槽 `slot_pose_loaf`／`slot_pose_play`／`slot_pose_side_sleep`）<br>**Phase C 保留槽位（統一安全回退 `0=idle`）：** `8=drag`, `9=drop`, `10=landing`, `11=turn_back_angry`, `12=sniff_and_turn_away`, `13=crouch_alert`<br>**PRD v2.1.34 新增（`.riv` 主軌尚無對應狀態，統一安全回退 `0=idle`）：** `15=belly_roll`, `16=play_pose`, `17=run_chase`, `18=drowsy`, `19=yawn`, `20=waking` | 唯讀映射 `PetViewModel.behavior.animationId`（嚴格對齊 `ANIMATION_IDS` 順序） |
+| **Track 1（主動作）** | `coreAnimIndex` | `Number` | **Phase B 實作（P0-B 6 支）：** `0=idle`, `1=walk`, `2=sit`, `3=sleep`, `4=eat`, `5=pet`<br>**#262 PR-B 提前放行（Phase C 款）：** `6=cat_loaf`, `7=play`, `14=side_sleep`（各自使用專用姿勢槽 `slot_pose_loaf`／`slot_pose_play`／`slot_pose_side_sleep`）<br>**自主行為（PRD §8.B.5）：** `21=nap`, `22=stretch`, `23`／`24`／`25=groom`（洗臉／舔胸／舔腿，依 `behavior.groomPose`；缺少時 `23`）<br>**Phase C 保留槽位（統一安全回退 `0=idle`）：** `8=drag`, `9=drop`, `10=landing`, `11=turn_back_angry`, `12=sniff_and_turn_away`, `13=crouch_alert`<br>**PRD v2.1.34 新增（`.riv` 主軌尚無對應狀態，統一安全回退 `0=idle`）：** `15=belly_roll`, `16=play_pose`, `17=run_chase`, `18=drowsy`, `19=yawn`, `20=waking` | 唯讀映射 `PetViewModel.behavior.animationId`（嚴格對齊 `ANIMATION_IDS` 順序） |
 | **Track 1（狀態旗標）** | `isSleeping` | `Boolean` | `true` / `false` | 唯讀映射 `PetViewModel.display.isSleeping` |
 | **Track 1（狀態旗標）** | `isHealthCritical` | `Boolean` | `true` / `false` | 唯讀映射 `PetViewModel.display.isHealthCritical`（僅切委屈眼皮與嘴型，不自算數值） |
 | **Track 2（獨立尾巴）** | `tailStateIndex` | `Number` | `0=neutral`, `1=question_mark`, `2=question_mark_tremble`, `3=slow_sway`, `4=fast_whip`, `5=tucked_drooped`, `6=curled_sleep`, `7=puffed_alert` | 唯讀映射 `PetViewModel.behavior.tailState`（嚴格對齊 `TAIL_STATES` 順序） |
-| **Track 3（表情線稿）** | `eyelidExprIndex` | `Number` | `0=neutral`, `1=happy_squint`, `2=sleep_closed`, `3=angry_brow`, `4=sad_droopy`, `5=sleepy_half`（#262 提前之 Phase C 款；開合度參考 `0.35`） | 由渲染層依 **眼皮獨立優先序**（2026-12-03 Q2 定案，由高至低取首次命中）決定：**連動優先（PO D-262-03）：** 嘴型判定為 `5 (yawn)` 時眼皮一律 `1 (happy_squint)`，覆蓋以下各條；其餘依序 `1.` `isSleeping`、`coreAnimIndex === 3 (sleep)` 或 `14 (side_sleep)`（PO D-262-09） → `2 (sleep_closed)`；`2.` `isHealthCritical` → `4 (sad_droopy)`；`3.` `coreAnimIndex === 5 (pet)` → `1 (happy_squint)`；`4.` 入睡前／剛醒過場（渲染層 `drowsyTransition`）或 `coreAnimIndex === 6 (cat_loaf)` → `5 (sleepy_half)`；`5.` 其他 → `0 (neutral)`（`3=angry_brow` 留待 Phase C；超界值回退 `0`） |
-| **Track 3（表情線稿）** | `mouthExprIndex` | `Number` | `0=smile`, `1=blep_tongue`, `2=eat_open`, `3=grumpy_frown`, `4=hiss_angry`, `5=yawn`（`4`／`5` 為 #262 提前之 Phase C 款） | 由渲染層依 **嘴型獨立優先序**（2026-12-03 Q2 定案，由高至低取首次命中）決定：`1.` `isSleeping`、`coreAnimIndex === 3 (sleep)` 或 `14 (side_sleep)`（PO D-262-09） → `0 (smile)`；`2.` `viewModel.behavior.soundId === 'hiss'` → `4 (hiss_angry)`；`3.` `coreAnimIndex === 4 (eat)` → `2 (eat_open)`（確保危急進食呈現「委屈眼＋張嘴吃」，不與咀嚼動畫衝突）；`4.` 打哈欠請求（渲染層 `yawnRequested`：睡醒時播一次、臥息時低頻偶發）→ `5 (yawn)`；`5.` `isHealthCritical` → `1 (blep_tongue)`；`6.` 其他 → `0 (smile)`（`3=grumpy_frown` 留待 Phase C；超界值回退 `0`） |
-| **Track 3（自然眨眼）** | `blinkTrigger` | `Trigger` | 單次觸發 | 渲染層於清醒狀態每 `3~6 秒` 隨機觸發（僅驅動眼眶 Clipping Path 收合） |
+| **Track 3（表情線稿）** | `eyelidExprIndex` | `Number` | `0=neutral`, `1=happy_squint`, `2=sleep_closed`, `3=angry_brow`, `4=sad_droopy`, `5=sleepy_half`（#262 提前之 Phase C 款；開合度參考 `0.35`） | 由渲染層依 **眼皮獨立優先序**（2026-12-03 Q2 定案，由高至低取首次命中）決定：**連動優先（PO D-262-03）：** 嘴型判定為 `5 (yawn)` 時眼皮一律 `1 (happy_squint)`，覆蓋以下各條；其餘依序 `1.` `isSleeping`、`coreAnimIndex === 3 (sleep)` 、`14 (side_sleep)`（PO D-262-09）或 `21 (nap)` → `2 (sleep_closed)`；`2.` `isHealthCritical` → `4 (sad_droopy)`；`3.` `coreAnimIndex === 5 (pet)`、`22 (stretch)` 或 `23`～`25 (groom)` → `1 (happy_squint)`；`4.` 入睡前／剛醒過場（渲染層 `drowsyTransition`）、`coreAnimIndex === 6 (cat_loaf)` → `5 (sleepy_half)`；`5.` 其他 → `0 (neutral)`（`3=angry_brow` 留待 Phase C；超界值回退 `0`） |
+| **Track 3（表情線稿）** | `mouthExprIndex` | `Number` | `0=smile`, `1=blep_tongue`, `2=eat_open`, `3=grumpy_frown`, `4=hiss_angry`, `5=yawn`（`4`／`5` 為 #262 提前之 Phase C 款） | 由渲染層依 **嘴型獨立優先序**（2026-12-03 Q2 定案，由高至低取首次命中）決定：`1.` `isSleeping`、`coreAnimIndex === 3 (sleep)` 、`14 (side_sleep)`（PO D-262-09）或 `21 (nap)` → `0 (smile)`；`2.` `viewModel.behavior.soundId === 'hiss'` → `4 (hiss_angry)`；`3.` `coreAnimIndex === 4 (eat)` → `2 (eat_open)`（確保危急進食呈現「委屈眼＋張嘴吃」，不與咀嚼動畫衝突）；`4.` 打哈欠請求（渲染層 `yawnRequested`：睡醒時播一次、臥息時低頻偶發）→ `5 (yawn)`；`5.` `isHealthCritical` 或舔毛（`coreAnimIndex` `24`、`25`） → `1 (blep_tongue)`；`6.` 其他 → `0 (smile)`（`3=grumpy_frown` 留待 Phase C；超界值回退 `0`） |
+| **Track 3（自然眨眼）** | `blinkTrigger` | `Trigger` | 單次觸發 | 渲染層於清醒狀態每 `3~6 秒` 隨機觸發（僅驅動眼眶 Clipping Path 收合）；`21 (nap)` 閉眼中不觸發 |
 | **Track 4（本地互動）** | `lookX` | `Number` | `[-1.0, +1.0]`（對應眼球水平位移 `±9px`） | 手指／游標追蹤，超出範圍強制 `clamp` |
 | **Track 4（本地互動）** | `lookY` | `Number` | `[-1.0, +1.0]`（對應眼球垂直位移 `±6px`） | 手指／游標追蹤，超出範圍強制 `clamp` |
 | **Track 4（鐵律 B 轉身）** | `turnDir` | `Number` | `[-1.0, +1.0]`（`-1`=朝左、`0`=正面、`+1`=朝右） | 依本地移動方向平滑插值，驅動 2.5D 球面視差（**非 `scaleX` 翻面**） |
@@ -329,14 +332,14 @@
 
 | 階段 | 檢查 | 失敗處理 |
 | --- | --- | --- |
-| 建置期（`scripts/rive-build.mjs`） | `rive verify` 為 `0 errors, 0 warnings`；`rive inspect --json --all` 之 `problems` 為 `[]`；`referenced` `ImageAsset` 恰 53 個（基本 17、姿勢 7、側面 20、臉部線稿 9）且 `name`／`assetId`／`uniqueName` 與 R-1 常數逐一相同、無契約外 `referenced` 資產；sidecar 檔恰為 `<槽位名稱>-<assetId>.png` 53 個；結構計數（舊 Input／Condition／`BlendState1DInput` 皆 `0`、`TransitionViewModelCondition` 與 `BlendState1DViewModel` 精確數量、`CatMainVM` 14 屬性名稱與型別）相符 | 任一不符即 exit 非 0，不得覆寫 `assets/rive/` 正式產物 |
+| 建置期（`scripts/rive-build.mjs`） | `rive verify` 為 `0 errors, 0 warnings`；`rive inspect --json --all` 之 `problems` 為 `[]`；`referenced` `ImageAsset` 恰 56 個（基本 17、姿勢 7、側面 20、臉部線稿 9、理毛 3）且 `name`／`assetId`／`uniqueName` 與 R-1 常數逐一相同、無契約外 `referenced` 資產；sidecar 檔恰為 `<槽位名稱>-<assetId>.png` 56 個；結構計數（舊 Input／Condition／`BlendState1DInput` 皆 `0`、`TransitionViewModelCondition` 與 `BlendState1DViewModel` 精確數量、`CatMainVM` 14 屬性名稱與型別）相符 | 任一不符即 exit 非 0，不得覆寫 `assets/rive/` 正式產物 |
 | 載入前（各端） | `.riv` SHA-256 與 manifest 相同（R-3）；槽位圖片存在且 PNG 結構有效 | SHA 不符時全部槽位判 `error` 且不注入；單一槽位失敗回報 `missing`／`error` 並附原因 |
-| 載入後（各端） | Web：本次注入的 26／33／53 槽皆 `requestedByRiv: true` 且 `status: 'loaded'`（`chest_ruff` 短毛可為 `fallback`；§3.1.3 的 9 槽不得為 `fallback`）；Android：每個交給 Runtime 的鍵值皆有 `registered` 紀錄且無解碼失敗 | 任一不符即判換圖失敗，須於 UI 或日誌明確呈現 |
+| 載入後（各端） | Web：本次注入的 26／36／56 槽皆 `requestedByRiv: true` 且 `status: 'loaded'`（`chest_ruff` 短毛可為 `fallback`；§3.1.3 的 9 槽不得為 `fallback`）；Android：每個交給 Runtime 的鍵值皆有 `registered` 紀錄且無解碼失敗 | 任一不符即判換圖失敗，須於 UI 或日誌明確呈現 |
 | 測試期 | 單元測試鎖定 R-1 常數與本契約表格一致；E2E／實機以像素探針確認至少 1 個高對比槽位實際換圖 | 測試失敗即阻擋合併 |
 
 **R-3（manifest＋SHA-256，fail-closed）：**
 
-1. `scripts/rive-build.mjs` 於 `--publish` 成功後輸出 `assets/rive/shinuan_cat_core.manifest.json`，至少含 `file`、`versionedFile`／`version`、`sha256`、`size`、`riveCliVersion`、`watermarked`、`signed`、53 槽 `{ name, assetId, uniqueName }` 與 14 個 ViewModel 屬性 `{ name, type }`。
+1. `scripts/rive-build.mjs` 於 `--publish` 成功後輸出 `assets/rive/shinuan_cat_core.manifest.json`，至少含 `file`、`versionedFile`／`version`、`sha256`、`size`、`riveCliVersion`、`watermarked`、`signed`、56 槽 `{ name, assetId, uniqueName }` 與 14 個 ViewModel 屬性 `{ name, type }`。
 2. **Web：** 僅於建置／測試期核對 `.riv` SHA-256（manifest 與實體檔逐位元組一致）；正式執行期不強制計算，改以**檔名帶版本號**（`shinuan_cat_core.<SHA-256 前 12 碼>.riv`，內容變動檔名必變）防止瀏覽器快取舊檔。
 3. **Android：** 維持載入前原生計算 SHA-256，不符即不注入。
 4. 多份 `.riv` 副本之 SHA-256 須一致；SHA 缺漏、格式錯誤或不一致一律判失敗，不得預設通過（fail-closed）。

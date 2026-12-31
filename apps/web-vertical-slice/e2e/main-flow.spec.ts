@@ -178,7 +178,7 @@ test('完整領養流程＋重置重現（診斷面板指定 seed vs-core-001）
   expect(home.flow.adopted!.homeAnimation).toBe('idle');
   expect(home.stage!.isIdle).toBe(true);
   expect(home.stage!.kittenId).toBe(entry.litter.kittens[target]!.kittenId);
-  expect(home.stage!.slotStatuses.length).toBe(53);
+  expect(home.stage!.slotStatuses.length).toBe(56);
   expect(home.stage!.slotStatuses.every((s) => s.status === 'loaded')).toBe(true);
   expect(home.stage!.contractOk).toBe(true);
   expect(home.stage!.artboard).toBe('ShinuanCatRoot');

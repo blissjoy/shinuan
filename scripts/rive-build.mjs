@@ -4,9 +4,10 @@
 // 用法：
 //   node scripts/rive-build.mjs verify                          # rive --verify ＋ rive inspect --json --all ＋ .riv header 檢核
 //   node scripts/rive-build.mjs inspect                         # 印出 rive inspect --summary
-//   node scripts/rive-build.mjs build --publish                 # rive --publish（未簽章、含浮水印）→ 結構／契約／sidecar 全檢核通過後，輸出
+//   node scripts/rive-build.mjs build --publish [--keep-old]    # rive --publish（未簽章、含浮水印）→ 結構／契約／sidecar 全檢核通過後，輸出
 //                                                               #   assets/rive/shinuan_cat_core.riv、shinuan_cat_core.<sha256 前 12 碼>.riv（Web 防快取，P-10）、
 //                                                               #   shinuan_cat_core.manifest.json（fail-closed：任一檢核失敗不覆寫正式產物）
+//                                                               #   加 --keep-old 時保留先前的 shinuan_cat_core.<雜湊>.riv
 //   node scripts/rive-build.mjs screenshot [--out-dir <dir>] [--frames 0,20,40,...]
 //                                                               # 基準靜止圖＋ idle 多幀預覽 PNG
 //
@@ -329,11 +330,11 @@ export function checkSidecars(fileNames, expected, sizeOf = () => 1) {
 }
 
 // ---------------------------------------------------------------------------
-// #169 第 2a 單｜CatMainVM 結構計數斷言、53 槽契約、manifest 與帶版本號檔名（純函式，可單元測試）
+// #169 第 2a 單｜CatMainVM 結構計數斷言、56 槽契約、manifest 與帶版本號檔名（純函式，可單元測試）
 // ---------------------------------------------------------------------------
 
 /**
- * 53 個 referenced 槽位（PHASE-B-RIVE-COMPOSITOR-CONTRACT.md §3.1 順序；正面 1..17、姿勢 18..24、側面 25..44、臉部線稿 45..53）。
+ * 56 個 referenced 槽位（PHASE-B-RIVE-COMPOSITOR-CONTRACT.md §3.1 順序；正面 1..17、姿勢 18..24、側面 25..44、臉部線稿 45..53、理毛 54..56）。
  * 與 packages/cat-compositor 之 SLOT_ASSET_IDS／slotUniqueName() 為同一契約；由單元測試鎖定兩者一致（R-1）。
  */
 export const EXPECTED_SLOTS = Object.freeze(
@@ -353,6 +354,8 @@ export const EXPECTED_SLOTS = Object.freeze(
     'mouth_expr__smile__linework', 'mouth_expr__blep_tongue__linework', 'mouth_expr__eat_open__linework', 'mouth_expr__grumpy_frown__linework',
     'mouth_expr__hiss_angry__linework', 'mouth_expr__yawn__linework',
     'eyelid_expr__happy_squint__linework', 'eyelid_expr__sleep_closed__linework', 'eyelid_expr__sleepy_half__linework',
+    // #431：3 個理毛姿勢槽（assetId 54..56）
+    'slot_pose_groom_face', 'slot_pose_groom_chest', 'slot_pose_groom_leg',
   ].map((name, i) => Object.freeze({ name, assetId: i + 1 })),
 );
 
@@ -377,7 +380,7 @@ export const EXPECTED_VM_PROPERTIES = Object.freeze(
  * 結構計數基準（P-07）。`TransitionViewModelCondition` 216 ＝ 舊 Number 214 ＋ Bool 1 ＋ Trigger 1（逐條 1:1 轉換，無增減）。
  */
 export const EXPECTED_COUNTS = Object.freeze({
-  TransitionViewModelCondition: 424, // #292 B2-b：337 ＋ 87（主狀態機 SideWalk 與 Turn25D 置中、SideRig 三層）＝424；此前： Issue #349：335 ＋ BodyShape 圖層 2（normal→short ==1、short→normal !=1）＝337；此前： #262 PR-A：235 ＋ 37；PR-B idle_stretch 轉出 5 條＋回退 idle 3 條（<0、>=6、≠0；272 ＋ 8）；idle→stretch 為 exitTime 無條件（EyelidExpr 6 態 +13、MouthExpr 6 態 +24）；B4 新主軌 6／7／14：7 個既有狀態各 +3 進場、3 個新狀態各 10 條（280 ＋ 21 ＋ 30）；B4d PoseAdjust 新增 play／side_sleep 進出各 1 條（331 ＋ 4）
+  TransitionViewModelCondition: 543, // #431：424 ＋ 119（CoreMotion 既有 9 態各 ＋5＝45、stretch 11→15＝4、nap／理毛 4 態各 15＝60；PoseAdjust 5 態進出 10）＝543；此前： #292 B2-b：337 ＋ 87（主狀態機 SideWalk 與 Turn25D 置中、SideRig 三層）＝424；此前： Issue #349：335 ＋ BodyShape 圖層 2（normal→short ==1、short→normal !=1）＝337；此前： #262 PR-A：235 ＋ 37；PR-B idle_stretch 轉出 5 條＋回退 idle 3 條（<0、>=6、≠0；272 ＋ 8）；idle→stretch 為 exitTime 無條件（EyelidExpr 6 態 +13、MouthExpr 6 態 +24）；B4 新主軌 6／7／14：7 個既有狀態各 +3 進場、3 個新狀態各 10 條（280 ＋ 21 ＋ 30）；B4d PoseAdjust 新增 play／side_sleep 進出各 1 條（331 ＋ 4）
   BlendState1DViewModel: 4,
   vmProperties: 14, // Issue #349：12 ＋ bodyShapeIndex；#292 B2-b：＋ sideWalkSpeed
   sideWalkSpeedBindings: 1, // #292 B2-b：側走循環速度綁定（NestedSimpleAnimation.speed，propertyKey 199），恰好 1 筆
@@ -658,7 +661,7 @@ export function parseCliVersion(text) {
  */
 export function parseArgs(argv) {
   const args = argv.filter((a) => a !== '--');
-  /** @type {{ command: string | undefined, outDir?: string, frames?: number[], publish?: boolean }} */
+  /** @type {{ command: string | undefined, outDir?: string, frames?: number[], publish?: boolean, keepOld?: boolean }} */
   const out = { command: args[0] };
   for (let i = 1; i < args.length; i++) {
     const a = args[i];
@@ -668,6 +671,7 @@ export function parseArgs(argv) {
       return v;
     };
     if (a === '--publish') out.publish = true;
+    else if (a === '--keep-old') out.keepOld = true;
     else if (a === '--out-dir') out.outDir = next();
     else if (a === '--frames') {
       const frames = next()
@@ -769,8 +773,8 @@ function cmdInspect(cli) {
   return r.status === 0 ? 0 : 1;
 }
 
-/** @param {string} cli */
-function cmdBuild(cli) {
+/** @param {string} cli @param {{ keepOld?: boolean }} opts */
+function cmdBuild(cli, opts) {
   if (!checkProject(cli)) {
     console.error('✗ 前置驗證未通過，停止 build');
     return 1;
@@ -846,7 +850,7 @@ function cmdBuild(cli) {
   };
   atomicWrite(OFFICIAL_RIV, bytes);
   atomicWrite(versioned, bytes);
-  for (const f of readdirSync(assetsDir)) if (VERSIONED_FILE_RE.test(f) && f !== manifest.versionedFile) rmSync(resolve(assetsDir, f), { force: true });
+  if (!opts.keepOld) for (const f of readdirSync(assetsDir)) if (VERSIONED_FILE_RE.test(f) && f !== manifest.versionedFile) rmSync(resolve(assetsDir, f), { force: true });
   atomicWrite(MANIFEST_PATH, `${JSON.stringify(manifest, null, 2)}\n`);
   writeFileSync(join(BUILD_DIR, 'build-evidence.json'), JSON.stringify({ publish: { ...parsed, reason: pub.reason }, structure: st.counts, sidecars: sc.sidecars }, null, 2), 'utf8');
   const official = checkRivFile(OFFICIAL_RIV);
@@ -904,7 +908,7 @@ export function main(argv) {
   try {
     if (opts.command === 'verify') return cmdVerify(cli);
     if (opts.command === 'inspect') return cmdInspect(cli);
-    if (opts.command === 'build') return cmdBuild(cli);
+    if (opts.command === 'build') return cmdBuild(cli, opts);
     return cmdScreenshot(cli, opts);
   } catch (e) {
     if (e instanceof RiveLaunchError) {

@@ -9,6 +9,7 @@ import type { KittenView } from '@shinuan/adoption-flow';
 import {
   ALL_STAGE_SLOT_NAMES,
   FACE_LINE_SLOT_NAMES,
+  GROOM_SLOT_NAMES,
   SIDE_LAYER_NAMES,
   SIDE_SLOT_NAMES,
   createCatCompositor,
@@ -20,6 +21,8 @@ import { loadCatSideAssetPoolFromDirectory } from '@shinuan/cat-compositor/node'
 import pngjs from 'pngjs';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
+/** 不含臉部線稿的正面舞台槽：姿勢後接理毛。 */
+const STAGE_NAMES = [...ALL_STAGE_SLOT_NAMES, ...GROOM_SLOT_NAMES] as const;
 const CATS = join(import.meta.dirname, '..', '..', '..', 'assets', 'cats');
 const PATHS = new Map(
   ['exotic_flat_face', 'shared_variants', 'poses', 'limb_masks', 'pattern_masks', 'side_rig'].flatMap((d) =>
@@ -136,8 +139,8 @@ describe('關閉（預設）', () => {
     const images = await getStageImages(SHORT);
     expect(images.sideReady).toBe(false);
     expect(images.sideSlots).toEqual([]);
-    expect(images.slots.map((s: { slot: string }) => s.slot)).toEqual([...ALL_STAGE_SLOT_NAMES]);
-    expect(text(images.slots)).toEqual(pick(short1024, ALL_STAGE_SLOT_NAMES));
+    expect(images.slots.map((s: { slot: string }) => s.slot)).toEqual([...STAGE_NAMES]);
+    expect(text(images.slots)).toEqual(pick(short1024, STAGE_NAMES));
     expect(await getStageSlots(SHORT)).toEqual([...images.slots, ...images.faceSlots]);
     await getCardImageUrl(SHORT);
     expect(sideFetches()).toEqual([]);
@@ -174,7 +177,7 @@ describe('啟用', () => {
     expect(images.sideSlots.map((s: { slot: string }) => s.slot)).toEqual([...SIDE_SLOT_NAMES]);
     expect(text(images.sideSlots)).toEqual(pick(want, SIDE_SLOT_NAMES));
     expect(text(images.sideSlots).slot_side_head_right).toMatch(new RegExp(`^${size}:`));
-    expect(text(images.slots)).toEqual(pick(want, ALL_STAGE_SLOT_NAMES));
+    expect(text(images.slots)).toEqual(pick(want, STAGE_NAMES));
   }, 60_000);
 
   it('全缺：維持正面且不下載；缺一張：明確失敗；補回後可成功', async () => {
@@ -182,7 +185,7 @@ describe('啟用', () => {
     try {
       for (const k of Object.keys(saved)) delete io.sideUrls[k];
       const images = await getStageImages(SHORT, { enabled: true });
-      expect([images.sideReady, images.sideSlots.length, images.slots.length]).toEqual([false, 0, 24]);
+      expect([images.sideReady, images.sideSlots.length, images.slots.length]).toEqual([false, 0, 27]);
 
       releaseComposeCaches();
       Object.assign(io.sideUrls, saved);
@@ -350,8 +353,8 @@ describe('合成與編碼期間換貓或重置（NB-1）', () => {
 
   const POINTS = [
     ['第一張正面', 1],
-    ['第一張側面', ALL_STAGE_SLOT_NAMES.length + 1],
-    ['最後一張側面', ALL_STAGE_SLOT_NAMES.length + SIDE_SLOT_NAMES.length],
+    ['第一張側面', STAGE_NAMES.length + 1],
+    ['最後一張側面', STAGE_NAMES.length + SIDE_SLOT_NAMES.length],
   ] as const;
 
   it.each(POINTS)('%s編碼中換貓：舊呼叫取消、不再編碼、不寫紀錄', async (_name, at) => {
@@ -377,7 +380,7 @@ describe('合成與編碼期間換貓或重置（NB-1）', () => {
     const { first, release } = await holdEncode(1, { enabled: false });
     await getStageImages(LONG);
     release();
-    expect(((await first) as { slots: unknown[] }).slots).toHaveLength(ALL_STAGE_SLOT_NAMES.length);
+    expect(((await first) as { slots: unknown[] }).slots).toHaveLength(STAGE_NAMES.length);
     expect(stageLog()).toEqual(['long', 'short']);
   }, 60_000);
 });
@@ -477,7 +480,7 @@ describe('臉部線稿（#395）', () => {
 
 describe('D3 舞台入口與側面退回（派工包 §5.4）', () => {
   const nameOf = (s: { slot: string }): string => s.slot;
-  const front = [...ALL_STAGE_SLOT_NAMES, ...FACE_LINE_SLOT_NAMES] as string[];
+  const front = [...STAGE_NAMES, ...FACE_LINE_SLOT_NAMES] as string[];
   const all = [...front, ...SIDE_SLOT_NAMES] as string[];
   beforeEach(() => {
     SIDE_FALLBACK_LOG.length = 0;
@@ -556,7 +559,7 @@ describe('D3 舞台入口與側面退回（派工包 §5.4）', () => {
 
   const fake = (names: readonly string[]) => names.map((slot) => ({ slot }));
 
-  it('舞台載入 53 槽失敗：只帶正面與 9 張臉部線稿重新載入一次', async () => {
+  it('舞台載入 56 槽失敗：只帶正面與 9 張臉部線稿重新載入一次', async () => {
     const calls: string[][] = [];
     const value = await mountWithSideFallback(fake(all), async (s: { slot: string }[]) => {
       calls.push(s.map(nameOf));
@@ -565,7 +568,7 @@ describe('D3 舞台入口與側面退回（派工包 §5.4）', () => {
     }, () => false);
     expect(value).toBe('ok');
     expect(calls).toEqual([all, front]);
-    expect([all.length, front.length]).toEqual([53, 33]);
+    expect([all.length, front.length]).toEqual([56, 36]);
     expect(SIDE_FALLBACK_LOG).toHaveLength(1);
   });
 

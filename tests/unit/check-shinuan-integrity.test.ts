@@ -251,7 +251,7 @@ describe('integrity: runIntegrityCheck on a temporary fixture repo', () => {
   });
 });
 
-describe('integrity (d): .riv manifest 槽數固定 53（#292、#395）', () => {
+describe('integrity (d): .riv manifest 槽數固定 56（#292、#395）', () => {
   const dirs: string[] = [];
   afterEach(() => {
     for (const d of dirs.splice(0)) rmSync(d, { recursive: true, force: true });
@@ -283,19 +283,19 @@ describe('integrity (d): .riv manifest 槽數固定 53（#292、#395）', () => 
     return root;
   };
 
-  it('53 槽 → ok', () => {
-    expect(checkRivManifest(build(53))).toMatchObject({ ok: true, details: [] });
+  it('56 槽 → ok', () => {
+    expect(checkRivManifest(build(56))).toMatchObject({ ok: true, details: [] });
   });
-  it.each([44, 52, 54])('%i 槽 → 只因槽數 FAIL', (n) => {
+  it.each([44, 53, 57])('%i 槽 → 只因槽數 FAIL', (n) => {
     const r = checkRivManifest(build(n));
     expect(r.ok).toBe(false);
     expect(r.details).toHaveLength(1);
-    expect(r.details[0]).toContain('exactly 53 entries');
+    expect(r.details[0]).toContain('exactly 56 entries');
   });
   it('嘴線或閉眼線錯名、錯序 → FAIL 並指出位置', () => {
-    const wrong = checkRivManifest(build(53, (i) => (i === 52 ? 'eyelid_expr__sleepy__linework' : slotName(i))));
+    const wrong = checkRivManifest(build(56, (i) => (i === 52 ? 'eyelid_expr__sleepy__linework' : slotName(i))));
     expect(wrong.details).toEqual(['slots[52] must be eyelid_expr__sleepy_half__linework.']);
-    const swapped = checkRivManifest(build(53, (i) => slotName(i === 44 ? 45 : i === 45 ? 44 : i)));
+    const swapped = checkRivManifest(build(56, (i) => slotName(i === 44 ? 45 : i === 45 ? 44 : i)));
     expect(swapped.ok).toBe(false);
     expect(swapped.details).toHaveLength(2);
   });

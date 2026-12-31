@@ -8,6 +8,7 @@ import { createFixtureDataSource, parseFixtureCore, type KittenView } from '@shi
 import {
   ALL_STAGE_SLOT_NAMES as FRONT_SLOT_NAMES,
   FACE_LINE_SLOT_NAMES,
+  GROOM_SLOT_NAMES,
   SIDE_LAYER_NAMES,
   SIDE_SLOT_NAMES,
   SLOT_NAMES as BASE_SLOT_NAMES,
@@ -33,7 +34,7 @@ import { createFakeNative } from './helpers/fake-native-codec';
 
 /** 原生端回傳的正面清單：末端固定為 9 張嘴線與閉眼線（#391）。 */
 const SLOT_NAMES = [...BASE_SLOT_NAMES, ...FACE_LINE_SLOT_NAMES];
-const ALL_STAGE_SLOT_NAMES = [...FRONT_SLOT_NAMES, ...FACE_LINE_SLOT_NAMES];
+const ALL_STAGE_SLOT_NAMES = [...FRONT_SLOT_NAMES, ...GROOM_SLOT_NAMES, ...FACE_LINE_SLOT_NAMES];
 const CATS = join(import.meta.dirname, '..', '..', '..', 'assets', 'cats');
 const pngs = (dir: string): string[] => readdirSync(join(CATS, dir)).filter((f) => f.endsWith('.png'));
 const toSources = (files: readonly string[]): Record<string, string> => Object.fromEntries(files.map((f) => [f, `src:${f}`]));
@@ -133,7 +134,7 @@ describe('側面素材對照檔', () => {
 describe('B1-1 側面關閉', () => {
   it.each([
     ['26 槽', FRONT_17, SLOT_NAMES],
-    ['33 槽', FRONT_24, ALL_STAGE_SLOT_NAMES],
+    ['36 槽', FRONT_24, ALL_STAGE_SLOT_NAMES],
   ] as const)('%s：呼叫參數、快取識別與輸出維持原樣，且不讀側面清單', async (_n, files, names) => {
     setup(files as Record<string, string>);
     const id = catA.kitten.kittenId;
@@ -207,7 +208,7 @@ describe('B1-3 素材齊全程度', () => {
     setup(FRONT_24, side);
     const images = await getStageImages(catA, undefined, ON);
     expect(images).toMatchObject({ sideSlots: [], sideReady: false });
-    expect(images.slots).toHaveLength(33);
+    expect(images.slots).toHaveLength(36);
     expect(stage.mock.calls[0]).toHaveLength(3);
   });
 

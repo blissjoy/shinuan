@@ -77,8 +77,8 @@ export interface ComposeSideSlot {
 export interface ComposeStageResult {
   cacheKey: string;
   /**
-   * 26 個（預設）或 33 個（已注入 7 組姿勢母片時）`file://` 路徑（cacheDir/rive-slots/），
-   * 順序同 SLOT_NAMES，後接 slot_pose_sleep_curl／slot_pose_jump_leap／slot_pose_belly_roll／slot_pose_loaf／slot_pose_play／slot_pose_side_sleep／slot_pose_stretch（assetId 18..24），
+   * 26 個（預設）或 36 個（已注入姿勢與理毛母片時）`file://` 路徑（cacheDir/rive-slots/），
+   * 順序同 SLOT_NAMES，後接 slot_pose_sleep_curl／slot_pose_jump_leap／slot_pose_belly_roll／slot_pose_loaf／slot_pose_play／slot_pose_side_sleep／slot_pose_stretch（assetId 18..24）、slot_pose_groom_face／slot_pose_groom_chest／slot_pose_groom_leg（assetId 54..56），
    * 末端固定為 9 張嘴線與閉眼線（FACE_LINE_SLOT_NAMES 順序，assetId 45..53）。
    */
   slotUris: string[];

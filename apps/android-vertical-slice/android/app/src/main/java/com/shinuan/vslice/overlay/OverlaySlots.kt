@@ -2,7 +2,7 @@ package com.shinuan.vslice.overlay
 
 /**
  * 懸浮窗可接受的槽位組合（#292 B2-9）。只接受 26（基本＋嘴線與閉眼線）、
- * 33（再加姿勢）、53（再加側面）槽；9 張嘴線與閉眼線永遠必備（#391），舊版 17／24／44 張的資產目錄會被拒絕。
+ * 33（再加姿勢）、53（再加側面），以及含理毛的 36、56 槽；9 張嘴線與閉眼線永遠必備（#391），舊版 17／24／44 張的資產目錄會被拒絕。
  * uniqueName 須與 TS cat-compositor `slotUniqueName` 完全一致（PIT-015），由 overlay-assets.test.ts 比對。
  */
 object OverlaySlots {
@@ -71,21 +71,30 @@ object OverlaySlots {
     "eyelid_expr__sleepy_half__linework-53",
   )
 
-  /** 合法回傳 null；否則回傳原因（缺槽、多餘或錯名、只有側面卻缺姿勢槽）。 */
+  val GROOM_UNIQUE_NAMES: List<String> = listOf(
+    "slot_pose_groom_face-54",
+    "slot_pose_groom_chest-55",
+    "slot_pose_groom_leg-56",
+  )
+
+  /** 合法回傳 null；否則回傳原因（缺槽、多餘或錯名、有側面或理毛卻缺姿勢槽）。 */
   fun validate(names: Collection<String>): String? {
     val present = names.toSet()
     val unknown = present - BASE_UNIQUE_NAMES.toSet() - POSE_UNIQUE_NAMES.toSet() - SIDE_UNIQUE_NAMES.toSet() -
-      FACE_LINE_UNIQUE_NAMES.toSet()
+      FACE_LINE_UNIQUE_NAMES.toSet() - GROOM_UNIQUE_NAMES.toSet()
     if (unknown.isNotEmpty()) return "不認得的槽位：${unknown.joinToString()}"
     val missingBase = BASE_UNIQUE_NAMES.filter { it !in present }
     if (missingBase.isNotEmpty()) return "基本槽不齊全，缺少：${missingBase.joinToString()}"
     val missingLines = FACE_LINE_UNIQUE_NAMES.filter { it !in present }
     if (missingLines.isNotEmpty()) return "嘴線與閉眼線不齊全，缺少：${missingLines.joinToString()}"
     val hasSide = SIDE_UNIQUE_NAMES.any { it in present }
+    val missingGroom = GROOM_UNIQUE_NAMES.filter { it !in present }
+    val hasGroom = missingGroom.size < GROOM_UNIQUE_NAMES.size
     val missingPose = POSE_UNIQUE_NAMES.filter { it !in present }
-    if (missingPose.isNotEmpty() && (hasSide || missingPose.size < POSE_UNIQUE_NAMES.size)) {
+    if (missingPose.isNotEmpty() && (hasSide || hasGroom || missingPose.size < POSE_UNIQUE_NAMES.size)) {
       return "姿勢槽不齊全，缺少：${missingPose.joinToString()}"
     }
+    if (hasGroom && missingGroom.isNotEmpty()) return "理毛槽不齊全，缺少：${missingGroom.joinToString()}"
     val missingSide = SIDE_UNIQUE_NAMES.filter { it !in present }
     if (hasSide && missingSide.isNotEmpty()) return "側面槽不齊全，缺少：${missingSide.joinToString()}"
     return null

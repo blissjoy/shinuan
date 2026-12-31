@@ -566,6 +566,8 @@ describe('handle 寫入與 hostNormalize', () => {
     expect(hostNormalize('coreAnimIndex', 5).value).toBe(5);
     expect(hostNormalize('coreAnimIndex', 6).value).toBe(6); // #262 PR-B 放行 cat_loaf
     expect(hostNormalize('coreAnimIndex', 8).value).toBe(0);
+    for (const i of [21, 22, 23, 24, 25]) expect(hostNormalize('coreAnimIndex', i).value).toBe(i);
+    expect(hostNormalize('coreAnimIndex', 26).value).toBe(0);
   });
 });
 

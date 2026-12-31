@@ -150,7 +150,7 @@ export function summarizeSlots(d: CatRiveDiagnostics): { loaded: number; total: 
   return { loaded: d.slotInjection.slots.length - notLoaded.length, total: d.slotInjection.slots.length, notLoaded };
 }
 
-/** 建立舞台：讀取 `.riv` → 注入全部槽位（合法張數 26／33／53，9 張臉部線稿必備）→ 驗證全部 `loaded` 與 Input 契約。失敗一律釋放資源後拋 {@link StageError}。 */
+/** 建立舞台：讀取 `.riv` → 注入全部槽位（合法張數 26／36／56，9 張臉部線稿必備）→ 驗證全部 `loaded` 與 Input 契約。失敗一律釋放資源後拋 {@link StageError}。 */
 export async function mountCatStage(options: MountStageOptions): Promise<CatStage> {
   const stats = options.stats ?? STAGE_STATS;
   let rivBytes: Uint8Array;
