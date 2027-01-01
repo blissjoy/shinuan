@@ -287,8 +287,8 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
     coming = null;
   };
 
-  /** 正走去 `go` 指定的地方；`perch` 有值為跳上去，否則走到 `x`。 */
-  let trip: { readonly at: number; readonly x: number; readonly perch: HomePerch['id'] | undefined } | null = null;
+  /** 正去 `go` 指定的地方；`perch` 有值為跳上去，否則走到 `x`；`hop` 為正從坐墊、窗台等處跳下來。 */
+  let trip: { readonly to: BehaviorDestination; readonly at: number; readonly x: number; readonly perch: HomePerch['id'] | undefined; readonly hop?: boolean } | null = null;
   /** 已處理過的 `go.at`：同一趟不重走、不重複回報。 */
   let handledGo: number | null = null;
   /** 為了走去某處而起跳、還沒落地：這次落地不是跳躍決策結束。 */
@@ -340,7 +340,7 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
         report(true);
         return;
       }
-      trip = { at: go.at, x: 0, perch };
+      trip = { to: go.to, at: go.at, x: 0, perch };
       stoppingPose = null;
       motion.setMode('hold');
       const next = nextHop(perch);
@@ -353,8 +353,15 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
       report(false);
       return;
     }
-    trip = { at: go.at, x, perch };
+    trip = { to: go.to, at: go.at, x, perch };
     stoppingPose = null;
+    if (motion.platformId() !== 'home-floor') {
+      trip = { ...trip, hop: true };
+      motion.setMode('hold');
+      if (motion.hopToFloor(x)) hopping = true;
+      else report(false);
+      return;
+    }
     const start = motion.walkTo(x); // 起步時就會回報側走
     if (start !== 'walking') report(start === 'there');
   };
@@ -364,12 +371,13 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
     return perch === 'shelf' && motion?.canHopTo('sill') === true ? 'sill' : null;
   };
   const destinations = (): BehaviorDestination[] => {
+    if (trip?.hop === true) return [trip.to]; // 跳下來途中仍算到得了，姿勢才不會改成站住
     if (motion === null || !visible || !isFree() || motion.isHeld() || jumpPose !== null || visit !== null || state.toyCall !== undefined || coming !== null) return [];
-    if (motion.platformId() !== 'home-floor') return [];
+    if (motion.platformId() === null) return [];
     const list: BehaviorDestination[] = ['toy', 'front', 'aside', 'bowl'];
     const spot = deps.favoriteSpot?.() ?? null;
     const perch = spot === null ? undefined : SPOT_PERCH[spot];
-    if (spot !== null && (perch === undefined || nextHop(perch) !== null)) list.push('favorite');
+    if (spot !== null && (perch === undefined || (motion.platformId() !== perch && nextHop(perch) !== null))) list.push('favorite');
     if (tapX !== null) list.push('tap');
     return list;
   };
@@ -452,7 +460,7 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
   let stoppingPose: HomePose | null = null;
   /** 走完、放棄或正要用跳的時，帶 `go` 的姿勢不能原地踏步，改站著。 */
   const settledBase = (): HomePose | null =>
-    basePose?.go !== undefined && (trip === null || trip.perch !== undefined) ? { ...STAND, iconId: basePose.iconId } : basePose;
+    basePose?.go !== undefined && (trip === null || trip.perch !== undefined || trip.hop === true) ? { ...STAND, iconId: basePose.iconId } : basePose;
   const shownPose = (): HomePose | null =>
     jumpPose ?? (visit === null ? stoppingPose ?? settledBase() : { ...(visit.step === 'sit' ? VISIT_SIT : VISIT_WALK), iconId: basePose?.iconId ?? null });
   /** 跳躍途中按了睡覺，落地後執行。 */
@@ -528,6 +536,11 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
         hopping = false;
         if (trip?.perch !== undefined) {
           report(motion?.platformId() === trip.perch);
+          showPose();
+        } else if (trip !== null) {
+          trip = { ...trip, hop: false };
+          const start = motion?.walkTo(trip.x);
+          if (start !== 'walking') report(start === 'there');
           showPose();
         }
         return;

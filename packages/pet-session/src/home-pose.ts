@@ -52,7 +52,7 @@ export function resolveHomePose(
   category: Category | null,
   now: number,
   previousCore: number,
-  caps: Pick<HomeAffordances, 'canWalk' | 'canJump'> = NO_AFFORDANCES,
+  caps: Pick<HomeAffordances, 'canWalk' | 'canJump' | 'destinations'> = NO_AFFORDANCES,
   /** 已跳完的次數；時間沒有前進時，仍能分辨連續兩次跳躍。 */
   jumpsDone = 0,
   /** 目前的玩家互動由 `HomeController` 播放。 */
@@ -61,7 +61,8 @@ export function resolveHomePose(
   const byController = category === 'NEGATIVE_REACTION' || (category === 'PLAYER_INTERACTION' && playedByHome);
   const reaction = snapshot.decision.animationId === 'waking' ? 'waking' : category === 'PLAYER_INTERACTION' && !playedByHome ? 'interaction' : undefined;
   const { destination } = snapshot.decision;
-  const blocked = !caps.canWalk;
+  // 在坐墊、窗台上不能漫步，但可以跳下來走去某處。
+  const blocked = !caps.canWalk && (destination === undefined || caps.destinations?.includes(destination) !== true);
   const standing = byController || (blocked && MOVING.has(snapshot.decision.animationId));
   const decision = standing ? { ...STANDING, iconIds: byController ? [] : snapshot.decision.iconIds } : snapshot.decision;
   const shown: BehaviorSnapshot = { ...snapshot, decision };

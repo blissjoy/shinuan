@@ -18,7 +18,7 @@ import {
 } from '../src/index';
 
 const CAPS = { canWalk: true, canJump: true };
-const pose = (over: { to?: BehaviorDestination; at?: number; canWalk?: boolean } = {}): HomePose =>
+const pose = (over: { to?: BehaviorDestination; at?: number; canWalk?: boolean; reachable?: readonly BehaviorDestination[] } = {}): HomePose =>
   resolveHomePose(
     {
       decision: { animationId: over.to === undefined ? 'cat_loaf' : 'walk', tailState: 'neutral', iconIds: [], soundId: null, durationMs: 0, ...(over.to === undefined ? {} : { destination: over.to }) },
@@ -30,7 +30,7 @@ const pose = (over: { to?: BehaviorDestination; at?: number; canWalk?: boolean }
     'IDLE_AND_PATROL',
     0,
     0,
-    { ...CAPS, canWalk: over.canWalk ?? true },
+    { ...CAPS, canWalk: over.canWalk ?? true, ...(over.reachable === undefined ? {} : { destinations: over.reachable }) },
   ).pose;
 const LOAF = pose();
 
@@ -125,7 +125,7 @@ describe('走去某處', () => {
     await r.run(FAR);
     expect(r.onDestination.mock.calls).toEqual([[true]]);
     expect(Math.abs(r.footY() - HOME_PERCHES.find((p) => p.id === perch)!.footY)).toBeLessThan(5);
-    expect(r.ctrl.affordances().destinations).toEqual([]);
+    expect(r.ctrl.affordances().destinations).toEqual(['toy', 'front', 'aside', 'bowl']);
     expect(r.onLanded).not.toHaveBeenCalled();
   });
 
@@ -219,6 +219,55 @@ describe('點地板', () => {
     r.ctrl.setVisible(false);
     r.ctrl.tapFloor(150);
     expect(r.onTapFloor).not.toHaveBeenCalled();
+  });
+});
+
+describe('在窗台、坐墊等高處', () => {
+  it.each([
+    ['windowsill', 'sill', 'toy', BALL_PLAY_CAT_X],
+    ['windowsill', 'sill', 'front', HOME_CAT.roomCenterX],
+    ['windowsill', 'sill', 'tap', 600],
+    ['shelf', 'shelf', 'bowl', BOWL_CAT_X],
+  ] as const)('在 %s（%s）要去 %s：先跳下地板再走過去，只回報一次', async (spot, perch, to, target) => {
+    const r = rig({ spot });
+    await r.boot();
+    r.ctrl.setBasePose(pose({ to: 'favorite', at: 1 }));
+    await r.run(FAR);
+    r.ctrl.setBasePose(LOAF);
+    await r.run(500);
+    expect(r.footY()).toBeLessThan(HOME_CAT.roomFeetY - 20);
+    r.onDestination.mockClear();
+    if (to === 'tap') r.ctrl.tapFloor(target);
+    const able = r.ctrl.affordances();
+    expect(able.destinations).toContain(to);
+    expect(able.destinations).not.toContain('favorite'); // 已經在那裡
+    const go = pose({ to, at: 2, canWalk: able.canWalk, reachable: able.destinations! });
+    expect(go.motion).toBe('walk');
+    r.ctrl.setBasePose(go);
+    await r.run(200);
+    expect(r.ctrl.affordances().destinations).toEqual([to]); // 途中重算姿勢也不會站住
+    await r.run(FAR);
+    expect(r.onDestination.mock.calls).toEqual([[true]]);
+    expect(r.onLanded).not.toHaveBeenCalled();
+    expect(Math.abs(r.x() - target)).toBeLessThan(20);
+    expect(Math.abs(r.footY() - HOME_CAT.roomFeetY)).toBeLessThan(5);
+    expect(perch).not.toBe('home-floor');
+  });
+
+  it('跳到一半被拖曳：放棄，不回報', async () => {
+    const r = rig({ spot: 'windowsill' });
+    await r.boot();
+    r.ctrl.setBasePose(pose({ to: 'favorite', at: 1 }));
+    await r.run(FAR);
+    r.onDestination.mockClear();
+    r.ctrl.setBasePose({ ...LOAF, key: 'loaf-2' });
+    await r.run(500);
+    r.ctrl.setBasePose(pose({ to: 'front', at: 2 }));
+    await r.run(100);
+    r.ctrl.startDrag();
+    r.ctrl.endDrag();
+    await r.run(FAR);
+    expect(r.onDestination).not.toHaveBeenCalled();
   });
 });
 

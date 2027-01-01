@@ -187,11 +187,12 @@ describe('TC-AUTO-02 打盹', () => {
 });
 
 describe('TC-AUTO-03 自己玩球', () => {
-  it('權重依好奇；沒有毛線球或不能走時為 0', () => {
+  it('權重依好奇；到不了毛線球旁時為 0；在窗台等處不能漫步但下得去時照算', () => {
     expect(idleOptionWeights(personality({ curiosity: 0 }), EVERYWHERE).self_play).toBeCloseTo(0.5);
     expect(idleOptionWeights(personality({ curiosity: 100 }), EVERYWHERE).self_play).toBeCloseTo(1.5);
     expect(idleOptionWeights(BASE, NOWHERE).self_play).toBe(0);
-    expect(idleOptionWeights(BASE, { ...EVERYWHERE, canWalk: false }).self_play).toBe(0);
+    expect(idleOptionWeights(BASE, { ...EVERYWHERE, destinations: ['front'] }).self_play).toBe(0);
+    expect(idleOptionWeights(BASE, { ...EVERYWHERE, canWalk: false }).self_play).toBe(idleOptionWeights(BASE, EVERYWHERE).self_play);
   });
 
   it('先走到球旁：20% 只看 3 秒後走開，80% 玩 8～15 秒；到不了則放棄', () => {

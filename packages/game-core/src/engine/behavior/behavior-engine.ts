@@ -1049,7 +1049,7 @@ export function evaluateBehavior(input: EvaluateBehaviorInput): BehaviorEvaluati
     ) {
       runningIdle = null;
     }
-    const canGo = (destination: BehaviorDestination): boolean => affordances.canWalk && affordances.destinations?.includes(destination) === true;
+    const canGo = (destination: BehaviorDestination): boolean => affordances.destinations?.includes(destination) === true;
     const go = (destination: BehaviorDestination, variant: BehaviorVariant): Active => timed(goDecision(destination), 'IDLE_AND_PATROL', variant, now);
     /** 倒了飼料沒吃 ➔ 去看碗；點地板 ➔ 走過去。 */
     const lured = (): Active | null => {
@@ -1406,7 +1406,7 @@ export function idleOptionWeights(pet: PetState, affordances: BehaviorAffordance
     run_chase: personalityWeight(pet.basePersonality.curiosity),
     belly_roll: personalityWeight(pet.basePersonality.affection),
     groom: A.GROOM_WEIGHT,
-    self_play: affordances.canWalk && affordances.destinations?.includes('toy') ? personalityWeight(pet.basePersonality.curiosity) : 0,
+    self_play: affordances.destinations?.includes('toy') ? personalityWeight(pet.basePersonality.curiosity) : 0,
     walk: C.IDLE_WALK_WEIGHT,
   });
 }
