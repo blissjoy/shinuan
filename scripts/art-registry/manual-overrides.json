@@ -29631,8 +29631,8 @@
         }
       }
     },
-    "rive:shinuan_cat_core_d695279b0ce0": {
-      "outputSha256": "d695279b0ce0211ade1edcf92931de83970a7bf50da12596196d8f4f35161531",
+    "rive:shinuan_cat_core_b620073d1d16": {
+      "outputSha256": "b620073d1d1663ee73af5bc97f8a3dc941b56f452083bf20d9c6d8ef9ac9682c",
       "fields": {
         "source.prompt": {
           "state": "na",
@@ -29662,7 +29662,7 @@
       }
     },
     "rive:shinuan_cat_core": {
-      "outputSha256": "d695279b0ce0211ade1edcf92931de83970a7bf50da12596196d8f4f35161531",
+      "outputSha256": "b620073d1d1663ee73af5bc97f8a3dc941b56f452083bf20d9c6d8ef9ac9682c",
       "fields": {
         "source.prompt": {
           "state": "na",
