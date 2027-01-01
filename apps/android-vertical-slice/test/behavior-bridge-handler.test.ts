@@ -779,6 +779,17 @@ describe('自己回家玩球（#431）', () => {
     expect(await s.send(angry.endsAt! + 1, [], out)).toMatchObject({ returnHome: 'now', returnReason: 'self_toy' });
   });
 
+  it('拖曳放下後的站立與走路期間不判定，也不計次', async () => {
+    const s = toySetup();
+    let r = await s.send(s.at, [{ kind: 'landed', dropHeightRatio: 0, afterDrag: true }], out);
+    for (let i = 0; i < 2; i += 1) {
+      expect(r).not.toHaveProperty('returnHome');
+      expect(s.kv.has(HOME_TOY_COUNT_STORAGE_KEY)).toBe(false);
+      r = await s.send(r.endsAt! + 1, [], out); // 站立 → 走路 → 一般待機
+    }
+    expect(r).toMatchObject({ returnHome: 'now', returnReason: 'self_toy' });
+  });
+
   it('次數存不了：不回家', async () => {
     const s = toySetup(undefined, true);
     expect(await s.send(s.at, [], out)).not.toHaveProperty('returnHome');

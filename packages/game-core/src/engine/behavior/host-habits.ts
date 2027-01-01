@@ -7,7 +7,7 @@ import { createSeededRandom, nextRandom } from '../prng';
 import { initialKnownTrait } from '../traits/trait-rules';
 import { isUncomfortable } from './autonomous';
 import { isSleepPeriod, type BehaviorRuntimeState } from './behavior-engine';
-import { AUTONOMOUS_CONSTANTS as A } from './constants';
+import { AUTONOMOUS_CONSTANTS as A, type BehaviorVariant } from './constants';
 
 export type FavoriteSpot = 'windowsill' | 'shelf' | 'bowl' | 'door';
 
@@ -35,6 +35,9 @@ export function rollHomeToy(pet: Pick<PetState, 'basePersonality' | 'genetics'>,
   return nextRandom(createSeededRandom(`${pet.genetics.seed}:home-toy:v1:${slot}`)) < homeToyProbability(pet);
 }
 
+/** 同屬待機優先級，但不判定回家玩球：打盹，以及拖曳放下後的站立與走路（PRD §8.B.5 第 1 點、§8.B.1-C）。 */
+const NO_TOY_RETURN: ReadonlySet<BehaviorVariant> = new Set<BehaviorVariant>(['IDLE_NAP', 'PUT_DOWN_STAND', 'PUT_DOWN_WALK']);
+
 export interface HomeToyInput {
   readonly pet: PetState;
   readonly now: number;
@@ -45,7 +48,7 @@ export interface HomeToyInput {
   readonly playedToday: number;
   readonly isForeground: boolean;
   readonly isTouching: boolean;
-  /** 正在進行的行為；生氣、回應玩家等較高優先級與打盹時不判定（PRD §8.B.5 第 1 點）。 */
+  /** 正在進行的行為；生氣、回應玩家等較高優先級，以及打盹、放下後的站立與走路時不判定（PRD §8.B.5 第 1 點）。 */
   readonly behavior: Pick<BehaviorRuntimeState, 'activePriority' | 'activeVariant'>;
 }
 
@@ -62,7 +65,7 @@ export function checkHomeToyReturn(input: HomeToyInput): { readonly slot: number
     input.isForeground ||
     input.isTouching ||
     (input.behavior.activePriority ?? 0) > BEHAVIOR_PRIORITY_BY_CATEGORY.IDLE_AND_PATROL ||
-    input.behavior.activeVariant === 'IDLE_NAP' ||
+    (input.behavior.activeVariant !== null && NO_TOY_RETURN.has(input.behavior.activeVariant)) ||
     input.playedToday >= A.HOME_TOY_DAILY_LIMIT ||
     isSleepPeriod(now, input.timezoneOffsetMinutes) ||
     isUncomfortable(pet);
