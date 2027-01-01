@@ -228,7 +228,7 @@ export interface PlaybackFrame {
 
 ### 5.2 事件與狀態映射表（Game Core 行為／Kotlin `BehaviorState`／Rive `CatMainVM`）
 
-Game Core `animationId` 取自 `behavior.ts:12-51` 之 21 支正式清單。Rive 欄對應 `CatMainVM` 屬性（`state-machine.ts:49-63`）；`coreAnimIndex` 的整數值於 `packages/cat-rive-bridge/src/constants.ts:219`（`CORE_ANIM_INDEX_MAP`），本表不重抄（避免第二份來源）。
+Game Core `animationId` 取自 `behavior.ts:12-54` 之 24 支正式清單。Rive 欄對應 `CatMainVM` 屬性（`state-machine.ts:49-63`）；`coreAnimIndex` 的整數值於 `packages/cat-rive-bridge/src/constants.ts:219`（`CORE_ANIM_INDEX_MAP`），本表不重抄（避免第二份來源）。
 
 | Game Core（priority／animationId） | L2 `MotionIntent`／`MotionPhase` | Kotlin `BehaviorState`（`#325` PR-2c 前之歷史對照；現已移除非物理狀態，一律依回覆播放） | Rive `CatMainVM` |
 | --- | --- | --- | --- |
@@ -271,7 +271,7 @@ Game Core `animationId` 取自 `behavior.ts:12-51` 之 21 支正式清單。Rive
 | 奔跑（`localMotionIndex` 1）、LOAF 期間打哈欠 | 新增 L1 正式 AnimationId：`run_chase`、`yawn` |
 | `JUMP_PREP`、`JUMP_AIR`、`LAND_SQUASH` 的姿勢 | 移動演出 `jump_prep`／`jump_air`／`land_squash`（L2／L3），**不是** AnimationId；L1 只決定「跳」 |
 
-正式清單共 21 支（P0-B 6、P0-C 2、P1 13）。`behavior.ts`／`CORE_ANIM_INDEX_MAP` 已由 `#325` PR-2b 同步為 21 支（D-263-23）；`ANIMATION_IDS` 排序與 `coreAnimIndex` 數值、`.riv` 是否補齊仍由實作單與美術單處理。L1 待機抽樣含「跳上其他跳台」與 `run_chase`，與 §2 第 4 點、§4 `MotionIntent` 的介面落差列為 O-16、O-17。
+正式清單現為 24 支（P0-B 6、P0-C 2、P1 13、自主行為 3：`nap`、`stretch`、`groom`，PRD v2.1.44 新增）。v2.1.34 當時為 21 支：`behavior.ts`／`CORE_ANIM_INDEX_MAP` 已由 `#325` PR-2b 同步（D-263-23），自主行為 3 支由 `#431` 補上；`ANIMATION_IDS` 排序與 `coreAnimIndex` 數值、`.riv` 是否補齊仍由實作單與美術單處理。L1 待機抽樣含「跳上其他跳台」與 `run_chase`，與 §2 第 4 點、§4 `MotionIntent` 的介面落差列為 O-16、O-17。
 
 ## 6. 時間表示與跨語言 PRNG
 
