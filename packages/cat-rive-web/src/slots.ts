@@ -8,6 +8,7 @@
 import {
   ALL_STAGE_SLOT_NAMES,
   FACE_LINE_SLOT_NAMES,
+  GROOM_SLOT_NAMES,
   RIV_SLOT_NAMES,
   SIDE_SLOT_NAMES,
   SLOT_NAMES,
@@ -75,10 +76,12 @@ export const TRANSPARENT_1X1_PNG: Uint8Array = Uint8Array.from(
 
 const BASE_SLOT_SET: ReadonlySet<string> = new Set(SLOT_NAMES);
 const SLOT_SET: ReadonlySet<string> = new Set(ALL_STAGE_SLOT_NAMES);
+/** 正面槽與 3 張理毛槽：可以不提供，缺圖時回報 `missing` 或以透明圖暫代。 */
+const FRONT_SLOT_NAMES = [...ALL_STAGE_SLOT_NAMES, ...GROOM_SLOT_NAMES] as const;
 
 const RIV_SLOT_SET: ReadonlySet<string> = new Set(RIV_SLOT_NAMES);
 
-/** 正面槽（17 基本＋7 姿勢）；側面槽、嘴線與閉眼線不在此列。 */
+/** 正面槽（17 基本＋7 姿勢）；理毛槽、側面槽、嘴線與閉眼線不在此列。 */
 export function isSlotName(name: string): name is StageSlotName {
   return SLOT_SET.has(name);
 }
@@ -162,7 +165,7 @@ export async function prepareSlotInjection(runtime: Pick<RiveRuntimeFacade, 'dec
   const sideSlots: readonly SideSlotName[] = resolveSideReady(Object.keys(set.sources)) ? SIDE_SLOT_NAMES : [];
 
   try {
-    for (const slot of ALL_STAGE_SLOT_NAMES) {
+    for (const slot of FRONT_SLOT_NAMES) {
       const src = set.sources[slot];
       if (src !== undefined) {
         prepared.set(slot, await decodeOne(runtime, src.pngBytes, src.origin, false, null));
@@ -226,9 +229,9 @@ export async function prepareSlotInjection(runtime: Pick<RiveRuntimeFacade, 'dec
     }
   };
 
-  /** Rive 載入完成後呼叫，產出逐槽報告（17 基本槽永遠納入；7 個姿勢槽於提供來源或 .riv 請求時納入；側面槽只在提供來源時納入；9 張嘴線與閉眼線永遠納入）。 */
+  /** Rive 載入完成後呼叫，產出逐槽報告（17 基本槽永遠納入；7 個姿勢槽與 3 個理毛槽於提供來源或 .riv 請求時納入；側面槽只在提供來源時納入；9 張嘴線與閉眼線永遠納入）。 */
   const finalize = (): SlotInjectionResult => {
-    const activeSlots = ALL_STAGE_SLOT_NAMES.filter(
+    const activeSlots = FRONT_SLOT_NAMES.filter(
       (slot) => BASE_SLOT_SET.has(slot) || set.sources[slot] !== undefined || requested.has(slot),
     );
     const slots: SlotReport[] = [...activeSlots, ...sideSlots, ...FACE_LINE_SLOT_NAMES].map((slot) => {

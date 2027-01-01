@@ -133,6 +133,7 @@ test('AC-3：字型 jf-openhuninn 實際載入並套用；漢字全數由該字�
   await waitStageSettled(page);
   await page.getByTestId('home-status').click();
   await collectText(page, chars);
+  await page.getByTestId('home-status').click(); // 面板開著時，點外面只會收合
   await page.getByTestId('nav-shop').click();
   await collectText(page, chars);
   await page.getByTestId('btn-back').click();

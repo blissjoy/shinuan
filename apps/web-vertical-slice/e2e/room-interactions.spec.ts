@@ -271,6 +271,7 @@ test('貓在地板上走路：陰影與點擊範圍跟著貓、摸頭時停下�
 });
 
 test('點地板空白處：貓有時會走過去；點家具、貓身與減少動態時不會', async ({ page }) => {
+  test.setTimeout(240_000);
   await page.clock.setFixedTime(STANDING_AT);
   await adoptToHome(page);
   const stage = (await page.getByTestId('home-stage').boundingBox())!;
@@ -285,14 +286,24 @@ test('點地板空白處：貓有時會走過去；點家具、貓身與減少�
     }
     return false;
   };
-  const homeX = (await cat()).x;
+  const home = await cat();
+  /** 貓離起點的水平距離（房間座標）。 */
+  const moved = async () => (((await cat()).x - home.x) / stage.width) * 768;
+  /** 站在地板上、不在右側，而且連續 1.5 秒沒有動作；時間固定時就不會再自己走開。 */
+  const standingStill = async (): Promise<boolean> => {
+    for (let i = 0; i < 10; i++) {
+      const vm = await readVm(page);
+      if (vm['coreAnimIndex'] !== 0 || vm['localMotionIndex'] !== 0) return false;
+      await page.waitForTimeout(150);
+    }
+    return Math.abs((await cat()).y - home.y) < 2 && (await moved()) < 60;
+  };
   expect(await walks(600, 1330, 30)).toBe(false); // 預設「減少動態」
   await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await advanceUntil(page, standingStill); // 貓也會自己散步，先等牠站定
   expect(await walks(600, 700, 30)).toBe(false); // 牆面
   expect(await walks(600, 1330, 60)).toBe(true); // 每次 20%
-  // 時間固定，走到就停在那裡。
-  await expect.poll(async () => isWalkingVm(await readVm(page)), { timeout: 20_000 }).toBe(false);
-  expect((((await cat()).x - homeX) / stage.width) * 768).toBeCloseTo(600 - 384, -2);
+  await expect.poll(async () => Math.abs((await moved()) - (600 - 384)), { timeout: 20_000 }).toBeLessThan(50);
 });
 
 test('貓跳上家具：腳踩在家具上、空中沒有陰影、在家具上也能摸', async ({ page }, info) => {

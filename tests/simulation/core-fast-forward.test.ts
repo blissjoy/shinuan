@@ -285,7 +285,12 @@ describe.each(PLAYERS)('90 天玩家：%s', (player) => {
     const open = await play(player, level, { keepOpen: true });
     expect(open.pets.length).toBe(reopened.pets.length);
     // 積分不比：跨日獎勵只在跨日後第一次結算時判定，開著與重開的判定時間本來就不同（§8.C.3 第 4 點）。
-    for (const [i, pet] of open.pets.entries()) expect(firstDifference({ ...reopened.pets[i]!, coins: 0 }, { ...pet, coins: 0 }), `第 ${i + 1} 次上線`).toBeNull();
+    // 小怪癖也不比：貓在玩家面前做出該行為才揭露（§3.3、§8.B.5 第 8 點），一直開著的看得到較多；只檢查揭露的都是牠真的有的。
+    for (const [i, pet] of open.pets.entries()) {
+      const other = reopened.pets[i]!;
+      expect(firstDifference({ ...other, coins: 0, discoveredQuirks: [] }, { ...pet, coins: 0, discoveredQuirks: [] }), `第 ${i + 1} 次上線`).toBeNull();
+      for (const p of [pet, other]) expect(p.quirks, `第 ${i + 1} 次上線`).toEqual(expect.arrayContaining([...(p.discoveredQuirks ?? [])]));
+    }
     expect(reopened.end.pet.ageInDays).toBe(DAYS - 1);
     // 每天都完整照顧的玩家，第 3、6、9…天各得一次獎勵（§8.C.3 第 5 點）。
     if (player === 'diligent' || player === 'busy') expect(reopened.rewards).toBe(DAYS / 3);
