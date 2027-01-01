@@ -15,7 +15,7 @@ import { ConsoleWatch, birthAndWaitCards, evidencePath, fixtureEntry, litterPick
 const MIN_NON_TRANSPARENT_RATIO = 0.25;
 const PAPER = [0xfd, 0xf6, 0xe6] as const;
 const TOLERANCE = 24;
-/** 固定白天時刻：行為亂數種子取自進場時刻，固定後每次都是同一個姿勢。 */
+/** 固定白天時刻：行為亂數種子取自進場時刻，固定後每次都是同一個姿勢；不是站著就每次往後撥 10 秒。 */
 const FIXED_NOW = new Date('2026-12-01T12:00:02+08:00');
 const HIDE_ROOM = '.home-layer, .home-cue { visibility: hidden !important; }';
 
@@ -71,7 +71,12 @@ test('AC-2：56 槽 loaded、ViewModel 契約通過、舞台非透明像素比�
     expect(stage!.slotStatuses.filter((s) => s.status === 'loaded').length).toBe(56);
     expect(stage!.contractOk).toBe(true);
     const contentWaitMs = await waitContentFrame(page);
-    await expect.poll(() => readVm(page), { message: `${label} 清醒站立待機` }).toMatchObject({ coreAnimIndex: 0, localMotionIndex: 0, isSleeping: false });
+    let at = FIXED_NOW.getTime();
+    await expect.poll(async () => {
+      const vm = await readVm(page);
+      if (vm['coreAnimIndex'] !== 0 || vm['localMotionIndex'] !== 0) await page.clock.setFixedTime((at += 10_000));
+      return vm;
+    }, { message: `${label} 清醒站立待機`, timeout: 120_000, intervals: [1_200] }).toMatchObject({ coreAnimIndex: 0, localMotionIndex: 0, isSleeping: false });
     await page.waitForTimeout(800);
     const stats = await canvasStats(page, evidencePath('ac2', `${label}.png`));
     results.push({ label, kittenId: stage!.kittenId, prepareMs: stage!.prepareMs, mountMs: stage!.mountMs, contentWaitMs, ...stats });
