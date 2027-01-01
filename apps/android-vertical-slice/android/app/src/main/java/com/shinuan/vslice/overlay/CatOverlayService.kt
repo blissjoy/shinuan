@@ -312,6 +312,7 @@ class CatOverlayService : Service() {
   /** 收起只藏畫面並停在原地，放養、引擎與視窗位置都保留；離開 App 後從同一位置繼續（#421）。 */
   private fun onAppForegroundChanged() {
     if (!appInForeground) return resumeMotion()
+    engine?.onAppForeground()
     touchController?.cancelGesture()
     homeHouse?.hide()
     cueIcon?.hide()

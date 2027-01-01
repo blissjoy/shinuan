@@ -90,6 +90,7 @@ describe('自主行為的姿勢（#431）', () => {
     resolveHomePose(snap(d, over), 'IDLE_AND_PATROL', 0, 0, caps).pose;
 
   it.each([
+    [{ animationId: 'sit', tailState: 'slow_sway' }, 2],
     [{ animationId: 'nap' }, 21],
     [{ animationId: 'stretch' }, 22],
     [{ animationId: 'groom', groomPose: 'face' }, 23],

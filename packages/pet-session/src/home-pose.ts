@@ -23,7 +23,7 @@ export interface HomePose {
   /** 正在回應玩家：剛被叫醒，或照決策播放的互動。 */
   readonly reaction?: 'waking' | 'interaction' | undefined;
   /**
-   * 貓閒著（PRD §8.B.1 的待機巡邏 `IDLE_AND_PATROL`）：`calm` 是站、坐、走、趴著；`lively` 是跳躍、追逐、打滾、打盹、理毛等其他待機動作，以及正要走去某處。
+   * 貓閒著（PRD §8.B.1 的待機巡邏 `IDLE_AND_PATROL`）：`calm` 是站、走、趴著；`lively` 是跳躍、追逐、打滾、打盹、理毛、撒嬌等其他待機動作，以及正要走去某處。
    * 不是閒著為 undefined：睡覺、吃喝、需求、回應玩家（含雙擊翻肚）。
    */
   readonly idle?: 'calm' | 'lively' | undefined;
@@ -42,7 +42,8 @@ export interface HomePoseResult {
 type Category = 'CRITICAL_NEEDS' | 'NEGATIVE_REACTION' | 'SLEEP_MODE' | 'MODERATE_NEEDS' | 'PLAYER_INTERACTION' | 'IDLE_AND_PATROL';
 
 const MOVING: ReadonlySet<BridgeDecision['animationId']> = new Set<BridgeDecision['animationId']>(['walk', 'run_chase', 'drag', 'drop', 'landing']);
-const CALM: ReadonlySet<BridgeDecision['animationId']> = new Set<BridgeDecision['animationId']>(['idle', 'walk', 'sit', 'cat_loaf']);
+/** 坐著不算：閒置時的 `sit` 都是撒嬌、看碗、看球，不可被去貓砂盆打斷（§8.D）。 */
+const CALM: ReadonlySet<BridgeDecision['animationId']> = new Set<BridgeDecision['animationId']>(['idle', 'walk', 'cat_loaf']);
 /** 吃喝與聞碗：白天也歸在閒置類（§8.B.1），但不算閒著。 */
 const AT_BOWL: ReadonlySet<BridgeDecision['animationId']> = new Set<BridgeDecision['animationId']>(['eat', 'sniff_and_turn_away']);
 const STANDING: BridgeDecision = { animationId: 'idle', tailState: 'neutral', iconIds: [], soundId: null, durationMs: 0 };

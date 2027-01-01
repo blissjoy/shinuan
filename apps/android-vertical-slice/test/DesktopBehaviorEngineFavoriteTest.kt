@@ -49,6 +49,46 @@ class DesktopBehaviorEngineFavoriteTest {
     }
   }
 
+  /** 側走到盡頭先播完轉回正面，才換成新回覆的姿勢；等待期間不回到走路姿勢。 */
+  @Test fun turnsToTheFrontBeforeTheNextPose() {
+    val r = Rig().show(go("left"))
+    r.app.until(r.e, 40f) { r.reached.isNotEmpty() }
+    assertEquals("還在轉身", BehaviorState.WALK, r.e.state)
+    r.app.answer = NAP
+    r.app.run(r.e, 0.2f)
+    assertEquals(BehaviorState.WALK, r.e.state)
+    r.show(NAP)
+    assertEquals(BehaviorState.IDLE, r.e.state)
+    assertEquals(21f, r.rec.last["coreAnimIndex"])
+  }
+
+  @Test fun doesNotStepInPlaceAfterArriving() {
+    val r = Rig().show(go("left"))
+    r.app.until(r.e, 40f) { r.reached.isNotEmpty() }
+    r.app.run(r.e, 3f) // App 仍回同一個走路決策
+    assertEquals(0f, r.rec.last["coreAnimIndex"])
+  }
+
+  @Test fun reducedMotionNeverJumps() {
+    val r = Rig(PerchGrid.createPlatforms(PerchPreset.DEFAULT))
+    assertEquals(true, r.app.sent.last().canJump)
+    r.e.setReducedMotion(true)
+    r.app.run(r.e, 1.2f)
+    assertEquals(false, r.app.sent.last().canJump)
+    val foot = r.e.footY
+    r.show(FakeBridge.JUMP) // 設定剛改、回覆已在路上
+    assertEquals(BehaviorState.IDLE, r.e.state)
+    assertEquals(foot, r.e.footY, 0f)
+  }
+
+  @Test fun releaseCausedByOpeningTheAppReportsForeground() {
+    val r = Rig()
+    r.e.onDragStart()
+    r.e.onAppForeground()
+    r.e.onDragEnd()
+    assertEquals(true, r.app.sent.last().appForeground)
+  }
+
   @Test fun alreadyThereReportsWithoutWalking() {
     val r = Rig().show(go("left"))
     r.app.until(r.e, 40f) { r.reached.isNotEmpty() }

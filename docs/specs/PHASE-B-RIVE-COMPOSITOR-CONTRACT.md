@@ -190,7 +190,7 @@
 | `slot_body_torso` | `9` | `slot_body_torso-9` | 合成後 `body_torso` RGBA | 掛載於 `torso` 骨骼 |
 | `slot_chest_ruff` | `10` | `slot_chest_ruff-10` | 長毛時注入 `chest_ruff` RGBA；短毛注入 `1×1` 全透明 PNG | 避免短毛模型需維護第二套 `.riv` |
 | `slot_arm_L` / `slot_arm_R` | `11` / `12` | `slot_arm_L-11` / `slot_arm_R-12` | 合成後 `arm_L` / `arm_R` RGBA | 掛載於 `arm_L` / `arm_R` 骨骼 |
-| `slot_paw_pad_L` / `slot_paw_pad_R` | `13` / `14` | `slot_paw_pad_L-13` / `slot_paw_pad_R-14` | 染色後 `paw_pad_L` / `R` RGBA | 掛載於前掌底部；一般姿勢與靜態快照預設隱藏（`scene.rml` 各動畫 opacity 為 0，`REST_POSE_SLOTS` 不繪製），保留槽位（正面 17／24 槽契約不變）供後續特寫／舉掌互動使用 |
+| `slot_paw_pad_L` / `slot_paw_pad_R` | `13` / `14` | `slot_paw_pad_L-13` / `slot_paw_pad_R-14` | 染色後 `paw_pad_L` / `R` RGBA | 掛載於前掌底部；一般姿勢與靜態快照預設隱藏（`scene.rml` 各動畫 opacity 為 0，`REST_POSE_SLOTS` 不繪製），保留槽位（正面 17／27 槽契約不變）供後續特寫／舉掌互動使用 |
 | `slot_leg_L` / `slot_leg_R` | `15` / `16` | `slot_leg_L-15` / `slot_leg_R-16` | 合成後 `leg_L` / `leg_R` RGBA | 掛載於 `leg_L` / `leg_R` 骨骼 |
 | `slot_tail` | `17` | `slot_tail-17` | 合成後 `tail` RGBA | 綁定 `tail_1 → tail_2 → tail_3` 3 節骨骼（Track 2 獨立運作） |
 | `slot_pose_sleep_curl` | `18` | `slot_pose_sleep_curl-18` | 姿勢母片 `body_torso__pose_sleep_curl` 合成後 RGBA | 專用整身姿勢槽；蜷睡（`sleep` 動作使用）；選配槽位（全無＝正面 17 槽；有則 18..24 與 54..56 須齊全，共正面 27 槽；另須加 §3.1.3 必備 9 槽） |
@@ -215,7 +215,7 @@
 
 #### 3.1.2 側面槽（#292 A-2；選配 20 槽，`assetId` 25～44）
 
-供側面走路、轉身與蹲伏使用。素材為 `assets/cats/side_rig/`（325 張）。`.riv` 已宣告這 20 槽（`SideRig` 畫板，每槽一個 `Image` 加四頂點 `Mesh`，512 與 1024 圖顯示大小相同），只在 `localMotionIndex` 為 `6`～`10` 時顯示；合成器未注入時不影響正面 17／24 槽與臉部線稿 9 槽。
+供側面走路、轉身與蹲伏使用。素材為 `assets/cats/side_rig/`（325 張）。`.riv` 已宣告這 20 槽（`SideRig` 畫板，每槽一個 `Image` 加四頂點 `Mesh`，512 與 1024 圖顯示大小相同），只在 `localMotionIndex` 為 `6`～`10` 時顯示；合成器未注入時不影響正面 17／27 槽與臉部線稿 9 槽。
 
 | 槽位名稱 | `assetId` | `uniqueName` | 注入來源 |
 | --- | :---: | --- | --- |

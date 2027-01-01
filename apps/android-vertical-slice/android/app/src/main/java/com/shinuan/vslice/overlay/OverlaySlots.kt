@@ -77,7 +77,7 @@ object OverlaySlots {
     "slot_pose_groom_leg-56",
   )
 
-  /** 合法回傳 null；否則回傳原因（缺槽、多餘或錯名、有側面或理毛卻缺姿勢槽）。 */
+  /** 合法回傳 null；否則回傳原因（缺槽、多餘或錯名、姿勢與理毛槽沒有同時齊全、有側面卻缺姿勢槽）。 */
   fun validate(names: Collection<String>): String? {
     val present = names.toSet()
     val unknown = present - BASE_UNIQUE_NAMES.toSet() - POSE_UNIQUE_NAMES.toSet() - SIDE_UNIQUE_NAMES.toSet() -
@@ -91,10 +91,11 @@ object OverlaySlots {
     val missingGroom = GROOM_UNIQUE_NAMES.filter { it !in present }
     val hasGroom = missingGroom.size < GROOM_UNIQUE_NAMES.size
     val missingPose = POSE_UNIQUE_NAMES.filter { it !in present }
-    if (missingPose.isNotEmpty() && (hasSide || hasGroom || missingPose.size < POSE_UNIQUE_NAMES.size)) {
+    val needsPose = hasSide || hasGroom || missingPose.size < POSE_UNIQUE_NAMES.size
+    if (needsPose && missingPose.isNotEmpty()) {
       return "姿勢槽不齊全，缺少：${missingPose.joinToString()}"
     }
-    if (hasGroom && missingGroom.isNotEmpty()) return "理毛槽不齊全，缺少：${missingGroom.joinToString()}"
+    if (needsPose && missingGroom.isNotEmpty()) return "理毛槽不齊全，缺少：${missingGroom.joinToString()}"
     val missingSide = SIDE_UNIQUE_NAMES.filter { it !in present }
     if (hasSide && missingSide.isNotEmpty()) return "側面槽不齊全，缺少：${missingSide.joinToString()}"
     return null

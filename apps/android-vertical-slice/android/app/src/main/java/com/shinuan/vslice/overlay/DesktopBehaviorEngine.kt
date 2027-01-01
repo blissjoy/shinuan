@@ -445,7 +445,7 @@ class DesktopBehaviorEngine internal constructor(
     val out = step(dtMs, intent)
     react(prev, out, emitMotion = true, dropHeightOnFall = true)
     if (goingTo != null && out != null && out.events.any { it is MotionEvent.WalkReachedEdge }) {
-      stopWalking()
+      stopGently() // 側走先轉回正面再換姿勢
       reportGo(reached = true)
     }
     // 擠壓結束（LANDING_SQUASH→GROUNDED），或走路已停穩
@@ -472,6 +472,11 @@ class DesktopBehaviorEngine internal constructor(
     if (lifeOn) life.tick(rawDt * 1000.0)
   }
 
+  /** App 進入前景；須在取消手勢之前呼叫，放手那筆請求才不會誤報 App 不在前景。 */
+  fun onAppForeground() {
+    hidden = true
+  }
+
   /** 貓收起時取代 [tick]：只維持與 App 的詢問，不推進物理與動畫，位置不變（#421）。 */
   fun pollWhileHidden() {
     hidden = true
@@ -495,7 +500,7 @@ class DesktopBehaviorEngine internal constructor(
       BridgeMotion(m?.phase ?: MotionPhase.GROUNDED, currentPlatformId),
       BridgeAffordances(
         can?.canWalk == true && !reducedMotion,
-        canJumpAllowed && can?.canJump ?: false,
+        canJumpAllowed && can?.canJump == true && !reducedMotion,
         can?.onPlatform ?: false,
         canGoFavorite = can?.canWalk == true && !reducedMotion && !hidden,
       ),
@@ -542,7 +547,8 @@ class DesktopBehaviorEngine internal constructor(
     }
     val follow = reply.riveFollowUp
     val followAt = r.outcome.riveFollowUpAtUptimeMs
-    if (reducedMotion && reply.motionIntent.moves()) {
+    val arrivedOrBlocked = reply.decision.destination != null && goingTo == null
+    if (arrivedOrBlocked || reducedMotion && reply.motionIntent.moves()) {
       if (isNew || shownRive != null) showNeutral() // 不走也不在原地踏步
     } else if (follow != null && followAt != null && uptimeMs() >= followAt) {
       writeRive(follow.rive) // 到達時已過期：直接用後段姿勢，不閃回前段
@@ -614,7 +620,7 @@ class DesktopBehaviorEngine internal constructor(
       return
     }
     jumpKey = key
-    val out = step(0, MotionIntent.JumpTo(null))
+    val out = if (reducedMotion) null else step(0, MotionIntent.JumpTo(null))
     jumpStarted = out != null && out.events.any { it is MotionEvent.JumpStarted }
     if (jumpStarted) {
       enterPhysicsPose()

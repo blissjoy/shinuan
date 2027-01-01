@@ -12,10 +12,11 @@ class OverlaySlotsTest {
   private val side = OverlaySlots.SIDE_UNIQUE_NAMES
   private val groom = OverlaySlots.GROOM_UNIQUE_NAMES
 
-  @Test fun accepts26And33And53() {
+  @Test fun accepts26AndRejectsPoseWithoutGroom() {
     assertNull(OverlaySlots.validate(base))
-    assertNull(OverlaySlots.validate(base + pose))
-    assertNull(OverlaySlots.validate(base + pose + side))
+    for (names in listOf(base + pose, base + pose + side)) {
+      assertEquals("理毛槽不齊全，缺少：${groom.joinToString()}", OverlaySlots.validate(names))
+    }
   }
 
   @Test fun accepts36And56WithGroom() {
@@ -46,10 +47,10 @@ class OverlaySlotsTest {
   }
 
   @Test fun rejects52WrongNameAndSideWithoutPose() {
-    assertNotNull(OverlaySlots.validate((base + pose + side).dropLast(1)))
-    assertNotNull(OverlaySlots.validate((base + pose + side).dropLast(1) + "slot_side_chest_ruff-99"))
+    assertNotNull(OverlaySlots.validate((base + pose + groom + side).dropLast(1)))
+    assertNotNull(OverlaySlots.validate((base + pose + groom + side).dropLast(1) + "slot_side_chest_ruff-99"))
     assertNotNull(OverlaySlots.validate(base + side))
-    assertNotNull(OverlaySlots.validate(base + pose.dropLast(1)))
+    assertNotNull(OverlaySlots.validate(base + groom + pose.dropLast(1)))
     assertNotNull(OverlaySlots.validate(base.drop(1)))
   }
 }
