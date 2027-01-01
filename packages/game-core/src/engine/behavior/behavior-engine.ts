@@ -356,8 +356,20 @@ function assertRuntimeState(value: unknown): asserts value is BehaviorRuntimeSta
   const memory = value['autonomous'];
   if (memory !== undefined) {
     if (!isPlainObject(memory)) fail('INVALID_STATE', 'state.autonomous must be an object when present.');
-    for (const key of ['napReadyAt', 'groomReadyAt', 'chaseReadyAt', 'selfPlayReadyAt', 'begReadyAt', 'lastIgnoredAt', 'pettedForeground', 'foodPouredAt'] as const) {
+    for (const key of ['napReadyAt', 'groomReadyAt', 'chaseReadyAt', 'selfPlayReadyAt', 'begReadyAt', 'lastIgnoredAt', 'pettedForeground', 'foodPouredAt', 'begSlot'] as const) {
       if (memory[key] !== undefined) assertTimestamp(memory[key], `state.autonomous.${key}`);
+    }
+    const plays = memory['selfPlayEndedAt'];
+    if (plays !== undefined) {
+      if (!Array.isArray(plays)) fail('INVALID_STATE', 'state.autonomous.selfPlayEndedAt must be an array when present.');
+      plays.forEach((t: unknown, i) => assertTimestamp(t, `state.autonomous.selfPlayEndedAt[${i}]`));
+    }
+    for (const key of ['begged', 'eatingFood'] as const) {
+      if (memory[key] !== undefined && typeof memory[key] !== 'boolean') fail('INVALID_STATE', `state.autonomous.${key} must be a boolean when present.`);
+    }
+    const lastIdle = memory['lastIdle'];
+    if (lastIdle !== undefined && lastIdle !== 'rest' && !(ACTIVE_IDLE_OPTION_ORDER as readonly unknown[]).includes(lastIdle)) {
+      fail('INVALID_STATE', "state.autonomous.lastIdle must be 'rest' or an idle option when present.");
     }
   }
   const hasActive = value['activeDecision'] !== null;

@@ -501,6 +501,27 @@ describe('TC-AUTO-11 其他互動', () => {
   });
 });
 
+describe('自主行為的執行期記憶', () => {
+  it.each([
+    ['不是物件', [], 'INVALID_STATE'],
+    ['selfPlayEndedAt 不是陣列', { selfPlayEndedAt: NOON }, 'INVALID_STATE'],
+    ['selfPlayEndedAt 含非數字', { selfPlayEndedAt: [NOON - 1, 'x'] }, 'INVALID_TIMESTAMP'],
+    ['napReadyAt 不是數字', { napReadyAt: 'x' }, 'INVALID_TIMESTAMP'],
+    ['begSlot 不是有限數', { begSlot: Number.NaN }, 'INVALID_TIMESTAMP'],
+    ['begged 不是布林', { begged: 1 }, 'INVALID_STATE'],
+    ['eatingFood 不是布林', { eatingFood: 'yes' }, 'INVALID_STATE'],
+    ['lastIdle 不在清單', { lastIdle: 'fly' }, 'INVALID_STATE'],
+  ])('%s ➔ 拒絕', (_name, autonomous, code) => {
+    const state = { ...doing({}), autonomous } as unknown as BehaviorRuntimeState;
+    expect(() => act(state)).toThrow(expect.objectContaining({ name: 'BehaviorEngineError', code }));
+  });
+
+  it('各欄位都合法時照常評估', () => {
+    const memory: AutonomousMemory = { lastIdle: 'rest', selfPlayEndedAt: [NOON - 60_000], begged: true, eatingFood: false };
+    expect(() => act(doing({ memory }))).not.toThrow();
+  });
+});
+
 describe('GameEngine 指令', () => {
   const engineOf = (pet: PetState = BASE) => {
     const engine = createGameEngine({
