@@ -1081,6 +1081,7 @@ export function createHomeController(deps: HomeControllerDeps): HomeController {
     },
     setBasePose(pose) {
       if (disposed) return;
+      if (pose.go === undefined) handledGo = null; // 上一趟結束了；下一趟的開始時間可能相同
       if (visit !== null) {
         const iconChanged = basePose?.iconId !== pose.iconId;
         basePose = pose;

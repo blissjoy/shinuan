@@ -164,6 +164,19 @@ describe('走去某處', () => {
     expect(r.onDestination).not.toHaveBeenCalled();
   });
 
+  it('走到後又在同一時間點出發另一趟，照樣出發', async () => {
+    const r = rig({ spot: 'door' });
+    await r.boot();
+    r.ctrl.setBasePose(pose({ to: 'favorite', at: 1 }));
+    await r.run(FAR);
+    r.ctrl.setBasePose(LOAF);
+    r.ctrl.tapFloor(600);
+    r.ctrl.setBasePose(pose({ to: 'tap', at: 1 }));
+    await r.run(FAR);
+    expect(r.onDestination.mock.calls).toEqual([[true], [true]]);
+    expect(Math.abs(r.x() - 600)).toBeLessThan(20);
+  });
+
   it('貓砂盆演出中只記住，走回原位後才出發', async () => {
     const r = rig();
     await r.boot();
