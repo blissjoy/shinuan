@@ -1,12 +1,12 @@
 /**
  * 宿主要自行查詢的習性（PRD v2.1.44 §8.B.5 第 7 點）：最愛的位置、桌面偏好側、在外面自己回家玩球。純函式。
  */
-import type { PetState, TraitId } from '@shinuan/contracts';
+import { BEHAVIOR_PRIORITY_BY_CATEGORY, type PetState, type TraitId } from '@shinuan/contracts';
 import { homeDoorOf } from '../home-door';
 import { createSeededRandom, nextRandom } from '../prng';
 import { initialKnownTrait } from '../traits/trait-rules';
 import { isUncomfortable } from './autonomous';
-import { isSleepPeriod } from './behavior-engine';
+import { isSleepPeriod, type BehaviorRuntimeState } from './behavior-engine';
 import { AUTONOMOUS_CONSTANTS as A } from './constants';
 
 export type FavoriteSpot = 'windowsill' | 'shelf' | 'bowl' | 'door';
@@ -45,6 +45,8 @@ export interface HomeToyInput {
   readonly playedToday: number;
   readonly isForeground: boolean;
   readonly isTouching: boolean;
+  /** 正在進行的行為；生氣、回應玩家等較高優先級與打盹時不判定（PRD §8.B.5 第 1 點）。 */
+  readonly behavior: Pick<BehaviorRuntimeState, 'activePriority' | 'activeVariant'>;
 }
 
 /** `blocked` 條件不符、不用掉時段；`slot_used` 這段已判定過；`stay` 沒抽中；`go` 回家玩球。 */
@@ -59,6 +61,8 @@ export function checkHomeToyReturn(input: HomeToyInput): { readonly slot: number
     pet.isCarePaused ||
     input.isForeground ||
     input.isTouching ||
+    (input.behavior.activePriority ?? 0) > BEHAVIOR_PRIORITY_BY_CATEGORY.IDLE_AND_PATROL ||
+    input.behavior.activeVariant === 'IDLE_NAP' ||
     input.playedToday >= A.HOME_TOY_DAILY_LIMIT ||
     isSleepPeriod(now, input.timezoneOffsetMinutes) ||
     isUncomfortable(pet);

@@ -213,6 +213,9 @@ describe('TC-AUTO-03 自己玩球', () => {
     expect(played({})).toMatchObject({ selfPlayEndedAt: [NOON] });
     expect(played({ selfPlayEndedAt: [NOON - 600_000] })?.selfPlayReadyAt).toBeUndefined();
     expect(played({ selfPlayEndedAt: [NOON - 599_999] })?.selfPlayReadyAt).toBe(NOON + 1_800_000);
+    // 結束後隔一段時間才推進：仍以兩次結束的間隔判斷
+    const late = doing({ variant: 'IDLE_SELF_PLAY', endsAt: NOON - 5_000, memory: { selfPlayEndedAt: [NOON - 602_000] } });
+    expect(act(late).state.autonomous?.selfPlayReadyAt).toBe(NOON - 5_000 + 1_800_000);
     const variants = (selfPlayReadyAt: number) =>
       Array.from({ length: 100 }, (_, i) => act(doing({ memory: { selfPlayReadyAt } }), [i / 100], { affordances: home('toy') }).variant);
     expect(variants(NOON + 1)).not.toContain('IDLE_GO_TOY');
@@ -352,7 +355,7 @@ describe('TC-AUTO-06 最愛的位置', () => {
 describe('TC-AUTO-07 自己回家玩球', () => {
   const OUTSIDE = catWith({ homeDoor: { locked: false, lastCheckedSlot: null } });
   const ask = (over: Partial<Parameters<typeof checkHomeToyReturn>[0]> = {}) =>
-    checkHomeToyReturn({ pet: OUTSIDE, now: NOON, timezoneOffsetMinutes: TZ_TAIPEI, lastSlot: null, playedToday: 0, isForeground: false, isTouching: false, ...over }).result;
+    checkHomeToyReturn({ pet: OUTSIDE, now: NOON, timezoneOffsetMinutes: TZ_TAIPEI, lastSlot: null, playedToday: 0, isForeground: false, isTouching: false, behavior: { activePriority: 10, activeVariant: 'IDLE_WALK' }, ...over }).result;
 
   it('機率、時段與結果', () => {
     expect(homeToyProbability(personality({ curiosity: 0 }))).toBeCloseTo(0.05);
@@ -368,6 +371,9 @@ describe('TC-AUTO-07 自己回家玩球', () => {
       { playedToday: 2 },
       { isForeground: true },
       { isTouching: true },
+      { behavior: { activePriority: 90, activeVariant: null } },
+      { behavior: { activePriority: 30, activeVariant: null } },
+      { behavior: { activePriority: 10, activeVariant: 'IDLE_NAP' } },
       { now: at(2, 1) },
       { pet: HUNGRY },
       { pet: SICK },

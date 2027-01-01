@@ -1351,7 +1351,7 @@ function rememberAutonomous(
     const at = ended !== null && variants.includes(ended.variant) ? endedAt + cooldownMs : old;
     return at !== undefined && at > now ? at : undefined;
   };
-  let plays = (memory.selfPlayEndedAt ?? []).filter((t) => now - t < A.SELF_PLAY_WINDOW_MS);
+  let plays = (memory.selfPlayEndedAt ?? []).filter((t) => endedAt - t < A.SELF_PLAY_WINDOW_MS);
   let selfPlayReadyAt = readyAt(memory.selfPlayReadyAt, [], 0);
   if (ended?.variant === 'IDLE_SELF_PLAY') {
     plays = [...plays, endedAt];

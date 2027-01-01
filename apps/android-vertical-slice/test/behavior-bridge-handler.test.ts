@@ -769,6 +769,16 @@ describe('自己回家玩球（#431）', () => {
     expect(await s.send(s.at + 1000, [], out)).toHaveProperty('returnHome');
   });
 
+  it('生氣時不判定：不計次、不排到生氣後；氣消後照常判定', async () => {
+    const s = toySetup();
+    for (let i = 0; i < 4; i += 1) await s.send(s.at + i * 300, [back], out);
+    const angry = await s.send(s.at + 1500, [], out);
+    expect(angry.decision.animationId).toBe('turn_back_angry');
+    expect(angry).not.toHaveProperty('returnHome');
+    expect(s.kv.has(HOME_TOY_COUNT_STORAGE_KEY)).toBe(false);
+    expect(await s.send(angry.endsAt! + 1, [], out)).toMatchObject({ returnHome: 'now', returnReason: 'self_toy' });
+  });
+
   it('次數存不了：不回家', async () => {
     const s = toySetup(undefined, true);
     expect(await s.send(s.at, [], out)).not.toHaveProperty('returnHome');

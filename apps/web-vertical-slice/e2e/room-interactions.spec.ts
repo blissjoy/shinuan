@@ -380,7 +380,7 @@ function fullStrides(runs: readonly WalkRun[]): { dir: number; stride: WalkRun; 
   });
 }
 
-test('側走：朝左與朝右各走完整一段，轉身時不移動，結束回正面待機', async ({ page }, info) => {
+test('側走：朝左與朝右各走完整一段，轉身時不移動，結束轉回正面並停住', async ({ page }, info) => {
   test.setTimeout(300_000);
   await page.clock.setFixedTime(WALKING_AT);
   // 與 ac2 相同的寫死夾具：vs-core-001 的第 1 隻是玳瑁。
@@ -433,14 +433,13 @@ test('側走：朝左與朝右各走完整一段，轉身時不移動，結束�
   const strides = async () => toRuns(await frames()).filter((x) => x.local === 9).length;
   const seen = await strides();
   await expect.poll(strides, { timeout: 20_000, intervals: [50] }).toBeGreaterThan(seen);
+  // 停下後可能直接趴下、坐下或打盹（PRD §8.B.5），不一定站著：只看已轉回正面（localMotionIndex 0）且不在走路。
+  const atRest = (vm: Record<string, number | boolean | null>) => vm['coreAnimIndex'] !== 1 && vm['localMotionIndex'] === 0;
   await advanceUntil(page, async () => {
-    const vm = await readVm(page);
-    if (vm['coreAnimIndex'] !== 0 || vm['localMotionIndex'] !== 0) return false;
-    await page.waitForTimeout(3000); // 確認先前撥的時間都已生效，仍然站著
-    const after = await readVm(page);
-    return after['coreAnimIndex'] === 0 && after['localMotionIndex'] === 0;
+    if (!atRest(await readVm(page))) return false;
+    await page.waitForTimeout(3000); // 確認先前撥的時間都已生效，仍然停著
+    return atRest(await readVm(page));
   });
-  await expect.poll(async () => await readVm(page)).toMatchObject({ coreAnimIndex: 0, localMotionIndex: 0, turnDir: 0 });
   const rest = (await page.getByTestId('home-cat').boundingBox())!.x;
   await page.waitForTimeout(500);
   expect((await page.getByTestId('home-cat').boundingBox())!.x).toBeCloseTo(rest, 0);

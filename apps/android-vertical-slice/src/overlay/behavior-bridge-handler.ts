@@ -249,6 +249,7 @@ export function createBehaviorBridgeHandler(deps: BehaviorBridgeHandlerDeps): Be
       lastSlot: lastToySlot,
       isForeground: req.appForeground,
       isTouching: req.touching || req.stimuli.some((s) => s.kind === 'touch'),
+      behavior: session.getEngine().getBehaviorState(),
     };
     // 先以 0 次判定，抽中才讀次數：不必每次結算都讀儲存區。
     const { slot, result } = checkHomeToyReturn({ ...input, playedToday: 0 });
