@@ -1,0 +1,192 @@
+# 商店（分類主入口）× 商家小舖（拾暖小舖）× 背包免費糧水銜接規格書（`SPEC-SHOP-01`）
+
+- **任務 ID：** `SHINUAN-SHOP-01`（GitHub Issue `#437`）
+- **規格版本：** `v1.0`（2027-01-02，Gemini 小輕起草，依 PO 拍板決策 `D-437-01`～`D-437-05` 定稿）
+- **唯一正式規格依據：** [Master PRD v2.1.44](../PRD/AI_虛擬桌寵專案規格與需求書%20(Master%20PRD).md)（§2.1～§2.3、§8.C.2～§8.C.3、§8.D）
+- **關聯設定與設計依據：**
+  - [food-catalog.v1.json](../../content/products/food-catalog.v1.json)（商品目錄與 7 級效果白名單）
+  - [ui-tokens.v1.json](../../content/ui/ui-tokens.v1.json)（介面色票、字級、圓角與對比度唯一正本）
+  - [PHASE-B-MOBILE-UIUX-OVERLAY-DESIGN.md](PHASE-B-MOBILE-UIUX-OVERLAY-DESIGN.md)（§2.3 商店與詳情抽屜基礎定位）
+- **基準 Commit：** `ed48461`（`origin/master`）
+
+---
+
+## 1. 產品目標與合規紅線
+
+### 1.1 核心架構：產品分類為主入口 × 蝦皮式商家小舖為第二層
+為同時滿足「玩家照護貓咪的直覺購物動線」與「未來合作品牌商進駐、達成無反感原生置入行銷」兩大目標，拾暖商店採以下兩層結構：
+1. **第一層（玩家視角）：** 商店大廳以**產品分類**（`全部 / 飲水 / 乾糧 / 主食罐 / 零食`，未來擴充保健、生活用品、玩具）為主要入口，零廣告壓迫感。
+2. **第二層（商家視角）：** 每個上架商品均歸屬於一間商家小舖，於商品卡與詳情頁清楚標示商家店名；玩家點擊店名即可進入該商家的專屬小舖頁（`StorefrontScreen`），瀏覽全系列商品、品牌理念與專屬優惠碼。
+
+### 1.2 第一批架構範圍（PO 決策 `D-437-02`、`D-437-03`）
+- 官方自營店名定為 **「拾暖小舖」**（`partnerId: "shinuan_official"`）。
+- 第一批先上架 [food-catalog.v1.json](../../content/products/food-catalog.v1.json) 既有 **2 款免費基本商品**（`free_basic_kibble` 基礎日常乾糧、`free_fresh_water` 過濾飲用水）作為完整商店與背包架構骨架；未來外部品牌上架時，只需新增商家與商品資料即可自動呈現，**無須修改畫面結構**。
+- 同步實作 **背包抽屜（`BackpackDrawer`）** 免費糧水餵食銜接，打通「商店瀏覽 → 詳情探索 → 前往背包餵食 → 小窩回饋」閉環。
+
+### 1.3 不可逾越的規格紅線（Master PRD v2.1.44 §2.1、§8.C.2）
+1. **免費照護保障：** `productType === "free"` 為**無限供應**，直接透過 `FeedPet`／`DrinkWater` 使用，**不須購買亦不扣減 `inventory` 庫存**。
+2. **品牌公平原則：** 不更動 `food-catalog.v1.json` 既有 7 級商品定價與效果區間；品牌合作商品不得因贊助關係取得額外數值加成。
+3. **資訊透明原則：** 凡 `dataType === "mock"` 之商品，於商品卡與詳情頁**強制顯示「模擬資料」標籤**；凡 `productType === "sponsored"` 之商品，清楚標示「品牌合作」。
+4. **自然探索不干擾：** 不彈出蓋版廣告或強制領獎彈窗；O2O 導購區塊僅於合作品牌詳情頁／小舖頁底部以低干擾卡片呈現。
+5. **Game Core 純淨度：** 介面文案、商家視覺欄位與 UI 篩選狀態一律放於共享會話／介面層（如 `@shinuan/pet-session` 與各端 `apps/`），**嚴禁污染 `packages/game-core`**。
+
+---
+
+## 2. 資料契約設計
+
+### 2.1 新增商家店鋪設定檔：`content/products/partner-stores.v1.json`
+
+```json
+{
+  "schemaVersion": 1,
+  "defaultOfficialPartnerId": "shinuan_official",
+  "stores": [
+    {
+      "partnerId": "shinuan_official",
+      "storeName": "拾暖小舖",
+      "storeType": "official",
+      "logoAssetId": "SHOP-01",
+      "bannerAssetId": "SHOP-02",
+      "tagline": "陪伴每一隻毛孩的安心日常基礎糧水",
+      "storePromoCode": null,
+      "storeExternalUrl": null,
+      "status": "active"
+    }
+  ]
+}
+```
+
+#### 欄位與對應規則
+| 欄位 | 型別 | 驗證規則與用途 |
+| :--- | :--- | :--- |
+| `partnerId` | `string` | 唯一識別碼（非空小寫英數與底線）；與商品 `externalSource.partnerId` 關聯。 |
+| `storeName` | `string` | 商家顯示店名，長度 `2～14` 字。 |
+| `storeType` | `"official" \| "partner"` | `official` 顯示「官方自營」徽章；`partner` 顯示「合作品牌」徽章。 |
+| `logoAssetId` | `string \| null` | 對應商店美術資產 ID（缺圖時顯示暖色貓掌字首圓形佔位）。 |
+| `bannerAssetId` | `string \| null` | 對應小舖橫幅資產 ID（缺圖時顯示 `color.bg.sheet` 漸層暖色底）。 |
+| `tagline` | `string` | 店鋪簡介，限 2 行（`<= 36` 字）。 |
+| `storePromoCode` | `string \| null` | 全店專屬折扣碼；官方自營為 `null`。 |
+| `storeExternalUrl` | `string \| null` | 外部賣場連結（僅允許 `https://`）；官方自營為 `null`。 |
+| `status` | `"active" \| "hidden"` | `hidden` 時不顯示於「逛逛進駐小舖」列。 |
+
+- **回退對應規則：** 當商品之 `externalSource.partnerId === null` 時，UI 與 ViewModel 一律自動對應至 `defaultOfficialPartnerId`（即 `"shinuan_official"`「拾暖小舖」）。
+
+### 2.2 第一批上架可見商品範圍
+- **商店貨架顯示條件：**
+  1. 商品 `gameBalance.status === "active"`。
+  2. **第一批架構模式（`SHINUAN-SHOP-01` 預設）：** 透過統一的目錄過濾設定（`visibleProductTypes: ["free"]`）僅上架免費基本商品（`free_basic_kibble`、`free_fresh_water`）；不刪除 `food-catalog.v1.json` 既有其他 6 筆模擬商品資料，以確保既有 Phase A／經濟單元測試 100% 通過不破壞。
+  3. 未來 Phase D 正式開啟付費與品牌商品時，只需調整可見過濾條件為 `["free", "regular", "sponsored"]` 並補上對應 `partnerId`，即可無縫展開。
+- **軟下架相容（PRD §8.C.2）：** `status === "discontinued"` 商品不出現於商店與小舖列表，但若玩家 `inventory[itemId] > 0`，於背包中仍可正常顯示並餵食至用完。
+
+---
+
+## 3. 四大介面與互動規格（`390×844` 基準）
+
+所有色彩、字級、圓角、陰影與對比度一律引用 [ui-tokens.v1.json](../../content/ui/ui-tokens.v1.json)：
+- 頁面底色：`color.bg.paper (#FDF6E6)`
+- 卡片底色：`color.bg.card (#FEF7EF)`、`radius.card (24px)`、`stroke.outline (2px #3A281E)`、`shadow.soft`
+- 底部抽屜：`color.bg.sheet (#FFF4E2)`、`radius.sheet (28px)`
+- 主按鈕：`color.accent.coral (#EFA091)`＋`color.text.primary (#3A281E)`（`size.button.primary: 56px`）
+- 標籤色票：`免費`／`官方自營` 使用 `chip.sage (#BFCEAD)`；`模擬資料`／`品牌合作` 使用 `chip.butter (#FEE48B)`；文字一律 `color.text.primary (#3A281E)`（符合 WCAG AA ≥ 4.5:1）。
+
+### 3.1 `ShopScreen` 商店大廳（分類主入口）
+
+```text
++---------------------------------------+
+| ← 拾暖商店              🪙 200 積分   |
+| ------------------------------------- |
+| 📖 今日成分探索：0 / 3 款（每款 +10）  |
+| ------------------------------------- |
+| [全部] [飲水] [乾糧] [主食罐] [零食]  |
+| ------------------------------------- |
+| 🏪 逛逛進駐小舖                       |
+|  +---------------+  +---------------+ |
+|  | 🐾 拾暖小舖    |  | ✨ 品牌籌備中  | |
+|  +---------------+  +---------------+ |
+| ------------------------------------- |
+| 【商品貨架】（2 欄卡片網格）           |
+|  +----------------+ +----------------+ |
+|  | [免費] [模擬]  | | [免費] [模擬]  | |
+|  |   (商品暖色圖) | |   (商品暖色圖) | |
+|  | 基礎日常乾糧   | | 過濾飲用水     | |
+|  | 🏠 拾暖小舖    | | 🏠 拾暖小舖    | |
+|  | 🐟+25 💧-2 😊+2| | 💧+32 😊+2    | |
+|  |   [免費無限]   | |   [免費無限]   | |
+|  +----------------+ +----------------+ |
++---------------------------------------+
+```
+
+- **分類頁籤順序：** `all (全部)`、`water (飲水)`、`kibble (乾糧)`、`wet_food (主食罐)`、`treat (零食)`。預設選中 `all`。
+- **空分類狀態：** 選取無上架商品的分類（初期為 `主食罐`、`零食`）時，於貨架區置中顯示 `SHOP-05` 插圖（無圖時顯示暖色圖示佔位）與文案：「主廚還在挑選安心好物，敬請期待～」。
+- **進駐小舖橫向列：** 列出 `status === "active"` 的商家小卡（初期為「拾暖小舖」），點擊進入 `StorefrontScreen`；後方附 1 張停用態預告卡「品牌籌備中」（`disabled`）。
+- **商品卡點擊：** 點擊卡片任一處開啟 `ProductDetailModal`（若點擊商家店名小按鈕，亦可直接進入 `StorefrontScreen`）。
+
+### 3.2 `ProductDetailModal` 商品詳情抽屜（兩區塊嚴格分離）
+- **關閉方式：** 點擊右上角 `✕`、點擊抽屜外遮罩或按系統返回鍵即可關閉（對齊 Master PRD v2.1.44 §8.D 點外面即關閉規範）。
+- **商家名片條：** 顯示商家 Logo＋店名（`拾暖小舖`）＋「進店逛逛 →」按鈕；點擊關閉抽屜並導向對應 `StorefrontScreen`。
+- **區塊 A｜真實商品與營養資訊（3 秒探索結構）：**
+  - 粗蛋白（`crudeProteinPercent`）、粗脂肪（`crudeFatPercent`）、水分（`moisturePercent`）橫向比例條。
+  - 主要原料（`ingredients`）、資料來源（`sourceName`）、審查／核實日期（`dataVerifiedAt ?? lastReviewedAt`）、免責聲明（`disclaimer`）。
+  - 探索計時預留：保留 `>= 3 秒` 探索狀態標記介面（本階段尚未接線扣分／發分者標示為展示態，Phase D 接通 `InspectProduct`）。
+- **區塊 B｜遊戲回復效果與操作：**
+  - 顯示飽食／水分／心情回復值（對應 `color.status.satiety / hydration / mood` 色點）。
+  - **O2O 導購預留卡位：** 僅在 `productType === "sponsored"` 且 `promoCode` 或 `purchaseUrl` 非空時展開，提供「一鍵複製折扣碼」與「前往賣場（外開前輕提示）」；`free`／`regular` 商品不顯示此區。
+  - **底部主按鈕：**
+    - `productType === "free"`：**「免費無限供應 · 前往背包餵食」** → 關閉商店並切回小窩開啟 `BackpackDrawer`，同時帶入 `highlightItemId = item.itemId`。
+    - `productType !== "free"`：**「花費 X 積分放入背包」**（本階段若未接線 Phase D 經濟結算，採停用提示態）。
+
+### 3.3 `StorefrontScreen` 商家專屬小舖頁（蝦皮賣場模式）
+- **頂部列：** 「← 回商店」返回上一頁（`ShopScreen`）。
+- **店招區塊：** 16:7 暖色橫幅（`SHOP-02`）＋ 圓形 Logo（`SHOP-01`）＋ 店名（「拾暖小舖」）＋ 身分徽章（「官方自營」或「合作品牌」）＋ 2 行 `tagline`。
+- **全店導購預留位：** 僅於 `storePromoCode` 或 `storeExternalUrl` 非空時顯示；「拾暖小舖」不顯示。
+- **店內商品區：** 動態產生該商家實際擁有上架商品的分類 Tabs（拾暖小舖初期為 `全部 / 飲水 / 乾糧`）＋ 複用與 `ShopScreen` 完全相同的 2 欄商品卡元件。
+
+### 3.4 `BackpackDrawer` 貓咪背包抽屜（與商店的餵食閉環）
+- **開啟入口：**
+  1. 小窩工具列點擊「🎒 背包」開啟。
+  2. 從 `ProductDetailModal` 點擊「免費無限供應 · 前往背包餵食」時自動開啟，並對 `highlightItemId` 卡片套用 `1.5 秒` 暖色高亮外框（`color.accent.coral`）。
+- **頂部列：** 標題「貓咪背包」＋ 右側「🛒 逛商店」按鈕（點擊關閉抽屜並開啟 `ShopScreen`）＋ 關閉 `✕`。
+- **分類頁籤：** `全部`、`飲水`、`乾糧`、`主食罐`、`零食`（與商店一致）。
+- **區塊 1｜基礎免費糧水（無限供應，固定置頂）：**
+  - 顯示 `free_basic_kibble`（「餵食貓咪」按鈕）與 `free_fresh_water`（「給牠喝水」按鈕），皆標示 `♾️ 無限供應` 與 `🏠 拾暖小舖`。
+  - 點擊「餵食貓咪」／「給牠喝水」：
+    - 收起 `BackpackDrawer`，銜接既有小窩餵食／倒水流程（與現有貓碗照護邏輯共用，不另造第二套規則、不扣減 `inventory`）。
+- **區塊 2｜已購買的好料（庫存）：**
+  - 列出 `inventory[itemId] > 0` 的付費／品牌商品（含軟下架但仍有庫存者），顯示剩餘數量 `×N`。
+  - 當目前無任何已購庫存時，顯示 `SHOP-06` 插圖（或佔位）＋ 文案「還沒買過其他好料喔～」＋「去拾暖商店逛逛看 →」導流按鈕。
+
+---
+
+## 4. 共享架構與雙端實作邊界
+
+1. **共享邏輯放 `@shinuan/pet-session`（純 TypeScript，零 UI 框架依賴）：**
+   - 載入並驗證 `partner-stores.v1.json`，提供 `resolvePartnerStore(item, stores)`、`filterShopItems(items, { category, partnerId, visibleProductTypes })`、`buildShopViewModel(...)`、`buildStorefrontViewModel(...)`、`buildBackpackViewModel(...)`。
+2. **呈現層對接：**
+   - Web（`apps/web-vertical-slice`）與 Android（`apps/android-vertical-slice`）共用 `@shinuan/pet-session` 輸出之 ViewModel、文案常數與分類順序，維持雙端行為一致。
+   - 小窩工具列新增「🛒 商店」與「🎒 背包」入口時，須保留既有貓碗、貓砂盆、逗貓棒、貓咪日記與放養按鈕，不得破壞既有測試與無障礙標籤。
+
+---
+
+## 5. 第一批美術素材清單（`SHOP-01`～`SHOP-06`）
+
+風格對齊拾暖既有 **2D 手繪溫馨繪本風**（`#3A281E` 均勻深棕線稿、柔和暖奶油光影）。開發階段若圖檔尚未入庫，所有槽位皆須具備清楚的**無圖降級佔位（emoji／色塊圓角框）**，確保程式開發與逐張產圖可完全並行。
+
+| 資產 ID | 名稱 | 對應槽位 | 建議尺寸 | 預定入庫路徑 |
+| :--- | :--- | :--- | :--- | :--- |
+| `SHOP-01` | 拾暖小舖 Logo | 進駐小舖卡、詳情商家條、小舖頁頭像 | `512×512`（1:1） | `assets/shop/shop_store_shinuan_logo.png` |
+| `SHOP-02` | 拾暖小舖橫幅 | `StorefrontScreen` 頂部店招 | `1200×525`（16:7） | `assets/shop/shop_store_shinuan_banner.png` |
+| `SHOP-03` | 基礎日常乾糧商品圖 | `free_basic_kibble`（商店／詳情／背包共用） | `512×512`（1:1 透明底） | `assets/shop/shop_item_free_kibble.png` |
+| `SHOP-04` | 過濾飲用水商品圖 | `free_fresh_water`（商店／詳情／背包共用） | `512×512`（1:1 透明底） | `assets/shop/shop_item_free_water.png` |
+| `SHOP-05` | 空貨架籌備中插圖 | 商店空分類狀態（主食罐／零食） | `512×512`（1:1 透明底） | `assets/shop/shop_empty_shelf.png` |
+| `SHOP-06` | 背包空白庫存插圖 | 背包未購好料空狀態導流圖 | `512×512`（1:1 透明底） | `assets/shop/shop_empty_backpack.png` |
+
+---
+
+## 6. 驗收條件（Acceptance Criteria）
+
+- **AC-01（分類主入口）：** 開啟 `ShopScreen` 預設顯示 `全部` 分類，列出 `基礎日常乾糧` 與 `過濾飲用水`；切換 `飲水` 僅顯示水、切換 `乾糧` 僅顯示乾糧、切換 `主食罐`／`零食` 顯示溫馨空狀態。
+- **AC-02（拾暖小舖與店名對應）：** 商品 `partnerId === null` 自動對應「拾暖小舖」；從大廳小舖列與詳情頁商家條皆可進入 `StorefrontScreen`，正確顯示店名、簡介與該店 2 款免費商品，且可返回商店。
+- **AC-03（詳情兩區塊分離與標籤透明）：** `ProductDetailModal` 清楚分離「真實商品與營養資訊」與「遊戲回復效果」，`mock` 商品強制顯示「模擬資料」標籤，免費品不顯示 O2O 導購區塊。
+- **AC-04（商店 ⇄ 背包閉環與免費無限規則）：** 從免費商品詳情點「前往背包餵食」會開啟 `BackpackDrawer` 並高亮該品項；點擊「餵食貓咪」／「給牠喝水」觸發餵食回饋且不扣減 `inventory` 庫存；從背包點「逛商店」可開啟 `ShopScreen`。
+- **AC-05（未來商家擴充零改 UI）：** 單元測試驗證：在 mock 資料中加入一筆外部商家 `PartnerStore` 與 `sponsored` 商品時，無須改動 UI 元件即可於對應分類、商品卡「品牌合作」標籤、詳情 O2O 導購區與該商家專屬小舖正確渲染。
+- **AC-06（守門與既有回歸）：** `scripts/check-shinuan-integrity.mjs` 退出碼為 0，既有 `game-core`、`pet-session`、Web 與 Android 測試全數維持通過。
