@@ -180,24 +180,24 @@
 
 ## 5. 美術素材清單（`SHOP-01`～`SHOP-14`）
 
-風格對齊拾暖既有 **2D 手繪溫馨繪本風**（`#3A281E` 均勻深棕線稿、柔和暖奶油光影）。開發階段若圖檔尚未入庫，所有槽位皆須具備清楚的**無圖降級佔位（emoji／色塊圓角框）**，確保程式開發與逐張產圖可完全並行。
+風格對齊拾暖既有 **2D 手繪溫馨繪本風**（`#3A281E` 均勻深棕線稿、柔和暖奶油光影）。全套 14 張已依 `SHINUAN-SHOP-01` PO 決策 `D-437-09` 完成 `#423` 商業化資產入庫與登錄（歸檔至 `assets/scene/shop/`，並納入 `assets/scene/manifest.json` 與 `assets/registry/scene.registry.json`）。
 
-| 資產 ID | 名稱 | 對應槽位 | 建議尺寸 | 預定入庫路徑 |
+| 資產 ID | 名稱 | 對應槽位 | 建議尺寸 | 入庫路徑 |
 | :--- | :--- | :--- | :--- | :--- |
-| `SHOP-01` | 拾暖小舖 Logo | 進駐小舖卡、詳情商家條、小舖頁頭像 | `512×512`（1:1） | `assets/shop/shop_store_shinuan_logo.png` |
-| `SHOP-02` | 拾暖小舖橫幅 | `StorefrontScreen` 頂部店招 | `1200×525`（16:7） | `assets/shop/shop_store_shinuan_banner.png` |
-| `SHOP-03` | 基礎日常乾糧商品圖 | `free_basic_kibble`（商店／詳情／背包共用） | `512×512`（1:1 透明底） | `assets/shop/shop_item_free_kibble.png` |
-| `SHOP-04` | 過濾飲用水商品圖 | `free_fresh_water`（商店／詳情／背包共用） | `512×512`（1:1 透明底） | `assets/shop/shop_item_free_water.png` |
-| `SHOP-05` | 空貨架籌備中插圖 | 商店空分類狀態（主食罐／零食） | `512×512`（1:1 透明底） | `assets/shop/shop_empty_shelf.png` |
-| `SHOP-06` | 背包空白庫存插圖 | 背包未購好料空狀態導流圖 | `512×512`（1:1 透明底） | `assets/shop/shop_empty_backpack.png` |
-| `SHOP-07` | 小窩工具列「商店」圖示 | 小窩工具列「商店」入口按鈕 | `512×512`（1:1 透明底） | `assets/shop/shop_toolbar_shop.png` |
-| `SHOP-08` | 小窩工具列「背包」圖示 | 小窩工具列「背包」入口按鈕 | `512×512`（1:1 透明底） | `assets/shop/shop_toolbar_backpack.png` |
-| `SHOP-09` | 拾暖積分小金幣圖示 | 商店頂部積分膠囊、商品價格膠囊 | `512×512`（1:1 透明底） | `assets/shop/shop_ico_coin.png` |
-| `SHOP-10` | 成分探索小本子圖示 | 商店成分探索進度列 | `512×512`（1:1 透明底） | `assets/shop/shop_ico_explore_book.png` |
-| `SHOP-11` | 分類「全部」選物小籃子圖示 | 商店「全部」分類頁籤 | `512×512`（1:1 透明底） | `assets/shop/shop_ico_cat_all.png` |
-| `SHOP-12` | 分類「零食肉泥」小魚乾圖示 | 商店「零食肉泥」分類頁籤 | `512×512`（1:1 透明底） | `assets/shop/shop_ico_cat_treat.png` |
-| `SHOP-13` | 「合作品牌籌備中」小舖預告圖示 | 商店「逛逛進駐小舖」籌備預告卡 | `512×512`（1:1 透明底） | `assets/shop/shop_store_coming_soon.png` |
-| `SHOP-14` | 「免費無限」暖心徽章圖示 | 背包免費糧水供應標題徽章 | `512×512`（1:1 透明底） | `assets/shop/shop_ico_free_heart.png` |
+| `SHOP-01` | 拾暖小舖 Logo | 進駐小舖卡、詳情商家條、小舖頁頭像 | `512×512`（1:1） | `assets/scene/shop/shop_store_shinuan_logo.png` |
+| `SHOP-02` | 拾暖小舖橫幅 | `StorefrontScreen` 頂部店招 | `1200×525`（16:7） | `assets/scene/shop/shop_store_shinuan_banner.png` |
+| `SHOP-03` | 基礎日常乾糧商品圖 | `free_basic_kibble`（商店／詳情／背包共用） | `512×512`（1:1 透明底） | `assets/scene/shop/shop_item_free_kibble.png` |
+| `SHOP-04` | 過濾飲用水商品圖 | `free_fresh_water`（商店／詳情／背包共用） | `512×512`（1:1 透明底） | `assets/scene/shop/shop_item_free_water.png` |
+| `SHOP-05` | 空貨架籌備中插圖 | 商店空分類狀態（主食罐／零食） | `512×512`（1:1 透明底） | `assets/scene/shop/shop_empty_shelf.png` |
+| `SHOP-06` | 背包空白庫存插圖 | 背包未購好料空狀態導流圖 | `512×512`（1:1 透明底） | `assets/scene/shop/shop_empty_backpack.png` |
+| `SHOP-07` | 小窩工具列「商店」圖示 | 小窩工具列「商店」入口按鈕 | `512×512`（1:1 透明底） | `assets/scene/shop/shop_toolbar_shop.png` |
+| `SHOP-08` | 小窩工具列「背包」圖示 | 小窩工具列「背包」入口按鈕 | `512×512`（1:1 透明底） | `assets/scene/shop/shop_toolbar_backpack.png` |
+| `SHOP-09` | 拾暖積分小金幣圖示 | 商店頂部積分膠囊、商品價格膠囊 | `512×512`（1:1 透明底） | `assets/scene/shop/shop_ico_coin.png` |
+| `SHOP-10` | 成分探索小本子圖示 | 商店成分探索進度列 | `512×512`（1:1 透明底） | `assets/scene/shop/shop_ico_explore_book.png` |
+| `SHOP-11` | 分類「全部」選物小籃子圖示 | 商店「全部」分類頁籤 | `512×512`（1:1 透明底） | `assets/scene/shop/shop_ico_cat_all.png` |
+| `SHOP-12` | 分類「零食肉泥」小魚乾圖示 | 商店「零食肉泥」分類頁籤 | `512×512`（1:1 透明底） | `assets/scene/shop/shop_ico_cat_treat.png` |
+| `SHOP-13` | 「合作品牌籌備中」小舖預告圖示 | 商店「逛逛進駐小舖」籌備預告卡 | `512×512`（1:1 透明底） | `assets/scene/shop/shop_store_coming_soon.png` |
+| `SHOP-14` | 「免費無限」暖心徽章圖示 | 背包免費糧水供應標題徽章 | `512×512`（1:1 透明底） | `assets/scene/shop/shop_ico_free_heart.png` |
 
 ---
 

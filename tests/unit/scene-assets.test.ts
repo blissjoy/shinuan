@@ -14,7 +14,7 @@ const MANIFEST_PATH = join(SCENE_DIR, 'manifest.json');
 
 interface ManifestAsset {
   path: string;
-  category: 'background' | 'status_icon' | 'prop' | 'adoption_icon' | 'furniture';
+  category: 'background' | 'status_icon' | 'prop' | 'adoption_icon' | 'furniture' | 'shop';
   sha256: string;
   bytes: number;
   width: number;
@@ -100,6 +100,23 @@ const EXPECTED_FILES: Record<string, string[]> = {
   ],
   // prop_adopted_sticker.png：#404 領養完成畫面；prop_home_house.png：#370 桌面小房子；prop_*_pour.png：#395 倒掉飼料、倒掉水圖示；prop_litter_scoop.png：#419 貓砂鏟圖示
   props: ['prop_adopted_sticker.png', 'prop_feather_wand.png', 'prop_home_house.png', 'prop_kibble_bowl.png', 'prop_kibble_pour.png', 'prop_litter_scoop.png', 'prop_water_bowl.png', 'prop_water_pour.png', 'prop_wet_can.png'],
+  // SHINUAN-SHOP-01（#437）：商店與背包美術（SHOP-01～SHOP-14，D-437-09）
+  shop: [
+    'shop_empty_backpack.png',
+    'shop_empty_shelf.png',
+    'shop_ico_cat_all.png',
+    'shop_ico_cat_treat.png',
+    'shop_ico_coin.png',
+    'shop_ico_explore_book.png',
+    'shop_ico_free_heart.png',
+    'shop_item_free_kibble.png',
+    'shop_item_free_water.png',
+    'shop_store_coming_soon.png',
+    'shop_store_shinuan_banner.png',
+    'shop_store_shinuan_logo.png',
+    'shop_toolbar_backpack.png',
+    'shop_toolbar_shop.png',
+  ],
 };
 
 const CATEGORY_DIR: Record<ManifestAsset['category'], string> = {
@@ -108,6 +125,7 @@ const CATEGORY_DIR: Record<ManifestAsset['category'], string> = {
   furniture: 'furniture',
   status_icon: 'status-icons',
   prop: 'props',
+  shop: 'shop',
 };
 
 /** 掃 PNG chunk 判斷是否含 tRNS。 */
@@ -122,12 +140,12 @@ function pngHasTrns(buf: Buffer): boolean {
 }
 
 describe('assets/scene 檔案清冊（AC-1）', () => {
-  it('根目錄只有 manifest.json 與五個子目錄', () => {
+  it('根目錄只有 manifest.json 與六個子目錄', () => {
     const entries = readdirSync(SCENE_DIR, { withFileTypes: true });
     const files = entries.filter((e) => e.isFile()).map((e) => e.name);
     const dirs = entries.filter((e) => e.isDirectory()).map((e) => e.name).sort();
     expect(files).toEqual(['manifest.json']);
-    expect(dirs).toEqual(['adoption-icons', 'backgrounds', 'furniture', 'props', 'status-icons']);
+    expect(dirs).toEqual(['adoption-icons', 'backgrounds', 'furniture', 'props', 'shop', 'status-icons']);
   });
 
   it.each(Object.entries(EXPECTED_FILES))('%s 只含預期的 PNG（無其他檔案、子目錄或隱藏檔）', (dir, expected) => {
@@ -136,13 +154,13 @@ describe('assets/scene 檔案清冊（AC-1）', () => {
     expect(entries.map((e) => e.name).sort()).toEqual([...expected].sort());
   });
 
-  it('manifest 的 path 集合等於實際檔案集合（共 65 張）', () => {
+  it('manifest 的 path 集合等於實際檔案集合（共 79 張）', () => {
     const actual: string[] = [];
     for (const [dir, names] of Object.entries(EXPECTED_FILES)) {
       for (const n of names) actual.push(`assets/scene/${dir}/${n}`);
     }
     expect(manifest.assets.map((a) => a.path).sort()).toEqual(actual.sort());
-    expect(manifest.assets).toHaveLength(65);
+    expect(manifest.assets).toHaveLength(79);
   });
 });
 
@@ -210,6 +228,18 @@ describe('逐檔驗證（AC-2、AC-5、AC-6）', () => {
       expect(a.height).toBe(512);
       expect(a.bitDepth).toBe(8);
       expect(a.colorType).toBe(6);
+    }
+    if (a.category === 'shop') {
+      expect(a.bitDepth).toBe(8);
+      expect(a.colorType).toBe(6);
+      expect(a.hasAlpha).toBe(true);
+      if (a.path === 'assets/scene/shop/shop_store_shinuan_banner.png') {
+        expect(a.width).toBe(1200);
+        expect(a.height).toBe(525);
+      } else {
+        expect(a.width).toBe(512);
+        expect(a.height).toBe(512);
+      }
     }
     if (a.category === 'background' && a.path.endsWith('_empty.png')) {
       // #335：空房間背景為 2× 尺寸 RGBA（與舊 768×1376 RGB 背景分開驗證）

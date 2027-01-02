@@ -914,6 +914,230 @@
       }
     },
     {
+      "path": "assets/scene/shop/shop_empty_backpack.png",
+      "category": "shop",
+      "sha256": "dd34fe0f1c8fa145679373043bb8afadec38eae9cea297a4cccb48bad4d684d2",
+      "bytes": 181775,
+      "width": 512,
+      "height": 512,
+      "bitDepth": 8,
+      "colorType": 6,
+      "hasTrns": false,
+      "hasAlpha": true,
+      "source": {
+        "path": "art-assets/batches/batch-437-shop/cutouts/shop_empty_backpack.png",
+        "sha256": "dd34fe0f1c8fa145679373043bb8afadec38eae9cea297a4cccb48bad4d684d2"
+      }
+    },
+    {
+      "path": "assets/scene/shop/shop_empty_shelf.png",
+      "category": "shop",
+      "sha256": "f1f7a44c38d9deb875cb1b8ddba27a426b1d4df57b80214407c387b42ef281c3",
+      "bytes": 218286,
+      "width": 512,
+      "height": 512,
+      "bitDepth": 8,
+      "colorType": 6,
+      "hasTrns": false,
+      "hasAlpha": true,
+      "source": {
+        "path": "art-assets/batches/batch-437-shop/cutouts/shop_empty_shelf.png",
+        "sha256": "f1f7a44c38d9deb875cb1b8ddba27a426b1d4df57b80214407c387b42ef281c3"
+      }
+    },
+    {
+      "path": "assets/scene/shop/shop_ico_cat_all.png",
+      "category": "shop",
+      "sha256": "7322f43cf0e2db40686e36b4c5a7aa76d9f8c37ce4f97b1501b3610568390d44",
+      "bytes": 242436,
+      "width": 512,
+      "height": 512,
+      "bitDepth": 8,
+      "colorType": 6,
+      "hasTrns": false,
+      "hasAlpha": true,
+      "source": {
+        "path": "art-assets/batches/batch-437-shop/cutouts/shop_ico_cat_all.png",
+        "sha256": "7322f43cf0e2db40686e36b4c5a7aa76d9f8c37ce4f97b1501b3610568390d44"
+      }
+    },
+    {
+      "path": "assets/scene/shop/shop_ico_cat_treat.png",
+      "category": "shop",
+      "sha256": "de6ccbce434dec9aaa468ed51dee4ed2d86a92c308a1b499c2fb50d31edfc858",
+      "bytes": 154953,
+      "width": 512,
+      "height": 512,
+      "bitDepth": 8,
+      "colorType": 6,
+      "hasTrns": false,
+      "hasAlpha": true,
+      "source": {
+        "path": "art-assets/batches/batch-437-shop/cutouts/shop_ico_cat_treat.png",
+        "sha256": "de6ccbce434dec9aaa468ed51dee4ed2d86a92c308a1b499c2fb50d31edfc858"
+      }
+    },
+    {
+      "path": "assets/scene/shop/shop_ico_coin.png",
+      "category": "shop",
+      "sha256": "af10b86d902f751dcf520240100ffd246fe50a6cfe9560b78fa800810cde087d",
+      "bytes": 243221,
+      "width": 512,
+      "height": 512,
+      "bitDepth": 8,
+      "colorType": 6,
+      "hasTrns": false,
+      "hasAlpha": true,
+      "source": {
+        "path": "art-assets/batches/batch-437-shop/cutouts/shop_ico_coin.png",
+        "sha256": "af10b86d902f751dcf520240100ffd246fe50a6cfe9560b78fa800810cde087d"
+      }
+    },
+    {
+      "path": "assets/scene/shop/shop_ico_explore_book.png",
+      "category": "shop",
+      "sha256": "6d2423b264d4574e64bfdc172a28bd7daae911cd3cd8ebe281918e977b727597",
+      "bytes": 173331,
+      "width": 512,
+      "height": 512,
+      "bitDepth": 8,
+      "colorType": 6,
+      "hasTrns": false,
+      "hasAlpha": true,
+      "source": {
+        "path": "art-assets/batches/batch-437-shop/cutouts/shop_ico_explore_book.png",
+        "sha256": "6d2423b264d4574e64bfdc172a28bd7daae911cd3cd8ebe281918e977b727597"
+      }
+    },
+    {
+      "path": "assets/scene/shop/shop_ico_free_heart.png",
+      "category": "shop",
+      "sha256": "f117a27692d79c4fface12e9de8c137aeda953024a886aa85ef443000f7cfa7f",
+      "bytes": 132258,
+      "width": 512,
+      "height": 512,
+      "bitDepth": 8,
+      "colorType": 6,
+      "hasTrns": false,
+      "hasAlpha": true,
+      "source": {
+        "path": "art-assets/batches/batch-437-shop/cutouts/shop_ico_free_heart.png",
+        "sha256": "f117a27692d79c4fface12e9de8c137aeda953024a886aa85ef443000f7cfa7f"
+      }
+    },
+    {
+      "path": "assets/scene/shop/shop_item_free_kibble.png",
+      "category": "shop",
+      "sha256": "4f25e2e8a2c0367660a46e8ee1f9ceb9a9d7fafb562e70ab80f391172161e0e9",
+      "bytes": 200208,
+      "width": 512,
+      "height": 512,
+      "bitDepth": 8,
+      "colorType": 6,
+      "hasTrns": false,
+      "hasAlpha": true,
+      "source": {
+        "path": "art-assets/batches/batch-437-shop/cutouts/shop_item_free_kibble.png",
+        "sha256": "4f25e2e8a2c0367660a46e8ee1f9ceb9a9d7fafb562e70ab80f391172161e0e9"
+      }
+    },
+    {
+      "path": "assets/scene/shop/shop_item_free_water.png",
+      "category": "shop",
+      "sha256": "ee42bcc0004763d6e3809174323173a30887640903b45b215b2d00b2002476d2",
+      "bytes": 156842,
+      "width": 512,
+      "height": 512,
+      "bitDepth": 8,
+      "colorType": 6,
+      "hasTrns": false,
+      "hasAlpha": true,
+      "source": {
+        "path": "art-assets/batches/batch-437-shop/cutouts/shop_item_free_water.png",
+        "sha256": "ee42bcc0004763d6e3809174323173a30887640903b45b215b2d00b2002476d2"
+      }
+    },
+    {
+      "path": "assets/scene/shop/shop_store_coming_soon.png",
+      "category": "shop",
+      "sha256": "893cc2833e3a5e4750ec62d9ab9632f151d0e557509bad91a320fe712664df31",
+      "bytes": 207162,
+      "width": 512,
+      "height": 512,
+      "bitDepth": 8,
+      "colorType": 6,
+      "hasTrns": false,
+      "hasAlpha": true,
+      "source": {
+        "path": "art-assets/batches/batch-437-shop/cutouts/shop_store_coming_soon.png",
+        "sha256": "893cc2833e3a5e4750ec62d9ab9632f151d0e557509bad91a320fe712664df31"
+      }
+    },
+    {
+      "path": "assets/scene/shop/shop_store_shinuan_banner.png",
+      "category": "shop",
+      "sha256": "6baeb724e7808b670dfc091fb2db3e6f5a11cc302514ab657d6c35c1ecbbd8ce",
+      "bytes": 780918,
+      "width": 1200,
+      "height": 525,
+      "bitDepth": 8,
+      "colorType": 6,
+      "hasTrns": false,
+      "hasAlpha": true,
+      "source": {
+        "path": "art-assets/batches/batch-437-shop/cutouts/shop_store_shinuan_banner.png",
+        "sha256": "6baeb724e7808b670dfc091fb2db3e6f5a11cc302514ab657d6c35c1ecbbd8ce"
+      }
+    },
+    {
+      "path": "assets/scene/shop/shop_store_shinuan_logo.png",
+      "category": "shop",
+      "sha256": "4cefe8eaedb3d2f8d75b9d590bc484054c7a951817aace9e7f7741833c174078",
+      "bytes": 177726,
+      "width": 512,
+      "height": 512,
+      "bitDepth": 8,
+      "colorType": 6,
+      "hasTrns": false,
+      "hasAlpha": true,
+      "source": {
+        "path": "art-assets/batches/batch-437-shop/cutouts/shop_store_shinuan_logo.png",
+        "sha256": "4cefe8eaedb3d2f8d75b9d590bc484054c7a951817aace9e7f7741833c174078"
+      }
+    },
+    {
+      "path": "assets/scene/shop/shop_toolbar_backpack.png",
+      "category": "shop",
+      "sha256": "f7fd47c607a05b5c98b4d17bd4c03187c550dd308e71758199668d4cc35ecb03",
+      "bytes": 180243,
+      "width": 512,
+      "height": 512,
+      "bitDepth": 8,
+      "colorType": 6,
+      "hasTrns": false,
+      "hasAlpha": true,
+      "source": {
+        "path": "art-assets/batches/batch-437-shop/cutouts/shop_toolbar_backpack.png",
+        "sha256": "f7fd47c607a05b5c98b4d17bd4c03187c550dd308e71758199668d4cc35ecb03"
+      }
+    },
+    {
+      "path": "assets/scene/shop/shop_toolbar_shop.png",
+      "category": "shop",
+      "sha256": "5284e01be809b047a9e635bca73052b4608def6b0c227df2ee29401733203ea7",
+      "bytes": 156085,
+      "width": 512,
+      "height": 512,
+      "bitDepth": 8,
+      "colorType": 6,
+      "hasTrns": false,
+      "hasAlpha": true,
+      "source": {
+        "path": "art-assets/batches/batch-437-shop/cutouts/shop_toolbar_shop.png",
+        "sha256": "5284e01be809b047a9e635bca73052b4608def6b0c227df2ee29401733203ea7"
+      }
+    },
+    {
       "path": "assets/scene/status-icons/icon_angry.png",
       "category": "status_icon",
       "sha256": "36a8ba4e02e758bf1c810eead43dff2959fdf95f1c4130aaed9ecbc71c14e63f",

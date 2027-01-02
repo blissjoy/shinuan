@@ -15967,6 +15967,2456 @@
       }
     },
     {
+      "assetId": "scene:shop_empty_backpack",
+      "version": 1,
+      "status": "approved",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/scene/manifest.json",
+        "keyField": "path",
+        "key": "assets/scene/shop/shop_empty_backpack.png"
+      },
+      "output": {
+        "file": "assets/scene/shop/shop_empty_backpack.png",
+        "sha256": "dd34fe0f1c8fa145679373043bb8afadec38eae9cea297a4cccb48bad4d684d2"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-437-shop\\raw\\shop_empty_backpack.jpg",
+        "rawSha256": "5de290445830d28a41c842d1d1cb7405c9191a69421af8219ab965572d7cdf99",
+        "rawStage": "generated-raw",
+        "prompt": {
+          "fidelity": "verbatim",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "1f17feed0ca0abfbf5767214f8f5a28a1ecb0f0e2d56ff679966c14d2937d086",
+            "label": "GitHub Issue #437 留言與 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 第二十二章「SHOP-06（shop_empty_backpack.png）」完整 Prompt 原文"
+          }
+        },
+        "generator": {
+          "service": "other",
+          "serviceDetail": "Gemini Antigravity image-generator（對話 8152904f-1321-44b1-afb0-2c6c9de9d43d 產圖；Prompt 由 Gemini 產品總指揮設計，依 SHINUAN-SHOP-01 D-437-09 登錄）",
+          "model": {
+            "state": "unknown",
+            "reason": "image-generator 工具介面未回傳底層生圖模型版本號"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "image-generator 工具介面未回傳種子或推論參數"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-SHOP-01",
+              "decision": "D9"
+            }
+          ]
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "參考 docs/art-references/mom_exotic_cream.jpg、assets/scene/props/prop_home_house.png；工具介面未輸出參考圖雜湊紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未經人工修圖；僅執行自動化邊界漫水去背／裁切與 RGBA 標準化腳本"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "去背標準化（512×512 RGBA 或 1200×525 滿版橫幅）紀錄存於私有批次腳本，尚未轉入 processing schema 步驟結構"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "獨立商店與背包視覺資產，沒有其他正式資產依賴"
+      },
+      "license": {
+        "status": "verified",
+        "evidence": [
+          {
+            "kind": "account-plan",
+            "summary": "PO 2026-12-27 裁定：AI 生成圖以付費帳號產出，可商用",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-27",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "generation-date",
+            "summary": "依 SHINUAN-SHOP-01 D-437-09（basis 依 schema 格式記為 D9）登錄，本批商店與背包資產於 2027-01-02 在 Antigravity 對話 8152904f-1321-44b1-afb0-2c6c9de9d43d 產出。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-SHOP-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2027-01-02",
+            "capturedFrom": "original-record"
+          },
+          {
+            "kind": "prompt-record",
+            "summary": "完整英文 Prompt 原文收錄於 GitHub Issue #437 留言與 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 第二十二章，雜湊綁定該段原文。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-SHOP-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2027-01-02",
+            "capturedFrom": "original-record"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google 服務條款（繁體中文版，hl=zh-TW），核對一般服務與內容權利，未推定排他權。私存官方 HTML，SHA-256 64664ef8a803674696ced8f528fee0bd26f60b001731b05260ef9a9f51b1f0fc。",
+            "ref": {
+              "type": "url",
+              "url": "https://policies.google.com/terms",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google One 服務條款（Google AI Pro 方案適用），核對付費方案條文，未推定排他權。私存官方 HTML，SHA-256 c6e315bad259ee1ead641427a938113e2b4f8a0c3191edb39d41cc88ba47ca85。",
+            "ref": {
+              "type": "url",
+              "url": "https://one.google.com/terms-of-service",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google Antigravity 服務條款，核對工具附加條文，未推定排他權。私存官方 HTML，SHA-256 25eb414aba8f23fa81008b93dca6dfe0d07f7e0b41c1deb5646c1d5071cb4cbb。",
+            "ref": {
+              "type": "url",
+              "url": "https://antigravity.google/terms/",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫待獨立 Code Review 與獨立 worktree QA 驗證"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2027-01-02",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-SHOP-01",
+                "decision": "D9"
+              }
+            ],
+            "boundSha256": "dd34fe0f1c8fa145679373043bb8afadec38eae9cea297a4cccb48bad4d684d2",
+            "assetVersion": 1,
+            "note": "PO 於 2027-01-02 依 SHINUAN-SHOP-01 D-437-09（basis 依 schema 格式記為 D9）驗收 SHOP-01～SHOP-14 14 張成品 OK，核准比照 #423／#435 商業化標準入庫並升格 verified／approved；雜湊綁定本次入庫位元組。"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "scene:shop_empty_shelf",
+      "version": 1,
+      "status": "approved",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/scene/manifest.json",
+        "keyField": "path",
+        "key": "assets/scene/shop/shop_empty_shelf.png"
+      },
+      "output": {
+        "file": "assets/scene/shop/shop_empty_shelf.png",
+        "sha256": "f1f7a44c38d9deb875cb1b8ddba27a426b1d4df57b80214407c387b42ef281c3"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-437-shop\\raw\\shop_empty_shelf.jpg",
+        "rawSha256": "0f50415d29132d1a1d6c51060eec65c32e71d0faa1f78f2ae3232e6d13d08c11",
+        "rawStage": "generated-raw",
+        "prompt": {
+          "fidelity": "verbatim",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "1ef2366f6c848e76d4b2547366e3fc9a4963126538e223cd5fe114ab42a08229",
+            "label": "GitHub Issue #437 留言與 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 第二十二章「SHOP-05（shop_empty_shelf.png）」完整 Prompt 原文"
+          }
+        },
+        "generator": {
+          "service": "other",
+          "serviceDetail": "Gemini Antigravity image-generator（對話 8152904f-1321-44b1-afb0-2c6c9de9d43d 產圖；Prompt 由 Gemini 產品總指揮設計，依 SHINUAN-SHOP-01 D-437-09 登錄）",
+          "model": {
+            "state": "unknown",
+            "reason": "image-generator 工具介面未回傳底層生圖模型版本號"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "image-generator 工具介面未回傳種子或推論參數"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-SHOP-01",
+              "decision": "D9"
+            }
+          ]
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "參考 assets/scene/furniture/furn_shelf_wood.png、docs/art-references/mom_exotic_cream.jpg；工具介面未輸出參考圖雜湊紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未經人工修圖；僅執行自動化邊界漫水去背／裁切與 RGBA 標準化腳本"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "去背標準化（512×512 RGBA 或 1200×525 滿版橫幅）紀錄存於私有批次腳本，尚未轉入 processing schema 步驟結構"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "獨立商店與背包視覺資產，沒有其他正式資產依賴"
+      },
+      "license": {
+        "status": "verified",
+        "evidence": [
+          {
+            "kind": "account-plan",
+            "summary": "PO 2026-12-27 裁定：AI 生成圖以付費帳號產出，可商用",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-27",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "generation-date",
+            "summary": "依 SHINUAN-SHOP-01 D-437-09（basis 依 schema 格式記為 D9）登錄，本批商店與背包資產於 2027-01-02 在 Antigravity 對話 8152904f-1321-44b1-afb0-2c6c9de9d43d 產出。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-SHOP-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2027-01-02",
+            "capturedFrom": "original-record"
+          },
+          {
+            "kind": "prompt-record",
+            "summary": "完整英文 Prompt 原文收錄於 GitHub Issue #437 留言與 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 第二十二章，雜湊綁定該段原文。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-SHOP-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2027-01-02",
+            "capturedFrom": "original-record"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google 服務條款（繁體中文版，hl=zh-TW），核對一般服務與內容權利，未推定排他權。私存官方 HTML，SHA-256 64664ef8a803674696ced8f528fee0bd26f60b001731b05260ef9a9f51b1f0fc。",
+            "ref": {
+              "type": "url",
+              "url": "https://policies.google.com/terms",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google One 服務條款（Google AI Pro 方案適用），核對付費方案條文，未推定排他權。私存官方 HTML，SHA-256 c6e315bad259ee1ead641427a938113e2b4f8a0c3191edb39d41cc88ba47ca85。",
+            "ref": {
+              "type": "url",
+              "url": "https://one.google.com/terms-of-service",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google Antigravity 服務條款，核對工具附加條文，未推定排他權。私存官方 HTML，SHA-256 25eb414aba8f23fa81008b93dca6dfe0d07f7e0b41c1deb5646c1d5071cb4cbb。",
+            "ref": {
+              "type": "url",
+              "url": "https://antigravity.google/terms/",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫待獨立 Code Review 與獨立 worktree QA 驗證"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2027-01-02",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-SHOP-01",
+                "decision": "D9"
+              }
+            ],
+            "boundSha256": "f1f7a44c38d9deb875cb1b8ddba27a426b1d4df57b80214407c387b42ef281c3",
+            "assetVersion": 1,
+            "note": "PO 於 2027-01-02 依 SHINUAN-SHOP-01 D-437-09（basis 依 schema 格式記為 D9）驗收 SHOP-01～SHOP-14 14 張成品 OK，核准比照 #423／#435 商業化標準入庫並升格 verified／approved；雜湊綁定本次入庫位元組。"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "scene:shop_ico_cat_all",
+      "version": 1,
+      "status": "approved",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/scene/manifest.json",
+        "keyField": "path",
+        "key": "assets/scene/shop/shop_ico_cat_all.png"
+      },
+      "output": {
+        "file": "assets/scene/shop/shop_ico_cat_all.png",
+        "sha256": "7322f43cf0e2db40686e36b4c5a7aa76d9f8c37ce4f97b1501b3610568390d44"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-437-shop\\raw\\shop_ico_cat_all.jpg",
+        "rawSha256": "826e4b05af6a24dcd3becced100e0f9cc64379c1c8f35dbd8dd0fd066ef44d15",
+        "rawStage": "generated-raw",
+        "prompt": {
+          "fidelity": "verbatim",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "3f04581d56b98aa42bbe036e91b6d825b35fb38899646b9ea5d8032d778273c1",
+            "label": "GitHub Issue #437 留言與 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 第二十二章「SHOP-11（shop_ico_cat_all.png）」完整 Prompt 原文"
+          }
+        },
+        "generator": {
+          "service": "other",
+          "serviceDetail": "Gemini Antigravity image-generator（對話 8152904f-1321-44b1-afb0-2c6c9de9d43d 產圖；Prompt 由 Gemini 產品總指揮設計，依 SHINUAN-SHOP-01 D-437-09 登錄）",
+          "model": {
+            "state": "unknown",
+            "reason": "image-generator 工具介面未回傳底層生圖模型版本號"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "image-generator 工具介面未回傳種子或推論參數"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-SHOP-01",
+              "decision": "D9"
+            }
+          ]
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "參考 assets/scene/props/prop_home_house.png；工具介面未輸出參考圖雜湊紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未經人工修圖；僅執行自動化邊界漫水去背／裁切與 RGBA 標準化腳本"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "去背標準化（512×512 RGBA 或 1200×525 滿版橫幅）紀錄存於私有批次腳本，尚未轉入 processing schema 步驟結構"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "獨立商店與背包視覺資產，沒有其他正式資產依賴"
+      },
+      "license": {
+        "status": "verified",
+        "evidence": [
+          {
+            "kind": "account-plan",
+            "summary": "PO 2026-12-27 裁定：AI 生成圖以付費帳號產出，可商用",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-27",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "generation-date",
+            "summary": "依 SHINUAN-SHOP-01 D-437-09（basis 依 schema 格式記為 D9）登錄，本批商店與背包資產於 2027-01-02 在 Antigravity 對話 8152904f-1321-44b1-afb0-2c6c9de9d43d 產出。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-SHOP-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2027-01-02",
+            "capturedFrom": "original-record"
+          },
+          {
+            "kind": "prompt-record",
+            "summary": "完整英文 Prompt 原文收錄於 GitHub Issue #437 留言與 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 第二十二章，雜湊綁定該段原文。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-SHOP-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2027-01-02",
+            "capturedFrom": "original-record"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google 服務條款（繁體中文版，hl=zh-TW），核對一般服務與內容權利，未推定排他權。私存官方 HTML，SHA-256 64664ef8a803674696ced8f528fee0bd26f60b001731b05260ef9a9f51b1f0fc。",
+            "ref": {
+              "type": "url",
+              "url": "https://policies.google.com/terms",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google One 服務條款（Google AI Pro 方案適用），核對付費方案條文，未推定排他權。私存官方 HTML，SHA-256 c6e315bad259ee1ead641427a938113e2b4f8a0c3191edb39d41cc88ba47ca85。",
+            "ref": {
+              "type": "url",
+              "url": "https://one.google.com/terms-of-service",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google Antigravity 服務條款，核對工具附加條文，未推定排他權。私存官方 HTML，SHA-256 25eb414aba8f23fa81008b93dca6dfe0d07f7e0b41c1deb5646c1d5071cb4cbb。",
+            "ref": {
+              "type": "url",
+              "url": "https://antigravity.google/terms/",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫待獨立 Code Review 與獨立 worktree QA 驗證"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2027-01-02",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-SHOP-01",
+                "decision": "D9"
+              }
+            ],
+            "boundSha256": "7322f43cf0e2db40686e36b4c5a7aa76d9f8c37ce4f97b1501b3610568390d44",
+            "assetVersion": 1,
+            "note": "PO 於 2027-01-02 依 SHINUAN-SHOP-01 D-437-09（basis 依 schema 格式記為 D9）驗收 SHOP-01～SHOP-14 14 張成品 OK，核准比照 #423／#435 商業化標準入庫並升格 verified／approved；雜湊綁定本次入庫位元組。"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "scene:shop_ico_cat_treat",
+      "version": 1,
+      "status": "approved",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/scene/manifest.json",
+        "keyField": "path",
+        "key": "assets/scene/shop/shop_ico_cat_treat.png"
+      },
+      "output": {
+        "file": "assets/scene/shop/shop_ico_cat_treat.png",
+        "sha256": "de6ccbce434dec9aaa468ed51dee4ed2d86a92c308a1b499c2fb50d31edfc858"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-437-shop\\raw\\shop_ico_cat_treat.jpg",
+        "rawSha256": "9c30eb4558cb8332384146504e5ecd5f1f79170e9fe1b1314b681b556f12aa5b",
+        "rawStage": "generated-raw",
+        "prompt": {
+          "fidelity": "verbatim",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "0bad622d274569c20470277b0bda972ed2abb97b3d8b467b7755096d6d5a27f1",
+            "label": "GitHub Issue #437 留言與 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 第二十二章「SHOP-12（shop_ico_cat_treat.png）」完整 Prompt 原文"
+          }
+        },
+        "generator": {
+          "service": "other",
+          "serviceDetail": "Gemini Antigravity image-generator（對話 8152904f-1321-44b1-afb0-2c6c9de9d43d 產圖；Prompt 由 Gemini 產品總指揮設計，依 SHINUAN-SHOP-01 D-437-09 登錄）",
+          "model": {
+            "state": "unknown",
+            "reason": "image-generator 工具介面未回傳底層生圖模型版本號"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "image-generator 工具介面未回傳種子或推論參數"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-SHOP-01",
+              "decision": "D9"
+            }
+          ]
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "參考 assets/scene/props/prop_kibble_bowl.png；工具介面未輸出參考圖雜湊紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未經人工修圖；僅執行自動化邊界漫水去背／裁切與 RGBA 標準化腳本"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "去背標準化（512×512 RGBA 或 1200×525 滿版橫幅）紀錄存於私有批次腳本，尚未轉入 processing schema 步驟結構"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "獨立商店與背包視覺資產，沒有其他正式資產依賴"
+      },
+      "license": {
+        "status": "verified",
+        "evidence": [
+          {
+            "kind": "account-plan",
+            "summary": "PO 2026-12-27 裁定：AI 生成圖以付費帳號產出，可商用",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-27",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "generation-date",
+            "summary": "依 SHINUAN-SHOP-01 D-437-09（basis 依 schema 格式記為 D9）登錄，本批商店與背包資產於 2027-01-02 在 Antigravity 對話 8152904f-1321-44b1-afb0-2c6c9de9d43d 產出。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-SHOP-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2027-01-02",
+            "capturedFrom": "original-record"
+          },
+          {
+            "kind": "prompt-record",
+            "summary": "完整英文 Prompt 原文收錄於 GitHub Issue #437 留言與 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 第二十二章，雜湊綁定該段原文。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-SHOP-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2027-01-02",
+            "capturedFrom": "original-record"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google 服務條款（繁體中文版，hl=zh-TW），核對一般服務與內容權利，未推定排他權。私存官方 HTML，SHA-256 64664ef8a803674696ced8f528fee0bd26f60b001731b05260ef9a9f51b1f0fc。",
+            "ref": {
+              "type": "url",
+              "url": "https://policies.google.com/terms",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google One 服務條款（Google AI Pro 方案適用），核對付費方案條文，未推定排他權。私存官方 HTML，SHA-256 c6e315bad259ee1ead641427a938113e2b4f8a0c3191edb39d41cc88ba47ca85。",
+            "ref": {
+              "type": "url",
+              "url": "https://one.google.com/terms-of-service",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google Antigravity 服務條款，核對工具附加條文，未推定排他權。私存官方 HTML，SHA-256 25eb414aba8f23fa81008b93dca6dfe0d07f7e0b41c1deb5646c1d5071cb4cbb。",
+            "ref": {
+              "type": "url",
+              "url": "https://antigravity.google/terms/",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫待獨立 Code Review 與獨立 worktree QA 驗證"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2027-01-02",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-SHOP-01",
+                "decision": "D9"
+              }
+            ],
+            "boundSha256": "de6ccbce434dec9aaa468ed51dee4ed2d86a92c308a1b499c2fb50d31edfc858",
+            "assetVersion": 1,
+            "note": "PO 於 2027-01-02 依 SHINUAN-SHOP-01 D-437-09（basis 依 schema 格式記為 D9）驗收 SHOP-01～SHOP-14 14 張成品 OK，核准比照 #423／#435 商業化標準入庫並升格 verified／approved；雜湊綁定本次入庫位元組。"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "scene:shop_ico_coin",
+      "version": 1,
+      "status": "approved",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/scene/manifest.json",
+        "keyField": "path",
+        "key": "assets/scene/shop/shop_ico_coin.png"
+      },
+      "output": {
+        "file": "assets/scene/shop/shop_ico_coin.png",
+        "sha256": "af10b86d902f751dcf520240100ffd246fe50a6cfe9560b78fa800810cde087d"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-437-shop\\raw\\shop_ico_coin.jpg",
+        "rawSha256": "12c52c0cc14bdb70780ae85e36e1cb12b34dddf49cb3bd8a2b6f7646cb6172e6",
+        "rawStage": "generated-raw",
+        "prompt": {
+          "fidelity": "verbatim",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "7518588bc05fb7bf915daf7fdd901b42f39cb381c65ccf84b23f529fdb4d3cc6",
+            "label": "GitHub Issue #437 留言與 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 第二十二章「SHOP-09（shop_ico_coin.png）」完整 Prompt 原文"
+          }
+        },
+        "generator": {
+          "service": "other",
+          "serviceDetail": "Gemini Antigravity image-generator（對話 8152904f-1321-44b1-afb0-2c6c9de9d43d 產圖；Prompt 由 Gemini 產品總指揮設計，依 SHINUAN-SHOP-01 D-437-09 登錄）",
+          "model": {
+            "state": "unknown",
+            "reason": "image-generator 工具介面未回傳底層生圖模型版本號"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "image-generator 工具介面未回傳種子或推論參數"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-SHOP-01",
+              "decision": "D9"
+            }
+          ]
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "參考 assets/scene/props/prop_home_house.png；工具介面未輸出參考圖雜湊紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未經人工修圖；僅執行自動化邊界漫水去背／裁切與 RGBA 標準化腳本"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "去背標準化（512×512 RGBA 或 1200×525 滿版橫幅）紀錄存於私有批次腳本，尚未轉入 processing schema 步驟結構"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "獨立商店與背包視覺資產，沒有其他正式資產依賴"
+      },
+      "license": {
+        "status": "verified",
+        "evidence": [
+          {
+            "kind": "account-plan",
+            "summary": "PO 2026-12-27 裁定：AI 生成圖以付費帳號產出，可商用",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-27",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "generation-date",
+            "summary": "依 SHINUAN-SHOP-01 D-437-09（basis 依 schema 格式記為 D9）登錄，本批商店與背包資產於 2027-01-02 在 Antigravity 對話 8152904f-1321-44b1-afb0-2c6c9de9d43d 產出。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-SHOP-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2027-01-02",
+            "capturedFrom": "original-record"
+          },
+          {
+            "kind": "prompt-record",
+            "summary": "完整英文 Prompt 原文收錄於 GitHub Issue #437 留言與 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 第二十二章，雜湊綁定該段原文。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-SHOP-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2027-01-02",
+            "capturedFrom": "original-record"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google 服務條款（繁體中文版，hl=zh-TW），核對一般服務與內容權利，未推定排他權。私存官方 HTML，SHA-256 64664ef8a803674696ced8f528fee0bd26f60b001731b05260ef9a9f51b1f0fc。",
+            "ref": {
+              "type": "url",
+              "url": "https://policies.google.com/terms",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google One 服務條款（Google AI Pro 方案適用），核對付費方案條文，未推定排他權。私存官方 HTML，SHA-256 c6e315bad259ee1ead641427a938113e2b4f8a0c3191edb39d41cc88ba47ca85。",
+            "ref": {
+              "type": "url",
+              "url": "https://one.google.com/terms-of-service",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google Antigravity 服務條款，核對工具附加條文，未推定排他權。私存官方 HTML，SHA-256 25eb414aba8f23fa81008b93dca6dfe0d07f7e0b41c1deb5646c1d5071cb4cbb。",
+            "ref": {
+              "type": "url",
+              "url": "https://antigravity.google/terms/",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫待獨立 Code Review 與獨立 worktree QA 驗證"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2027-01-02",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-SHOP-01",
+                "decision": "D9"
+              }
+            ],
+            "boundSha256": "af10b86d902f751dcf520240100ffd246fe50a6cfe9560b78fa800810cde087d",
+            "assetVersion": 1,
+            "note": "PO 於 2027-01-02 依 SHINUAN-SHOP-01 D-437-09（basis 依 schema 格式記為 D9）驗收 SHOP-01～SHOP-14 14 張成品 OK，核准比照 #423／#435 商業化標準入庫並升格 verified／approved；雜湊綁定本次入庫位元組。"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "scene:shop_ico_explore_book",
+      "version": 1,
+      "status": "approved",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/scene/manifest.json",
+        "keyField": "path",
+        "key": "assets/scene/shop/shop_ico_explore_book.png"
+      },
+      "output": {
+        "file": "assets/scene/shop/shop_ico_explore_book.png",
+        "sha256": "6d2423b264d4574e64bfdc172a28bd7daae911cd3cd8ebe281918e977b727597"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-437-shop\\raw\\shop_ico_explore_book.jpg",
+        "rawSha256": "bb762334d690170258970d8675b3138406270d594e3773262d0e07fb689712d8",
+        "rawStage": "generated-raw",
+        "prompt": {
+          "fidelity": "verbatim",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "db77a6501ce0aa3a73db3744b2190bc94edeaf1737f41e9c456beb54089f699b",
+            "label": "GitHub Issue #437 留言與 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 第二十二章「SHOP-10（shop_ico_explore_book.png）」完整 Prompt 原文"
+          }
+        },
+        "generator": {
+          "service": "other",
+          "serviceDetail": "Gemini Antigravity image-generator（對話 8152904f-1321-44b1-afb0-2c6c9de9d43d 產圖；Prompt 由 Gemini 產品總指揮設計，依 SHINUAN-SHOP-01 D-437-09 登錄）",
+          "model": {
+            "state": "unknown",
+            "reason": "image-generator 工具介面未回傳底層生圖模型版本號"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "image-generator 工具介面未回傳種子或推論參數"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-SHOP-01",
+              "decision": "D9"
+            }
+          ]
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "參考 assets/scene/props/prop_home_house.png；工具介面未輸出參考圖雜湊紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未經人工修圖；僅執行自動化邊界漫水去背／裁切與 RGBA 標準化腳本"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "去背標準化（512×512 RGBA 或 1200×525 滿版橫幅）紀錄存於私有批次腳本，尚未轉入 processing schema 步驟結構"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "獨立商店與背包視覺資產，沒有其他正式資產依賴"
+      },
+      "license": {
+        "status": "verified",
+        "evidence": [
+          {
+            "kind": "account-plan",
+            "summary": "PO 2026-12-27 裁定：AI 生成圖以付費帳號產出，可商用",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-27",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "generation-date",
+            "summary": "依 SHINUAN-SHOP-01 D-437-09（basis 依 schema 格式記為 D9）登錄，本批商店與背包資產於 2027-01-02 在 Antigravity 對話 8152904f-1321-44b1-afb0-2c6c9de9d43d 產出。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-SHOP-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2027-01-02",
+            "capturedFrom": "original-record"
+          },
+          {
+            "kind": "prompt-record",
+            "summary": "完整英文 Prompt 原文收錄於 GitHub Issue #437 留言與 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 第二十二章，雜湊綁定該段原文。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-SHOP-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2027-01-02",
+            "capturedFrom": "original-record"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google 服務條款（繁體中文版，hl=zh-TW），核對一般服務與內容權利，未推定排他權。私存官方 HTML，SHA-256 64664ef8a803674696ced8f528fee0bd26f60b001731b05260ef9a9f51b1f0fc。",
+            "ref": {
+              "type": "url",
+              "url": "https://policies.google.com/terms",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google One 服務條款（Google AI Pro 方案適用），核對付費方案條文，未推定排他權。私存官方 HTML，SHA-256 c6e315bad259ee1ead641427a938113e2b4f8a0c3191edb39d41cc88ba47ca85。",
+            "ref": {
+              "type": "url",
+              "url": "https://one.google.com/terms-of-service",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google Antigravity 服務條款，核對工具附加條文，未推定排他權。私存官方 HTML，SHA-256 25eb414aba8f23fa81008b93dca6dfe0d07f7e0b41c1deb5646c1d5071cb4cbb。",
+            "ref": {
+              "type": "url",
+              "url": "https://antigravity.google/terms/",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫待獨立 Code Review 與獨立 worktree QA 驗證"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2027-01-02",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-SHOP-01",
+                "decision": "D9"
+              }
+            ],
+            "boundSha256": "6d2423b264d4574e64bfdc172a28bd7daae911cd3cd8ebe281918e977b727597",
+            "assetVersion": 1,
+            "note": "PO 於 2027-01-02 依 SHINUAN-SHOP-01 D-437-09（basis 依 schema 格式記為 D9）驗收 SHOP-01～SHOP-14 14 張成品 OK，核准比照 #423／#435 商業化標準入庫並升格 verified／approved；雜湊綁定本次入庫位元組。"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "scene:shop_ico_free_heart",
+      "version": 1,
+      "status": "approved",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/scene/manifest.json",
+        "keyField": "path",
+        "key": "assets/scene/shop/shop_ico_free_heart.png"
+      },
+      "output": {
+        "file": "assets/scene/shop/shop_ico_free_heart.png",
+        "sha256": "f117a27692d79c4fface12e9de8c137aeda953024a886aa85ef443000f7cfa7f"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-437-shop\\raw\\shop_ico_free_heart.jpg",
+        "rawSha256": "03b743637cfd651a2c7eee12d9d58f898eb3aae4e71a370e471bfd4a9bda7ccb",
+        "rawStage": "generated-raw",
+        "prompt": {
+          "fidelity": "verbatim",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "c2b6dfe701c63d8c3a41cb70a8b9e337fba94d705a2a3d981efa7cd0c3897eff",
+            "label": "GitHub Issue #437 留言與 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 第二十二章「SHOP-14（shop_ico_free_heart.png）」完整 Prompt 原文"
+          }
+        },
+        "generator": {
+          "service": "other",
+          "serviceDetail": "Gemini Antigravity image-generator（對話 8152904f-1321-44b1-afb0-2c6c9de9d43d 產圖；Prompt 由 Gemini 產品總指揮設計，依 SHINUAN-SHOP-01 D-437-09 登錄）",
+          "model": {
+            "state": "unknown",
+            "reason": "image-generator 工具介面未回傳底層生圖模型版本號"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "image-generator 工具介面未回傳種子或推論參數"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-SHOP-01",
+              "decision": "D9"
+            }
+          ]
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "參考 assets/scene/props/prop_home_house.png；工具介面未輸出參考圖雜湊紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未經人工修圖；僅執行自動化邊界漫水去背／裁切與 RGBA 標準化腳本"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "去背標準化（512×512 RGBA 或 1200×525 滿版橫幅）紀錄存於私有批次腳本，尚未轉入 processing schema 步驟結構"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "獨立商店與背包視覺資產，沒有其他正式資產依賴"
+      },
+      "license": {
+        "status": "verified",
+        "evidence": [
+          {
+            "kind": "account-plan",
+            "summary": "PO 2026-12-27 裁定：AI 生成圖以付費帳號產出，可商用",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-27",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "generation-date",
+            "summary": "依 SHINUAN-SHOP-01 D-437-09（basis 依 schema 格式記為 D9）登錄，本批商店與背包資產於 2027-01-02 在 Antigravity 對話 8152904f-1321-44b1-afb0-2c6c9de9d43d 產出。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-SHOP-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2027-01-02",
+            "capturedFrom": "original-record"
+          },
+          {
+            "kind": "prompt-record",
+            "summary": "完整英文 Prompt 原文收錄於 GitHub Issue #437 留言與 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 第二十二章，雜湊綁定該段原文。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-SHOP-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2027-01-02",
+            "capturedFrom": "original-record"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google 服務條款（繁體中文版，hl=zh-TW），核對一般服務與內容權利，未推定排他權。私存官方 HTML，SHA-256 64664ef8a803674696ced8f528fee0bd26f60b001731b05260ef9a9f51b1f0fc。",
+            "ref": {
+              "type": "url",
+              "url": "https://policies.google.com/terms",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google One 服務條款（Google AI Pro 方案適用），核對付費方案條文，未推定排他權。私存官方 HTML，SHA-256 c6e315bad259ee1ead641427a938113e2b4f8a0c3191edb39d41cc88ba47ca85。",
+            "ref": {
+              "type": "url",
+              "url": "https://one.google.com/terms-of-service",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google Antigravity 服務條款，核對工具附加條文，未推定排他權。私存官方 HTML，SHA-256 25eb414aba8f23fa81008b93dca6dfe0d07f7e0b41c1deb5646c1d5071cb4cbb。",
+            "ref": {
+              "type": "url",
+              "url": "https://antigravity.google/terms/",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫待獨立 Code Review 與獨立 worktree QA 驗證"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2027-01-02",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-SHOP-01",
+                "decision": "D9"
+              }
+            ],
+            "boundSha256": "f117a27692d79c4fface12e9de8c137aeda953024a886aa85ef443000f7cfa7f",
+            "assetVersion": 1,
+            "note": "PO 於 2027-01-02 依 SHINUAN-SHOP-01 D-437-09（basis 依 schema 格式記為 D9）驗收 SHOP-01～SHOP-14 14 張成品 OK，核准比照 #423／#435 商業化標準入庫並升格 verified／approved；雜湊綁定本次入庫位元組。"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "scene:shop_item_free_kibble",
+      "version": 1,
+      "status": "approved",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/scene/manifest.json",
+        "keyField": "path",
+        "key": "assets/scene/shop/shop_item_free_kibble.png"
+      },
+      "output": {
+        "file": "assets/scene/shop/shop_item_free_kibble.png",
+        "sha256": "4f25e2e8a2c0367660a46e8ee1f9ceb9a9d7fafb562e70ab80f391172161e0e9"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-437-shop\\raw\\shop_item_free_kibble.jpg",
+        "rawSha256": "89dd1c11771cf31bec444b3762ee57241ad3eba20d8d90e1fd0959fd809fdc10",
+        "rawStage": "generated-raw",
+        "prompt": {
+          "fidelity": "verbatim",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "3d65ee9ddd2e72e6d9d8ba6cd6836d23f407aed55a9d7517c1bd6d4de2af8c03",
+            "label": "GitHub Issue #437 留言與 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 第二十二章「SHOP-03（shop_item_free_kibble.png）」完整 Prompt 原文"
+          }
+        },
+        "generator": {
+          "service": "other",
+          "serviceDetail": "Gemini Antigravity image-generator（對話 8152904f-1321-44b1-afb0-2c6c9de9d43d 產圖；Prompt 由 Gemini 產品總指揮設計，依 SHINUAN-SHOP-01 D-437-09 登錄）",
+          "model": {
+            "state": "unknown",
+            "reason": "image-generator 工具介面未回傳底層生圖模型版本號"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "image-generator 工具介面未回傳種子或推論參數"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-SHOP-01",
+              "decision": "D9"
+            }
+          ]
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "參考 assets/scene/furniture/furn_food_bowl__full.png、docs/art-references/mom_exotic_cream.jpg；工具介面未輸出參考圖雜湊紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未經人工修圖；僅執行自動化邊界漫水去背／裁切與 RGBA 標準化腳本"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "去背標準化（512×512 RGBA 或 1200×525 滿版橫幅）紀錄存於私有批次腳本，尚未轉入 processing schema 步驟結構"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "獨立商店與背包視覺資產，沒有其他正式資產依賴"
+      },
+      "license": {
+        "status": "verified",
+        "evidence": [
+          {
+            "kind": "account-plan",
+            "summary": "PO 2026-12-27 裁定：AI 生成圖以付費帳號產出，可商用",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-27",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "generation-date",
+            "summary": "依 SHINUAN-SHOP-01 D-437-09（basis 依 schema 格式記為 D9）登錄，本批商店與背包資產於 2027-01-02 在 Antigravity 對話 8152904f-1321-44b1-afb0-2c6c9de9d43d 產出。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-SHOP-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2027-01-02",
+            "capturedFrom": "original-record"
+          },
+          {
+            "kind": "prompt-record",
+            "summary": "完整英文 Prompt 原文收錄於 GitHub Issue #437 留言與 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 第二十二章，雜湊綁定該段原文。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-SHOP-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2027-01-02",
+            "capturedFrom": "original-record"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google 服務條款（繁體中文版，hl=zh-TW），核對一般服務與內容權利，未推定排他權。私存官方 HTML，SHA-256 64664ef8a803674696ced8f528fee0bd26f60b001731b05260ef9a9f51b1f0fc。",
+            "ref": {
+              "type": "url",
+              "url": "https://policies.google.com/terms",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google One 服務條款（Google AI Pro 方案適用），核對付費方案條文，未推定排他權。私存官方 HTML，SHA-256 c6e315bad259ee1ead641427a938113e2b4f8a0c3191edb39d41cc88ba47ca85。",
+            "ref": {
+              "type": "url",
+              "url": "https://one.google.com/terms-of-service",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google Antigravity 服務條款，核對工具附加條文，未推定排他權。私存官方 HTML，SHA-256 25eb414aba8f23fa81008b93dca6dfe0d07f7e0b41c1deb5646c1d5071cb4cbb。",
+            "ref": {
+              "type": "url",
+              "url": "https://antigravity.google/terms/",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫待獨立 Code Review 與獨立 worktree QA 驗證"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2027-01-02",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-SHOP-01",
+                "decision": "D9"
+              }
+            ],
+            "boundSha256": "4f25e2e8a2c0367660a46e8ee1f9ceb9a9d7fafb562e70ab80f391172161e0e9",
+            "assetVersion": 1,
+            "note": "PO 於 2027-01-02 依 SHINUAN-SHOP-01 D-437-09（basis 依 schema 格式記為 D9）驗收 SHOP-01～SHOP-14 14 張成品 OK，核准比照 #423／#435 商業化標準入庫並升格 verified／approved；雜湊綁定本次入庫位元組。"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "scene:shop_item_free_water",
+      "version": 1,
+      "status": "approved",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/scene/manifest.json",
+        "keyField": "path",
+        "key": "assets/scene/shop/shop_item_free_water.png"
+      },
+      "output": {
+        "file": "assets/scene/shop/shop_item_free_water.png",
+        "sha256": "ee42bcc0004763d6e3809174323173a30887640903b45b215b2d00b2002476d2"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-437-shop\\raw\\shop_item_free_water.jpg",
+        "rawSha256": "2b7b5669a2a75d7024b3a22f83f5484514bb050cd7acc710a518c9d5a10e2789",
+        "rawStage": "generated-raw",
+        "prompt": {
+          "fidelity": "verbatim",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "184b09fdae87027277fb89aa692a176502b111e2b2a7c748f1d308fae594f3a1",
+            "label": "GitHub Issue #437 留言與 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 第二十二章「SHOP-04（shop_item_free_water.png）」完整 Prompt 原文"
+          }
+        },
+        "generator": {
+          "service": "other",
+          "serviceDetail": "Gemini Antigravity image-generator（對話 8152904f-1321-44b1-afb0-2c6c9de9d43d 產圖；Prompt 由 Gemini 產品總指揮設計，依 SHINUAN-SHOP-01 D-437-09 登錄）",
+          "model": {
+            "state": "unknown",
+            "reason": "image-generator 工具介面未回傳底層生圖模型版本號"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "image-generator 工具介面未回傳種子或推論參數"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-SHOP-01",
+              "decision": "D9"
+            }
+          ]
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "參考 assets/scene/furniture/furn_water_bowl__full.png、docs/art-references/mom_exotic_cream.jpg；工具介面未輸出參考圖雜湊紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未經人工修圖；僅執行自動化邊界漫水去背／裁切與 RGBA 標準化腳本"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "去背標準化（512×512 RGBA 或 1200×525 滿版橫幅）紀錄存於私有批次腳本，尚未轉入 processing schema 步驟結構"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "獨立商店與背包視覺資產，沒有其他正式資產依賴"
+      },
+      "license": {
+        "status": "verified",
+        "evidence": [
+          {
+            "kind": "account-plan",
+            "summary": "PO 2026-12-27 裁定：AI 生成圖以付費帳號產出，可商用",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-27",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "generation-date",
+            "summary": "依 SHINUAN-SHOP-01 D-437-09（basis 依 schema 格式記為 D9）登錄，本批商店與背包資產於 2027-01-02 在 Antigravity 對話 8152904f-1321-44b1-afb0-2c6c9de9d43d 產出。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-SHOP-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2027-01-02",
+            "capturedFrom": "original-record"
+          },
+          {
+            "kind": "prompt-record",
+            "summary": "完整英文 Prompt 原文收錄於 GitHub Issue #437 留言與 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 第二十二章，雜湊綁定該段原文。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-SHOP-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2027-01-02",
+            "capturedFrom": "original-record"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google 服務條款（繁體中文版，hl=zh-TW），核對一般服務與內容權利，未推定排他權。私存官方 HTML，SHA-256 64664ef8a803674696ced8f528fee0bd26f60b001731b05260ef9a9f51b1f0fc。",
+            "ref": {
+              "type": "url",
+              "url": "https://policies.google.com/terms",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google One 服務條款（Google AI Pro 方案適用），核對付費方案條文，未推定排他權。私存官方 HTML，SHA-256 c6e315bad259ee1ead641427a938113e2b4f8a0c3191edb39d41cc88ba47ca85。",
+            "ref": {
+              "type": "url",
+              "url": "https://one.google.com/terms-of-service",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google Antigravity 服務條款，核對工具附加條文，未推定排他權。私存官方 HTML，SHA-256 25eb414aba8f23fa81008b93dca6dfe0d07f7e0b41c1deb5646c1d5071cb4cbb。",
+            "ref": {
+              "type": "url",
+              "url": "https://antigravity.google/terms/",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫待獨立 Code Review 與獨立 worktree QA 驗證"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2027-01-02",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-SHOP-01",
+                "decision": "D9"
+              }
+            ],
+            "boundSha256": "ee42bcc0004763d6e3809174323173a30887640903b45b215b2d00b2002476d2",
+            "assetVersion": 1,
+            "note": "PO 於 2027-01-02 依 SHINUAN-SHOP-01 D-437-09（basis 依 schema 格式記為 D9）驗收 SHOP-01～SHOP-14 14 張成品 OK，核准比照 #423／#435 商業化標準入庫並升格 verified／approved；雜湊綁定本次入庫位元組。"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "scene:shop_store_coming_soon",
+      "version": 1,
+      "status": "approved",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/scene/manifest.json",
+        "keyField": "path",
+        "key": "assets/scene/shop/shop_store_coming_soon.png"
+      },
+      "output": {
+        "file": "assets/scene/shop/shop_store_coming_soon.png",
+        "sha256": "893cc2833e3a5e4750ec62d9ab9632f151d0e557509bad91a320fe712664df31"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-437-shop\\raw\\shop_store_coming_soon.jpg",
+        "rawSha256": "66f03bd8a3c8c86ba4f29657fadc24a6d7e9b01509aa174e470a68569975357c",
+        "rawStage": "generated-raw",
+        "prompt": {
+          "fidelity": "verbatim",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "ffc9fc0a8951c06c089ee7d3c62bf397dd0d3a051321a1e07ed9922c73ee29d5",
+            "label": "GitHub Issue #437 留言與 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 第二十二章「SHOP-13（shop_store_coming_soon.png）」完整 Prompt 原文"
+          }
+        },
+        "generator": {
+          "service": "other",
+          "serviceDetail": "Gemini Antigravity image-generator（對話 8152904f-1321-44b1-afb0-2c6c9de9d43d 產圖；Prompt 由 Gemini 產品總指揮設計，依 SHINUAN-SHOP-01 D-437-09 登錄）",
+          "model": {
+            "state": "unknown",
+            "reason": "image-generator 工具介面未回傳底層生圖模型版本號"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "image-generator 工具介面未回傳種子或推論參數"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-SHOP-01",
+              "decision": "D9"
+            }
+          ]
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "參考 assets/scene/props/prop_home_house.png；工具介面未輸出參考圖雜湊紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未經人工修圖；僅執行自動化邊界漫水去背／裁切與 RGBA 標準化腳本"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "去背標準化（512×512 RGBA 或 1200×525 滿版橫幅）紀錄存於私有批次腳本，尚未轉入 processing schema 步驟結構"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "獨立商店與背包視覺資產，沒有其他正式資產依賴"
+      },
+      "license": {
+        "status": "verified",
+        "evidence": [
+          {
+            "kind": "account-plan",
+            "summary": "PO 2026-12-27 裁定：AI 生成圖以付費帳號產出，可商用",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-27",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "generation-date",
+            "summary": "依 SHINUAN-SHOP-01 D-437-09（basis 依 schema 格式記為 D9）登錄，本批商店與背包資產於 2027-01-02 在 Antigravity 對話 8152904f-1321-44b1-afb0-2c6c9de9d43d 產出。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-SHOP-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2027-01-02",
+            "capturedFrom": "original-record"
+          },
+          {
+            "kind": "prompt-record",
+            "summary": "完整英文 Prompt 原文收錄於 GitHub Issue #437 留言與 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 第二十二章，雜湊綁定該段原文。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-SHOP-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2027-01-02",
+            "capturedFrom": "original-record"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google 服務條款（繁體中文版，hl=zh-TW），核對一般服務與內容權利，未推定排他權。私存官方 HTML，SHA-256 64664ef8a803674696ced8f528fee0bd26f60b001731b05260ef9a9f51b1f0fc。",
+            "ref": {
+              "type": "url",
+              "url": "https://policies.google.com/terms",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google One 服務條款（Google AI Pro 方案適用），核對付費方案條文，未推定排他權。私存官方 HTML，SHA-256 c6e315bad259ee1ead641427a938113e2b4f8a0c3191edb39d41cc88ba47ca85。",
+            "ref": {
+              "type": "url",
+              "url": "https://one.google.com/terms-of-service",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google Antigravity 服務條款，核對工具附加條文，未推定排他權。私存官方 HTML，SHA-256 25eb414aba8f23fa81008b93dca6dfe0d07f7e0b41c1deb5646c1d5071cb4cbb。",
+            "ref": {
+              "type": "url",
+              "url": "https://antigravity.google/terms/",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫待獨立 Code Review 與獨立 worktree QA 驗證"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2027-01-02",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-SHOP-01",
+                "decision": "D9"
+              }
+            ],
+            "boundSha256": "893cc2833e3a5e4750ec62d9ab9632f151d0e557509bad91a320fe712664df31",
+            "assetVersion": 1,
+            "note": "PO 於 2027-01-02 依 SHINUAN-SHOP-01 D-437-09（basis 依 schema 格式記為 D9）驗收 SHOP-01～SHOP-14 14 張成品 OK，核准比照 #423／#435 商業化標準入庫並升格 verified／approved；雜湊綁定本次入庫位元組。"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "scene:shop_store_shinuan_banner",
+      "version": 1,
+      "status": "approved",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/scene/manifest.json",
+        "keyField": "path",
+        "key": "assets/scene/shop/shop_store_shinuan_banner.png"
+      },
+      "output": {
+        "file": "assets/scene/shop/shop_store_shinuan_banner.png",
+        "sha256": "6baeb724e7808b670dfc091fb2db3e6f5a11cc302514ab657d6c35c1ecbbd8ce"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-437-shop\\raw\\shop_store_shinuan_banner.jpg",
+        "rawSha256": "9ffb3f6af566a64edcfc009f7975dc2e6cdad5bb6e6a6757a1723902825804aa",
+        "rawStage": "generated-raw",
+        "prompt": {
+          "fidelity": "verbatim",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "74daa393b0282567b1d69edac3c8ae821b9df6c43b543060ad3b5e2bf7049f32",
+            "label": "GitHub Issue #437 留言與 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 第二十二章「SHOP-02（shop_store_shinuan_banner.png）」完整 Prompt 原文"
+          }
+        },
+        "generator": {
+          "service": "other",
+          "serviceDetail": "Gemini Antigravity image-generator（對話 8152904f-1321-44b1-afb0-2c6c9de9d43d 產圖；Prompt 由 Gemini 產品總指揮設計，依 SHINUAN-SHOP-01 D-437-09 登錄）",
+          "model": {
+            "state": "unknown",
+            "reason": "image-generator 工具介面未回傳底層生圖模型版本號"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "image-generator 工具介面未回傳種子或推論參數"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-SHOP-01",
+              "decision": "D9"
+            }
+          ]
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "參考 assets/scene/backgrounds/room_bg__warm_day.png、assets/scene/furniture/furn_shelf_wood.png；工具介面未輸出參考圖雜湊紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未經人工修圖；僅執行自動化邊界漫水去背／裁切與 RGBA 標準化腳本"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "去背標準化（512×512 RGBA 或 1200×525 滿版橫幅）紀錄存於私有批次腳本，尚未轉入 processing schema 步驟結構"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "獨立商店與背包視覺資產，沒有其他正式資產依賴"
+      },
+      "license": {
+        "status": "verified",
+        "evidence": [
+          {
+            "kind": "account-plan",
+            "summary": "PO 2026-12-27 裁定：AI 生成圖以付費帳號產出，可商用",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-27",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "generation-date",
+            "summary": "依 SHINUAN-SHOP-01 D-437-09（basis 依 schema 格式記為 D9）登錄，本批商店與背包資產於 2027-01-02 在 Antigravity 對話 8152904f-1321-44b1-afb0-2c6c9de9d43d 產出。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-SHOP-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2027-01-02",
+            "capturedFrom": "original-record"
+          },
+          {
+            "kind": "prompt-record",
+            "summary": "完整英文 Prompt 原文收錄於 GitHub Issue #437 留言與 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 第二十二章，雜湊綁定該段原文。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-SHOP-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2027-01-02",
+            "capturedFrom": "original-record"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google 服務條款（繁體中文版，hl=zh-TW），核對一般服務與內容權利，未推定排他權。私存官方 HTML，SHA-256 64664ef8a803674696ced8f528fee0bd26f60b001731b05260ef9a9f51b1f0fc。",
+            "ref": {
+              "type": "url",
+              "url": "https://policies.google.com/terms",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google One 服務條款（Google AI Pro 方案適用），核對付費方案條文，未推定排他權。私存官方 HTML，SHA-256 c6e315bad259ee1ead641427a938113e2b4f8a0c3191edb39d41cc88ba47ca85。",
+            "ref": {
+              "type": "url",
+              "url": "https://one.google.com/terms-of-service",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google Antigravity 服務條款，核對工具附加條文，未推定排他權。私存官方 HTML，SHA-256 25eb414aba8f23fa81008b93dca6dfe0d07f7e0b41c1deb5646c1d5071cb4cbb。",
+            "ref": {
+              "type": "url",
+              "url": "https://antigravity.google/terms/",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫待獨立 Code Review 與獨立 worktree QA 驗證"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2027-01-02",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-SHOP-01",
+                "decision": "D9"
+              }
+            ],
+            "boundSha256": "6baeb724e7808b670dfc091fb2db3e6f5a11cc302514ab657d6c35c1ecbbd8ce",
+            "assetVersion": 1,
+            "note": "PO 於 2027-01-02 依 SHINUAN-SHOP-01 D-437-09（basis 依 schema 格式記為 D9）驗收 SHOP-01～SHOP-14 14 張成品 OK，核准比照 #423／#435 商業化標準入庫並升格 verified／approved；雜湊綁定本次入庫位元組。"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "scene:shop_store_shinuan_logo",
+      "version": 1,
+      "status": "approved",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/scene/manifest.json",
+        "keyField": "path",
+        "key": "assets/scene/shop/shop_store_shinuan_logo.png"
+      },
+      "output": {
+        "file": "assets/scene/shop/shop_store_shinuan_logo.png",
+        "sha256": "4cefe8eaedb3d2f8d75b9d590bc484054c7a951817aace9e7f7741833c174078"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-437-shop\\raw\\shop_store_shinuan_logo.jpg",
+        "rawSha256": "a1a3d3b044d07d1b6a2605333969cc4895a9ea6fe7bc06c850d8a6ba1c582ff9",
+        "rawStage": "generated-raw",
+        "prompt": {
+          "fidelity": "verbatim",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "9d64767250a56498328a5c12c75b2e61547aa3f7f11cd4a0ac094750ed3b2510",
+            "label": "GitHub Issue #437 留言與 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 第二十二章「SHOP-01（shop_store_shinuan_logo.png）」完整 Prompt 原文"
+          }
+        },
+        "generator": {
+          "service": "other",
+          "serviceDetail": "Gemini Antigravity image-generator（對話 8152904f-1321-44b1-afb0-2c6c9de9d43d 產圖；Prompt 由 Gemini 產品總指揮設計，依 SHINUAN-SHOP-01 D-437-09 登錄）",
+          "model": {
+            "state": "unknown",
+            "reason": "image-generator 工具介面未回傳底層生圖模型版本號"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "image-generator 工具介面未回傳種子或推論參數"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-SHOP-01",
+              "decision": "D9"
+            }
+          ]
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "參考 assets/scene/props/prop_home_house.png、docs/art-references/mom_exotic_cream.jpg；工具介面未輸出參考圖雜湊紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未經人工修圖；僅執行自動化邊界漫水去背／裁切與 RGBA 標準化腳本"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "去背標準化（512×512 RGBA 或 1200×525 滿版橫幅）紀錄存於私有批次腳本，尚未轉入 processing schema 步驟結構"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "獨立商店與背包視覺資產，沒有其他正式資產依賴"
+      },
+      "license": {
+        "status": "verified",
+        "evidence": [
+          {
+            "kind": "account-plan",
+            "summary": "PO 2026-12-27 裁定：AI 生成圖以付費帳號產出，可商用",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-27",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "generation-date",
+            "summary": "依 SHINUAN-SHOP-01 D-437-09（basis 依 schema 格式記為 D9）登錄，本批商店與背包資產於 2027-01-02 在 Antigravity 對話 8152904f-1321-44b1-afb0-2c6c9de9d43d 產出。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-SHOP-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2027-01-02",
+            "capturedFrom": "original-record"
+          },
+          {
+            "kind": "prompt-record",
+            "summary": "完整英文 Prompt 原文收錄於 GitHub Issue #437 留言與 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 第二十二章，雜湊綁定該段原文。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-SHOP-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2027-01-02",
+            "capturedFrom": "original-record"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google 服務條款（繁體中文版，hl=zh-TW），核對一般服務與內容權利，未推定排他權。私存官方 HTML，SHA-256 64664ef8a803674696ced8f528fee0bd26f60b001731b05260ef9a9f51b1f0fc。",
+            "ref": {
+              "type": "url",
+              "url": "https://policies.google.com/terms",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google One 服務條款（Google AI Pro 方案適用），核對付費方案條文，未推定排他權。私存官方 HTML，SHA-256 c6e315bad259ee1ead641427a938113e2b4f8a0c3191edb39d41cc88ba47ca85。",
+            "ref": {
+              "type": "url",
+              "url": "https://one.google.com/terms-of-service",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google Antigravity 服務條款，核對工具附加條文，未推定排他權。私存官方 HTML，SHA-256 25eb414aba8f23fa81008b93dca6dfe0d07f7e0b41c1deb5646c1d5071cb4cbb。",
+            "ref": {
+              "type": "url",
+              "url": "https://antigravity.google/terms/",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫待獨立 Code Review 與獨立 worktree QA 驗證"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2027-01-02",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-SHOP-01",
+                "decision": "D9"
+              }
+            ],
+            "boundSha256": "4cefe8eaedb3d2f8d75b9d590bc484054c7a951817aace9e7f7741833c174078",
+            "assetVersion": 1,
+            "note": "PO 於 2027-01-02 依 SHINUAN-SHOP-01 D-437-09（basis 依 schema 格式記為 D9）驗收 SHOP-01～SHOP-14 14 張成品 OK，核准比照 #423／#435 商業化標準入庫並升格 verified／approved；雜湊綁定本次入庫位元組。"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "scene:shop_toolbar_backpack",
+      "version": 1,
+      "status": "approved",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/scene/manifest.json",
+        "keyField": "path",
+        "key": "assets/scene/shop/shop_toolbar_backpack.png"
+      },
+      "output": {
+        "file": "assets/scene/shop/shop_toolbar_backpack.png",
+        "sha256": "f7fd47c607a05b5c98b4d17bd4c03187c550dd308e71758199668d4cc35ecb03"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-437-shop\\raw\\shop_toolbar_backpack.jpg",
+        "rawSha256": "cc9780b195afa117a04677cacf99362c9ac350f3c6630b07a4f0a1a479f9cb50",
+        "rawStage": "generated-raw",
+        "prompt": {
+          "fidelity": "verbatim",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "4c2a22eed6606b31173e111fec6fbf5aa102f23f63cef9c0a7b548462ca89d61",
+            "label": "GitHub Issue #437 留言與 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 第二十二章「SHOP-08（shop_toolbar_backpack.png）」完整 Prompt 原文"
+          }
+        },
+        "generator": {
+          "service": "other",
+          "serviceDetail": "Gemini Antigravity image-generator（對話 8152904f-1321-44b1-afb0-2c6c9de9d43d 產圖；Prompt 由 Gemini 產品總指揮設計，依 SHINUAN-SHOP-01 D-437-09 登錄）",
+          "model": {
+            "state": "unknown",
+            "reason": "image-generator 工具介面未回傳底層生圖模型版本號"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "image-generator 工具介面未回傳種子或推論參數"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-SHOP-01",
+              "decision": "D9"
+            }
+          ]
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "參考 SHOP-06_empty_backpack.jpg、docs/art-references/mom_exotic_cream.jpg；工具介面未輸出參考圖雜湊紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未經人工修圖；僅執行自動化邊界漫水去背／裁切與 RGBA 標準化腳本"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "去背標準化（512×512 RGBA 或 1200×525 滿版橫幅）紀錄存於私有批次腳本，尚未轉入 processing schema 步驟結構"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "獨立商店與背包視覺資產，沒有其他正式資產依賴"
+      },
+      "license": {
+        "status": "verified",
+        "evidence": [
+          {
+            "kind": "account-plan",
+            "summary": "PO 2026-12-27 裁定：AI 生成圖以付費帳號產出，可商用",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-27",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "generation-date",
+            "summary": "依 SHINUAN-SHOP-01 D-437-09（basis 依 schema 格式記為 D9）登錄，本批商店與背包資產於 2027-01-02 在 Antigravity 對話 8152904f-1321-44b1-afb0-2c6c9de9d43d 產出。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-SHOP-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2027-01-02",
+            "capturedFrom": "original-record"
+          },
+          {
+            "kind": "prompt-record",
+            "summary": "完整英文 Prompt 原文收錄於 GitHub Issue #437 留言與 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 第二十二章，雜湊綁定該段原文。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-SHOP-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2027-01-02",
+            "capturedFrom": "original-record"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google 服務條款（繁體中文版，hl=zh-TW），核對一般服務與內容權利，未推定排他權。私存官方 HTML，SHA-256 64664ef8a803674696ced8f528fee0bd26f60b001731b05260ef9a9f51b1f0fc。",
+            "ref": {
+              "type": "url",
+              "url": "https://policies.google.com/terms",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google One 服務條款（Google AI Pro 方案適用），核對付費方案條文，未推定排他權。私存官方 HTML，SHA-256 c6e315bad259ee1ead641427a938113e2b4f8a0c3191edb39d41cc88ba47ca85。",
+            "ref": {
+              "type": "url",
+              "url": "https://one.google.com/terms-of-service",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google Antigravity 服務條款，核對工具附加條文，未推定排他權。私存官方 HTML，SHA-256 25eb414aba8f23fa81008b93dca6dfe0d07f7e0b41c1deb5646c1d5071cb4cbb。",
+            "ref": {
+              "type": "url",
+              "url": "https://antigravity.google/terms/",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫待獨立 Code Review 與獨立 worktree QA 驗證"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2027-01-02",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-SHOP-01",
+                "decision": "D9"
+              }
+            ],
+            "boundSha256": "f7fd47c607a05b5c98b4d17bd4c03187c550dd308e71758199668d4cc35ecb03",
+            "assetVersion": 1,
+            "note": "PO 於 2027-01-02 依 SHINUAN-SHOP-01 D-437-09（basis 依 schema 格式記為 D9）驗收 SHOP-01～SHOP-14 14 張成品 OK，核准比照 #423／#435 商業化標準入庫並升格 verified／approved；雜湊綁定本次入庫位元組。"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
+      "assetId": "scene:shop_toolbar_shop",
+      "version": 1,
+      "status": "approved",
+      "classification": "formal",
+      "runtimeRef": {
+        "manifest": "assets/scene/manifest.json",
+        "keyField": "path",
+        "key": "assets/scene/shop/shop_toolbar_shop.png"
+      },
+      "output": {
+        "file": "assets/scene/shop/shop_toolbar_shop.png",
+        "sha256": "5284e01be809b047a9e635bca73052b4608def6b0c227df2ee29401733203ea7"
+      },
+      "source": {
+        "origin": "ai-generated",
+        "rawPath": "D:\\Dropbox\\ai-bridge\\shinuan\\art-assets\\batches\\batch-437-shop\\raw\\shop_toolbar_shop.jpg",
+        "rawSha256": "204e0e20b201ddadea3b15bb44e38080ab8bc7c0f1498b0c6f0b7b25f5fa19b9",
+        "rawStage": "generated-raw",
+        "prompt": {
+          "fidelity": "verbatim",
+          "ref": {
+            "type": "content-hash",
+            "sha256": "66112ac065b0982e4532c52f27e62bd7c274fc7850047909559f2420eec96cbc",
+            "label": "GitHub Issue #437 留言與 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 第二十二章「SHOP-07（shop_toolbar_shop.png）」完整 Prompt 原文"
+          }
+        },
+        "generator": {
+          "service": "other",
+          "serviceDetail": "Gemini Antigravity image-generator（對話 8152904f-1321-44b1-afb0-2c6c9de9d43d 產圖；Prompt 由 Gemini 產品總指揮設計，依 SHINUAN-SHOP-01 D-437-09 登錄）",
+          "model": {
+            "state": "unknown",
+            "reason": "image-generator 工具介面未回傳底層生圖模型版本號"
+          },
+          "parameters": {
+            "state": "unknown",
+            "reason": "image-generator 工具介面未回傳種子或推論參數"
+          },
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-SHOP-01",
+              "decision": "D9"
+            }
+          ]
+        },
+        "references": {
+          "state": "unknown",
+          "reason": "參考 assets/scene/props/prop_home_house.png、docs/art-references/mom_exotic_cream.jpg；工具介面未輸出參考圖雜湊紀錄"
+        },
+        "retouch": {
+          "state": "unknown",
+          "reason": "未經人工修圖；僅執行自動化邊界漫水去背／裁切與 RGBA 標準化腳本"
+        }
+      },
+      "processing": {
+        "state": "unknown",
+        "reason": "去背標準化（512×512 RGBA 或 1200×525 滿版橫幅）紀錄存於私有批次腳本，尚未轉入 processing schema 步驟結構"
+      },
+      "dependsOn": {
+        "state": "unknown",
+        "reason": "獨立商店與背包視覺資產，沒有其他正式資產依賴"
+      },
+      "license": {
+        "status": "verified",
+        "evidence": [
+          {
+            "kind": "account-plan",
+            "summary": "PO 2026-12-27 裁定：AI 生成圖以付費帳號產出，可商用",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-REGISTRY-398",
+              "decision": "D2"
+            },
+            "recordedAt": "2026-12-27",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "account-plan",
+            "summary": "Google AI Pro 方案，依製作者聲明補登。個別帳戶識別資訊不公開。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-AUDIO-02",
+              "decision": "D20"
+            },
+            "recordedAt": "2026-12-30",
+            "capturedFrom": "after-the-fact-statement",
+            "statedBy": "PO"
+          },
+          {
+            "kind": "generation-date",
+            "summary": "依 SHINUAN-SHOP-01 D-437-09（basis 依 schema 格式記為 D9）登錄，本批商店與背包資產於 2027-01-02 在 Antigravity 對話 8152904f-1321-44b1-afb0-2c6c9de9d43d 產出。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-SHOP-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2027-01-02",
+            "capturedFrom": "original-record"
+          },
+          {
+            "kind": "prompt-record",
+            "summary": "完整英文 Prompt 原文收錄於 GitHub Issue #437 留言與 docs/specs/PHASE-B-ART-PROMPTS-CATALOG.md 第二十二章，雜湊綁定該段原文。",
+            "ref": {
+              "type": "po-decision",
+              "task": "SHINUAN-SHOP-01",
+              "decision": "D9"
+            },
+            "recordedAt": "2027-01-02",
+            "capturedFrom": "original-record"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google 服務條款（繁體中文版，hl=zh-TW），核對一般服務與內容權利，未推定排他權。私存官方 HTML，SHA-256 64664ef8a803674696ced8f528fee0bd26f60b001731b05260ef9a9f51b1f0fc。",
+            "ref": {
+              "type": "url",
+              "url": "https://policies.google.com/terms",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google One 服務條款（Google AI Pro 方案適用），核對付費方案條文，未推定排他權。私存官方 HTML，SHA-256 c6e315bad259ee1ead641427a938113e2b4f8a0c3191edb39d41cc88ba47ca85。",
+            "ref": {
+              "type": "url",
+              "url": "https://one.google.com/terms-of-service",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          },
+          {
+            "kind": "terms-version",
+            "summary": "Google Antigravity 服務條款，核對工具附加條文，未推定排他權。私存官方 HTML，SHA-256 25eb414aba8f23fa81008b93dca6dfe0d07f7e0b41c1deb5646c1d5071cb4cbb。",
+            "ref": {
+              "type": "url",
+              "url": "https://antigravity.google/terms/",
+              "retrievedAt": "2026-12-31"
+            },
+            "recordedAt": "2026-12-31",
+            "capturedFrom": "archived-copy"
+          }
+        ]
+      },
+      "approvals": {
+        "qa": {
+          "state": "unknown",
+          "reason": "本次入庫待獨立 Code Review 與獨立 worktree QA 驗證"
+        },
+        "po": [
+          {
+            "decision": "approved",
+            "approver": "PO",
+            "date": "2027-01-02",
+            "basis": [
+              {
+                "type": "po-decision",
+                "task": "SHINUAN-SHOP-01",
+                "decision": "D9"
+              }
+            ],
+            "boundSha256": "5284e01be809b047a9e635bca73052b4608def6b0c227df2ee29401733203ea7",
+            "assetVersion": 1,
+            "note": "PO 於 2027-01-02 依 SHINUAN-SHOP-01 D-437-09（basis 依 schema 格式記為 D9）驗收 SHOP-01～SHOP-14 14 張成品 OK，核准比照 #423／#435 商業化標準入庫並升格 verified／approved；雜湊綁定本次入庫位元組。"
+          }
+        ]
+      },
+      "history": {
+        "state": "na",
+        "reason": "首次納入資產登錄，沒有可回推的登錄前版本歷史"
+      }
+    },
+    {
       "assetId": "scene:vfx_02_sleep_zzz",
       "version": 1,
       "status": "approved",
