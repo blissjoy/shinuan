@@ -2,12 +2,12 @@
 
 - **任務 ID：** `SHINUAN-SHOP-01`（GitHub Issue `#437`）
 - **規格版本：** `v1.0`（2027-01-02，Gemini 小輕起草，依 PO 拍板決策 `D-437-01`～`D-437-05` 定稿）
-- **唯一正式規格依據：** [Master PRD v2.1.44](../PRD/AI_虛擬桌寵專案規格與需求書%20(Master%20PRD).md)（§2.1～§2.3、§8.C.2～§8.C.3、§8.D）
+- **唯一正式規格依據：** [Master PRD v2.1.45](../PRD/AI_虛擬桌寵專案規格與需求書%20(Master%20PRD).md)（§2.1～§2.3、§8.C.2～§8.C.3、§8.D）
 - **關聯設定與設計依據：**
   - [food-catalog.v1.json](../../content/products/food-catalog.v1.json)（商品目錄與 7 級效果白名單）
   - [ui-tokens.v1.json](../../content/ui/ui-tokens.v1.json)（介面色票、字級、圓角與對比度唯一正本）
   - [PHASE-B-MOBILE-UIUX-OVERLAY-DESIGN.md](PHASE-B-MOBILE-UIUX-OVERLAY-DESIGN.md)（§2.3 商店與詳情抽屜基礎定位）
-- **基準 Commit：** `ed48461`（`origin/master`）
+- **基準 Commit：** `dc9f52b`（`origin/master`，Master PRD v2.1.45）
 
 ---
 
@@ -23,7 +23,7 @@
 - 第一批先上架 [food-catalog.v1.json](../../content/products/food-catalog.v1.json) 既有 **2 款免費基本商品**（`free_basic_kibble` 基礎日常乾糧、`free_fresh_water` 過濾飲用水）作為完整商店與背包架構骨架；未來外部品牌上架時，只需新增商家與商品資料即可自動呈現，**無須修改畫面結構**。
 - 同步實作 **背包抽屜（`BackpackDrawer`）** 免費糧水餵食銜接，打通「商店瀏覽 → 詳情探索 → 前往背包餵食 → 小窩回饋」閉環。
 
-### 1.3 不可逾越的規格紅線（Master PRD v2.1.44 §2.1、§8.C.2）
+### 1.3 不可逾越的規格紅線（Master PRD v2.1.45 §2.1、§8.C.2）
 1. **免費照護保障：** `productType === "free"` 為**無限供應**，直接透過 `FeedPet`／`DrinkWater` 使用，**不須購買亦不扣減 `inventory` 庫存**。
 2. **品牌公平原則：** 不更動 `food-catalog.v1.json` 既有 7 級商品定價與效果區間；品牌合作商品不得因贊助關係取得額外數值加成。
 3. **資訊透明原則：** 凡 `dataType === "mock"` 之商品，於商品卡與詳情頁**強制顯示「模擬資料」標籤**；凡 `productType === "sponsored"` 之商品，清楚標示「品牌合作」。
@@ -133,7 +133,7 @@
 - **商品卡點擊：** 點擊卡片任一處開啟 `ProductDetailModal`（若點擊商家店名小按鈕，亦可直接進入 `StorefrontScreen`）。
 
 ### 3.2 `ProductDetailModal` 商品詳情抽屜（兩區塊嚴格分離）
-- **關閉方式：** 點擊右上角 `✕`、點擊抽屜外遮罩或按系統返回鍵即可關閉（對齊 Master PRD v2.1.44 §8.D 點外面即關閉規範）。
+- **關閉方式：** 點擊右上角 `✕`、點擊抽屜外遮罩或按系統返回鍵即可關閉（對齊 Master PRD v2.1.45 §8.D 點外面即關閉規範）。
 - **商家名片條：** 顯示商家 Logo＋店名（`拾暖小舖`）＋「進店逛逛 →」按鈕；點擊關閉抽屜並導向對應 `StorefrontScreen`。
 - **區塊 A｜真實商品與營養資訊（3 秒探索結構）：**
   - 粗蛋白（`crudeProteinPercent`）、粗脂肪（`crudeFatPercent`）、水分（`moisturePercent`）橫向比例條。
