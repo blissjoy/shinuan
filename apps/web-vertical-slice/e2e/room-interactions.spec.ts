@@ -138,6 +138,12 @@ test('room touch, food, water and sleep cues', async ({ page }, info) => {
   await page.screenshot({ path: info.outputPath('status-panel.png') });
   await id('home-status').click();
   await expect(id('home-status-panel')).toHaveCount(0);
+  // 點面板外面只收合：點在齒輪的位置也不會打開設定。
+  await id('home-status').click();
+  const gear = (await id('btn-home-settings').boundingBox())!;
+  await page.mouse.click(gear.x + gear.width / 2, gear.y + gear.height / 2);
+  await expect(id('home-status-panel')).toHaveCount(0);
+  await expect(id('home-settings-panel')).toHaveCount(0);
   // 點碗：只有圖示，新鮮度只給螢幕報讀；倒掉後立即補滿。
   await id('btn-food_bowl').click();
   await expect(id('bowl-panel')).toHaveAccessibleName('飼料・還很新鮮');
@@ -188,7 +194,7 @@ async function walkFromReload(page: Page): Promise<void> {
   await expect.poll(async () => isWalkingVm(await readVm(page)), { message: 'WALKING_AT 載入後的決策應為走路', timeout: 10_000 }).toBe(true);
 }
 
-test('貓在地板上走路：陰影與點擊範圍跟著貓、摸頭時停下、減少動態時只走正面', async ({ page }, info) => {
+test('貓在地板上走路：陰影與點擊範圍跟著貓、摸頭時停下、減少動態時不走動', async ({ page }, info) => {
   test.setTimeout(300_000);
   await page.clock.setFixedTime(WALKING_AT);
   await adoptToHome(page);
@@ -251,18 +257,56 @@ test('貓在地板上走路：陰影與點擊範圍跟著貓、摸頭時停下�
   const still = (await cat()).x;
   await page.waitForTimeout(1500);
   expect((await cat()).x).toBeCloseTo(still, 0);
-  // 下一次走路決策（重新載入）起照走，但一律正面：不側走、不轉身小跳（#395，PRD §8.B.1-B (8)）。
-  await walkFromReload(page);
+  // 重新載入後也不走動，只換靜止姿勢（§8.B.5、TC-AUTO-10）。
+  await page.reload();
+  await expect(page.getByTestId('screen-home')).toBeVisible();
+  expect(await waitStageSettled(page)).toBe('ready');
   const from = (await cat()).x;
-  const frontal: unknown[][] = [];
   for (let i = 0; i < 20; i++) {
-    const vm = await readVm(page);
-    frontal.push([vm['coreAnimIndex'], vm['localMotionIndex']]);
+    expect(isWalkingVm(await readVm(page))).toBe(false);
     await page.waitForTimeout(100);
   }
-  expect(frontal).toEqual(frontal.map(() => [1, 0]));
-  expect(Math.abs((await cat()).x - from)).toBeGreaterThan(stage.width * 0.05);
+  expect((await cat()).x).toBeCloseTo(from, 0);
   await page.screenshot({ path: info.outputPath('walk-reduced-motion.png') });
+});
+
+test('點地板空白處：貓有時會走過去；點家具、貓身與減少動態時不會', async ({ page }) => {
+  test.setTimeout(360_000);
+  await page.clock.setFixedTime(STANDING_AT);
+  await adoptToHome(page);
+  const stage = (await page.getByTestId('home-stage').boundingBox())!;
+  const cat = async () => (await page.getByTestId('home-cat').boundingBox())!;
+  /** 房間座標換成舞台內的位置。 */
+  const tap = (x: number, y: number) => page.getByTestId('home-stage').click({ position: { x: (x / 768) * stage.width, y: ((y - 300) / 1071) * stage.height }, force: true });
+  const walks = async (x: number, y: number, times: number): Promise<boolean> => {
+    for (let i = 0; i < times; i++) {
+      await tap(x, y);
+      await page.waitForTimeout(150);
+      if (isWalkingVm(await readVm(page))) return true;
+    }
+    return false;
+  };
+  const home = await cat();
+  /** 貓離起點的水平距離（房間座標）。 */
+  const moved = async () => (((await cat()).x - home.x) / stage.width) * 768;
+  /** 會理會點地板的靜止姿勢：坐、趴、側躺、三種理毛。吃喝、睡覺、打盹時不理會，玩球等會動的姿勢也不選。 */
+  const CALM = [2, 6, 14, 23, 24, 25];
+  /** 在地板上安靜停著 1.5 秒；時間固定，牠就不會再自己走開。 */
+  const stayingPut = async (): Promise<boolean> => {
+    for (let i = 0; i < 10; i++) {
+      const vm = await readVm(page);
+      if (!CALM.includes(Number(vm['coreAnimIndex'])) || vm['localMotionIndex'] !== 0) return false;
+      await page.waitForTimeout(150);
+    }
+    return Math.abs((await cat()).y - home.y) < 2;
+  };
+  expect(await walks(600, 1330, 30)).toBe(false); // 預設「減少動態」
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await advanceUntil(page, stayingPut); // 貓也會自己散步，先等牠停下來
+  expect(await walks(600, 700, 30)).toBe(false); // 牆面
+  const target = (await moved()) < 60 ? 600 : 260; // 點離貓遠的那一邊
+  expect(await walks(target, 1340, 60), `點 ${target}，貓的姿勢 ${JSON.stringify(await readVm(page))}`).toBe(true); // 每次 20%
+  await expect.poll(async () => Math.abs((await moved()) - (target - 384)), { timeout: 20_000 }).toBeLessThan(50);
 });
 
 test('貓跳上家具：腳踩在家具上、空中沒有陰影、在家具上也能摸', async ({ page }, info) => {
@@ -336,7 +380,7 @@ function fullStrides(runs: readonly WalkRun[]): { dir: number; stride: WalkRun; 
   });
 }
 
-test('側走：朝左與朝右各走完整一段，轉身時不移動，結束回正面待機', async ({ page }, info) => {
+test('側走：朝左與朝右各走完整一段，轉身時不移動，結束轉回正面並停住', async ({ page }, info) => {
   test.setTimeout(300_000);
   await page.clock.setFixedTime(WALKING_AT);
   // 與 ac2 相同的寫死夾具：vs-core-001 的第 1 隻是玳瑁。
@@ -389,14 +433,13 @@ test('側走：朝左與朝右各走完整一段，轉身時不移動，結束�
   const strides = async () => toRuns(await frames()).filter((x) => x.local === 9).length;
   const seen = await strides();
   await expect.poll(strides, { timeout: 20_000, intervals: [50] }).toBeGreaterThan(seen);
+  // 停下後可能直接趴下、坐下或打盹（PRD §8.B.5），不一定站著：只看已轉回正面（localMotionIndex 0）且不在走路。
+  const atRest = (vm: Record<string, number | boolean | null>) => vm['coreAnimIndex'] !== 1 && vm['localMotionIndex'] === 0;
   await advanceUntil(page, async () => {
-    const vm = await readVm(page);
-    if (vm['coreAnimIndex'] !== 0 || vm['localMotionIndex'] !== 0) return false;
-    await page.waitForTimeout(3000); // 確認先前撥的時間都已生效，仍然站著
-    const after = await readVm(page);
-    return after['coreAnimIndex'] === 0 && after['localMotionIndex'] === 0;
+    if (!atRest(await readVm(page))) return false;
+    await page.waitForTimeout(3000); // 確認先前撥的時間都已生效，仍然停著
+    return atRest(await readVm(page));
   });
-  await expect.poll(async () => await readVm(page)).toMatchObject({ coreAnimIndex: 0, localMotionIndex: 0, turnDir: 0 });
   const rest = (await page.getByTestId('home-cat').boundingBox())!.x;
   await page.waitForTimeout(500);
   expect((await page.getByTestId('home-cat').boundingBox())!.x).toBeCloseTo(rest, 0);

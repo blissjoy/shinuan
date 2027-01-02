@@ -8,6 +8,7 @@ import {
   HOME_CAT,
   HOME_DOOR_PATHS,
   HOME_DOOR_RECT,
+  isOpenFloor,
   HOME_DOOR_SPRITE,
   HOME_FURNITURE,
   HOME_PROPS,
@@ -444,5 +445,14 @@ describe('大耳貓的提示泡泡不蓋住耳尖（#333）', () => {
   it('大耳上移量維持原值；不認得的耳型不上移', () => {
     expect(cueEarLift('tufted_large', 0.3)).toBeCloseTo(0.04948646125116713, 6);
     expect(cueEarLift('unknown', 0.3)).toBe(0);
+  });
+});
+
+describe('點地板空白處（#431，§8.B.5）', () => {
+  it('地板與地墊算；牆面、盆栽、坐墊、碗、毛線球、貓砂盆與畫面外不算', () => {
+    for (const [x, y] of [[384, 1300], [450, 1080], [20, 1360], [700, 1300]] as const) expect(isOpenFloor({ x, y }), `${x},${y}`).toBe(true);
+    for (const [x, y] of [[384, 1049], [384, 1371], [-1, 1300], [768, 1300], [40, 1080], [640, 1200], [100, 1090], [200, 1090], [176, 1268], [670, 1060]] as const) {
+      expect(isOpenFloor({ x, y }), `${x},${y}`).toBe(false);
+    }
   });
 });

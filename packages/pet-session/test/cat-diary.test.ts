@@ -186,3 +186,47 @@ describe('補記 App 沒收到的回家（PRD §8.D.1）', () => {
     expect(t.store.get(CAT_DIARY_STORAGE_KEY)).toBe(before);
   });
 });
+
+describe('每天一行的次數（PRD §8.D.1、TC-DIARY-01）', () => {
+  const today = async (t: ReturnType<typeof setup>) => (await t.diary.read('a')).days.map((d) => [d.label, d.today, d.summary, d.items.length]);
+
+  it('打盹、自己玩球、撒嬌合成一行；不套用 10 分鐘合併；沒有其他紀錄的日子也列出', async () => {
+    const t = setup();
+    for (const habit of ['beg', 'nap', 'nap', 'self_play'] as const) await t.diary.countHabit('a', habit);
+    expect(await today(t)).toEqual([['今天', true, '今天打盹 2 次、自己玩球 1 次、來找你撒嬌 1 次', 0]]);
+    t.io.now = T0 + DAY;
+    await t.diary.countHabit('a', 'nap');
+    expect((await t.diary.read('a')).days.map((d) => d.summary)).toEqual(['今天打盹 1 次', '昨天打盹 2 次、自己玩球 1 次、來找你撒嬌 1 次']);
+    t.io.now = T0 + 2 * DAY;
+    expect((await t.diary.read('a')).days.map((d) => d.summary)).toEqual(['昨天打盹 1 次', '這天打盹 2 次、自己玩球 1 次、來找你撒嬌 1 次']);
+  });
+
+  it('沒發生就沒有這行；自己回家玩球逐筆列出', async () => {
+    const t = setup();
+    for (const at of [T0, T0 + 20 * MIN]) await t.diary.record('a', [event({ type: 'PetReturnedHome', reason: 'self_toy', timestamp: at })]);
+    t.io.now = T0 + 20 * MIN;
+    expect(await today(t)).toEqual([['今天', true, null, 2]]);
+    expect(await t.lines()).toEqual(['今天 12:20 自己回家玩球', '今天 12:00 自己回家玩球']);
+  });
+
+  it('過期、換貓、清空一併處理', async () => {
+    const t = setup();
+    await t.diary.countHabit('a', 'nap');
+    t.io.now = T0 + 3 * DAY + 1;
+    expect(await today(t)).toEqual([]);
+    expect(t.store.get(CAT_DIARY_STORAGE_KEY)).not.toContain('habits');
+    await t.diary.countHabit('a', 'nap');
+    await t.diary.countHabit('b', 'beg');
+    expect((await t.diary.read('b')).days.map((d) => d.summary)).toEqual(['今天來找你撒嬌 1 次']);
+    await t.diary.clear();
+    expect(t.store.has(CAT_DIARY_STORAGE_KEY)).toBe(false);
+  });
+
+  it('次數欄位損壞只忽略該欄位', async () => {
+    const t = setup();
+    const entries = [{ at: T0, kind: 'ate' }];
+    expect(parseDiary(JSON.stringify({ petId: 'a', entries, habits: 'x' }))).toEqual({ petId: 'a', entries });
+    t.store.set(CAT_DIARY_STORAGE_KEY, JSON.stringify({ petId: 'a', entries, habits: [null, { at: T0, nap: -1, beg: '2', self_play: 3 }] }));
+    expect(await today(t)).toEqual([['今天', true, '今天自己玩球 3 次', 1]]);
+  });
+});

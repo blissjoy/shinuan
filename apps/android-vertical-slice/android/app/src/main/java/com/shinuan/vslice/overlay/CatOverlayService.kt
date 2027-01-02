@@ -199,7 +199,7 @@ class CatOverlayService : Service() {
             runCatching { e.recoverAfterError() }
           }
           applyEnginePosition(e)
-          if (e.shouldGoHome(touchController?.isPressed == true)) goHomeToFeed()
+          if (e.shouldGoHome(touchController?.isPressed == true)) goHome(e.goesHomeForToy)
         }
       } catch (t: Throwable) {
         Log.e(TAG_DIAG, "tick 迴圈例外（已續排）", t)
@@ -209,9 +209,9 @@ class CatOverlayService : Service() {
     }
   }
 
-  private fun goHomeToFeed() {
+  private fun goHome(forToy: Boolean) {
     if (pendingStopReason != "stopped") return // 已有其他停止進行中，保留原本的原因
-    pendingStopReason = "self-feeding"
+    if (forToy) pendingStopReason = "self-toy" else pendingStopReason = "self-feeding"
     stopSelf()
   }
 
@@ -312,6 +312,7 @@ class CatOverlayService : Service() {
   /** 收起只藏畫面並停在原地，放養、引擎與視窗位置都保留；離開 App 後從同一位置繼續（#421）。 */
   private fun onAppForegroundChanged() {
     if (!appInForeground) return resumeMotion()
+    engine?.onAppForeground()
     touchController?.cancelGesture()
     homeHouse?.hide()
     cueIcon?.hide()
@@ -324,7 +325,7 @@ class CatOverlayService : Service() {
   private fun pollWhileHidden() {
     val e = engine ?: return
     e.pollWhileHidden()
-    if (e.shouldGoHome(pressed = false)) goHomeToFeed()
+    if (e.shouldGoHome(pressed = false)) goHome(e.goesHomeForToy)
   }
 
   /** 螢幕已解鎖且 App 不在前景時才顯示並繼續。 */

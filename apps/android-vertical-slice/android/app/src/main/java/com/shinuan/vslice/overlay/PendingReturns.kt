@@ -11,7 +11,7 @@ object PendingReturns {
   private const val KEY = "entries"
   private const val MAX = 200
   /** 與 overlay-bridge.ts 的 RETURN_REASONS 一致。 */
-  private val REASONS = setOf("notification-stop", "drag-home", "self-feeding")
+  private val REASONS = setOf("notification-stop", "drag-home", "self-feeding", "self-toy")
 
   data class Entry(val kittenId: String, val reason: String, val at: Long)
 

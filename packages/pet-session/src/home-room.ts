@@ -204,6 +204,16 @@ export const LITTER_BOX_LEVELS = Object.freeze(Object.keys(LITTER_BOX_PATHS) as 
 /** 貓砂盆的點擊範圍：在家門右邊，不重疊。 */
 export const LITTER_BOX_TAP_RECT: RoomRect = Object.freeze({ left: 577, top: 971, width: 191, height: 144 });
 
+/** 地板：踢腳板以下到畫面底部。 */
+export const HOME_FLOOR_RECT: RoomRect = Object.freeze({ left: 0, top: 1050, width: HOME_ROOM_SIZE.width, height: HOME_ROOM_VIEW.bottom - 1050 });
+/** 房間裡的一點是不是地板空白處（§8.B.5「追游標」）：地墊算地板，盆栽、坐墊與可以點的道具不算；貓身由呼叫端另外判斷。 */
+export function isOpenFloor({ x, y }: { readonly x: number; readonly y: number }): boolean {
+  const inside = ({ left, top, width, height }: RoomRect): boolean => x >= left && x < left + width && y >= top && y < top + height;
+  const taken = [BOWL_TAP_RECTS.water_bowl, BOWL_TAP_RECTS.food_bowl, BALL_TAP_RECT, LITTER_BOX_TAP_RECT,
+    ...HOME_FURNITURE.filter((f) => f.id === 'plant' || f.id === 'cushion').map(({ target: t }) => ({ left: t.left, top: t.top, width: t.right - t.left, height: t.bottom - t.top }))];
+  return inside(HOME_FLOOR_RECT) && !taken.some(inside);
+}
+
 /** 毛線球滾動的關鍵點：`at` 為全程比例，`dx` 為離原位的水平距離（房間座標）；最後回到原位。 */
 export const BALL_ROLL: readonly { readonly at: number; readonly dx: number }[] = Object.freeze([
   { at: 0, dx: 0 },

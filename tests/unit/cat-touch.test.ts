@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CORE_ANIM_INDEX_MAP, LOCAL_MOTION_INDEX_MAP } from '../../packages/cat-rive-bridge/src/constants';
+import { CORE_ANIM_INDEX_MAP, GROOM_CORE_ANIM_INDEX, LOCAL_MOTION_INDEX_MAP } from '../../packages/cat-rive-bridge/src/constants';
 import { touchRegion, TOUCH_REACTIONS } from '../../packages/cat-rive-bridge/src/touch';
 import { isOnCat } from '../../packages/pet-session/src/cat-silhouette';
 import { catRegionAt, catRoomRect } from '../../packages/pet-session/src/index';
@@ -57,6 +57,28 @@ it('sleep：臉右側的身體邊緣都有對應部位，不會落到首頁「�
       if (isOnCat(x / 1024, y / 1024, pose) && !['back', 'tail'].includes(touchRegion(x, y, 1024, 1024, pose) ?? '')) missed.push(`${x},${y}`);
     }
   expect(missed).toEqual([]);
+});
+
+/** 打盹、伸懶腰與三種理毛（#431）：頭都不在站姿的位置。 */
+const SELF_CARE = [
+  ['打盹', CORE_ANIM_INDEX_MAP.nap, [340, 600], [660, 720], [512, 250]],
+  ['伸懶腰', CORE_ANIM_INDEX_MAP.stretch, [450, 700], [660, 560], [400, 340]],
+  ['洗臉', GROOM_CORE_ANIM_INDEX.face, [430, 560], [640, 830], [720, 420]],
+  ['舔胸', GROOM_CORE_ANIM_INDEX.chest, [440, 580], [600, 850], [720, 420]],
+  ['抬腿', GROOM_CORE_ANIM_INDEX.leg, [390, 620], [650, 750], [300, 330]],
+] as const;
+
+it.each(SELF_CARE)('%s：點頭算頭、點身體算背，站著時才有貓的地方不算（胖瘦、長短腿都一樣）', (_name, coreAnimIndex, head, back, blank) => {
+  const cat = catRoomRect();
+  const still = { x: 0, y: 0, side: null, airborne: false };
+  for (const offsets of [{ otherDy: 0, torsoDy: 0 }, { otherDy: 95, torsoDy: 35 }])
+    for (const bodyLevel of [0, 1, 2] as const) {
+      const at = ([x, y]: readonly [number, number]) =>
+        catRegionAt({ x: cat.left + (x / 1024) * cat.width, y: cat.top + (y / 1024) * cat.height }, still, { offsets, coreAnimIndex, bodyLevel });
+      expect([at(head), at(back), at(blank)]).toEqual(['head', 'back', null]);
+      expect(touchRegion(head[0], head[1], 1024, 1024, { offsets, coreAnimIndex, bodyLevel })).toBe('head');
+    }
+  expect(isOnCat(blank[0] / 1024, blank[1] / 1024, { offsets: { otherDy: 0, torsoDy: 0 }, coreAnimIndex: CORE_ANIM_INDEX_MAP.idle })).toBe(true);
 });
 
 /** 側面（#292 B4）：朝向與體型分開判定；逐點對照見 `cat-body-shape.test.ts` 的共用案例。 */

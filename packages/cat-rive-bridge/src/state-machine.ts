@@ -10,7 +10,9 @@ import { ANIMATION_IDS, TAIL_STATES } from '../../contracts/src/index';
 import type { IconId, PetViewModel } from '../../contracts/src/index';
 import {
   CORE_ANIM_FALLBACK_INDEX,
+  CORE_ANIM_INDEX_MAP,
   EYELID_EXPR_INDEX_MAP,
+  GROOM_CORE_ANIM_INDEX,
   LOCAL_MOTION_FALLBACK_INDEX,
   LOCAL_MOTION_INDEX_MAP,
   SIDE_WALK_SPEED_DEFAULT,
@@ -134,14 +136,22 @@ export interface SanitizedIndex<R> {
 /** #262 PR-B 放行的主軌動作：`6=cat_loaf`、`7=play`、`14=side_sleep`（其餘 `8..13`、`15..20` 仍為 Phase C 保留，回退 `0`）。 */
 const PR_B_ENABLED_ANIM_INDICES: readonly number[] = Object.freeze([6, 7, 14]);
 
+/** 自主行為（PRD §8.B.5）：nap、stretch 與理毛三姿勢。24、25 超出 `ANIMATION_IDS` 長度，須明列放行。 */
+const AUTONOMOUS_ANIM_INDICES: readonly number[] = Object.freeze([
+  CORE_ANIM_INDEX_MAP.nap,
+  CORE_ANIM_INDEX_MAP.stretch,
+  ...Object.values(GROOM_CORE_ANIM_INDEX),
+]);
+
 /**
  * `coreAnimIndex` 數值消毒（§3.2、§4 第 3 點）：`0..5` 原值；#262 PR-B 另放行 `6`（cat_loaf）、
- * `7`（play）、`14`（side_sleep）原值；其餘 Phase C 保留（`8..13`，及 `.riv` 尚無對應狀態之 `15..20`）、
+ * `7`（play）、`14`（side_sleep）、`21..25`（nap、stretch、理毛）原值；其餘 Phase C 保留（`8..13`，及 `.riv` 尚無對應狀態之 `15..20`）、
  * 非整數（含 `NaN`／`±Infinity`）、負值或超界值一律回退 `0 (idle)`。
  */
 export function sanitizeCoreAnimIndex(value: unknown): SanitizedIndex<CoreAnimFallbackReason> {
   if (isIntegerIn(value, 0, PHASE_B_IMPLEMENTED_ANIM_INDICES.length - 1)) return { index: value, fallback: null };
   if (typeof value === 'number' && PR_B_ENABLED_ANIM_INDICES.includes(value)) return { index: value, fallback: null };
+  if (typeof value === 'number' && AUTONOMOUS_ANIM_INDICES.includes(value)) return { index: value, fallback: null };
   let reason: CoreAnimFallbackReason;
   if (typeof value !== 'number') reason = 'unknown_animation_id';
   else if (!Number.isInteger(value)) reason = 'non_integer';
@@ -197,6 +207,12 @@ const CORE_PET = 5;
 const CORE_LOAF = 6;
 /** `side_sleep`（側睡，躺平閉眼）；PO D-262-09：眼皮／嘴型比照 `3 (sleep)`。 */
 const CORE_SIDE_SLEEP = 14;
+/** 打盹閉眼但 `isSleeping` 仍為 false。 */
+const CORE_NAP = CORE_ANIM_INDEX_MAP.nap;
+const CORE_STRETCH = CORE_ANIM_INDEX_MAP.stretch;
+const CORE_GROOM: readonly number[] = Object.values(GROOM_CORE_ANIM_INDEX);
+/** 舔胸口與舔腿會露舌；洗臉不露。 */
+const CORE_LICK: readonly number[] = [GROOM_CORE_ANIM_INDEX.chest, GROOM_CORE_ANIM_INDEX.leg];
 
 /** Track 3 表情推導的額外訊號（#262；皆為渲染層可得之現有訊號，不新增 Game Core 契約）。 */
 export interface ExpressionSignals {
@@ -217,20 +233,20 @@ export interface ExpressionIndices {
  * Track 3 眼皮／嘴型推導（§3.2，2026-12-03 Q2 定案：眼皮／嘴型**分軌獨立優先序**，各自由高至低取首次命中）。
  *
  * 眼皮 `eyelidExprIndex`：
- * 1. `isSleeping`、`coreAnimIndex === 3 (sleep)` 或 `14 (side_sleep)` → `2 (sleep_closed)`
+ * 1. `isSleeping`、`coreAnimIndex === 3 (sleep)`、`14 (side_sleep)` 或 `21 (nap)` → `2 (sleep_closed)`
  * 2. `isHealthCritical` → `4 (sad_droopy)`
- * 3. `coreAnimIndex === 5 (pet)` → `1 (happy_squint)`
- * 4. `drowsyTransition`（入睡前／剛醒過場）或 `coreAnimIndex === 6 (cat_loaf)` → `5 (sleepy_half)`
+ * 3. `coreAnimIndex === 5 (pet)`、`22 (stretch)` 或 `23..25 (groom)` → `1 (happy_squint)`
+ * 4. `drowsyTransition`（入睡前／剛醒過場）、`coreAnimIndex === 6 (cat_loaf)` → `5 (sleepy_half)`
  * 5. 其他 → `0 (neutral)`
  *
  * 連動規則（PO D-262-03）：嘴型判定為 `5 (yawn)` 時，眼皮一律 `1 (happy_squint)`，覆蓋下列眼皮優先序。
  *
  * 嘴型 `mouthExprIndex`：
- * 1. `isSleeping`、`coreAnimIndex === 3 (sleep)` 或 `14 (side_sleep)` → `0 (smile)`
+ * 1. `isSleeping`、`coreAnimIndex === 3 (sleep)`、`14 (side_sleep)` 或 `21 (nap)` → `0 (smile)`
  * 2. `hissing`（`soundId === 'hiss'`）→ `4 (hiss_angry)`
  * 3. `coreAnimIndex === 4 (eat)` → `2 (eat_open)`（危急進食呈現「委屈眼＋張嘴吃」）
  * 4. `yawnRequested` → `5 (yawn)`
- * 5. `isHealthCritical` → `1 (blep_tongue)`
+ * 5. `isHealthCritical` 或舔毛（`24`、`25`）→ `1 (blep_tongue)`
  * 6. 其他 → `0 (smile)`
  *
  * `3=angry_brow`／`3=grumpy_frown` 留待 Phase C，目前不產生。
@@ -245,7 +261,7 @@ export function deriveExpressionIndices(
 ): ExpressionIndices {
   const core = sanitizeCoreAnimIndex(coreAnimIndex).index;
   const loaf = coreAnimIndex === CORE_LOAF;
-  const sleeping = isSleeping === true || core === CORE_SLEEP || core === CORE_SIDE_SLEEP;
+  const sleeping = isSleeping === true || core === CORE_SLEEP || core === CORE_SIDE_SLEEP || core === CORE_NAP;
   const critical = isHealthCritical === true;
   const hissing = signals.hissing === true;
   const drowsy = signals.drowsyTransition === true;
@@ -262,7 +278,8 @@ export function deriveExpressionIndices(
 function deriveEyelidExprIndex(core: number, sleeping: boolean, critical: boolean, drowsy: boolean): number {
   if (sleeping) return EYELID_EXPR_INDEX_MAP.sleep_closed;
   if (critical) return EYELID_EXPR_INDEX_MAP.sad_droopy;
-  if (core === CORE_PET) return EYELID_EXPR_INDEX_MAP.happy_squint;
+  // 理毛用瞇眼：半閉眼在實際畫面像生氣。
+  if (core === CORE_PET || core === CORE_STRETCH || CORE_GROOM.includes(core)) return EYELID_EXPR_INDEX_MAP.happy_squint;
   if (drowsy) return EYELID_EXPR_INDEX_MAP.sleepy_half;
   return EYELID_EXPR_INDEX_MAP.neutral;
 }
@@ -278,7 +295,7 @@ function deriveMouthExprIndex(
   if (hissing) return MOUTH_EXPR_INDEX_MAP.hiss_angry;
   if (core === CORE_EAT) return MOUTH_EXPR_INDEX_MAP.eat_open;
   if (yawning) return MOUTH_EXPR_INDEX_MAP.yawn;
-  if (critical) return MOUTH_EXPR_INDEX_MAP.blep_tongue;
+  if (critical || CORE_LICK.includes(core)) return MOUTH_EXPR_INDEX_MAP.blep_tongue;
   return MOUTH_EXPR_INDEX_MAP.smile;
 }
 
@@ -339,7 +356,13 @@ export function mapViewModelToRiveInputs(viewModel: PetViewModel, local: LocalIn
   const rawSound = safeRead(behavior, 'soundId');
   const rawBody = safeRead(safeRead(viewModel, 'appearance'), 'body');
 
-  const core = resolveCoreAnimIndex(animationId);
+  const resolved = resolveCoreAnimIndex(animationId);
+  // 姿勢缺漏或不認得時沿用洗臉（`CORE_ANIM_INDEX_MAP.groom`）。
+  const groomPose = safeRead(behavior, 'groomPose');
+  const core =
+    animationId === 'groom' && (groomPose === 'chest' || groomPose === 'leg')
+      ? { index: GROOM_CORE_ANIM_INDEX[groomPose], fallback: null }
+      : resolved;
   const tail = resolveTailStateIndex(tailState);
   const isSleeping = rawSleeping === true;
   const isHealthCritical = rawCritical === true;
@@ -355,7 +378,8 @@ export function mapViewModelToRiveInputs(viewModel: PetViewModel, local: LocalIn
   const lookY = clampUnit(rawLookY);
   const motion = sanitizeLocalMotionIndex(rawMotion);
   const blinkRequested = rawBlink === true;
-  const blinkTrigger = blinkRequested && !isSleeping;
+  const eyesClosed = isSleeping || core.index === CORE_NAP;
+  const blinkTrigger = blinkRequested && !eyesClosed;
 
   const icons = resolveVisibleIcons(rawIconIds);
   const visibleIconIds = icons.visibleIconIds;
@@ -382,7 +406,7 @@ export function mapViewModelToRiveInputs(viewModel: PetViewModel, local: LocalIn
       coreAnimFallback: core.fallback,
       tailStateFallback: tail.fallback,
       localMotionFallback: motion.fallback,
-      blinkSuppressedBySleep: blinkRequested && isSleeping,
+      blinkSuppressedBySleep: blinkRequested && eyesClosed,
     },
   };
 }

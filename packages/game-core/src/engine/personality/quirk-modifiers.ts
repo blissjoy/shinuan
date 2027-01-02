@@ -3,8 +3,8 @@
  *
  * - 套用順序鐵律：同一行為命中多個 Quirk 時，先套用全部 `additiveProbabilityModifier`，再套用全部
  *   `multiplicativeWeightModifier`，最後嚴格 Clamp 於 `[0.05, 0.95]`；絕不修改 `BasePersonality`、需求、健康或積分。
- * - Phase A 4 款 MVP 白名單完整數值；`BehaviorEngine` 於 Phase A 僅實際整合 `sun_bather`（Q4-A），
- *   `cursor_hunter`／`shy_observer`／`treat_lover` 保留 API 掛點待 Phase B/C 接入。
+ * - 4 款 MVP 白名單完整數值；`BehaviorEngine` 於 Phase A 整合 `sun_bather`（Q4-A），
+ *   `cursor_hunter`／`shy_observer`／`treat_lover` 自 PRD v2.1.44 §8.B.5 起整合。
  * - 揭露（Q4-A）：持有之 Quirk 參與該次機率擲骰且擲骰結果命中受影響之行為時，加入 `pet.discoveredQuirks`（不重複）。
  *
  * 全部為純函式、不可變。
@@ -15,13 +15,13 @@ import { PersonalityEngineError } from './errors';
 
 /** 小怪癖影響之行為目標（PRD §8.B.2 表「影響行為」欄）。 */
 export const QUIRK_TARGET_BEHAVIORS = Object.freeze([
-  /** 偵測畫面點擊靠近（`cursor_hunter`；Phase A 無觸發源，保留掛點）。 */
+  /** 偵測畫面點擊靠近（`cursor_hunter`；點地板空白處）。 */
   'cursor_approach',
   /** 日間待機選擇母雞蹲／貴妃躺（`sun_bather`；Phase A 已整合）。 */
   'idle_rest_pose',
-  /** 餵食零食／主食罐後待機親近互動動作（`treat_lover`；保留掛點）。 */
+  /** 餵食零食／主食罐後待機親近互動動作（`treat_lover`）。 */
   'idle_affectionate_action',
-  /** 待機主動漫步靠近螢幕中央（`shy_observer`；保留掛點）。 */
+  /** 待機主動漫步靠近螢幕中央（`shy_observer`）。 */
   'idle_center_approach',
 ] as const);
 export type QuirkTargetBehavior = (typeof QUIRK_TARGET_BEHAVIORS)[number];

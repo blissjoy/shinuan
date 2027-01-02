@@ -163,7 +163,7 @@ export interface LitterBoxCleanedEvent extends EventBase<'LitterBoxCleaned'> {
 export type PetWentOutEvent = EventBase<'PetWentOut'>;
 
 /** 回家原因：自己回來吃喝、被叫回家、回來玩球。 */
-export type HomeReturnReason = 'self_feeding' | 'called' | 'toy';
+export type HomeReturnReason = 'self_feeding' | 'called' | 'toy' | 'self_toy';
 
 /** 貓回家（SHINUAN-HOME-LIFE-01 §6）。 */
 export interface PetReturnedHomeEvent extends EventBase<'PetReturnedHome'> {

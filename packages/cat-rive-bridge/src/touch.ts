@@ -1,4 +1,4 @@
-import { CORE_ANIM_INDEX_MAP, LOCAL_MOTION_INDEX_MAP, RIVE_ARTBOARD_SIZE } from './constants';
+import { CORE_ANIM_INDEX_MAP, GROOM_CORE_ANIM_INDEX, LOCAL_MOTION_INDEX_MAP, RIVE_ARTBOARD_SIZE } from './constants';
 
 /** Local visual feedback only. Fit.Contain places the square artboard in the centre. */
 export type TouchRegion = 'head' | 'back' | 'tail';
@@ -30,6 +30,9 @@ const POSE_CORE: ReadonlySet<number> = new Set([
   CORE_ANIM_INDEX_MAP.cat_loaf,
   CORE_ANIM_INDEX_MAP.play,
   CORE_ANIM_INDEX_MAP.side_sleep,
+  CORE_ANIM_INDEX_MAP.nap,
+  CORE_ANIM_INDEX_MAP.stretch,
+  ...Object.values(GROOM_CORE_ANIM_INDEX),
 ]);
 const POSE_LOCAL: ReadonlySet<number> = new Set([LOCAL_MOTION_INDEX_MAP.jump_air, LOCAL_MOTION_INDEX_MAP.belly_roll]);
 
@@ -44,6 +47,45 @@ const SLEEP_REGIONS: ReadonlyMap<number, readonly Ellipse[]> = new Map([
     ['head', 0.35, 0.71, 0.195, 0.23], ['head', 0.225, 0.53, 0.055, 0.07], ['head', 0.14, 0.8, 0.055, 0.055],
     ['back', 0.66, 0.755, 0.25, 0.17], ['tail', 0.9, 0.775, 0.11, 0.135],
   ]],
+]);
+/** 伸懶腰與三種理毛的頭偏左偏低（#431）；背的範圍已含變胖的身體，不另列等級。 */
+const SELF_CARE_REGIONS: ReadonlyMap<number, readonly Ellipse[]> = new Map<number, readonly Ellipse[]>([
+  [CORE_ANIM_INDEX_MAP.stretch, [
+    ['head', 0.449, 0.672, 0.158, 0.135],
+    ['head', 0.345, 0.53, 0.045, 0.07],
+    ['head', 0.555, 0.53, 0.05, 0.07],
+    ['tail', 0.76, 0.488, 0.105, 0.12],
+    ['back', 0.6, 0.63, 0.15, 0.22],
+    ['back', 0.4, 0.86, 0.17, 0.07],
+  ]],
+  [GROOM_CORE_ANIM_INDEX.face, [
+    ['head', 0.426, 0.55, 0.205, 0.178],
+    ['head', 0.29, 0.35, 0.05, 0.08],
+    ['head', 0.565, 0.34, 0.05, 0.08],
+    ['tail', 0.87, 0.84, 0.115, 0.085],
+    ['back', 0.57, 0.78, 0.24, 0.165],
+  ]],
+  [GROOM_CORE_ANIM_INDEX.chest, [
+    ['head', 0.433, 0.57, 0.213, 0.185],
+    ['head', 0.3, 0.35, 0.05, 0.08],
+    ['head', 0.575, 0.355, 0.05, 0.08],
+    ['tail', 0.83, 0.835, 0.115, 0.085],
+    ['back', 0.555, 0.765, 0.215, 0.175],
+  ]],
+  [GROOM_CORE_ANIM_INDEX.leg, [
+    ['head', 0.385, 0.605, 0.203, 0.182],
+    ['head', 0.21, 0.44, 0.05, 0.07],
+    ['head', 0.46, 0.385, 0.055, 0.085],
+    ['tail', 0.83, 0.805, 0.115, 0.085],
+    ['back', 0.6, 0.7, 0.185, 0.25],
+    ['back', 0.42, 0.86, 0.14, 0.07],
+  ]],
+]);
+/** 頭不在站姿位置的整隻姿勢；打盹沿用睡覺動畫，範圍相同。 */
+const POSE_REGIONS: ReadonlyMap<number, readonly Ellipse[]> = new Map([
+  ...SLEEP_REGIONS,
+  [CORE_ANIM_INDEX_MAP.nap, SLEEP_REGIONS.get(CORE_ANIM_INDEX_MAP.sleep)!],
+  ...SELF_CARE_REGIONS,
 ]);
 
 type SideGroup = 'turn_to_side' | 'side_crouch' | 'side_stand' | 'turn_to_front';
@@ -164,6 +206,7 @@ const FAT_BY_CORE: ReadonlyMap<number, keyof typeof FAT_BODY> = new Map<number, 
   [CORE_ANIM_INDEX_MAP.sit, 'sit'],
   [CORE_ANIM_INDEX_MAP.sleep, 'sleep'],
   [CORE_ANIM_INDEX_MAP.side_sleep, 'side_sleep'],
+  [CORE_ANIM_INDEX_MAP.nap, 'sleep'],
   [CORE_ANIM_INDEX_MAP.cat_loaf, 'loaf'],
   [CORE_ANIM_INDEX_MAP.play, 'play'],
 ]);
@@ -200,9 +243,9 @@ export function touchRegion(x: number, y: number, width: number, height: number,
     return firstHit(pose.facing === -1 ? 1 - u : u, (short ? SIDE_REGIONS_SHORT : SIDE_REGIONS)[side], short ? `${fat}_short` : fat);
   }
   const isLocal = local !== LOCAL_MOTION_INDEX_MAP.none;
-  const sleeping = isLocal ? undefined : SLEEP_REGIONS.get(core);
+  const whole = isLocal ? undefined : POSE_REGIONS.get(core);
   const fat = isLocal ? (POSE_LOCAL.has(local) ? null : 'front') : (FAT_BY_CORE.get(core) ?? 'front');
-  if (sleeping) return firstHit(u, sleeping, fat);
+  if (whole) return firstHit(u, whole, FAT_BY_CORE.get(core) ?? null);
   const dy = regionOffsets(pose);
   return firstHit(u, [
     ['head', 0.5, 0.36 + dy.head, 0.29, 0.24],

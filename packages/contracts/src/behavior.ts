@@ -5,7 +5,7 @@
  */
 
 // ---------------------------------------------------------------------------
-// AnimationId（PRD v2.1.34 §8.B.3 唯一 21 支正式清單，不設別名）
+// AnimationId（PRD v2.1.34 §8.B.3 唯一正式清單，v2.1.44 起共 24 支，不設別名）
 // ---------------------------------------------------------------------------
 
 /** Phase B 必備核心動畫（P0-B，共 6 支）。 */
@@ -42,17 +42,26 @@ export const P1_ANIMATION_IDS = Object.freeze([
   'waking',
 ] as const);
 
-/** 全部 21 支正式 AnimationId（P0-B ➔ P0-C ➔ P1）。 */
+/** 自主行為動畫（共 3 支；PRD v2.1.44 §8.B.3、§8.B.5）。接在最後，既有動畫的順序不變。 */
+export const AUTONOMOUS_ANIMATION_IDS = Object.freeze(['nap', 'stretch', 'groom'] as const);
+
+/** 全部 24 支正式 AnimationId（P0-B ➔ P0-C ➔ P1 ➔ 自主行為）。 */
 export const ANIMATION_IDS = Object.freeze([
   ...P0_B_ANIMATION_IDS,
   ...P0_C_ANIMATION_IDS,
   ...P1_ANIMATION_IDS,
+  ...AUTONOMOUS_ANIMATION_IDS,
 ] as const);
 
 export type P0BAnimationId = (typeof P0_B_ANIMATION_IDS)[number];
 export type P0CAnimationId = (typeof P0_C_ANIMATION_IDS)[number];
 export type P1AnimationId = (typeof P1_ANIMATION_IDS)[number];
-export type AnimationId = P0BAnimationId | P0CAnimationId | P1AnimationId;
+export type AutonomousAnimationId = (typeof AUTONOMOUS_ANIMATION_IDS)[number];
+export type AnimationId = P0BAnimationId | P0CAnimationId | P1AnimationId | AutonomousAnimationId;
+
+/** 理毛的三種姿勢（PRD v2.1.44 §8.B.5 第 10 點）。 */
+export const GROOM_POSES = Object.freeze(['face', 'chest', 'leg'] as const);
+export type GroomPose = (typeof GROOM_POSES)[number];
 
 // ---------------------------------------------------------------------------
 // 尾巴、圖示、音效
@@ -144,7 +153,15 @@ export interface BehaviorAffordances {
   readonly canJump: boolean;
   /** 目前站在平台上。 */
   readonly onPlatform: boolean;
+  /** 目前走得到的地方；缺省視為都到不了。 */
+  readonly destinations?: readonly BehaviorDestination[];
 }
+
+/**
+ * 自主行為要走去的地方（PRD v2.1.44 §8.B.5）；實際位置由宿主決定。
+ * `toy` 毛線球旁、`front` 畫面前方中央、`aside` 畫面旁邊、`favorite` 最愛的位置、`bowl` 碗旁、`tap` 玩家點的地板。
+ */
+export type BehaviorDestination = 'toy' | 'front' | 'aside' | 'favorite' | 'bowl' | 'tap';
 
 /** `affordances` 缺省值：全部不可（D-263-61 P-2 A）。 */
 export const DEFAULT_BEHAVIOR_AFFORDANCES: Readonly<BehaviorAffordances> = Object.freeze({
@@ -172,4 +189,8 @@ export interface BehaviorDecision {
   readonly interruptible: boolean;
   readonly cooldownMs: number;
   readonly locomotion: LocomotionKind;
+  /** 只在走去某處時有值：到達或到不了由宿主通知，之後才開始要做的事。 */
+  readonly destination?: BehaviorDestination;
+  /** 只在 `groom` 時有值。 */
+  readonly groomPose?: GroomPose;
 }

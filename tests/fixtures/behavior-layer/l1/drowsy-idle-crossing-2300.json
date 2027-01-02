@@ -43,11 +43,11 @@
         "tailState": "neutral",
         "iconIds": [],
         "soundId": null,
-        "durationMs": 6235,
+        "durationMs": 42347,
         "priority": 10,
         "changed": true,
         "negativeTriggered": null,
-        "endsAt": 1796137205235,
+        "endsAt": 1796137241347,
         "rngDraws": 2
       }
     },
@@ -61,11 +61,11 @@
         "tailState": "neutral",
         "iconIds": [],
         "soundId": null,
-        "durationMs": 6235,
+        "durationMs": 42347,
         "priority": 10,
         "changed": false,
         "negativeTriggered": null,
-        "endsAt": 1796137205235,
+        "endsAt": 1796137241347,
         "rngDraws": 2
       }
     },

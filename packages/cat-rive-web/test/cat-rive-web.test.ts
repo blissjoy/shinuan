@@ -1,6 +1,6 @@
 import { deflateSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
-import { FACE_LINE_SLOT_NAMES, SIDE_SLOT_NAMES, SLOT_NAMES } from '@shinuan/cat-compositor';
+import { FACE_LINE_SLOT_NAMES, GROOM_SLOT_NAMES, SIDE_SLOT_NAMES, SLOT_NAMES } from '@shinuan/cat-compositor';
 import type { CatMainVMProperties } from '@shinuan/cat-rive-bridge';
 import {
   CatVmContractError,
@@ -198,6 +198,18 @@ describe('槽位注入 prepareSlotInjection', () => {
     for (const s of REQUIRED_NAMES) if (s !== name) expect(inj.assetLoader(new FakeAsset(s))).toBe(true);
     const bad = inj.finalize().slots.filter((r) => r.status !== 'loaded');
     expect(bad.map((r) => [r.slot, r.status])).toEqual([[name, 'missing']]);
+  });
+
+  it('理毛槽：有提供就注入並回報 loaded；.riv 要求卻沒提供則回報 missing', async () => {
+    const extra = Object.fromEntries(GROOM_SLOT_NAMES.map((s) => [s, fullSources()['slot_head']!]));
+    for (const provided of [true, false]) {
+      const inj = await prepareSlotInjection(fakeRuntime().runtime, { sources: { ...fullSources(), ...(provided ? extra : {}) } });
+      const assets = GROOM_SLOT_NAMES.map((s) => new FakeAsset(s));
+      for (const a of assets) expect(inj.assetLoader(a)).toBe(provided);
+      expect(assets.every((a) => (a.applied !== null) === provided)).toBe(true);
+      const groom = inj.finalize().slots.filter((r) => (GROOM_SLOT_NAMES as readonly string[]).includes(r.slot));
+      expect(groom.map((r) => [r.slot, r.status])).toEqual(GROOM_SLOT_NAMES.map((s) => [s, provided ? 'loaded' : 'missing']));
+    }
   });
 
   it('.riv 未請求的槽位不得被視為 loaded（回報 missing 並說明）', async () => {

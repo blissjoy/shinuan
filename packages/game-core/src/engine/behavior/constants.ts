@@ -4,7 +4,7 @@
  *
  * 所有行為仲裁數值一律引用本常數，嚴禁各模組自訂不同數值。
  */
-import type { BehaviorDecision, GameCommandType, IconId, SoundId } from '@shinuan/contracts';
+import type { BehaviorDecision, BehaviorDestination, GameCommandType, GroomPose, IconId, SoundId } from '@shinuan/contracts';
 
 /** PRD §8.B.1／§8.B.2 原文常數（嚴禁修改任何數值）。 */
 export const BEHAVIOR_CONSTANTS = Object.freeze({
@@ -45,11 +45,13 @@ export const BEHAVIOR_CONSTANTS = Object.freeze({
   TSUNDERE_SNIFF_DURATION_MS: 2_000,
   TSUNDERE_SNIFF_ITEM_ID: 'free_basic_kibble',
 
-  /** Priority 10：臥息機率 `30% + laziness * 0.5%`；`side_sleep` 需 `mood >= 80`（Q7-A 各 50%）；持續 `[4000, 8000]` 均勻整數毫秒。 */
+  /** Priority 10：臥息機率 `30% + laziness * 0.5%`；`side_sleep` 需 `mood >= 80`（Q7-A 各 50%）；臥息持續 `[20000, 60000]`、走路 `[4000, 8000]` 均勻整數毫秒。 */
   IDLE_REST_BASE_PROBABILITY: 0.3,
   IDLE_REST_PROBABILITY_PER_LAZINESS: 0.005,
   IDLE_SIDE_SLEEP_MIN_MOOD: 80,
   IDLE_SIDE_SLEEP_SHARE: 0.5,
+  IDLE_REST_MIN_DURATION_MS: 20_000,
+  IDLE_REST_MAX_DURATION_MS: 60_000,
   IDLE_MIN_DURATION_MS: 4_000,
   IDLE_MAX_DURATION_MS: 8_000,
 
@@ -109,15 +111,76 @@ export const BEHAVIOR_CONSTANTS = Object.freeze({
 
 export type BehaviorConstants = typeof BEHAVIOR_CONSTANTS;
 
+/** 自主行為（PRD v2.1.44 §8.B.5）；`DESTINATION_WAIT_MS` 為宿主沒通知時的最長等待，非 PRD 數值。 */
+export const AUTONOMOUS_CONSTANTS = Object.freeze({
+  DESTINATION_WAIT_MS: 20_000,
+
+  RUN_CHASE_COOLDOWN_MS: 120_000,
+  MEAL_WASH_PROBABILITY: 0.5,
+  MEAL_REST_PROBABILITY: 0.8,
+  FAVORITE_PROBABILITY: 0.5,
+
+  NAP_BASE_PROBABILITY: 0.15,
+  NAP_PROBABILITY_PER_LAZINESS: 0.002,
+  NAP_MIN_DURATION_MS: 120_000,
+  NAP_MAX_DURATION_MS: 300_000,
+  NAP_COOLDOWN_MS: 1_200_000,
+  NAP_FOREGROUND_GUARD_MS: 30_000,
+
+  STRETCH_DURATION_MS: 1_500,
+  STRETCH_AFTER_REST_PROBABILITY: 0.3,
+
+  GROOM_WEIGHT: 1,
+  GROOM_MIN_DURATION_MS: 10_000,
+  GROOM_MAX_DURATION_MS: 20_000,
+  GROOM_COOLDOWN_MS: 180_000,
+  GROOM_AFTER_NAP_PROBABILITY: 0.5,
+  GROOM_FACE_SHARE: 0.5,
+  GROOM_CHEST_SHARE: 0.35,
+
+  TOY_WATCH_PROBABILITY: 0.2,
+  TOY_WATCH_DURATION_MS: 3_000,
+  SELF_PLAY_MIN_DURATION_MS: 8_000,
+  SELF_PLAY_MAX_DURATION_MS: 15_000,
+  SELF_PLAY_WINDOW_MS: 600_000,
+  SELF_PLAY_WINDOW_LIMIT: 2,
+  SELF_PLAY_COOLDOWN_MS: 1_800_000,
+
+  BEG_SLOT_MS: 120_000,
+  BEG_BASE_PROBABILITY: 0.25,
+  BEG_PROBABILITY_PER_AFFECTION: 0.0035,
+  BEG_MIN_MOOD: 45,
+  BEG_DURATION_MS: 10_000,
+  /** 生氣動畫結束後不撒嬌的時間：`2` 分鐘起，每點傲嬌加 `1.8` 秒，最長 `5` 分鐘（D-CB-10）。 */
+  BEG_AFTER_ANGER_MS: 120_000,
+  BEG_AFTER_ANGER_MS_PER_TSUNDERE: 1_800,
+
+  IGNORE_BASE_PROBABILITY: 0.03,
+  IGNORE_PROBABILITY_PER_TSUNDERE: 0.0009,
+  IGNORE_DURATION_MS: 2_000,
+  IGNORE_COOLDOWN_MS: 600_000,
+
+  BOWL_WATCH_PROBABILITY: 0.2,
+  BOWL_WATCH_DURATION_MS: 5_000,
+  FOOD_POURED_WINDOW_MS: 300_000,
+
+  HOME_TOY_SLOT_MS: 1_800_000,
+  HOME_TOY_BASE_PROBABILITY: 0.05,
+  HOME_TOY_PROBABILITY_PER_CURIOSITY: 0.001,
+  HOME_TOY_DAILY_LIMIT: 2,
+} as const);
+
 /** Priority 40 同 Tick 佇列序（PRD §8.B.1：`FeedPet > DrinkWater > PlayWithPet > PetCat`）。 */
 export const PLAYER_INTERACTION_QUEUE_ORDER = Object.freeze(['FeedPet', 'DrinkWater', 'PlayWithPet', 'PetCat'] as const);
 export type PlayerInteractionCommandType = (typeof PLAYER_INTERACTION_QUEUE_ORDER)[number];
 
-/** BehaviorEngine 接受之刺激指令類型（Priority 90 兩種＋Priority 40 四種）。 */
+/** BehaviorEngine 接受之刺激指令類型（Priority 90 兩種、Priority 40 四種、自主行為兩種）。 */
 export const BEHAVIOR_STIMULUS_TYPES = Object.freeze([
   'TriggerLanding',
   'PokePet',
   ...PLAYER_INTERACTION_QUEUE_ORDER,
+  'DestinationReached',
+  'TapFloor',
 ] as const satisfies readonly GameCommandType[]);
 export type BehaviorStimulusType = (typeof BEHAVIOR_STIMULUS_TYPES)[number];
 
@@ -150,6 +213,21 @@ export const BEHAVIOR_VARIANTS = Object.freeze([
   'PUT_DOWN_STAND',
   'TOY_WAIT',
   'PUT_DOWN_WALK',
+  'PET_IGNORED',
+  'IDLE_NAP',
+  'IDLE_STRETCH',
+  'IDLE_NAP_STRETCH',
+  'IDLE_GROOM',
+  'IDLE_WASH',
+  'IDLE_SELF_PLAY',
+  'IDLE_TOY_WATCH',
+  'IDLE_BEG',
+  'IDLE_BOWL_WATCH',
+  'IDLE_GO_TOY',
+  'IDLE_GO_BEG',
+  'IDLE_GO_FAVORITE',
+  'IDLE_GO_BOWL',
+  'IDLE_GO_TAP',
 ] as const);
 export type BehaviorVariant = (typeof BEHAVIOR_VARIANTS)[number];
 
@@ -421,4 +499,45 @@ export const WAKING_DECISION: BehaviorDecision = decision({
   interruptible: false,
   cooldownMs: 0,
   locomotion: 'none',
+});
+
+// ---------------------------------------------------------------------------
+// 自主行為（PRD v2.1.44 §8.B.5）
+// ---------------------------------------------------------------------------
+
+const A = AUTONOMOUS_CONSTANTS;
+
+function quietDecision(animationId: 'nap' | 'stretch' | 'groom' | 'sit', durationMs: number, tailState: BehaviorDecision['tailState'] = 'neutral'): BehaviorDecision {
+  return decision({ ...IDLE_JUMP_DECISION, animationId, tailState, durationMs, locomotion: 'none' });
+}
+
+export function napDecision(durationMs: number): BehaviorDecision {
+  return quietDecision('nap', durationMs, 'curled_sleep');
+}
+
+export const STRETCH_DECISION: BehaviorDecision = quietDecision('stretch', A.STRETCH_DURATION_MS);
+
+export function groomDecision(groomPose: GroomPose, durationMs: number): BehaviorDecision {
+  return decision({ ...quietDecision('groom', durationMs), groomPose });
+}
+
+/** 自己玩球：動畫沿用 `play`，但不發聲、不顯示玩家陪玩的 🧶。 */
+export function selfPlayDecision(durationMs: number): BehaviorDecision {
+  return decision({ ...PLAY_DECISION, iconIds: [], soundId: null, durationMs, interruptible: true });
+}
+
+export const TOY_WATCH_DECISION: BehaviorDecision = quietDecision('sit', A.TOY_WATCH_DURATION_MS);
+export const BOWL_WATCH_DECISION: BehaviorDecision = quietDecision('sit', A.BOWL_WATCH_DURATION_MS);
+export const BEG_DECISION: BehaviorDecision = quietDecision('sit', A.BEG_DURATION_MS, 'slow_sway');
+
+/** 走去某處：等宿主送 `DestinationReached`，逾時視同到不了。 */
+export function goDecision(destination: BehaviorDestination): BehaviorDecision {
+  return decision({ ...idleDecision('walk', A.DESTINATION_WAIT_MS), destination });
+}
+
+/** 40 不想理你：取代 `pet`，不顯示圖示。 */
+export const PET_IGNORED_DECISION: BehaviorDecision = decision({
+  ...TSUNDERE_SNIFF_DECISION,
+  iconIds: [],
+  durationMs: A.IGNORE_DURATION_MS,
 });

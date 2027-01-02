@@ -149,7 +149,7 @@ async function expectSame(g: Genetics, side = OFF): Promise<StageRenderResult> {
   });
   const actual = await renderStageImages(input(g, side), io);
   expect(readable(actual)).toEqual(readable(await current(g, side)));
-  expect(actual.slots).toHaveLength(24);
+  expect(actual.slots).toHaveLength(27);
   expect(actual.faceSlots.map((s) => s.slot)).toEqual([...FACE_LINE_SLOT_NAMES]);
   expect(new Set(fetched).size, '不重複下載').toBe(fetched.length);
   for (const f of fetched) if (f.includes('__mask_') && !f.startsWith('side_')) seenMasks.add(f);
@@ -234,7 +234,7 @@ describe('只載入需要的圖層', () => {
   it('側面素材全缺時維持正面', async () => {
     const r = await renderStageImages({ ...input(genetics(), SIDE_512), sideFiles: {} }, recordingIo().io);
     expect(r.sideReady).toBe(false);
-    expect(r.slots).toHaveLength(24);
+    expect(r.slots).toHaveLength(27);
   }, 60_000);
 });
 

@@ -1,4 +1,4 @@
-// SHINUAN-C-POSE-01（#252）Stage 1｜cat-compositor 專用姿勢槽：預設 17 槽不變、includePoseSlots:true 產出 24 槽。
+// SHINUAN-C-POSE-01（#252）Stage 1｜cat-compositor 專用姿勢槽：預設 17 槽不變、includePoseSlots:true 產出 27 槽（7 張姿勢＋3 張理毛）。
 // 使用真實母片（exotic_flat_face + shared_variants + poses）；僅單元層斷言，不替代獨立 QA。
 
 import { createHash } from 'node:crypto';
@@ -12,10 +12,11 @@ import { BODY_LEVEL_SLOTS, fitBodyLevel } from '../../packages/cat-compositor/sr
 import type { CatAssetPool } from '../../packages/cat-compositor/src/asset-pool';
 import { buildTintPlan, createCatCompositor } from '../../packages/cat-compositor/src/compositor';
 import { faceLineSlotColor, recolorFaceLine } from '../../packages/cat-compositor/src/display-colors';
-import { cheekGapMask, furEdgeMask, placeSidePatch } from '../../packages/cat-compositor/src/mask-edges';
+import { cheekGapMask, fraysPose, furEdgeMask, placeSidePatch } from '../../packages/cat-compositor/src/mask-edges';
 import {
   ALL_STAGE_SLOT_NAMES,
   FACE_LINE_SLOT_NAMES,
+  GROOM_SLOT_NAMES,
   POSE_SLOT_NAMES,
   SLOT_NAMES,
   slotUniqueName,
@@ -89,8 +90,8 @@ describe('槽位常數（24 槽）', () => {
 });
 
 describe('compose includePoseSlots', () => {
-  it('資產池可載入 poses 目錄（7 姿勢變體 fur_base／linework）', () => {
-    for (const v of ['pose_sleep_curl', 'pose_jump_leap', 'pose_belly_roll', 'pose_loaf', 'pose_play', 'pose_side_sleep', 'pose_stretch']) {
+  it('資產池可載入 poses 目錄（7 姿勢與 3 理毛變體 fur_base／linework）', () => {
+    for (const v of ['pose_sleep_curl', 'pose_jump_leap', 'pose_belly_roll', 'pose_loaf', 'pose_play', 'pose_side_sleep', 'pose_stretch', 'pose_groom_face', 'pose_groom_chest', 'pose_groom_leg']) {
       expect(pool.layers.has(`body_torso__${v}__fur_base`)).toBe(true);
       expect(pool.layers.has(`body_torso__${v}__linework`)).toBe(true);
     }
@@ -106,15 +107,15 @@ describe('compose includePoseSlots', () => {
     expect(Object.keys(off.slots)).toHaveLength(17);
   });
 
-  it('includePoseSlots:true 產出 24 槽（前 17 槽與預設逐位元組相同、姿勢槽尺寸正確且非全透明）', () => {
+  it('includePoseSlots:true 產出 27 槽（前 17 槽與預設逐位元組相同、姿勢槽尺寸正確且非全透明）', () => {
     const c = createCatCompositor(pool, { onWarning: () => undefined });
     const a = appearance();
     const def = c.composeCatParts(a);
     const full = c.composeCatParts(a, { includePoseSlots: true });
     expect(full.cacheKey).not.toBe(def.cacheKey);
-    expect(Object.keys(full.slots)).toEqual([...ALL_STAGE_SLOT_NAMES]);
+    expect(Object.keys(full.slots)).toEqual([...ALL_STAGE_SLOT_NAMES, ...GROOM_SLOT_NAMES]);
     for (const slot of SLOT_NAMES) expect(Buffer.from(full.slots[slot].data).equals(Buffer.from(def.slots[slot].data))).toBe(true);
-    for (const slot of POSE_SLOT_NAMES) {
+    for (const slot of [...POSE_SLOT_NAMES, ...GROOM_SLOT_NAMES]) {
       const img = full.slots[slot]!;
       expect(img.width).toBe(512);
       expect(img.height).toBe(512);
@@ -128,7 +129,7 @@ describe('compose includePoseSlots', () => {
     const c = createCatCompositor(pool, { onWarning: () => undefined });
     const solid = c.composeCatParts(appearance('solid'), { includePoseSlots: true });
     const calico = c.composeCatParts(appearance('calico'), { includePoseSlots: true });
-    expect(Object.keys(calico.slots)).toHaveLength(24);
+    expect(Object.keys(calico.slots)).toHaveLength(27);
     expect(Buffer.from(solid.slots.slot_pose_sleep_curl!.data).equals(Buffer.from(calico.slots.slot_pose_sleep_curl!.data))).toBe(false);
   });
 
@@ -157,8 +158,11 @@ describe('#260 pose registration', () => {
       slot_pose_play: [[32, 215], [85, 223], [235, 215], [192, 208]],
       slot_pose_side_sleep: [[25, 187], [65, 200], [272, 185], [245, 195]],
       slot_pose_stretch: [[40, 252], [102, 265], [242, 215]],
+      slot_pose_groom_face: [[96, 166], [89, 231], [127, 226], [195, 231]],
+      slot_pose_groom_chest: [[92, 258], [127, 264], [186, 259]],
+      slot_pose_groom_leg: [[56, 235], [111, 247], [189, 250], [201, 70]],
     } as const;
-    for (const slot of POSE_SLOT_NAMES) {
+    for (const slot of [...POSE_SLOT_NAMES, ...GROOM_SLOT_NAMES]) {
       const { data, width } = pointed[slot]!;
       const before = plain[slot]!.data;
       const hits = paws[slot].map(() => 0);
@@ -186,7 +190,7 @@ describe('#260 pose registration', () => {
     const bodies = ['normal', 'chubby', 'large_fluffy', 'giant_fluffy', 'short_legs'] as const;
     const variants = bodies.map(body =>
       c.composeCatParts({ ...appearance(), body }, { includePoseSlots: true }).slots);
-    for (const slot of POSE_SLOT_NAMES) {
+    for (const slot of [...POSE_SLOT_NAMES, ...GROOM_SLOT_NAMES]) {
       const areas = variants.map(slots => {
         const { data } = slots[slot]!;
         let area = 0;
@@ -403,6 +407,37 @@ describe('short_bobtail length (#391)', () => {
     const loaf = (coat: string) => c.composeCatParts(appearance(coat), { includePoseSlots: true }).slots.slot_pose_loaf!.data;
     const plain = loaf('solid'), calico = loaf('calico');
     for (let i = 3; i < plain.length; i += 4) if (plain[i] !== calico[i]) throw new Error('alpha changed');
+  }, 120_000);
+
+  it('理毛的三花、玳瑁色塊為毛邊，處理高度以下與輪廓不變', () => {
+    expect(['solid', 'colorpoint'].map((coat) => fraysPose(coat, 'pose_groom_face'))).toEqual([0, 0]);
+    expect(fraysPose('calico', 'pose_play')).toBe(0);
+    const c = createCatCompositor(pool);
+    const plain = c.composeCatParts(appearance('solid'), { includePoseSlots: true }).slots;
+    for (const coat of ['calico', 'tortoiseshell']) {
+      const slots = c.composeCatParts(appearance(coat), { includePoseSlots: true }).slots;
+      for (const slot of GROOM_SLOT_NAMES) {
+        const variant = slot.slice(5), until = fraysPose(coat, variant);
+        expect(until, variant).toBeGreaterThan(0);
+        const plan = buildTintPlan(
+          pool.layers.get(`body_torso__${variant}__fur_base`)!,
+          pool.layers.get(`body_torso__${variant}__linework`)!,
+          new Map([['m', pool.layers.get(`body_torso__${variant}__mask_calico_patch_b`)!]]),
+        );
+        const mask = plan.masks.get('m')!;
+        const shown = furEdgeMask(plan.width, plan.height, plan.template, plan.offsets, mask, 1, until);
+        let above = 0, below = 0;
+        for (let j = 0; j < mask.length; j++) {
+          if (mask[j] === shown[j]) continue;
+          if (Math.floor(plan.offsets[j]! / 4 / plan.width) * 1024 / plan.height >= until) below++;
+          else if (Math.abs(mask[j]! - shown[j]!) > 64) above++;
+        }
+        expect(above, `${coat} ${slot}`).toBeGreaterThan(300);
+        expect(below, `${coat} ${slot}`).toBe(0);
+        const a = plain[slot]!.data, b = slots[slot]!.data;
+        for (let i = 3; i < a.length; i += 4) if (a[i] !== b[i]) throw new Error('alpha changed');
+      }
+    }
   }, 120_000);
 
   it('側面色塊：短腿近側腳不在身體下緣留色帶（#395 NB-4）', () => {

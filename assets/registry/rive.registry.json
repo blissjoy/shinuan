@@ -398,7 +398,7 @@
     },
     {
       "assetId": "rive:shinuan_cat_core",
-      "version": 3,
+      "version": 4,
       "status": "processed",
       "classification": "formal",
       "runtimeRef": {
@@ -408,7 +408,7 @@
       },
       "output": {
         "file": "assets/rive/shinuan_cat_core.riv",
-        "sha256": "c299a2ae4c1190ffcce622b3af906936a5180dbf46965c0ee60f38f4b335fa4f"
+        "sha256": "b620073d1d1663ee73af5bc97f8a3dc941b56f452083bf20d9c6d8ef9ac9682c"
       },
       "source": {
         "origin": {
@@ -536,22 +536,35 @@
               "decision": "D12"
             }
           ]
+        },
+        {
+          "version": 3,
+          "sha256": "c299a2ae4c1190ffcce622b3af906936a5180dbf46965c0ee60f38f4b335fa4f",
+          "retiredAt": "2026-12-31",
+          "reason": "重建時輸出 SHA-256 與前版不同，保留前版雜湊供追溯。",
+          "basis": [
+            {
+              "type": "po-decision",
+              "task": "SHINUAN-ART-DEV3",
+              "decision": "D12"
+            }
+          ]
         }
       ]
     },
     {
-      "assetId": "rive:shinuan_cat_core_c299a2ae4c11",
+      "assetId": "rive:shinuan_cat_core_b620073d1d16",
       "version": 1,
       "status": "processed",
       "classification": "formal",
       "runtimeRef": {
         "manifest": "assets/rive/shinuan_cat_core.manifest.json",
         "keyField": "versionedFile",
-        "key": "shinuan_cat_core.c299a2ae4c11.riv"
+        "key": "shinuan_cat_core.b620073d1d16.riv"
       },
       "output": {
-        "file": "assets/rive/shinuan_cat_core.c299a2ae4c11.riv",
-        "sha256": "c299a2ae4c1190ffcce622b3af906936a5180dbf46965c0ee60f38f4b335fa4f"
+        "file": "assets/rive/shinuan_cat_core.b620073d1d16.riv",
+        "sha256": "b620073d1d1663ee73af5bc97f8a3dc941b56f452083bf20d9c6d8ef9ac9682c"
       },
       "source": {
         "origin": {
@@ -635,23 +648,10 @@
           "state": "unknown",
           "reason": "查無逐資產 QA／審查報告可回填（S4 已掃描 Dropbox 任務資料夾，該任務無獨立 QA 紀錄）"
         },
-        "po": [
-          {
-            "decision": "approved",
-            "approver": "PO",
-            "date": "2026-12-28",
-            "basis": [
-              {
-                "type": "issue-comment",
-                "issue": 405,
-                "commentId": 8148996349
-              }
-            ],
-            "boundSha256": "c299a2ae4c1190ffcce622b3af906936a5180dbf46965c0ee60f38f4b335fa4f",
-            "assetVersion": 1,
-            "note": "PO 裁定 D-RL-10：原地轉身動畫採用；其餘動畫沿用前版"
-          }
-        ]
+        "po": {
+          "state": "unknown",
+          "reason": "Q13 B 未涵蓋：盤點沒有任務層級或逐資產的 PO 核准紀錄可回填"
+        }
       },
       "history": {
         "state": "na",

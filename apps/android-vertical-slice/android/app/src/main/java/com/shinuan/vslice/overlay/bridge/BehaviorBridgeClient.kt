@@ -68,13 +68,15 @@ internal class BehaviorBridgeClient(
     stimuli: List<BridgeStimulus>,
     motion: BridgeMotion,
     affordances: BridgeAffordances,
+    touching: Boolean? = null,
+    appForeground: Boolean? = null,
   ): Long? {
     if (mode == BridgeMode.DEGRADED && reason != BridgeRequestReason.PROBE) return null
     val carried = if (reason == BridgeRequestReason.PROBE) emptyList() else stimuli.toList()
     val now = uptimeMs()
     val wall = wallMs()
     val seq = ++latestSeq
-    val request = BridgeRequest(sessionId, seq, wall, tzMinutes(wall), reason, carried, motion, affordances)
+    val request = BridgeRequest(sessionId, seq, wall, tzMinutes(wall), reason, carried, motion, affordances, touching, appForeground)
     lastSentAt = now
     sentTimes[seq] = now
     if (sentTimes.size > TRACE_HISTORY) sentTimes.remove(sentTimes.keys.first())

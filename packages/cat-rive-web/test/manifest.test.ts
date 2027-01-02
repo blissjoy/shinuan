@@ -38,7 +38,7 @@ describe('parseRivManifest', () => {
     const m = goodManifest();
     const r = parseRivManifest(m);
     expect(r.sha256).toBe('ab'.repeat(32));
-    expect(r.slots).toHaveLength(53);
+    expect(r.slots).toHaveLength(56);
     expect(r.vmProperties).toHaveLength(14);
   });
 
@@ -62,11 +62,11 @@ describe('parseRivManifest', () => {
     ['file 非 shinuan_cat_core.riv', (m) => void (m['file'] = 'other.riv'), /file/],
     ['viewModel 名稱錯誤', (m) => void (m['viewModel'] = 'OtherVM'), /viewModel/],
     ['slots 少一筆', (m) => void (m['slots'] = (m['slots'] as unknown[]).slice(1)), /slots/],
-    ['slots 只少最後一筆（52 筆，其餘正確）', (m) => void (m['slots'] = (m['slots'] as unknown[]).slice(0, -1)), /slots 必須為 53 筆/],
+    ['slots 只少最後一筆（55 筆，其餘正確）', (m) => void (m['slots'] = (m['slots'] as unknown[]).slice(0, -1)), /slots 必須為 56 筆/],
     [
-      'slots 多一筆（54 筆，前 53 筆正確）',
+      'slots 多一筆（57 筆，前 56 筆正確）',
       (m) => void (m['slots'] as unknown[]).push({ name: 'extra', assetId: 54, uniqueName: 'extra-54' }),
-      /slots 必須為 53 筆/,
+      /slots 必須為 56 筆/,
     ],
     [
       'slots[0] assetId 漂移',
@@ -78,7 +78,7 @@ describe('parseRivManifest', () => {
       (m) => void ((m['slots'] as Array<Record<string, unknown>>)[16]!['uniqueName'] = 'slot_tail-16'),
       /slots\[16\]/,
     ],
-    ['舊版 44 筆（沒有嘴線與閉眼線）', (m) => void (m['slots'] = (m['slots'] as unknown[]).slice(0, 44)), /slots 必須為 53 筆/],
+    ['舊版 44 筆（沒有嘴線與閉眼線）', (m) => void (m['slots'] = (m['slots'] as unknown[]).slice(0, 44)), /slots 必須為 56 筆/],
     [
       'slots[44] 嘴線錯名',
       (m) => void ((m['slots'] as Array<Record<string, unknown>>)[44]!['name'] = 'mouth_expr__smile'),
@@ -86,7 +86,7 @@ describe('parseRivManifest', () => {
     ],
     [
       'slots[51]、slots[52] 閉眼線對調',
-      (m) => void (m['slots'] as unknown[]).splice(51, 2, ...(m['slots'] as unknown[]).slice(51).reverse()),
+      (m) => void (m['slots'] as unknown[]).splice(51, 2, ...(m['slots'] as unknown[]).slice(51, 53).reverse()),
       /slots\[51\]/,
     ],
     ['vmProperties 少一筆', (m) => void (m['vmProperties'] = (m['vmProperties'] as unknown[]).slice(1)), /vmProperties/],

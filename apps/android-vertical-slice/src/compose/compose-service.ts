@@ -15,8 +15,8 @@ import {
   ALL_STAGE_SLOT_NAMES,
   DEFAULT_SIDE_LOAD_OPTIONS,
   FACE_LINE_SLOT_NAMES,
-  POSE_SLOT_NAMES,
-  POSE_SLOT_VARIANTS,
+  GROOM_SLOT_NAMES,
+  POSED_BODY_SLOTS,
   SIDE_SLOT_NAMES,
   SLOT_NAMES,
   bodyLevelCacheId,
@@ -30,6 +30,7 @@ import {
   sideCacheId,
   type CompositorWarning,
   type ExtendedVisualOptions,
+  type GroomSlotName,
   type SideLoadOptions,
   type SideLoadPlan,
   type StageSlotName,
@@ -469,14 +470,14 @@ export function getAppearanceCardUri(cacheKey: string, appearance: ComposeAppear
   return p;
 }
 
-/** 母片檔名是否含全部 7 組姿勢素材（`body_torso__<pose>__{fur_base,linework}.png`）。 */
+/** 母片檔名是否含全部姿勢與理毛素材（`body_torso__<pose>__{fur_base,linework}.png`）。 */
 export function hasPoseMasterFiles(files: Readonly<Record<string, string>>): boolean {
-  return POSE_SLOT_NAMES.every((s) => ['fur_base', 'linework'].every((layer) => `body_torso__${POSE_SLOT_VARIANTS[s]}__${layer}.png` in files));
+  return POSED_BODY_SLOTS.every(([, variant]) => ['fur_base', 'linework'].every((layer) => `body_torso__${variant}__${layer}.png` in files));
 }
 
-/** 舞台正面槽位名稱（不含 9 張嘴線與閉眼線）：含姿勢母片＝24 槽（assetId 1..24），否則 17 槽。 */
-export function stageSlotNamesFor(files: Readonly<Record<string, string>>): readonly StageSlotName[] {
-  return hasPoseMasterFiles(files) ? ALL_STAGE_SLOT_NAMES : SLOT_NAMES;
+/** 舞台正面槽位名稱（不含 9 張嘴線與閉眼線）：含姿勢母片＝27 槽（assetId 1..24、54..56），否則 17 槽。 */
+export function stageSlotNamesFor(files: Readonly<Record<string, string>>): readonly (StageSlotName | GroomSlotName)[] {
+  return hasPoseMasterFiles(files) ? [...ALL_STAGE_SLOT_NAMES, ...GROOM_SLOT_NAMES] : SLOT_NAMES;
 }
 
 /** 9 張嘴線與閉眼線的來源須齊全；缺任何一張即拋錯，不以透明圖或舊圖代替。 */
@@ -599,7 +600,7 @@ function loadStage(view: KittenView, groupId: string, side: SideLoadOptions, ear
     }
     const appearance = view.kitten.genetics.appearance;
     const nativeAppearance = toNativeKitten(view, level);
-    // 正面 24 槽（母片含姿勢素材時，否則 17 槽）後接 9 張嘴線與閉眼線；育種室卡片不經此路徑。缺槽不靜默略過（PIT-015）。
+    // 正面 27 槽（母片含姿勢素材時，否則 17 槽）後接 9 張嘴線與閉眼線；育種室卡片不經此路徑。缺槽不靜默略過（PIT-015）。
     const stageSlots = [...stageSlotNamesFor(poolFiles(e)), ...FACE_LINE_SLOT_NAMES];
     const persist = persistBase(e, view, level);
     const store = persist?.store;
@@ -649,7 +650,7 @@ function loadStage(view: KittenView, groupId: string, side: SideLoadOptions, ear
     }
     STAGE_TIMING.record('compose', now() - Math.max(t0, entry.claimedAt));
     if (r.slotUris.length !== stageSlots.length) {
-      fileSet.release(); // 舊版原生端只回傳 17／24 張；不沿用也不留檔
+      fileSet.release(); // 舊版原生端回傳的張數不足；不沿用也不留檔
       throw new CompositingError('encode', `原生槽位數量不符：期望 ${stageSlots.length}，實得 ${r.slotUris.length}`);
     }
     const warnings = mapNativeWarnings(r.warnings, view.placeholderWarnings);
@@ -706,7 +707,7 @@ function loadStage(view: KittenView, groupId: string, side: SideLoadOptions, ear
   return entry;
 }
 
-/** Rive 注入用舞台槽位 PNG（含姿勢素材母片時 33 槽，否則 26 槽；皆含 9 張嘴線與閉眼線）；只保留最近 1 隻。育種室卡片仍為 17 槽。 */
+/** Rive 注入用舞台槽位 PNG（含姿勢素材母片時 36 槽，否則 26 槽；皆含 9 張嘴線與閉眼線）；只保留最近 1 隻。育種室卡片仍為 17 槽。 */
 export function getStageSlots(view: KittenView, groupId: string = DEFAULT_GROUP): Promise<EncodedSlot[]> {
   return loadStage(view, groupId, DEFAULT_SIDE_LOAD_OPTIONS).slots;
 }

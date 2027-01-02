@@ -82,7 +82,7 @@ describe('PetViewModel（PRD §5.2）', () => {
   it('behavior 不含 interruptible 與 cooldownMs', () => {
     type BehaviorKeys = keyof PetViewModel['behavior'];
     expectTypeOf<BehaviorKeys>().toEqualTypeOf<
-      'animationId' | 'tailState' | 'iconIds' | 'soundId' | 'durationMs'
+      'animationId' | 'tailState' | 'iconIds' | 'soundId' | 'durationMs' | 'groomPose'
     >();
     expectTypeOf<'interruptible' extends BehaviorKeys ? true : false>().toEqualTypeOf<false>();
     expectTypeOf<'cooldownMs' extends BehaviorKeys ? true : false>().toEqualTypeOf<false>();
@@ -140,6 +140,8 @@ describe('BehaviorDecision（PRD §0、§8.B.1）', () => {
       | 'interruptible'
       | 'cooldownMs'
       | 'locomotion'
+      | 'destination'
+      | 'groomPose'
     >();
     expectTypeOf<BehaviorDecision['locomotion']>().toEqualTypeOf<LocomotionKind>();
   });
@@ -176,7 +178,7 @@ describe('LocomotionKind／BehaviorAffordances（D-263-48(1)、D-263-61 P-2 A）
   });
 
   it('BehaviorAffordances 欄位與缺省值（全部不可）', () => {
-    expectTypeOf<keyof BehaviorAffordances>().toEqualTypeOf<'canWalk' | 'canJump' | 'onPlatform'>();
+    expectTypeOf<keyof BehaviorAffordances>().toEqualTypeOf<'canWalk' | 'canJump' | 'onPlatform' | 'destinations'>();
     expectTypeOf<BehaviorAffordances['canWalk']>().toEqualTypeOf<boolean>();
     expect(DEFAULT_BEHAVIOR_AFFORDANCES).toEqual({ canWalk: false, canJump: false, onPlatform: false });
     expect(Object.isFrozen(DEFAULT_BEHAVIOR_AFFORDANCES)).toBe(true);

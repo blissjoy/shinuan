@@ -16,7 +16,7 @@ class OverlayBodyTouchTest {
   @Test fun touchRegionsMatchSharedFixture() {
     val n = (fixture["grid"] as Double).toInt()
     val cases = MiniJson.arr(fixture["cases"]).map { MiniJson.obj(it) }
-    assertEquals(36, cases.size)
+    assertEquals(41, cases.size)
     for (c in cases) {
       val core = (c["core"] as Double).toFloat()
       val local = (c["local"] as Double).toFloat()
@@ -114,6 +114,18 @@ class OverlayBodyTouchTest {
     e.onTap(0.5f, 0.36f)
     app.run(e, 1.4f) // 歪頭是漸進的（#291）
     assertEquals(TouchRegion.HEAD.tilt, rec.last.getValue("petTilt"), 0.05f)
+  }
+
+  /** 打盹（21）的觸控範圍比照睡覺（3）。 */
+  @Test fun napTouchesLikeSleep() {
+    val n = 50
+    for (body in listOf(OverlayBody.NORMAL, short, OverlayBody.NORMAL.copy(level = 2))) {
+      for (i in 0 until n) for (j in 0 until n) {
+        val x = (i + 0.5f) / n
+        val y = (j + 0.5f) / n
+        assertEquals("$x,$y", touchRegion(x, y, body, 3f), touchRegion(x, y, body, 21f))
+      }
+    }
   }
 
   @Test fun defaultBodyKeepsOriginalRegions() {

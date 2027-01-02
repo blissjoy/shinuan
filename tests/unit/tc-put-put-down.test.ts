@@ -216,7 +216,8 @@ describe('TC-PUT-04 不受影響', () => {
     expect(off).toEqual(tick);
     expect(rngs.map((rng) => rng.calls)).toEqual([rngs[0]!.calls, rngs[0]!.calls, rngs[0]!.calls]);
     expect(plain!.state).not.toHaveProperty('noLieUntil');
-    const run = cat();
+    // 換一隻這個時段沒抽中撒嬌的貓
+    const run = cat({ pet: { ...lazy, genetics: { ...lazy.genetics, seed: 'no-beg-0' } } });
     run(DAY, [land(DAY, 0.5, false)]);
     expect(run(DAY + 4_000).variant).toBe('IDLE_CAT_LOAF');
   });

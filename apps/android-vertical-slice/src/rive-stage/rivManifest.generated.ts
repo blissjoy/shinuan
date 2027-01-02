@@ -4,8 +4,8 @@
  * `check-contract` 會重新產生並逐字比對本檔，並以 @shinuan/cat-compositor／@shinuan/cat-rive-bridge 公開匯出核對。
  */
 
-export const RIV_MANIFEST_SHA256 = "c299a2ae4c1190ffcce622b3af906936a5180dbf46965c0ee60f38f4b335fa4f";
-export const RIV_MANIFEST_SIZE = 597385;
+export const RIV_MANIFEST_SHA256 = "b620073d1d1663ee73af5bc97f8a3dc941b56f452083bf20d9c6d8ef9ac9682c";
+export const RIV_MANIFEST_SIZE = 604654;
 export const MANIFEST_VIEW_MODEL = "CatMainVM";
 
 export const MANIFEST_SLOT_NAMES = [
@@ -62,6 +62,9 @@ export const MANIFEST_SLOT_NAMES = [
   "eyelid_expr__happy_squint__linework",
   "eyelid_expr__sleep_closed__linework",
   "eyelid_expr__sleepy_half__linework",
+  "slot_pose_groom_face",
+  "slot_pose_groom_chest",
+  "slot_pose_groom_leg",
 ] as const;
 
 export const MANIFEST_SLOT_UNIQUE_NAMES: Readonly<Record<(typeof MANIFEST_SLOT_NAMES)[number], string>> = {
@@ -118,6 +121,9 @@ export const MANIFEST_SLOT_UNIQUE_NAMES: Readonly<Record<(typeof MANIFEST_SLOT_N
   "eyelid_expr__happy_squint__linework": "eyelid_expr__happy_squint__linework-51",
   "eyelid_expr__sleep_closed__linework": "eyelid_expr__sleep_closed__linework-52",
   "eyelid_expr__sleepy_half__linework": "eyelid_expr__sleepy_half__linework-53",
+  "slot_pose_groom_face": "slot_pose_groom_face-54",
+  "slot_pose_groom_chest": "slot_pose_groom_chest-55",
+  "slot_pose_groom_leg": "slot_pose_groom_leg-56",
 };
 
 export const MANIFEST_VM_PROPERTIES = [

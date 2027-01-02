@@ -229,6 +229,12 @@ class ComposeSideBridgeTest {
     assertArrayEquals(offResult.slotUris, onResult.slotUris)
     assertEquals(side.map { ComposeSideSlot(it, "file://$it") }, onResult.sideSlots.toList())
 
+    val posed = CompositorConstants.POSED_STAGE_SLOT_NAMES
+    val full = StageOutput(posed.size, true)
+    for (slot in posed + side + lines) full.add(slot, "file://$slot")
+    assertArrayEquals((posed + lines).map { "file://$it" }.toTypedArray(), full.toResult("k", warnings).slotUris)
+    assertEquals(36, posed.size + lines.size)
+
     fun codeFor(includeSide: Boolean, slots: List<String>): String {
       val output = StageOutput(front.size, includeSide)
       for (slot in slots) output.add(slot, slot)

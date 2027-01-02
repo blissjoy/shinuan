@@ -62,6 +62,24 @@ object CompositorConstants {
   val ALL_STAGE_SLOT_NAMES: List<String> = SLOT_NAMES + POSE_SLOT_NAMES
 
   /**
+   * 理毛姿勢槽：洗臉、舔胸、舔腿（assetId 54..56，皆為 body_torso 姿勢變體）。與 TS `GROOM_SLOT_VARIANTS` 一致；
+   * 獨立清單，不併入 [ALL_STAGE_SLOT_NAMES]（側面槽編號依其長度計算）。
+   */
+  val GROOM_SLOT_VARIANTS: Map<String, String> = linkedMapOf(
+    "slot_pose_groom_face" to "pose_groom_face",
+    "slot_pose_groom_chest" to "pose_groom_chest",
+    "slot_pose_groom_leg" to "pose_groom_leg",
+  )
+
+  val GROOM_SLOT_NAMES: List<String> = GROOM_SLOT_VARIANTS.keys.toList()
+
+  /** `includePoseSlots = true` 時合成的全部姿勢圖：7 張姿勢在前、3 張理毛在後。與 TS 同名常數一致。 */
+  val POSED_BODY_SLOTS: Map<String, String> = POSE_SLOT_VARIANTS + GROOM_SLOT_VARIANTS
+
+  /** `includePoseSlots = true` 時正面輸出的 27 槽，順序即輸出順序。 */
+  val POSED_STAGE_SLOT_NAMES: List<String> = SLOT_NAMES + POSED_BODY_SLOTS.keys
+
+  /**
    * 側面槽（#292 A-2；契約 §3.1.2，assetId 25..44）。與 TS `SIDE_SLOT_NAMES` 一致；
    * 獨立清單，不併入 [ALL_STAGE_SLOT_NAMES]，僅 `includeSideSlots = true` 時由舞台合成寫出。
    */
@@ -102,6 +120,10 @@ object CompositorConstants {
     "eyelid_expr__sleep_closed__linework",
     "eyelid_expr__sleepy_half__linework",
   )
+
+  val GROOM_SLOT_ASSET_IDS: Map<String, Int> = GROOM_SLOT_NAMES.withIndex().associate { (i, name) ->
+    name to ALL_STAGE_SLOT_NAMES.size + SIDE_SLOT_NAMES.size + FACE_LINE_SLOT_NAMES.size + i + 1
+  }
 
   val COMPOSITOR_PART_IDS: Set<String> = setOf(
     "head", "ear_L", "ear_R", "eye_socket_L", "eye_socket_R", "eye_iris", "nose", "body_torso",

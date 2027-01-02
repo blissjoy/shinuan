@@ -127,6 +127,15 @@ describe('composeCatParts 的體型等級', () => {
       expect(width[1], name).toBeGreaterThan(width[0]!);
       expect(width[2], name).toBeGreaterThan(width[1]!);
     }
+    // 理毛：身體逐級變寬，頭頸與舉起的腳掌（y 320 以上）不動。
+    for (const name of ['slot_pose_groom_face', 'slot_pose_groom_chest', 'slot_pose_groom_leg']) {
+      const images = levels.map((parts) => slot(parts, name));
+      const width = images.map((image) => { const b = box(image, 0.5); return b.right - b.left; });
+      expect(width[1], name).toBeGreaterThan(width[0]!);
+      expect(width[2], name).toBeGreaterThan(width[1]!);
+      const top = images.map((image) => image.data.subarray(0, 160 * image.width * 4));
+      for (const t of top.slice(1)) expect(Buffer.compare(t, top[0]!), name).toBe(0);
+    }
     // 走路、奔跑也用這張身體圖，肚子不可變低；腳掌往外超過 10 會多遮尾巴根部（短腿例外：整條腿外移）。
     for (const image of [one, two]) {
       expect(box(image.slots.slot_body_torso, 0.5).bottom).toBeLessThanOrEqual(box(plain.slots.slot_body_torso, 0.5).bottom);

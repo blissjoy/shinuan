@@ -29631,8 +29631,8 @@
         }
       }
     },
-    "rive:shinuan_cat_core_c299a2ae4c11": {
-      "outputSha256": "c299a2ae4c1190ffcce622b3af906936a5180dbf46965c0ee60f38f4b335fa4f",
+    "rive:shinuan_cat_core_b620073d1d16": {
+      "outputSha256": "b620073d1d1663ee73af5bc97f8a3dc941b56f452083bf20d9c6d8ef9ac9682c",
       "fields": {
         "source.prompt": {
           "state": "na",
@@ -29658,28 +29658,11 @@
               "statedBy": "PO"
             }
           ]
-        },
-        "approvals.po": [
-          {
-            "decision": "approved",
-            "approver": "PO",
-            "date": "2026-12-28",
-            "basis": [
-              {
-                "type": "issue-comment",
-                "issue": 405,
-                "commentId": 8148996349
-              }
-            ],
-            "boundSha256": "c299a2ae4c1190ffcce622b3af906936a5180dbf46965c0ee60f38f4b335fa4f",
-            "assetVersion": 1,
-            "note": "PO 裁定 D-RL-10：原地轉身動畫採用；其餘動畫沿用前版"
-          }
-        ]
+        }
       }
     },
     "rive:shinuan_cat_core": {
-      "outputSha256": "c299a2ae4c1190ffcce622b3af906936a5180dbf46965c0ee60f38f4b335fa4f",
+      "outputSha256": "b620073d1d1663ee73af5bc97f8a3dc941b56f452083bf20d9c6d8ef9ac9682c",
       "fields": {
         "source.prompt": {
           "state": "na",

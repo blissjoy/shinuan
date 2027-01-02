@@ -502,6 +502,14 @@ describe('設定', () => {
     expect(has('home-settings-panel')).toBe(false);
   });
 
+  it('狀態面板展開時，點面板外只收合，不觸發別的（TC-AUTO-12）', async () => {
+    await show({ needs: { hunger: 50, hydration: 50, mood: 50, health: 50, coins: 225 } });
+    expect(has('home-status-backdrop')).toBe(false);
+    await press('home-status');
+    await act(async () => get('home-status-backdrop').onResponderRelease());
+    expect([has('home-status-panel'), has('home-status-backdrop'), has('home-settings-panel')]).toEqual([false, false, false]);
+  });
+
   it('齒輪再按一次就關閉；與狀態面板、貓碗選單不會同時打開（D-UP-08）', async () => {
     const needs = { hunger: 50, hydration: 50, mood: 50, health: 50, coins: 225.9 };
     await show({ needs });

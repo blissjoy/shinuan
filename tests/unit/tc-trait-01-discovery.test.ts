@@ -388,7 +388,8 @@ describe('小怪癖', () => {
     });
     expect(engine.getState().pet.discoveredQuirks).toEqual([]);
     roll = 0;
-    const { events } = engine.advanceTo(NOON + 10 * 60_000);
+    // 每次推進只輪到一次；抽中撒嬌的那次不躺
+    const events = [1, 4, 7].flatMap((m) => engine.advanceTo(NOON + m * 60_000).events);
     expect(reveals(events)).toEqual(['sun_bather']);
     expect(engine.getState().pet.discoveredQuirks).toEqual(['sun_bather']);
   });

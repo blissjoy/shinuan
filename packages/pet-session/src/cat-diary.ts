@@ -39,6 +39,7 @@ const DIARY_TEXT: Readonly<Record<DiaryKind, string>> = {
   home_self_feeding: '自己回家吃喝',
   home_called: '被你叫回家',
   home_toy: '回家玩球',
+  home_self_toy: '自己回家玩球',
   ate: '自己吃了飯',
   drank: '自己喝了水',
   pee: '尿尿',
@@ -63,6 +64,13 @@ const DIARY_TEXT: Readonly<Record<DiaryKind, string>> = {
 export const DIARY_LABELS = { title: '貓咪日記', empty: '還沒有紀錄', keep: '保存', close: '關閉' } as const;
 export const diaryKeepLabel = (days: DiaryKeepDays): string => `${days} 天`;
 
+/** 只計次、不逐筆列出的行為；鍵的順序就是合計行的順序。 */
+const HABIT_TEXT = { nap: '打盹', self_play: '自己玩球', beg: '來找你撒嬌' } as const;
+export type DiaryHabit = keyof typeof HABIT_TEXT;
+const HABITS = Object.keys(HABIT_TEXT) as DiaryHabit[];
+/** 一天的次數；`at` 是最後一次計數的時間，歸日與過期都看它。 */
+type HabitDay = { readonly at: number } & Readonly<Record<DiaryHabit, number>>;
+
 export interface DiaryEntry {
   /** 事件發生的時間。 */
   readonly at: number;
@@ -81,6 +89,10 @@ export interface DiaryDay {
   /** 本地日期 `YYYY-MM-DD`。 */
   readonly key: string;
   readonly label: string;
+  /** 畫面預設只展開今天。 */
+  readonly today: boolean;
+  /** 打盹、自己玩球、撒嬌的當天合計；都沒有時為 null。 */
+  readonly summary: string | null;
   readonly items: readonly { readonly key: string; readonly time: string; readonly text: string }[];
 }
 
@@ -124,49 +136,79 @@ export function mergeDiary(entries: readonly DiaryEntry[], added: readonly Diary
 }
 
 /** 刪除過期紀錄；裝置時間曾經調快而留下的遠期紀錄一併刪除。 */
-export function pruneDiary(entries: readonly DiaryEntry[], nowMs: number, keepDays: DiaryKeepDays): readonly DiaryEntry[] {
+export function pruneDiary<T extends { readonly at: number }>(entries: readonly T[], nowMs: number, keepDays: DiaryKeepDays): readonly T[] {
   const kept = entries.filter((e) => Math.abs(nowMs - e.at) <= keepDays * DAY_MS);
   return kept.length === entries.length ? entries : kept;
 }
 
 const two = (n: number): string => String(n).padStart(2, '0');
 
+/** 今天的次數加 1。 */
+function bumpHabit(days: readonly HabitDay[], habit: DiaryHabit, now: SaveClockSample): readonly HabitDay[] {
+  const at = Math.floor(now.wallMs);
+  const dateOf = (ms: number): string => toLocalDateString(ms, now.timezoneOffsetMinutes);
+  const i = days.findIndex((d) => dateOf(d.at) === dateOf(at));
+  const old = days[i] ?? { at, nap: 0, self_play: 0, beg: 0 };
+  const next = { ...old, at, [habit]: old[habit] + 1 };
+  return i < 0 ? [...days, next] : days.map((d, j) => (j === i ? next : d));
+}
+
 /** 依本地日期分組，日期與當天紀錄都是新的在上。 */
-export function groupDiary(entries: readonly DiaryEntry[], now: SaveClockSample): readonly DiaryDay[] {
+export function groupDiary(entries: readonly DiaryEntry[], now: SaveClockSample, habits: readonly HabitDay[] = []): readonly DiaryDay[] {
   const offset = now.timezoneOffsetMinutes;
   const today = toLocalDateString(now.wallMs, offset);
   const yesterday = toLocalDateString(now.wallMs - DAY_MS, offset);
-  const days: { key: string; label: string; items: { key: string; time: string; text: string }[] }[] = [];
+  const days = new Map<string, DiaryDay & { items: DiaryDay['items'][number][] }>();
+  const dates = [...new Set([...entries, ...habits].map((e) => toLocalDateString(e.at, offset)))].sort().reverse();
+  for (const key of dates) {
+    const [, month, date] = key.split('-').map(Number);
+    const label = key === today ? '今天' : key === yesterday ? '昨天' : `${month} 月 ${date} 日`;
+    // 時區改變後同一天可能有兩筆，相加
+    const same = habits.filter((h) => toLocalDateString(h.at, offset) === key);
+    const counts = HABITS.flatMap((habit) => {
+      const n = same.reduce((sum, h) => sum + h[habit], 0);
+      return n > 0 ? [`${HABIT_TEXT[habit]} ${n} 次`] : [];
+    });
+    const prefix = key === today ? '今天' : key === yesterday ? '昨天' : '這天';
+    days.set(key, { key, label, today: key === today, summary: counts.length > 0 ? prefix + counts.join('、') : null, items: [] });
+  }
   for (const { at, kind } of [...entries].sort((a, b) => b.at - a.at)) {
-    const key = toLocalDateString(at, offset);
-    let day = days[days.length - 1];
-    if (day?.key !== key) {
-      const [, month, date] = key.split('-').map(Number);
-      day = { key, label: key === today ? '今天' : key === yesterday ? '昨天' : `${month} 月 ${date} 日`, items: [] };
-      days.push(day);
-    }
+    const day = days.get(toLocalDateString(at, offset))!;
     const minute = Math.floor((at + offset * MINUTE_MS) / MINUTE_MS) % (24 * 60);
     day.items.push({ key: `${at}-${kind}`, time: `${two(Math.floor(minute / 60))}:${two(minute % 60)}`, text: DIARY_TEXT[kind] });
   }
-  return days;
+  return [...days.values()];
 }
 
 interface Book {
   readonly petId: string;
   readonly entries: readonly DiaryEntry[];
+  /** 舊日記沒有這個欄位。 */
+  readonly habits?: readonly HabitDay[];
+}
+
+/** 欄位損壞只忽略次數，其他紀錄照常讀取。 */
+function parseHabits(raw: unknown): readonly HabitDay[] {
+  if (!Array.isArray(raw)) return [];
+  const count = (n: unknown): number => (typeof n === 'number' && Number.isSafeInteger(n) && n > 0 ? n : 0);
+  return (raw as (Partial<HabitDay> | null)[]).flatMap((h): HabitDay[] => {
+    const at = typeof h?.at === 'number' ? Math.floor(h.at) : NaN;
+    return Number.isSafeInteger(at) && at >= 0 ? [{ at, nap: count(h!.nap), self_play: count(h!.self_play), beg: count(h!.beg) }] : [];
+  });
 }
 
 /** 整體不認得時回 null，視為空日記；個別紀錄不合法時只略過那一筆。 */
 export function parseDiary(text: string | null): Book | null {
   if (text === null) return null;
   try {
-    const raw = JSON.parse(text) as { petId?: unknown; entries?: unknown } | null;
+    const raw = JSON.parse(text) as { petId?: unknown; entries?: unknown; habits?: unknown } | null;
     if (typeof raw?.petId !== 'string' || !Array.isArray(raw.entries)) return null;
     const entries = (raw.entries as (Partial<DiaryEntry> | null)[]).flatMap((e): DiaryEntry[] => {
       const at = typeof e?.at === 'number' ? Math.floor(e.at) : NaN;
       return Number.isSafeInteger(at) && at >= 0 && Object.hasOwn(DIARY_TEXT, String(e!.kind)) ? [{ at, kind: e!.kind! }] : [];
     });
-    return { petId: raw.petId, entries };
+    const habits = parseHabits(raw.habits);
+    return { petId: raw.petId, entries, ...(habits.length > 0 && { habits }) };
   } catch {
     return null;
   }
@@ -177,6 +219,8 @@ export interface CatDiary {
   record(petId: string, events: GameSessionEvents): Promise<void>;
   /** 貓真的出門了（自動、再出門與玩家手動放養）。 */
   recordWentOut(petId: string): Promise<void>;
+  /** 打盹、自己玩球、撒嬌各加 1 次；不套用 10 分鐘合併。 */
+  countHabit(petId: string, habit: DiaryHabit): Promise<void>;
   /** 補記回家；別隻貓的丟棄，當下已記過的由同類合併去除。 */
   recordReturns(petId: string, returns: readonly DiaryReturn[]): Promise<boolean>;
   read(petId: string): Promise<DiaryView>;
@@ -213,23 +257,32 @@ export function createCatDiary({ kv, sampleClock, log }: CatDiaryDeps): CatDiary
     return DIARY_KEEP_DAYS.find((d) => String(d) === text) ?? DEFAULT_KEEP_DAYS;
   };
   /** 每次都重新讀取（網頁可能開著兩個分頁），刪過期後有改變才寫回。 */
-  const update = async (petId: string | null, added: readonly DiaryEntry[], nowMs: number, keepDays: DiaryKeepDays): Promise<readonly DiaryEntry[]> => {
+  const update = async (
+    petId: string | null,
+    added: readonly DiaryEntry[],
+    nowMs: number,
+    keepDays: DiaryKeepDays,
+    bump?: (days: readonly HabitDay[]) => readonly HabitDay[],
+  ): Promise<Required<Pick<Book, 'entries' | 'habits'>>> => {
     const book = parseDiary(await kv.getItem(CAT_DIARY_STORAGE_KEY));
     const owner = petId ?? book?.petId;
-    if (owner === undefined) return [];
-    const old = book?.petId === owner ? book.entries : [];
+    if (owner === undefined) return { entries: [], habits: [] };
+    const own = book?.petId === owner ? book : null;
+    const old = own?.entries ?? [];
+    const oldHabits = own?.habits ?? [];
     const entries = pruneDiary(mergeDiary(old, added), nowMs, keepDays);
-    if (entries !== old) {
-      await kv.setItem(CAT_DIARY_STORAGE_KEY, JSON.stringify({ petId: owner, entries } satisfies Book));
-      if (added.length > 0) notify();
+    const habits = pruneDiary(bump?.(oldHabits) ?? oldHabits, nowMs, keepDays);
+    if (entries !== old || habits !== oldHabits) {
+      await kv.setItem(CAT_DIARY_STORAGE_KEY, JSON.stringify({ petId: owner, entries, ...(habits.length > 0 && { habits }) } satisfies Book));
+      if (added.length > 0 || bump !== undefined) notify();
     }
-    return entries;
+    return { entries, habits };
   };
   /** 回傳是否寫入成功。 */
-  const add = (petId: string, added: (nowMs: number) => readonly DiaryEntry[]): Promise<boolean> =>
+  const add = (petId: string, added: (nowMs: number) => readonly DiaryEntry[], habit?: DiaryHabit): Promise<boolean> =>
     enqueue('寫入', false, async () => {
-      const { wallMs } = await sampleClock();
-      await update(petId, added(wallMs), wallMs, await readKeepDays());
+      const now = await sampleClock();
+      await update(petId, added(now.wallMs), now.wallMs, await readKeepDays(), habit && ((days) => bumpHabit(days, habit, now)));
       return true;
     });
 
@@ -243,6 +296,7 @@ export function createCatDiary({ kv, sampleClock, log }: CatDiaryDeps): CatDiary
       if (added.length > 0) await add(petId, () => added);
     },
     recordWentOut: async (petId) => void (await add(petId, (at) => [{ at, kind: 'out' }])),
+    countHabit: async (petId, habit) => void (await add(petId, () => [], habit)),
     recordReturns: async (petId, returns) => {
       const added = returns.flatMap((r): DiaryEntry[] =>
         r.kittenId === petId && Number.isSafeInteger(r.at) && r.at >= 0 ? [{ at: r.at, kind: `home_${r.how}` }] : [],
@@ -253,7 +307,8 @@ export function createCatDiary({ kv, sampleClock, log }: CatDiaryDeps): CatDiary
       enqueue<DiaryView>('讀取', { keepDays: DEFAULT_KEEP_DAYS, days: [] }, async () => {
         const now = await sampleClock();
         const keepDays = await readKeepDays();
-        return { keepDays, days: groupDiary(await update(petId, [], now.wallMs, keepDays), now) };
+        const { entries, habits } = await update(petId, [], now.wallMs, keepDays);
+        return { keepDays, days: groupDiary(entries, now, habits) };
       }),
     setKeepDays: (days) =>
       enqueue('設定', undefined, async () => {

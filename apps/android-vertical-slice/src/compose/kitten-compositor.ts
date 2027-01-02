@@ -25,6 +25,7 @@ import {
   type SlotName,
   type FaceLineSlotName,
   type StageSlotName,
+  type GroomSlotName,
 } from '@shinuan/cat-compositor';
 import {
   DEFAULT_HEAD_VARIANT,
@@ -252,8 +253,8 @@ export function composeCardSnapshot(
 }
 
 export interface EncodedSlot {
-  /** 基本槽、姿勢槽（assetId 18..24），或 9 張嘴線與閉眼線（assetId 45..53）；後兩者僅舞台出現。 */
-  readonly slot: StageSlotName | FaceLineSlotName;
+  /** 基本槽、姿勢槽（assetId 18..24）、理毛槽（54..56），或 9 張嘴線與閉眼線（assetId 45..53）；後兩者僅舞台出現。 */
+  readonly slot: StageSlotName | GroomSlotName | FaceLineSlotName;
   /** 原生寫入的 `file://` URI（Rive 以此載入，不再傳位元組）。 */
   readonly fileUri: string;
   readonly fileName: string;

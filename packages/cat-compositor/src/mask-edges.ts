@@ -76,9 +76,20 @@ export function chinFadeMask(
   return out;
 }
 
-/** 三花與玳瑁趴成吐司時，色塊是邊界俐落的橢圓，像浮在身上。 */
-export function fraysPose(coatPattern: string, variant: string): boolean {
-  return (coatPattern === 'calico' || coatPattern === 'tortoiseshell') && variant === 'pose_loaf';
+/**
+ * 三花與玳瑁趴成吐司、理毛時，色塊是邊界平滑的橢圓，像浮在身上。值為毛邊處理到的高度（1024 座標）：
+ * 舔胸口、抬後腿的下方色塊緊貼腿的輪廓，錯開會漏到隔壁。理毛是新增的圖，沒有舊快取，不另加識別。
+ */
+const POSE_FRAY_UNTIL: Readonly<Record<string, number>> = {
+  pose_loaf: 9999,
+  pose_groom_face: 9999,
+  pose_groom_chest: 740,
+  pose_groom_leg: 790,
+};
+
+/** 姿勢圖色塊的毛邊處理到哪個高度；0 為不處理。 */
+export function fraysPose(coatPattern: string, variant: string): number {
+  return coatPattern === 'calico' || coatPattern === 'tortoiseshell' ? (POSE_FRAY_UNTIL[variant] ?? 0) : 0;
 }
 
 /**

@@ -62,7 +62,9 @@ import {
   homeStageTapDisabled,
   homeToolbarItems,
   homeWandPlacement,
+  isBallLooping,
   isBallRolling,
+  isOpenFloor,
   movingToy,
   onDragStart,
   propShadowLayers,
@@ -214,19 +216,19 @@ function Shadow({ layer }: { layer: ShadowLayer }): React.JSX.Element {
   return <div className="home-layer home-shadow" aria-hidden="true" style={{ ...at(layer.rect), backgroundColor: layer.color }} />;
 }
 
-/** 毛線球：影子跟著左右移動，球身另外旋轉。滾動路線由共用的 `BALL_ROLL` 決定，`run` 改變時從頭滾。 */
-function YarnBall({ prop, rolling, run, night }: { prop: HomeProp; rolling: boolean; run: number; night: boolean }): React.JSX.Element {
+/** 毛線球：影子跟著左右移動，球身另外旋轉。滾動路線由共用的 `BALL_ROLL` 決定，`run` 改變時從頭滾；`loop` 時重複滾到停止。 */
+function YarnBall({ prop, rolling, loop, run, night }: { prop: HomeProp; rolling: boolean; loop: boolean; run: number; night: boolean }): React.JSX.Element {
   const box = useRef<HTMLDivElement>(null);
   const ball = useRef<HTMLImageElement>(null);
   useEffect(() => {
     if (!rolling || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
-    const timing = { duration: PLAY_MS, easing: 'linear' };
+    const timing = { duration: PLAY_MS, easing: 'linear', iterations: loop ? Infinity : 1 };
     const runs = [
       box.current?.animate(BALL_ROLL.map(({ at: offset, dx }) => ({ offset, easing: 'ease-in-out', transform: `translateX(${(dx / HOME_ROOM_SIZE.width) * 100}%)` })), timing),
       ball.current?.animate(BALL_ROLL.map(({ at: offset, dx }) => ({ offset, easing: 'ease-in-out', transform: `rotate(${ballRollDegrees(dx)}deg)` })), timing),
     ];
     return () => runs.forEach((run) => run?.cancel());
-  }, [rolling, run]);
+  }, [rolling, loop, run]);
   const rect = furnitureImageRect(prop);
   return (
     <div ref={box} className="home-layer home-ball" data-testid="home-prop-toy_ball_yarn" data-image="toy_ball_yarn">
@@ -283,6 +285,8 @@ interface HomeScreenProps {
   readonly onStageSettled: (settled: boolean) => void;
   readonly onSideReady: (ready: boolean) => void;
   readonly onPet: (region?: TouchRegion) => void;
+  /** 點地板空白處；參數為房間座標（寬 768）。 */
+  readonly onFloor: (roomX: number) => void;
   /** 目前選到的玩具；不寫入存檔。 */
   readonly toy: HomeToyId;
   readonly onPlay: (toy: HomeToyId) => void;
@@ -417,6 +421,13 @@ export function HomeScreen(props: HomeScreenProps): React.JSX.Element {
     if (region !== null) return props.onPet(region);
     open();
   };
+  /** 點地板空白處；貓的方形畫布裡沒有貓的地方也算。 */
+  const tapFloor = (event: MouseEvent<HTMLElement>): void => {
+    if (locked || (event.target as Element).closest('button') !== null) return;
+    const stage = event.currentTarget.getBoundingClientRect();
+    const point = toRoomPoint((event.clientX - stage.left) / stage.width, (event.clientY - stage.top) / stage.height);
+    if (isOpenFloor(point) && catRegionAt(point, props.catPosition.get(), touchPose) === null) props.onFloor(point.x);
+  };
   const openRoomBowl = (bowl: BowlKind) => (): void => {
     setBowlFromToolbar(false);
     props.onBowl(bowl);
@@ -425,7 +436,7 @@ export function HomeScreen(props: HomeScreenProps): React.JSX.Element {
     <section className="screen home home-room" data-testid="screen-home">
       <HomeStatusBar name={name} needs={needs} care={care} diary={props.diary} open={statusOpen} onToggle={() => setStatusOpen((v) => !v)}
         settings={<HomeSettingsButton ref={settingsButton} expanded={settingsOpen} onClick={() => { setStatusOpen(false); setSettingsOpen(true); }} />} />
-      <div ref={stageBox} className="home-stage" style={ROOM_STYLE} data-testid="home-stage">
+      <div ref={stageBox} className="home-stage" style={ROOM_STYLE} onClick={tapFloor} data-testid="home-stage">
         {/* 日夜兩張都先載入、只切換顯示，換圖時才不會閃一下空白。 */}
         {[homeBgDayUrl, homeBgNightUrl].map((url) => {
           const shown = (url === homeBgNightUrl) === night;
@@ -482,7 +493,7 @@ export function HomeScreen(props: HomeScreenProps): React.JSX.Element {
           </div>
           {wandMoving && <FeatherWand key={home.toyRuns} position={props.catPosition} />}
         </CatLayer>
-        {HOME_BALLS.map((p) => <YarnBall key={p.id} prop={p} rolling={isBallRolling(home)} run={home.toyRuns ?? 0} night={night} />)}
+        {HOME_BALLS.map((p) => <YarnBall key={p.id} prop={p} rolling={isBallRolling(home)} loop={isBallLooping(home)} run={home.toyRuns ?? 0} night={night} />)}
         {care !== null && !locked && (Object.keys(BOWL_TAP_RECTS) as HomeBowlId[]).map((id) => (
           <button key={id} ref={bowlRefs[BOWL_KIND[id]]} type="button" className="home-prop-tap" style={at(BOWL_TAP_RECTS[id])} aria-label={bowlA11yLabel(care, BOWL_KIND[id])} aria-haspopup="dialog" aria-expanded={!bowlFromToolbar && openBowl?.bowl === BOWL_KIND[id]} onClick={(event) => tapProp(event, openRoomBowl(BOWL_KIND[id]))} data-testid={`btn-${id}`} />
         ))}

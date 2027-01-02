@@ -1,7 +1,7 @@
 # 行為三層型別契約與映射表（BEHAVIOR-LAYER-CONTRACT）
 
 - **狀態：** `ACCEPTED`（ADR-009 於 2026-12-25 經 PO 核准，本契約狀態隨 [ADR-009](../decisions/ADR-009-behavior-motion-playback-layers.md) 同步更新，D-263-102；第 2 節的分層與依賴規則一併核准，D-263-103。其他章節仍標「提案」的項目，不因此視為已逐項核准）
-- **任務：** `SHINUAN-ART-263`／Issue `#322`；基準 `master` `3fd4a4a`（PR #327 實際 Base 為 `origin/master` `4d920bf`，已含 `3fd4a4a`；下列行號對兩者一致）；**現行規格依據：Master PRD v2.1.43**；本契約內容同步至 v2.1.34（§5.2、§5.4、§10、§11 已於 PR #328 依 D-263-23～29 同步），v2.1.35、v2.1.36 的貓碗與連續照顧增修、v2.1.37 的家門增修，v2.1.38 的側面走路與轉身增修，v2.1.39 的放下後行為、心情愛心與再出門增修，以及 v2.1.42 的貓砂盆增修未回寫本契約，以 PRD 為準；初稿撰寫時之歷史基準為 v2.1.33；改寫 R3（依 D-263-01～18 及 Gemini 內審 R1、R2 修正）
+- **任務：** `SHINUAN-ART-263`／Issue `#322`；基準 `master` `3fd4a4a`（PR #327 實際 Base 為 `origin/master` `4d920bf`，已含 `3fd4a4a`；下列行號對兩者一致）；**現行規格依據：Master PRD v2.1.44**；本契約內容同步至 v2.1.34（§5.2、§5.4、§10、§11 已於 PR #328 依 D-263-23～29 同步），v2.1.35、v2.1.36 的貓碗與連續照顧增修、v2.1.37 的家門增修，v2.1.38 的側面走路與轉身增修，v2.1.39 的放下後行為、心情愛心與再出門增修，v2.1.42 的貓砂盆增修，以及 v2.1.44 的貓自主行為增修未回寫本契約，以 PRD 為準；初稿撰寫時之歷史基準為 v2.1.33；改寫 R3（依 D-263-01～18 及 Gemini 內審 R1、R2 修正）
 - **性質：** 設計文件，內文保留撰寫當時的「草案」「提案」用語；`#323`～`#325` 已依本契約實作，後續單據另有定案或更新註記的段落以該註記為準。標 `（既有）` 者已對照原始碼；標 `（提案）` 者為新設計；標 `UNVERIFIED` 者未能由原始碼或實驗確認。
 
 ---
@@ -16,7 +16,7 @@
 | --- | --- |
 | `GameCommand`（11 種聯集） | `packages/contracts/src/commands.ts:80`；`CommandBase`（`type`、`timestamp: number` ms）`:25` |
 | `TriggerLandingCommand`（介面宣告 `:56-58`，`dropHeightRatio` 欄位在 `:57`） | `packages/contracts/src/commands.ts:56-58` |
-| `BehaviorDecision`、`AnimationId`（21 支）、`TailState`、`IconId`、`SoundId` | `packages/contracts/src/behavior.ts:166`、`:55`、`:72`、`:85`、`:96` |
+| `BehaviorDecision`、`AnimationId`（24 支）、`TailState`、`IconId`、`SoundId` | `packages/contracts/src/behavior.ts:166`、`:55`、`:72`、`:85`、`:96` |
 | `PetViewModel`、`PetViewModelBehavior` | `packages/contracts/src/view-model.ts:38`、`:19` |
 | `Clock`、`RandomGenerator` | `packages/contracts/src/ports.ts:11`、`:19` |
 | `BehaviorStimulus`、`BehaviorRuntimeState`、`BehaviorEvaluation`、`EvaluateBehaviorInput` | `packages/game-core/src/engine/behavior/behavior-engine.ts:80`、`:91`、`:123`、`:140` |
@@ -24,7 +24,7 @@
 | `BEHAVIOR_CONSTANTS` | `packages/game-core/src/engine/behavior/constants.ts:10` |
 | `CatMainSMInputs`／`CatMainVMProperties`（14 屬性） | `packages/cat-rive-bridge/src/state-machine.ts:49`、`:66` |
 | `LocalInteractionInput` | 同檔 `:28` |
-| `CORE_ANIM_INDEX_MAP`（21 支，0～20）、`LOCAL_MOTION_INDEX_MAP`（0～5：none／run_chase／jump_prep／jump_air／land_squash／belly_roll；6～10：側走動作，見合成契約 §3.2） | `packages/cat-rive-bridge/src/constants.ts:217`、`:285` |
+| `CORE_ANIM_INDEX_MAP`（24 支，0～23；理毛另兩種姿勢 24、25 見 `GROOM_CORE_ANIM_INDEX`）、`LOCAL_MOTION_INDEX_MAP`（0～5：none／run_chase／jump_prep／jump_air／land_squash／belly_roll；6～10：側走動作，見合成契約 §3.2） | `packages/cat-rive-bridge/src/constants.ts:219`、`:293` |
 | Kotlin `BehaviorOutput`、`BehaviorState`（`#325` PR-2c 起只剩 7 個物理相位名稱）、`PerchPlatform`、`PerchKind` | `.../overlay/DesktopBehaviorEngine.kt:31`、`:41`；`.../overlay/PerchGrid.kt:27`、`:25`（路徑前綴 `apps/android-vertical-slice/android/app/src/main/java/com/shinuan/vslice`） |
 | Kotlin L2 型別與步進（`#324` PR-2）：`MotionTypes`、`MotionConstants`、`MotionGeometry`、`MotionState`、`MotionStepper`、`MotionRandom`；L3 播放 `OverlayPlayback` | `.../overlay/motion/*.kt`；`.../overlay/OverlayPlayback.kt` |
 | Kotlin `OverlayModule`（`addListener` 空實作、`emitState`、`emitBehaviorRequest` 以 `DeviceEventManagerModule.RCTDeviceEventEmitter` 發事件；`submitBehaviorDecision` 收回覆） | `.../overlay/OverlayModule.kt:285`、`:326`、`:341`、`:279` |
@@ -66,7 +66,7 @@ Kotlin 懸浮窗：L2（Kotlin 移植）＋ L3 播放 ＋ 橋接客戶端（§7�
 
 **補充（D-263-61 P-2 A，`#325` PR-2b）：**
 
-- **`affordances`（選填）：** L1 輸入新增選填欄位 `affordances?: BehaviorAffordances`（`@shinuan/contracts`：`canWalk`、`canJump`、`onPlatform`，皆為 `boolean`），由宿主編排層提供（O-17）；**缺省時視為全部不可**（`DEFAULT_BEHAVIOR_AFFORDANCES`，App 室內舞台沒有平台）。L1 待機抽樣依此篩選選項：無可跳目標（`canJump: false`）時「跳上其他跳台」權重為 `0`（PRD §8.B.1-A「待機抽樣規則」）。`GameEngine` 亦須可帶入此欄位。**生效範圍（D-263-70(5)）：** 只有 `canJump` 影響 L1 抽選；`canWalk`、`onPlatform` 不影響 L1，不能走時由懸浮窗原地表現。
+- **`affordances`（選填）：** L1 輸入新增選填欄位 `affordances?: BehaviorAffordances`（`@shinuan/contracts`：`canWalk`、`canJump`、`onPlatform`，皆為 `boolean`），由宿主編排層提供（O-17）；**缺省時視為全部不可**（`DEFAULT_BEHAVIOR_AFFORDANCES`，App 室內舞台沒有平台）。L1 待機抽樣依此篩選選項：無可跳目標（`canJump: false`）時「跳上其他跳台」權重為 `0`（PRD §8.B.1-A「待機抽樣規則」）。`GameEngine` 亦須可帶入此欄位。**生效範圍（D-263-70(5)）：** `canJump` 影響 L1 抽選；v2.1.44 另加選填 `destinations`（目前到得了的地方，見 §7.5），沒列的目的地不會抽到；`canWalk`、`onPlatform` 不影響 L1，不能走時由懸浮窗原地表現。
 - **「決定跳」：** `BehaviorDecision` 新增 `locomotion: LocomotionKind`（`'none' | 'walk' | 'run' | 'jump'`，不含座標，符合 §2 第 4 點；型別依 D-263-48(1) 移至 `@shinuan/contracts`，`motion-physics` 編排子路徑轉出保持相容）。L1 決定跳時輸出 `animationId: 'idle'`＋`locomotion: 'jump'`，**持續到落地**：期間任何評估皆維持同一決策、不重抽也不耗用亂數，直到收到 `TriggerLanding` 刺激（**任何** `dropHeightRatio`；自主跳台落地亦須回報，高度比固定 `0`，D-263-81；L2 當下無合格目標而未起跳時，宿主同樣以高度比 `0` 回報，讓 L1 立即改做別的動作，D-263-82）或被更高優先級取代；高度比超過門檻時仍依 Priority 90 規則（D-263-71(2)）。跳躍之蓄力、弧線與落地時序屬 L2，播放屬 L3，不另設 `AnimationId`（PRD §8.B.1-B）。
 
 | 外部事件 | 轉成 L1 刺激 | 說明 |
@@ -228,7 +228,7 @@ export interface PlaybackFrame {
 
 ### 5.2 事件與狀態映射表（Game Core 行為／Kotlin `BehaviorState`／Rive `CatMainVM`）
 
-Game Core `animationId` 取自 `behavior.ts:12-51` 之 21 支正式清單。Rive 欄對應 `CatMainVM` 屬性（`state-machine.ts:49-63`）；`coreAnimIndex` 的整數值於 `packages/cat-rive-bridge/src/constants.ts:217`（`CORE_ANIM_INDEX_MAP`），本表不重抄（避免第二份來源）。
+Game Core `animationId` 取自 `behavior.ts:12-54` 之 24 支正式清單。Rive 欄對應 `CatMainVM` 屬性（`state-machine.ts:49-63`）；`coreAnimIndex` 的整數值於 `packages/cat-rive-bridge/src/constants.ts:219`（`CORE_ANIM_INDEX_MAP`），本表不重抄（避免第二份來源）。
 
 | Game Core（priority／animationId） | L2 `MotionIntent`／`MotionPhase` | Kotlin `BehaviorState`（`#325` PR-2c 前之歷史對照；現已移除非物理狀態，一律依回覆播放） | Rive `CatMainVM` |
 | --- | --- | --- | --- |
@@ -271,7 +271,7 @@ Game Core `animationId` 取自 `behavior.ts:12-51` 之 21 支正式清單。Rive
 | 奔跑（`localMotionIndex` 1）、LOAF 期間打哈欠 | 新增 L1 正式 AnimationId：`run_chase`、`yawn` |
 | `JUMP_PREP`、`JUMP_AIR`、`LAND_SQUASH` 的姿勢 | 移動演出 `jump_prep`／`jump_air`／`land_squash`（L2／L3），**不是** AnimationId；L1 只決定「跳」 |
 
-正式清單共 21 支（P0-B 6、P0-C 2、P1 13）。`behavior.ts`／`CORE_ANIM_INDEX_MAP` 已由 `#325` PR-2b 同步為 21 支（D-263-23）；`ANIMATION_IDS` 排序與 `coreAnimIndex` 數值、`.riv` 是否補齊仍由實作單與美術單處理。L1 待機抽樣含「跳上其他跳台」與 `run_chase`，與 §2 第 4 點、§4 `MotionIntent` 的介面落差列為 O-16、O-17。
+正式清單現為 24 支（P0-B 6、P0-C 2、P1 13、自主行為 3：`nap`、`stretch`、`groom`，PRD v2.1.44 新增）。v2.1.34 當時為 21 支：`behavior.ts`／`CORE_ANIM_INDEX_MAP` 已由 `#325` PR-2b 同步（D-263-23），自主行為 3 支由 `#431` 補上；`ANIMATION_IDS` 排序與 `coreAnimIndex` 數值、`.riv` 是否補齊仍由實作單與美術單處理。L1 待機抽樣含「跳上其他跳台」與 `run_chase`，與 §2 第 4 點、§4 `MotionIntent` 的介面落差列為 O-16、O-17。
 
 ## 6. 時間表示與跨語言 PRNG
 
@@ -400,10 +400,11 @@ spike 為空運算，下列均 UNVERIFIED：長時間（>5 分鐘）背景、Doz
 
 與 §7.2、§7.3 之提案文字不同時，以本節為準。
 
-- **請求新增欄位：** `sessionId`（懸浮窗啟動識別）、`affordances{ canWalk, canJump, onPlatform }`、`reason: 'probe'`。Kotlin 只送 `touch` 與 `landed` 刺激；雙擊 0～800 ms 由 App 端判斷（D-263-61 P-4 B）。
+- **請求新增欄位：** `sessionId`（懸浮窗啟動識別）、`affordances{ canWalk, canJump, onPlatform }`、`reason: 'probe'`。Kotlin 只送 `touch`、`landed` 與 `destination` 刺激；雙擊 0～800 ms 由 App 端判斷（D-263-61 P-4 B）。
 - **回覆新增欄位：** `sessionId`、`clockState: 'ok' | 'rollback_frozen'`、`rive`（App 端算好的 6 個 `CatMainVM` 數值，Kotlin 照寫，並一併寫入回覆既有的 `isHealthCritical`；P-5 E1）、選填 `riveFollowUp{ atMs, rive }`（`waking` 由半瞇眼轉哈欠，D-263-83）。格式或版本不符的請求不回覆，由逾時降級處理。
 - **自己吃喝即回家（#370，PRD §8.B.4 第 6、7 點）：** 放養開始後任一結算讓貓自己吃喝，回覆即帶選填 `returnHome: 'now' | 'after_action'`，直到服務停止前每筆都帶（回覆遺失由下一筆補上）；下次放養開始時清除。缺少此欄視為不回家，`schemaVersion` 不變。`after_action` 表示正在播放 Priority 90，等到 `endsAt`；其餘（含 Priority 100）為 `now`。Kotlin 另等玩家放開手指與拖曳結束，成立時以原因 `self-feeding` 停止服務一次；App 端以收到停止事件的時間記為 `self_feeding`。重置、換貓、系統停止不記錄。
 - **回來玩球與回家通知（PRD v2.1.42 §8.B.4、§8.D）：** 放養中貓答應玩球等同叫牠回家，原因為 `toy`，記日記、不發通知，且不佔用、不改變任何出門時段。玩家手動放養也記入日記（由畫面端記錄）。回家通知只在貓自己回家吃喝且 App 不在前景時發送。
+- **自主行為（PRD v2.1.44 §8.B.5、D-CB-11）：** 請求新增 `affordances.destinations`（桌面只有 `favorite`；貓收起、減少動態或不能走時不列）、`touching`（手指按著或拖曳中）、`appForeground`（App 在前景、貓已收起）；回覆新增 `deskSide: 'left' | 'right'`（最愛的半邊）與 `returnReason: 'self_toy'`（自己回家玩球）。走到或走不到時各回報一次 `destination` 刺激；走到後先轉回正面再換姿勢。缺少新欄位時不判定自己回家玩球，`schemaVersion` 不變。減少動態時 `canWalk`、`canJump` 都送 `false`。
 - **決策識別：** `animationId`＋`startedAt`。同一識別重複到達時不重抽走路方向、不重複起跳。拖曳、落下、蓄力、空中、落地擠壓期間畫面由 L2／L3 負責，回覆保留最新一筆，站穩後才套用。
 - **跳台：** 收到 `jump_to` 起跳一次。未能起跳時立即以高度比 `0` 回報落地，且該請求 `canJump` 為 `false`；落地回報遺失時補送一次（D-263-82、D-263-84）。
 - **時鐘大幅回退：** 重建行為狀態後，來源時間仍早於寵物時間超過 5000 ms 者回 `rollback_frozen`：不推進、不計分；懸浮窗改走簡易模式並照常每 1000 ms 詢問，時間追上後自動恢復（D-263-61 P-3 B）。

@@ -313,7 +313,7 @@ describe('退回主執行緒', () => {
     prevented = 0;
     const images = getStageImages(A);
     if (how === 'hold') act(workers[0]!);
-    expect((await images).slots).toHaveLength(24);
+    expect((await images).slots).toHaveLength(27);
     expect(workers.map((w) => w.terminated)).toEqual(how === 'throw' ? [] : [1]);
     expect(COMPOSE_LOG).toMatchObject([{ runner: { kind: 'main', reason: expect.stringMatching(reason) } }]);
     // 已攔下未處理錯誤，瀏覽器不會再印一次。
@@ -333,7 +333,7 @@ describe('退回主執行緒', () => {
       expect(workers[0]!.terminated).toBe(1);
       // 結束後才送達的結果不得採用。
       workers[0]!.onmessage!({ data: { ok: true, result: { slots: [], faceSlots: [], sideSlots: [], sideReady: false, warnings: [], composeMs: 1, encodeMs: 2 } } });
-      expect((await images).slots).toHaveLength(24);
+      expect((await images).slots).toHaveLength(27);
       expect(workers).toHaveLength(1);
       expect(COMPOSE_LOG).toMatchObject([{ runner: { kind: 'main', reason: 'Worker 超過 30 秒沒有回應' } }]);
     }, 120_000);
@@ -359,7 +359,7 @@ describe('退回主執行緒', () => {
       failed = true;
       throw new Error('HTTP 404');
     };
-    expect((await getStageImages(A)).slots).toHaveLength(24);
+    expect((await getStageImages(A)).slots).toHaveLength(27);
     expect(COMPOSE_LOG).toMatchObject([{ runner: { kind: 'main', reason: expect.stringMatching(/^asset-fetch：.*HTTP 404/) } }]);
   }, 120_000);
 
@@ -411,7 +411,7 @@ describe('命名時提前製作（TC-HOME-06）', () => {
     early.update(adopted(A));
     const home = getStageImages(A, SIDE_WALK_LOAD_OPTIONS);
     workers[0]!.onmessage!({ data: { ok: false, error: '不行' } });
-    expect((await home).slots).toHaveLength(24);
+    expect((await home).slots).toHaveLength(27);
     expect(workers).toHaveLength(1);
     expect(COMPOSE_LOG).toMatchObject([{ runner: { kind: 'main', reason: '不行' } }]);
   }, 120_000);

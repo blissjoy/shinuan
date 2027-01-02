@@ -9,7 +9,7 @@
  * 標示「參考幅度（非規格鎖定）」之常數僅供契約模型與 B2-01b Rive Editor 參考，規格未定其數值。
  */
 
-import type { AnimationId, TailState } from '../../contracts/src/index';
+import type { AnimationId, GroomPose, TailState } from '../../contracts/src/index';
 import { SLOT_NAMES } from '../../cat-compositor/src/constants';
 
 // ---------------------------------------------------------------------------
@@ -238,7 +238,13 @@ export const CORE_ANIM_INDEX_MAP: Readonly<Record<AnimationId, number>> = Object
   drowsy: 18,
   yawn: 19,
   waking: 20,
+  nap: 21,
+  stretch: 22,
+  groom: 23,
 });
+
+/** `groom` 的三種姿勢各自對應 `.riv` 的一個 `coreAnimIndex`；`CORE_ANIM_INDEX_MAP.groom` 即洗臉。 */
+export const GROOM_CORE_ANIM_INDEX: Readonly<Record<GroomPose, number>> = Object.freeze({ face: 23, chest: 24, leg: 25 });
 
 /** Phase B 實作之 P0-B 6 支（§1.2 第 1 點、§3.2）。 */
 export const PHASE_B_IMPLEMENTED_ANIM_INDICES = Object.freeze([0, 1, 2, 3, 4, 5] as const);

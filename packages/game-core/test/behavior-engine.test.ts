@@ -94,9 +94,9 @@ describe('Q7-A：Priority 10 待機抽樣', () => {
 
   it('walk 為 question_mark 尾；持續時間為 [4000, 8000] 均勻整數', () => {
     const pet = makeBehaviorPet({ basePersonality: { laziness: 0 } });
-    const min = runBehavior(EMPTY, pet, day, sequenceRng([0.9, 0]));
+    const min = runBehavior(EMPTY, pet, day, sequenceRng([0.95, 0]));
     expect(min.decision).toMatchObject({ animationId: 'walk', tailState: 'question_mark', durationMs: 4000 });
-    const max = runBehavior(EMPTY, pet, day, sequenceRng([0.9, 0.999999999]));
+    const max = runBehavior(EMPTY, pet, day, sequenceRng([0.95, 0.999999999]));
     expect(max.decision.durationMs).toBe(8000);
     expect(max.endsAt).toBe(day + 8000);
   });

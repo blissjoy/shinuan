@@ -35,6 +35,9 @@ internal data class Answer(
   val critical: Boolean = false,
   val returnHome: String? = null,
   val icons: List<String> = emptyList(),
+  val returnReason: String? = null,
+  /** 走去最愛位置：`left`／`right`。 */
+  val deskSide: String? = null,
 )
 
 internal class Sent(json: String) {
@@ -44,7 +47,13 @@ internal class Sent(json: String) {
   val stimuli = MiniJson.arr(root["stimuli"]).map { MiniJson.obj(it) }
   val phase = MiniJson.obj(root["motion"])["phase"] as String
   val platformId = MiniJson.obj(root["motion"])["platformId"] as String?
+  val canWalk = MiniJson.obj(root["affordances"])["canWalk"] as Boolean
   val canJump = MiniJson.obj(root["affordances"])["canJump"] as Boolean
+  val destinations = MiniJson.obj(root["affordances"])["destinations"]
+  val touching = root["touching"]
+  val appForeground = root["appForeground"]
+  /** 走去最愛位置的回報。 */
+  val reached get() = stimuli.filter { it["kind"] == "destination" }.map { it["reached"] as Boolean }
   val touches get() = stimuli.filter { it["kind"] == "touch" }.map { it["region"] as String }
   val drops get() = stimuli.filter { it["kind"] == "landed" }.map { it["dropHeightRatio"] as Double }
   /** 每次落地的 `afterDrag`；沒有此欄為 null。 */
@@ -110,11 +119,14 @@ internal class FakeBridge {
   fun reply(seq: Long, a: Answer): String {
     val follow = a.followUp?.let { ""","riveFollowUp":{"atMs":${it.first},"rive":${it.second.json()}}""" } ?: ""
     val home = a.returnHome?.let { ""","returnHome":"$it"""" } ?: ""
+    val why = a.returnReason?.let { ""","returnReason":"$it"""" } ?: ""
+    val side = a.deskSide?.let { ""","deskSide":"$it"""" } ?: ""
+    val go = if (a.deskSide != null) ""","destination":"favorite"""" else ""
     return """{"schemaVersion":1,"sessionId":"${client.sessionId}","seq":$seq,""" +
       """"clockState":"${if (a.frozen) "rollback_frozen" else "ok"}","decision":{"animationId":"${a.animationId}",""" +
-      """"tailState":"neutral","iconIds":[${a.icons.joinToString(",") { "\"$it\"" }}],"soundId":null,"durationMs":800,"locomotion":"none"},""" +
+      """"tailState":"neutral","iconIds":[${a.icons.joinToString(",") { "\"$it\"" }}],"soundId":null,"durationMs":800,"locomotion":"none"$go},""" +
       """"isHealthCritical":${a.critical},"startedAt":${a.startedAt},"endsAt":${a.endsAt},"changed":true,""" +
-      """"motionIntent":"${a.intent}","rive":${a.pose.json()}$follow$home}"""
+      """"motionIntent":"${a.intent}","rive":${a.pose.json()}$follow$home$why$side}"""
   }
 
   val touches get() = sent.flatMap { it.touches }

@@ -53,7 +53,10 @@ import {
   homeStageSize,
   homeStageTapDisabled,
   homeToolbarItems,
+  isBallLooping,
   isBallRolling,
+  isOpenFloor,
+  HOME_FLOOR_RECT,
   movingToy,
   isOnCat,
   onDragStart,
@@ -141,15 +144,16 @@ const ICON_SOURCES: Record<NonNullable<ReturnType<typeof homeCueIcon>>, number> 
   sweat: require('../../../../assets/scene/status-icons/icon_sweat.png'),
 };
 
-/** 毛線球：影子跟著左右移動，球身另外旋轉。滾動路線由共用的 `BALL_ROLL` 決定，`run` 改變時從頭滾。 */
-function YarnBall(props: { prop: HomeProp; rolling: boolean; run: number; night: boolean; stageWidth: number; shadow: (layer: ShadowLayer, key: string) => React.JSX.Element }): React.JSX.Element {
-  const { prop, rolling, run, stageWidth } = props;
+/** 毛線球：影子跟著左右移動，球身另外旋轉。滾動路線由共用的 `BALL_ROLL` 決定，`run` 改變時從頭滾；`loop` 時重複滾到停止。 */
+function YarnBall(props: { prop: HomeProp; rolling: boolean; loop: boolean; run: number; night: boolean; stageWidth: number; shadow: (layer: ShadowLayer, key: string) => React.JSX.Element }): React.JSX.Element {
+  const { prop, rolling, loop, run, stageWidth } = props;
   const progress = React.useRef(new Animated.Value(0)).current;
   React.useEffect(() => {
     if (!rolling) return undefined;
     let cancelled = false;
-    const roll = Animated.sequence(BALL_ROLL.slice(1).map(({ at }, i) =>
+    const once = Animated.sequence(BALL_ROLL.slice(1).map(({ at }, i) =>
       Animated.timing(progress, { toValue: at, duration: (at - BALL_ROLL[i]!.at) * PLAY_MS, easing: Easing.inOut(Easing.quad), useNativeDriver: true })));
+    const roll = loop ? Animated.loop(once) : once;
     void AccessibilityInfo.isReduceMotionEnabled().catch(() => false).then(reduced => {
       if (!cancelled && !reduced) roll.start();
     });
@@ -158,7 +162,7 @@ function YarnBall(props: { prop: HomeProp; rolling: boolean; run: number; night:
       roll.stop();
       progress.setValue(0);
     };
-  }, [rolling, run, progress]);
+  }, [rolling, loop, run, progress]);
   const inputRange = BALL_ROLL.map(k => k.at);
   const translateX = progress.interpolate({ inputRange, outputRange: BALL_ROLL.map(k => toStageRect({ left: k.dx, top: 0, width: 0, height: 0 }, stageWidth).left) });
   const rotate = progress.interpolate({ inputRange, outputRange: BALL_ROLL.map(k => `${ballRollDegrees(k.dx)}deg`) });
@@ -239,6 +243,8 @@ export function StageBox(props: {
   onSideReady: (ready: boolean) => void;
   /** 摸貓；螢幕報讀觸發時沒有部位。 */
   onPress?: ((region?: TouchRegion) => void) | undefined;
+  /** 點地板空白處；參數為房間座標（寬 768）。 */
+  onFloor?: ((roomX: number) => void) | undefined;
   home?: HomeState;
   /** 貓在桌面：只畫房間，不畫貓。 */
   away?: boolean;
@@ -308,9 +314,18 @@ export function StageBox(props: {
     const { side } = props.catPosition.get();
     return side === null ? touchPose : { ...touchPose, coreAnimIndex: 0, ...side };
   };
+  /** 點地板空白處；座標相對於整個房間畫面。 */
+  const tapFloor = (x: number, y: number): void => {
+    const point = toRoomPoint(x / stage.width, y / stage.height);
+    if (isOpenFloor(point)) props.onFloor?.(point.x);
+  };
   const tapCat = (x: number, y: number): void => {
     const part = touchRegion(x, y, catSide, catSide, tapPose());
-    if (part) props.onPress?.(part);
+    if (part) return props.onPress?.(part);
+    // 貓的方形畫布裡沒有貓的地方仍是地板。
+    const cat = toStageRect(catRoomRect(), stage.width);
+    const { x: dx, y: dy } = props.catPosition.get();
+    tapFloor(cat.left + dx * stage.width + x, cat.top + dy * stage.height + y);
   };
   const kittenKey = props.view.kitten.kittenId;
   const snap = props.snapshot && props.snapshot.kittenKey === kittenKey ? props.snapshot : null;
@@ -339,6 +354,10 @@ export function StageBox(props: {
             <HomeDoorArt locked={door.locked} night={night} />
           </View>
         ) : null}
+        {away || !props.onFloor ? null : (
+          <Pressable style={at(HOME_FLOOR_RECT)} accessible={false} importantForAccessibility="no" testID="home-floor"
+            onPress={({ nativeEvent: { locationX, locationY } }) => tapFloor(locationX, toStageRect(HOME_FLOOR_RECT, stage.width).top + locationY)} />
+        )}
         {HOME_BOWLS.flatMap(p => propShadowLayers(p).map((layer, i) => shadow(layer, `${p.id}-${i}`)))}
         {HOME_BOWLS.map(p => {
           const rect = at(furnitureImageRect(p));
@@ -393,7 +412,7 @@ export function StageBox(props: {
           </>
         )}
         {HOME_BALLS.map(p => (
-          <YarnBall key={p.id} prop={p} rolling={home !== undefined && isBallRolling(home)} run={home?.toyRuns ?? 0} night={night} stageWidth={stage.width} shadow={shadow} />
+          <YarnBall key={p.id} prop={p} rolling={home !== undefined && isBallRolling(home)} loop={home !== undefined && isBallLooping(home)} run={home?.toyRuns ?? 0} night={night} stageWidth={stage.width} shadow={shadow} />
         ))}
         {care !== null && props.onBowl ? (Object.keys(BOWL_TAP_RECTS) as HomeBowlId[]).map(id => (
           <CatGrab key={id} style={at(BOWL_TAP_RECTS[id])} drag={props.drag} stageWidth={stage.width} onCat={(x, y) => catIn(BOWL_TAP_RECTS[id], x, y) !== null} onTap={(x, y) => catFirst(BOWL_TAP_RECTS[id], x, y, () => props.onBowl?.(BOWL_KIND[id]))}>
@@ -447,6 +466,8 @@ export function HomeScreen(props: {
   onStageRect: (r: StageRect | null) => void;
   onSideReady: (ready: boolean) => void;
   onPet: (region?: TouchRegion) => void;
+  /** 點地板空白處；參數為房間座標（寬 768）。 */
+  onFloor: (roomX: number) => void;
   /** 工具列目前的玩具；不寫入存檔。 */
   toy: HomeToyId;
   /** 選了玩具就用它玩。 */
@@ -554,7 +575,7 @@ export function HomeScreen(props: {
       <View onLayout={e => setContentWidth(e.nativeEvent.layout.width)}>
         {/* 不可省略 collapsable：切換報讀屬性時原生會增減這一層，貓的畫面會重新掛載而閃掉。 */}
         <View collapsable={false} importantForAccessibility={menuOpen ? 'no-hide-descendants' : 'auto'} accessibilityElementsHidden={menuOpen}>
-          <StageBox view={props.kitten} bodyLevel={props.bodyLevel} stageRef={props.stageRef} catPosition={props.catPosition} snapshot={props.snapshot} onState={props.onState} onStageRect={props.onStageRect} onSideReady={props.onSideReady} onPress={homeStageTapDisabled(props.futureLocked === true) ? undefined : props.onPet} home={home} away={away}
+          <StageBox view={props.kitten} bodyLevel={props.bodyLevel} stageRef={props.stageRef} catPosition={props.catPosition} snapshot={props.snapshot} onState={props.onState} onStageRect={props.onStageRect} onSideReady={props.onSideReady} onPress={homeStageTapDisabled(props.futureLocked === true) ? undefined : props.onPet} onFloor={locked ? undefined : props.onFloor} home={home} away={away}
             drag={homeStageTapDisabled(props.futureLocked === true) ? undefined : drag}
             care={props.care} onBowl={locked ? undefined : bowl => { setBowlFromToolbar(false); props.onBowl(bowl); }} onLitterBox={locked ? undefined : props.onLitterBox} onPlay={locked ? undefined : () => props.onPlay('yarn')} door={door} />
           <Text style={s.feedback} testID="home-feedback" accessibilityLiveRegion="polite">

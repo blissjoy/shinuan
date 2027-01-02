@@ -138,7 +138,7 @@ function checkContract(): void {
     } catch (e) {
       problems.push(`rml 原始碼雜湊計算失敗：${e instanceof Error ? e.message : String(e)}`);
     }
-    // 3. manifest 53 槽與公開匯出（asset ID／slotUniqueName）一致
+    // 3. manifest 56 槽與公開匯出（asset ID／slotUniqueName）一致
     problems.push(...checkManifestSlots(manifest.slots));
   }
   if (JSON.stringify([...SLOT_NAMES]) !== JSON.stringify([...PKG_SLOT_NAMES])) problems.push('SLOT_NAMES 與 @shinuan/cat-compositor 不一致');
@@ -161,7 +161,7 @@ function checkContract(): void {
     console.error(`[prepare-assets] 契約比對失敗：\n- ${problems.join('\n- ')}`);
     process.exit(1);
   }
-  console.log(`[prepare-assets] 契約比對通過：53 槽（assetId／uniqueName）、14 VM 屬性（${VIEW_MODEL_NAME}）、${ARTBOARD_NAME}／${STATE_MACHINE_NAME}、4 組外觀、.riv SHA-256 ${RIV_SHA256.slice(0, 12)}…`);
+  console.log(`[prepare-assets] 契約比對通過：56 槽（assetId／uniqueName）、14 VM 屬性（${VIEW_MODEL_NAME}）、${ARTBOARD_NAME}／${STATE_MACHINE_NAME}、4 組外觀、.riv SHA-256 ${RIV_SHA256.slice(0, 12)}…`);
 }
 
 function precompose(): void {

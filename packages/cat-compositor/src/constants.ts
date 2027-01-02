@@ -197,17 +197,50 @@ export function missingFaceLineSlots(slotNames: Iterable<string>): readonly Face
   return FACE_LINE_SLOT_NAMES.filter((name) => !have.has(name));
 }
 
-/** `.riv` 的全部外部圖片槽，順序即 `assetId` 1..53。 */
-export const RIV_SLOT_NAMES = Object.freeze([...ALL_STAGE_SLOT_NAMES, ...SIDE_SLOT_NAMES, ...FACE_LINE_SLOT_NAMES] as const);
-export type RivSlotName = StageSlotName | SideSlotName | FaceLineSlotName;
+/**
+ * 理毛姿勢槽：洗臉、舔胸、舔腿。順序即 `assetId` 54..56，只可往後追加；皆為 `body_torso` 姿勢變體。
+ * 獨立清單，不併入 `ALL_STAGE_SLOT_NAMES`（1..24 固定）；`includePoseSlots: true` 時與 7 張姿勢槽一併合成。
+ */
+export const GROOM_SLOT_NAMES = Object.freeze(['slot_pose_groom_face', 'slot_pose_groom_chest', 'slot_pose_groom_leg'] as const);
+export type GroomSlotName = (typeof GROOM_SLOT_NAMES)[number];
+
+/** 理毛槽對應的 `body_torso` 變體。 */
+export const GROOM_SLOT_VARIANTS: Readonly<Record<GroomSlotName, string>> = Object.freeze({
+  slot_pose_groom_face: 'pose_groom_face',
+  slot_pose_groom_chest: 'pose_groom_chest',
+  slot_pose_groom_leg: 'pose_groom_leg',
+});
+
+/** 3 張理毛槽 `assetId`（54..56）。 */
+export const GROOM_SLOT_ASSET_IDS: Readonly<Record<GroomSlotName, number>> = Object.freeze(
+  Object.fromEntries(
+    GROOM_SLOT_NAMES.map((name, i) => [name, ALL_STAGE_SLOT_NAMES.length + SIDE_SLOT_NAMES.length + FACE_LINE_SLOT_NAMES.length + i + 1]),
+  ) as Record<GroomSlotName, number>,
+);
+
+/** `includePoseSlots: true` 時合成的全部姿勢圖：[槽名, `body_torso` 變體]，7 張姿勢在前、3 張理毛在後。 */
+export const POSED_BODY_SLOTS: ReadonlyArray<readonly [PoseSlotName | GroomSlotName, string]> = Object.freeze([
+  ...POSE_SLOT_NAMES.map((slot) => [slot, POSE_SLOT_VARIANTS[slot]] as const),
+  ...GROOM_SLOT_NAMES.map((slot) => [slot, GROOM_SLOT_VARIANTS[slot]] as const),
+]);
+
+/** `.riv` 的全部外部圖片槽，順序即 `assetId` 1..56。 */
+export const RIV_SLOT_NAMES = Object.freeze([
+  ...ALL_STAGE_SLOT_NAMES,
+  ...SIDE_SLOT_NAMES,
+  ...FACE_LINE_SLOT_NAMES,
+  ...GROOM_SLOT_NAMES,
+] as const);
+export type RivSlotName = StageSlotName | SideSlotName | FaceLineSlotName | GroomSlotName;
 
 export const RIV_SLOT_ASSET_IDS: Readonly<Record<RivSlotName, number>> = Object.freeze({
   ...STAGE_SLOT_ASSET_IDS,
   ...SIDE_SLOT_ASSET_IDS,
   ...FACE_LINE_SLOT_ASSET_IDS,
+  ...GROOM_SLOT_ASSET_IDS,
 });
 
-/** 槽位 `uniqueName`（`<name>-<assetId>`，例：`slot_head-1`..`slot_pose_stretch-24`、`slot_side_chest_ruff-44`、`eyelid_expr__sleepy_half__linework-53`）。 */
+/** 槽位 `uniqueName`（`<name>-<assetId>`，例：`slot_head-1`..`slot_pose_stretch-24`、`slot_side_chest_ruff-44`、`eyelid_expr__sleepy_half__linework-53`、`slot_pose_groom_leg-56`）。 */
 export function slotUniqueName(slot: RivSlotName): string {
   return `${slot}-${RIV_SLOT_ASSET_IDS[slot]}`;
 }

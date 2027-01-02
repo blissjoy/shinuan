@@ -3,7 +3,7 @@
  *
  * 流程（mountStage）：
  * 0. `preflight(rivBytes)`：先不帶圖片解析一次 `.riv`，失敗即停止，不註冊任何圖片；預檢檔案立即釋放（M-395-7）；
- * 1. 26、33 或 53 槽（{@link selectStageSlots}）各以 `loadImage(EncodedSlot（原生已寫好的 file:// 檔）, slotUniqueName(slot))` 建立槽位資產（形式由注入的工廠決定）；
+ * 1. 26、36 或 56 槽（{@link selectStageSlots}）各以 `loadImage(EncodedSlot（原生已寫好的 file:// 檔）, slotUniqueName(slot))` 建立槽位資產（形式由注入的工廠決定）；
  * 2. `fromBytes(rivBytes, {[slotUniqueName(slot)]: 槽位資產})` 建立 RiveFile（referencedAssets 項目格式由工廠轉換）；
  * 3. `defaultArtboardViewModelAsync` → `createDefaultInstanceAsync`，並核對 ViewModel 屬性符合 VM_PROPERTIES（R-3 契約）。
  * 全站最多 1 個實例：mount 新的之前必須先 dispose 舊的（mount 以佇列序列化）；失敗時釋放已建立資源並拋 StageError(phase)。

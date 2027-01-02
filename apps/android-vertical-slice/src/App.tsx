@@ -32,6 +32,7 @@ import {
   type OverlayState,
 } from './overlay/overlay-bridge';
 import { bridgeTestControls } from './overlay/behavior-bridge-install';
+import { roamingHabits } from './overlay/roaming-habits';
 import { sessionHost, sessionLifecycle } from './game-session/session-host';
 import {
   commitFlowResult,
@@ -383,6 +384,7 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
   // #338：養成流程（session、結算、補算、定時推進、危急旗標）與網頁共用 `@shinuan/pet-session` 的同一份。
   // #325 PR-2c：session 由模組層 `sessionHost` 持有（懸浮窗橋接共用）；畫面卸載不清除，同一隻貓重新掛載時沿用。
   const diary = useMemo(() => createCatDiary({ kv, sampleClock: sampleClockAsync, log: (message) => logEvent('GAME_SESSION', { message }) }), [kv]);
+  useEffect(() => roamingHabits.connect((petId, habit) => void diary.countHabit(petId, habit)), [diary]);
   const petCare = useMemo(
     () =>
       createPetCareHost({
@@ -479,6 +481,9 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
       setSideWalk: (view) => stageRef.current?.setSideWalk(view) ?? Promise.resolve(null),
       motion: { now: perfNow, requestFrame: (fn) => requestAnimationFrame(fn), cancelFrame: (h) => cancelAnimationFrame(h as number), position: catPosition, sideWalk: () => sideReadyRef.current && !reduceMotionRef.current },
       onLanded: petCare.finishJump,
+      onDestination: petCare.reachDestination,
+      onTapFloor: petCare.tapFloor,
+      favoriteSpot: petCare.favoriteSpot,
       interact: petCare.interact,
       needsBowlConfirm: petCare.needsBowlConfirm,
       litterBox: petCare.litterBox,
@@ -1181,6 +1186,7 @@ function Main({ boot }: { boot: ReadyBoot }): React.JSX.Element {
           onStageRect={onStageRect}
           onSideReady={onSideReady}
           onPet={region => void homeRef.current?.pet(region)}
+          onFloor={roomX => homeRef.current?.tapFloor(roomX)}
           toy={toy}
           onPlay={next => {
             if (!isToyInUse(home)) setToy(next); // 玩具還在用時不換，圖示也不換

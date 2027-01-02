@@ -90,6 +90,7 @@ export function projectPetViewModel(
       iconIds: Object.freeze([...decision.iconIds]),
       soundId: decision.soundId,
       durationMs: decision.durationMs,
+      ...(decision.groomPose === undefined ? {} : { groomPose: decision.groomPose }),
     }),
     display: Object.freeze({
       isSleeping: decision.animationId === 'sleep',

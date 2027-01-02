@@ -3,7 +3,16 @@
  * 前段用真實 GameSession（Game Core），畫面數值表用假 session 指定動作。開發自測不等於獨立 QA 驗收。
  */
 import type { KittenView } from '@shinuan/adoption-flow';
-import { createInitialDailyLimits, createSeededRandom, moodHeartSlot, requestDailyLitter, rollMoodHeart } from '@shinuan/game-core';
+import {
+  createInitialDailyLimits,
+  createSeededRandom,
+  desktopSideOf,
+  homeToySlot,
+  moodHeartSlot,
+  requestDailyLitter,
+  rollHomeToy,
+  rollMoodHeart,
+} from '@shinuan/game-core';
 import { describe, expect, it } from 'vitest';
 import { BUILT_IN_DEFAULT_CONFIG } from '../../../packages/config-loader/src/defaults';
 import { BUILT_IN_DEFAULT_PRESET_PARENTS } from '../../../packages/config-loader/src/defaults-preset-parents';
@@ -18,9 +27,10 @@ import {
   type CatCue,
   type GameSession,
 } from '@shinuan/pet-session';
-import { createBehaviorBridgeHandler } from '../src/overlay/behavior-bridge-handler';
+import { createBehaviorBridgeHandler, type BehaviorBridgeHandlerDeps } from '../src/overlay/behavior-bridge-handler';
 import { createBridgeTestControls } from '../src/overlay/behavior-bridge-install';
 import type { BehaviorReply } from '../src/overlay/behavior-bridge-protocol';
+import { createHomeToyCountStore, HOME_TOY_COUNT_STORAGE_KEY } from '../src/overlay/home-toy-count';
 
 const TZ = 480;
 /** 台北時間 12:00。 */
@@ -51,7 +61,7 @@ function makeKitten(): KittenView {
 }
 const kitten = makeKitten();
 
-function setup(patch: (s: AdoptedGameState) => AdoptedGameState = (s) => s) {
+function setup(patch: (s: AdoptedGameState) => AdoptedGameState = (s) => s, deps: Partial<BehaviorBridgeHandlerDeps> = {}) {
   const built = buildAdoptedGameState(config, { name: '小白', kitten }, { wallMs: T0, timezoneOffsetMinutes: TZ });
   if (!built.ok) throw new Error(built.reason);
   const store = new Map<string, string>();
@@ -81,7 +91,7 @@ function setup(patch: (s: AdoptedGameState) => AdoptedGameState = (s) => s) {
   const host = createSessionHost();
   const session = host.ensure('k1', makeSession);
   if (session === null) throw new Error('no session');
-  const bridge = driver(createBehaviorBridgeHandler({ host, log: (m) => logs.push(m), onCat: (cue) => cats.push(cue) }));
+  const bridge = driver(createBehaviorBridgeHandler({ host, log: (m) => logs.push(m), onCat: (cue) => cats.push(cue), ...deps }));
   return { host, session, makeSession, logs, cats, io, store, pet: () => session.getEngine().getState().pet, ...bridge };
 }
 
@@ -414,10 +424,15 @@ interface FakeBehavior {
   critical?: boolean;
   soundId?: string | null;
   tailState?: string;
+  variant?: string | null;
+  destination?: 'favorite';
+  groomPose?: number;
 }
 
-function fakeSetup() {
-  let cur: Required<FakeBehavior>;
+function fakeSetup(deps: Partial<BehaviorBridgeHandlerDeps> = {}) {
+  let cur: FakeBehavior & Required<Pick<FakeBehavior, 'startedAt' | 'critical'>>;
+  const foreground: unknown[] = [];
+  const dispatched: unknown[] = [];
   const set = (b: FakeBehavior) => {
     cur = { startedAt: T0, critical: false, soundId: null, tailState: 'question_mark', ...b };
   };
@@ -429,13 +444,15 @@ function fakeSetup() {
   };
   const ops = { applyInteraction: act, applyLanding: act, advanceForBridge: act, resetBehaviorRuntime: () => undefined };
   const engine = {
+    setForeground: (at: unknown) => foreground.push(at),
+    dispatch: (e: unknown) => dispatched.push(e),
     getViewModel: () => ({
       behavior: { animationId: cur.animationId, tailState: cur.tailState, iconIds: [], soundId: cur.soundId, durationMs: 1 },
       display: { isSleeping: cur.animationId === 'sleep', isHealthCritical: cur.critical },
     }),
-    getBehaviorState: () => ({ lastEvaluatedAt: T0, activeStartedAt: cur.startedAt, activeEndsAt: null }),
-    getLastDecision: () => ({ locomotion: 'none' }),
-    getState: () => ({ pet: { lastSimulatedAt: T0 } }),
+    getBehaviorState: () => ({ lastEvaluatedAt: T0, activeStartedAt: cur.startedAt, activeEndsAt: null, activeVariant: cur.variant ?? null }),
+    getLastDecision: () => ({ locomotion: 'none', destination: cur.destination, groomPose: cur.groomPose }),
+    getState: () => ({ pet: { id: 'p1', lastSimulatedAt: T0, genetics: kitten.kitten.genetics } }),
   };
   const session = {
     runBridge: (_a: unknown, job: (o: unknown) => Promise<unknown>) => job(ops),
@@ -445,8 +462,8 @@ function fakeSetup() {
   } as unknown as GameSession;
   const host = createSessionHost();
   host.ensure('k', () => session);
-  const d = driver(createBehaviorBridgeHandler({ host, log: () => undefined }));
-  return { set, mode, ...d };
+  const d = driver(createBehaviorBridgeHandler({ host, log: () => undefined, ...deps }));
+  return { set, mode, foreground, dispatched, ...d };
 }
 
 /** [core, local, 眼皮, 嘴型] */
@@ -641,5 +658,140 @@ describe('桌面愛心的詢問時間（#405）', () => {
     const [before, shown, last, gone] = replies.map((r) => [r.decision.animationId, r.startedAt, r.rive]);
     expect(shown).toEqual(before);
     expect(gone).toEqual(last);
+  });
+});
+
+describe('放養的自主行為（#431）', () => {
+  const canGo = { affordances: { canWalk: true, canJump: false, onPlatform: true, destinations: ['favorite'] } };
+
+  it('每次結算都設為不在家裡前景', async () => {
+    const s = fakeSetup();
+    await s.send(T0 + 100);
+    await s.send(T0 + 1100);
+    expect(s.foreground).toEqual([null, null]);
+  });
+
+  it('目的地帶桌面偏好側，到達結果送進引擎；沒有目的地時不送', async () => {
+    const s = fakeSetup();
+    expect(await s.send(T0 + 100, [{ kind: 'destination', reached: true }])).not.toHaveProperty('deskSide');
+    expect(s.dispatched).toEqual([]);
+    s.set({ animationId: 'walk', destination: 'favorite' });
+    expect(await s.send(T0 + 200)).toMatchObject({
+      decision: { destination: 'favorite' },
+      deskSide: desktopSideOf(kitten.kitten),
+    });
+    await s.send(T0 + 300, [{ kind: 'destination', reached: false }]);
+    expect(s.dispatched).toEqual([{ type: 'DestinationReached', timestamp: T0 + 300, reached: false }]);
+  });
+
+  it('理毛姿勢隨決策回覆', async () => {
+    const s = fakeSetup();
+    s.set({ animationId: 'groom', groomPose: 1 });
+    expect((await s.send(T0 + 100)).decision).toMatchObject({ animationId: 'groom', groomPose: 1 });
+  });
+
+  it.each([true, false])('真實引擎：臥息前走去最愛位置，回報 %s 後開始休息', async (reached) => {
+    const s = setup((state) => ({ ...state, pet: { ...state.pet, needs: { hunger: 100, hydration: 100, mood: 60 } } }));
+    let at = T0;
+    let r = await s.send(at, [], canGo);
+    while (r.decision.destination === undefined && at < T0 + 3 * 3_600_000) r = await s.send((at += 5000), [], canGo);
+    expect(r).toMatchObject({ decision: { destination: 'favorite' }, motionIntent: 'walk', deskSide: desktopSideOf(s.pet()) });
+    const rest = await s.send(at + 1000, [{ kind: 'destination', reached }], canGo);
+    expect(rest).toMatchObject({ changed: true, motionIntent: 'hold' });
+    expect(rest.decision).not.toHaveProperty('destination');
+    expect(s.cats).toEqual([]);
+  });
+
+  it('打盹與撒嬌各以開始時間計一次；放養前已開始的不計', async () => {
+    const counted: string[] = [];
+    const s = fakeSetup({ onHabit: (id, habit) => counted.push(`${id}:${habit}`) });
+    const show = async (variant: string, startedAt: number, at: number) => {
+      s.set({ animationId: 'sit', variant, startedAt });
+      await s.send(at);
+    };
+    await show('IDLE_NAP', T0, T0 + 100);
+    expect(counted).toEqual([]);
+    await show('IDLE_NAP', T0 + 200, T0 + 200);
+    await show('IDLE_NAP', T0 + 200, T0 + 1200);
+    await show('IDLE_BEG', T0 + 2000, T0 + 2000);
+    await show('IDLE_NAP', T0 + 3000, T0 + 3000);
+    expect(counted).toEqual(['p1:nap', 'p1:beg', 'p1:nap']);
+  });
+});
+
+describe('自己回家玩球（#431）', () => {
+  const HALF_HOUR = 30 * 60_000;
+  const out = { touching: false, appForeground: false };
+  const happy = (state: AdoptedGameState): AdoptedGameState => ({
+    ...state,
+    pet: { ...state.pet, needs: { hunger: 100, hydration: 100, mood: 100 }, health: 100, homeDoor: { locked: false, lastCheckedSlot: null } },
+  });
+
+  function toySetup(kv = new Map<string, string>(), fail = false) {
+    const io = {
+      getItem: async (k: string) => kv.get(k) ?? null,
+      setItem: async (k: string, v: string) => {
+        if (fail) throw new Error('disk full');
+        kv.set(k, v);
+      },
+    };
+    const s = setup(happy, { homeToyCount: createHomeToyCountStore(io) });
+    let at = T0;
+    while (!rollHomeToy(s.pet(), homeToySlot(at))) at += HALF_HOUR;
+    return { ...s, kv, at };
+  }
+
+  it('抽中即回家並記一次；同一次放養每筆回覆都帶、不重複計', async () => {
+    const s = toySetup();
+    expect(await s.send(s.at, [], out)).toMatchObject({ returnHome: 'now', returnReason: 'self_toy' });
+    expect(await s.send(s.at + 1000, [], out)).toMatchObject({ returnReason: 'self_toy' });
+    expect(s.kv.get(HOME_TOY_COUNT_STORAGE_KEY)).toMatch(/:1$/);
+    expect(await s.send(s.at + 2000, [], { ...out, sessionId: 'overlay:2', seq: 1 })).not.toHaveProperty('returnHome');
+  });
+
+  it('重開 App 不歸零：今天已 2 次就不回家', async () => {
+    const first = toySetup();
+    await first.send(first.at, [], out);
+    const again = toySetup(first.kv);
+    expect(await again.send(again.at, [], out)).toHaveProperty('returnHome');
+    expect(first.kv.get(HOME_TOY_COUNT_STORAGE_KEY)).toMatch(/:2$/);
+    const third = toySetup(first.kv);
+    expect(await third.send(third.at, [], out)).not.toHaveProperty('returnHome');
+  });
+
+  it.each([
+    ['觸碰中', { ...out, touching: true }],
+    ['App 在前景', { ...out, appForeground: true }],
+    ['舊版懸浮窗沒有這兩欄', {}],
+  ])('%s：不判定，也不用掉這個時段', async (_name, over) => {
+    const s = toySetup();
+    expect(await s.send(s.at, [], over)).not.toHaveProperty('returnHome');
+    expect(await s.send(s.at + 1000, [], out)).toHaveProperty('returnHome');
+  });
+
+  it('生氣時不判定：不計次、不排到生氣後；氣消後照常判定', async () => {
+    const s = toySetup();
+    for (let i = 0; i < 4; i += 1) await s.send(s.at + i * 300, [back], out);
+    const angry = await s.send(s.at + 1500, [], out);
+    expect(angry.decision.animationId).toBe('turn_back_angry');
+    expect(angry).not.toHaveProperty('returnHome');
+    expect(s.kv.has(HOME_TOY_COUNT_STORAGE_KEY)).toBe(false);
+    expect(await s.send(angry.endsAt! + 1, [], out)).toMatchObject({ returnHome: 'now', returnReason: 'self_toy' });
+  });
+
+  it('拖曳放下後的站立與走路期間不判定，也不計次', async () => {
+    const s = toySetup();
+    let r = await s.send(s.at, [{ kind: 'landed', dropHeightRatio: 0, afterDrag: true }], out);
+    for (let i = 0; i < 2; i += 1) {
+      expect(r).not.toHaveProperty('returnHome');
+      expect(s.kv.has(HOME_TOY_COUNT_STORAGE_KEY)).toBe(false);
+      r = await s.send(r.endsAt! + 1, [], out); // 站立 → 走路 → 一般待機
+    }
+    expect(r).toMatchObject({ returnHome: 'now', returnReason: 'self_toy' });
+  });
+
+  it('次數存不了：不回家', async () => {
+    const s = toySetup(undefined, true);
+    expect(await s.send(s.at, [], out)).not.toHaveProperty('returnHome');
   });
 });

@@ -3,7 +3,7 @@
  * 數值由舞台畫面量得，單位同 `cat-silhouette.ts`（每列 16px）；每列記尾巴的左、右邊界，可與身體重疊。
  * 只收首頁會出現的組合；尾巴收在身後（狀態 1、2 的站、走、跑、吃、摸頭）與沒有量測的組合不列，只用原輪廓。
  */
-import { CORE_ANIM_INDEX_MAP as CORE, LOCAL_MOTION_INDEX_MAP as LOCAL, type TouchBodyPose } from '@shinuan/cat-rive-bridge';
+import { CORE_ANIM_INDEX_MAP as CORE, GROOM_CORE_ANIM_INDEX as GROOM, LOCAL_MOTION_INDEX_MAP as LOCAL, type TouchBodyPose } from '@shinuan/cat-rive-bridge';
 
 interface TailRange {
   readonly firstRow: number;
@@ -101,6 +101,35 @@ const PLAY_QUESTION: TailRange = {
     [655, 709], [661, 722], [682, 726], [710, 733],
   ],
 };
+/** 伸懶腰與三種理毛（#431），取自放養視窗量測的姿勢畫面。 */
+const STRETCH_NEUTRAL: TailRange = {
+  firstRow: 17,
+  rows: [
+    [784, 796], [736, 804], [720, 812], [700, 812], [692, 816], [684, 816], [676, 812], [676, 808], [676, 800], [672, 792], [676, 788],
+    [676, 784], [680, 780], [676, 780], [664, 780], [648, 776], [640, 772], [640, 768], [640, 760], [640, 744], [640, 724],
+  ],
+};
+const GROOM_FACE_NEUTRAL: TailRange = {
+  firstRow: 42,
+  rows: [
+    [872, 972], [848, 972], [832, 968], [816, 968], [812, 960], [800, 956], [796, 944], [788, 932], [772, 912], [712, 888], [688, 880],
+    [688, 864], [688, 856], [688, 844], [700, 824], [728, 808],
+  ],
+};
+const GROOM_CHEST_NEUTRAL: TailRange = {
+  firstRow: 41,
+  rows: [
+    [852, 916], [828, 960], [804, 956], [792, 952], [780, 948], [776, 940], [760, 932], [756, 916], [740, 892], [668, 876], [656, 852],
+    [656, 836], [656, 828], [660, 812], [672, 796], [700, 752],
+  ],
+};
+const GROOM_LEG_NEUTRAL: TailRange = {
+  firstRow: 40,
+  rows: [
+    [840, 924], [816, 960], [796, 952], [788, 952], [776, 944], [768, 936], [756, 920], [740, 908], [672, 876], [656, 856], [656, 836],
+    [656, 828], [656, 812], [664, 796], [692, 772],
+  ],
+};
 const BELLY_ROLL_QUESTION: TailRange = {
   firstRow: 38,
   rows: [
@@ -133,6 +162,11 @@ const BY_CORE: TailRanges = {
   [CORE.cat_loaf]: { 0: LOAF_NEUTRAL, 6: LOAF_CURLED },
   [CORE.play]: { 0: PLAY_NEUTRAL, 1: PLAY_QUESTION },
   [CORE.side_sleep]: { 0: SIDE_SLEEP_NEUTRAL },
+  [CORE.nap]: { 6: SLEEP_CURLED },
+  [CORE.stretch]: { 0: STRETCH_NEUTRAL },
+  [GROOM.face]: { 0: GROOM_FACE_NEUTRAL },
+  [GROOM.chest]: { 0: GROOM_CHEST_NEUTRAL },
+  [GROOM.leg]: { 0: GROOM_LEG_NEUTRAL },
 };
 const BY_LOCAL: TailRanges = {
   [LOCAL.jump_prep]: { 0: JUMP_PREP_NEUTRAL },
@@ -143,6 +177,7 @@ const BY_LOCAL: TailRanges = {
 /** 整隻姿勢圖不隨體型下移；坐姿的尾巴跟著上身，其餘跟著頭（與 `touchRegion` 相同）。 */
 const WHOLE: ReadonlySet<TailRange> = new Set([
   SLEEP_CURLED, LOAF_NEUTRAL, LOAF_CURLED, PLAY_NEUTRAL, PLAY_QUESTION, SIDE_SLEEP_NEUTRAL, JUMP_AIR_NEUTRAL, BELLY_ROLL_QUESTION,
+  STRETCH_NEUTRAL, GROOM_FACE_NEUTRAL, GROOM_CHEST_NEUTRAL, GROOM_LEG_NEUTRAL,
 ]);
 const SEATED: ReadonlySet<TailRange> = new Set([SIT_NEUTRAL, SIT_SWAY, SIT_CURLED]);
 

@@ -6,6 +6,7 @@ import { Button, COLORS } from './ui';
 
 function DiarySheet({ diary, kittenId, onClose }: { diary: CatDiary; kittenId: string; onClose: () => void }): React.JSX.Element {
   const [view, setView] = React.useState<DiaryView | null>(null);
+  const [toggled, setToggled] = React.useState<Readonly<Record<string, boolean>>>({});
   React.useEffect(() => {
     let closed = false;
     const load = (): void => void diary.read(kittenId).then(next => { if (!closed) setView(next); });
@@ -19,21 +20,30 @@ function DiarySheet({ diary, kittenId, onClose }: { diary: CatDiary; kittenId: s
   return (
     <Modal transparent animationType="fade" onRequestClose={onClose}>
       <View style={s.backdrop}>
+        {/* 與視窗是兄弟層：視窗內的觸控與拖曳不會傳到這裡。讀屏用關閉鈕。 */}
+        <Pressable style={s.outside} testID="home-diary-outside" accessible={false} onPress={onClose} />
         <View style={s.sheet} testID="home-diary" accessibilityViewIsModal>
           <Text style={s.title} accessibilityRole="header">{DIARY_LABELS.title}</Text>
           <ScrollView style={s.list} contentContainerStyle={s.days}>
             {view?.days.length === 0 ? <Text style={s.empty} testID="home-diary-empty">{DIARY_LABELS.empty}</Text> : null}
-            {view?.days.map(day => (
-              <View key={day.key} style={s.day}>
-                <Text style={s.date}>{day.label}</Text>
-                {day.items.map(item => (
-                  <View key={item.key} style={s.row} accessible>
-                    <Text style={s.time}>{item.time}</Text>
-                    <Text style={s.text}>{item.text}</Text>
-                  </View>
-                ))}
-              </View>
-            ))}
+            {view?.days.map(day => {
+              const expanded = toggled[day.key] ?? day.today;
+              return (
+                <View key={day.key} style={s.day}>
+                  <Pressable testID={`home-diary-day-${day.key}`} accessibilityRole="button" accessibilityState={{ expanded }} onPress={() => setToggled({ ...toggled, [day.key]: !expanded })} style={s.dayToggle}>
+                    <Text style={s.date}>{day.label}</Text>
+                    <Text style={s.date} importantForAccessibility="no">{expanded ? '▲' : '▼'}</Text>
+                  </Pressable>
+                  {expanded && day.summary !== null ? <Text style={s.text}>{day.summary}</Text> : null}
+                  {expanded ? day.items.map(item => (
+                    <View key={item.key} style={s.row} accessible>
+                      <Text style={s.time}>{item.time}</Text>
+                      <Text style={s.text}>{item.text}</Text>
+                    </View>
+                  )) : null}
+                </View>
+              );
+            })}
           </ScrollView>
           <View style={s.keep}>
             <Text style={s.keepLabel}>{DIARY_LABELS.keep}</Text>
@@ -65,10 +75,12 @@ export function HomeDiary(props: { diary: CatDiary; kittenId: string }): React.J
 
 const s = StyleSheet.create({
   backdrop: { flex: 1, justifyContent: 'center', padding: 16, backgroundColor: 'rgba(58, 40, 30, 0.45)' },
+  outside: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
   sheet: { maxHeight: '85%', borderRadius: 14, padding: 16, gap: 12, backgroundColor: COLORS.sheet },
   title: { color: COLORS.text, fontSize: 18, fontWeight: '700' },
   list: { flexGrow: 0, flexShrink: 1 },
-  days: { gap: 16 },
+  days: { gap: 4 },
+  dayToggle: { minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   day: { gap: 6 },
   date: { color: COLORS.textSecondary, fontSize: 13, fontWeight: '700' },
   row: { flexDirection: 'row', gap: 12 },

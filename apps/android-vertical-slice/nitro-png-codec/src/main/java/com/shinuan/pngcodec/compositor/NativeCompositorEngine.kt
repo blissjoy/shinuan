@@ -114,22 +114,22 @@ class NativeCompositorEngine(
   }
 
   /**
-   * 姿勢母片是否齊備（7 個姿勢 body_torso 變體各含 fur_base＋linework）。
+   * 姿勢母片是否齊備（7 個姿勢與 3 個理毛 body_torso 變體各含 fur_base＋linework）。
    * 全缺回 false（維持 17 槽）；部分缺漏視為資產錯誤，拋 ASSET_MISSING（不靜默略過，PIT-015）。
    */
   fun hasPoseMasters(): Boolean {
     val p = pool(STAGE_RESOLUTION)
     val layers = listOf("fur_base", "linework")
-    val present = CompositorConstants.POSE_SLOT_VARIANTS.values.map { p.hasAll("body_torso", it, layers) }
+    val present = CompositorConstants.POSED_BODY_SLOTS.values.map { p.hasAll("body_torso", it, layers) }
     if (present.none { it }) return false
     if (!present.all { it }) {
-      throw CompositorException(CompositorErrorCodes.ASSET_MISSING, "姿勢母片不齊（需 7 個姿勢變體之 fur_base＋linework）")
+      throw CompositorException(CompositorErrorCodes.ASSET_MISSING, "姿勢母片不齊（需 7 個姿勢與 3 個理毛變體之 fur_base＋linework）")
     }
     return true
   }
 
   /**
-   * 同步串流合成舞台槽位（1024）：預設 17 槽；[includePoseSlots] 為 true 時額外串流合成 7 張姿勢槽（共 24 槽）。
+   * 同步串流合成舞台槽位（1024）：預設 17 槽；[includePoseSlots] 為 true 時額外串流合成 7 張姿勢槽與 3 張理毛槽（共 27 槽）。
    * 每個槽位完成即回呼，回呼後引擎不再持有該影像；該槽位之毛皮計畫於回呼前即釋放，不與 PNG 編碼同時佔用記憶體。
    * [includeSideSlots] 為 true 時最後再串流 20 張側面槽（尺寸由側面資產池決定）；
    * 素材缺任一張即在輸出任何槽之前拋 ASSET_MISSING。[sideAssets] 只供這一次使用，不影響其他合成。
@@ -149,7 +149,7 @@ class NativeCompositorEngine(
     val c = acquireStageCore()
     try {
       val prepared = c.prepare(appearance, includePoseSlots)
-      val slots = if (includePoseSlots) CompositorConstants.ALL_STAGE_SLOT_NAMES else CompositorConstants.SLOT_NAMES
+      val slots = if (includePoseSlots) CompositorConstants.POSED_STAGE_SLOT_NAMES else CompositorConstants.SLOT_NAMES
       for (slot in slots) {
         token.throwIfCancelled()
         val image = try {
