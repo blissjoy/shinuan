@@ -19,7 +19,7 @@
 | 章節 | 來源 Issue / 規格 | 狀態 | 主題與產出範圍 | Prompt 數量 |
 | --- | --- | --- | --- | --- |
 | [附錄｜Antigravity 索引](#agy-index) | [#423](https://github.com/blissjoy/shinuan/issues/423) | 查核紀錄 | 161 項資產，含候選及母圖對照 | 120 段工具指令（與定稿批次有重疊，不另加總） |
-| [二十二、`#437`（`SHINUAN-SHOP-01`）](#sec-437) | [#437](https://github.com/blissjoy/shinuan/issues/437) | 定稿收錄（2027-01-02 入庫） | 商店與背包第一批美術（`SHOP-01`～`SHOP-08`）：拾暖小舖 Logo／橫幅、免費糧水、空貨架／空背包、工具列圖示 | 8 張（8 項核心 Prompt 摘要） |
+| [二十二、`#437`（`SHINUAN-SHOP-01`）](#sec-437) | [#437](https://github.com/blissjoy/shinuan/issues/437) | 定稿收錄（2027-01-02 入庫） | 商店與背包美術（`SHOP-01`～`SHOP-14`）：拾暖小舖 Logo／橫幅、免費糧水、空貨架／空背包、工具列圖示、積分／探索／分類／籌備預告／免費徽章圖示 | 14 張（9 項核心 Prompt 摘要 ＋ 5 項完整英文 Prompt） |
 | [二十一、`#434`（`#431`）](#sec-434) | [#434](https://github.com/blissjoy/shinuan/issues/434) | 定稿收錄（2026-12-31 入庫） | 理毛動作三款身體姿勢 `pose_groom_face`／`pose_groom_chest`／`pose_groom_leg`：毛底、線稿與 5 款花色遮罩（`batch-431-groom`） | 21 張（21 段 Prompt） |
 | [二十、`#419`（`#410`）](#sec-419) | [#419](https://github.com/blissjoy/shinuan/issues/419) | 定稿收錄（2026-12-29 入庫） | 貓家「貓砂鏟」按鈕圖示（`batch-410-litter-scoop`） | 1 張（1 段 Prompt） |
 | [十九、`#411`（`#410`）](#sec-411) | [#411](https://github.com/blissjoy/shinuan/issues/411) | 定稿收錄（2026-12-29 入庫） | 貓家「貓砂盆（乾淨／便便／尿塊／便便＋尿塊）」4 態家具圖（`batch-410-litter-box`） | 4 張（4 段 Prompt） |
@@ -5801,13 +5801,13 @@ Using the uploaded grayscale leg-grooming cat body (body_torso__pose_groom_leg__
 
 <a id="sec-437"></a>
 
-## 第二十二章 #437｜SHINUAN-SHOP-01（Issue #437）商店與背包第一批美術 Prompt（SHOP-01～SHOP-08）
+## 第二十二章 #437｜SHINUAN-SHOP-01（Issue #437）商店與背包美術 Prompt（SHOP-01～SHOP-14）
 
 - **來源 Issue：** [#437](https://github.com/blissjoy/shinuan/issues/437)
-- **規格依據：** [SPEC-SHOP-01-shop-storefront-backpack.md](SPEC-SHOP-01-shop-storefront-backpack.md) §5（第一批美術素材清單 `SHOP-01`～`SHOP-08`）
-- **統一風格基準：** 2D 手繪溫馨繪本風，延續暖深棕 `#3A281E` 細緻彩鉛線稿、柔和粉彩／水彩填色與暖奶油光影；除 `SHOP-02` 為滿版 16:7 橫幅外，其餘 7 張均以純白底（`#FFFFFF`）生成後，經邊界連通漫水填滿（flood-fill）＋ 孔洞清理 ＋ 抗鋸齒羽化去背為 `512 × 512` RGBA 8-bit 透明 PNG。
+- **規格依據：** [SPEC-SHOP-01-shop-storefront-backpack.md](SPEC-SHOP-01-shop-storefront-backpack.md) §5（美術素材清單 `SHOP-01`～`SHOP-14`）
+- **統一風格基準：** 2D 手繪溫馨繪本風，延續暖深棕 `#3A281E` 細緻彩鉛線稿、柔和粉彩／水彩填色與暖奶油光影；除 `SHOP-02` 為滿版 16:7 橫幅外，其餘 13 張均以純白底（`#FFFFFF`）生成後，經邊界連通漫水填滿（flood-fill）＋ 孔洞清理 ＋ 抗鋸齒羽化去背為 `512 × 512` RGBA 8-bit 透明 PNG。
 
-### 22.1 資產清冊與檔案規格（8 張）
+### 22.1 資產清冊與檔案規格（14 張）
 
 | 資產 ID | 槽位名稱 | 目標路徑（Repo 相對） | 尺寸 | Bytes | SHA-256 |
 | --- | --- | --- | --- | ---: | --- |
@@ -5820,8 +5820,13 @@ Using the uploaded grayscale leg-grooming cat body (body_torso__pose_groom_leg__
 | `SHOP-07` | 小窩工具列「商店」圖示 | `assets/shop/shop_toolbar_shop.png` | `512 × 512`（RGBA 透明底） | 156085 | `5284e01be809b047a9e635bca73052b4608def6b0c227df2ee29401733203ea7` |
 | `SHOP-08` | 小窩工具列「背包」圖示 | `assets/shop/shop_toolbar_backpack.png` | `512 × 512`（RGBA 透明底） | 180243 | `f7fd47c607a05b5c98b4d17bd4c03187c550dd308e71758199668d4cc35ecb03` |
 | `SHOP-09` | 拾暖積分小金幣圖示 | `assets/shop/shop_ico_coin.png` | `512 × 512`（RGBA 透明底） | 243221 | `af10b86d902f751dcf520240100ffd246fe50a6cfe9560b78fa800810cde087d` |
+| `SHOP-10` | 成分探索小本子圖示 | `assets/shop/shop_ico_explore_book.png` | `512 × 512`（RGBA 透明底） | 173331 | `6d2423b264d4574e64bfdc172a28bd7daae911cd3cd8ebe281918e977b727597` |
+| `SHOP-11` | 分類「全部」選物小籃子圖示 | `assets/shop/shop_ico_cat_all.png` | `512 × 512`（RGBA 透明底） | 242436 | `7322f43cf0e2db40686e36b4c5a7aa76d9f8c37ce4f97b1501b3610568390d44` |
+| `SHOP-12` | 分類「零食肉泥」小魚乾圖示 | `assets/shop/shop_ico_cat_treat.png` | `512 × 512`（RGBA 透明底） | 154953 | `de6ccbce434dec9aaa468ed51dee4ed2d86a92c308a1b499c2fb50d31edfc858` |
+| `SHOP-13` | 「合作品牌籌備中」小舖預告圖示 | `assets/shop/shop_store_coming_soon.png` | `512 × 512`（RGBA 透明底） | 207162 | `893cc2833e3a5e4750ec62d9ab9632f151d0e557509bad91a320fe712664df31` |
+| `SHOP-14` | 「免費無限」暖心徽章圖示 | `assets/shop/shop_ico_free_heart.png` | `512 × 512`（RGBA 透明底） | 132258 | `f117a27692d79c4fface12e9de8c137aeda953024a886aa85ef443000f7cfa7f` |
 
-### 22.2 參考圖與核心 Prompt 摘要（`SHOP-01`～`SHOP-08`）
+### 22.2 參考圖與 Prompt 紀錄（`SHOP-01`～`SHOP-14`）
 
 #### SHOP-01｜拾暖小舖 Logo（`assets/shop/shop_store_shinuan_logo.png`）
 - **參考圖：** `assets/scene/props/prop_home_house.png`（溫馨木屋／門牌風格）、`docs/art-references/mom_exotic_cream.jpg`（2D 手繪暖深棕 `#3A281E` 線稿與水彩質感）
@@ -5858,6 +5863,41 @@ Using the uploaded grayscale leg-grooming cat body (body_torso__pose_groom_leg__
 #### SHOP-09｜拾暖積分小金幣圖示（`assets/shop/shop_ico_coin.png`）
 - **參考圖：** `assets/scene/props/prop_home_house.png`（厚實暖深棕 `#3A281E` 線稿與水彩／色鉛筆質感）
 - **核心 Prompt 摘要：** 1:1 圓形積分金幣圖示，純白底（`#FFFFFF`）；暖奶油金幣面（`#FEE48B`）搭配蜂蜜金立體外框、中央壓印可愛貓掌印與左上方柔和星芒反光，設計於 24×24 縮圖亦保持高辨識度，無文字與地面陰影。
+
+#### SHOP-10｜成分探索小本子圖示（`assets/shop/shop_ico_explore_book.png`）
+- **參考圖：** `assets/scene/props/prop_home_house.png`
+```text
+Generate 1 square (1:1) 2D hand-drawn warm storybook UI icon for "成分探索小本子" (Ingredient Exploration Mini-Book with Magnifying Glass) used in the pet shop exploration progress bar, matching the exact thick warm dark-brown outline (#3A281E) and soft colored-pencil/gouache texture of the reference icon (assets/scene/props/prop_home_house.png).
+Centered compact icon with generous pure white margin on a 100% pure solid flat white background (#FFFFFF) for clean transparent cutout. A charming small open cream notebook (#FFF4E2) with a soft sage-green cover (#BFCEAD) and a tiny warm coral magnifying glass (#EFA091) resting diagonally over the right page, suggesting inspecting pet nutrition info. Bold, crisp silhouette designed to remain clearly readable even at 28x28 px. Strictly NO text, NO numbers, NO letters, NO cast ground shadow, NO edge clipping.
+```
+
+#### SHOP-11｜分類「全部」選物小籃子圖示（`assets/shop/shop_ico_cat_all.png`）
+- **參考圖：** `assets/scene/props/prop_home_house.png`
+```text
+Generate 1 square (1:1) 2D hand-drawn warm storybook UI icon for "選物小籃子" (Woven Pet Shopping Basket) used for the "All" category tab, matching the exact thick warm dark-brown outline (#3A281E) and soft colored-pencil/gouache texture of the reference icon (assets/scene/props/prop_home_house.png).
+Centered compact woven honey-tan picnic/shopping basket with a curved handle, lined with a soft cream cloth (#FFF4E2) and a tiny coral-pink cat-paw tag (#EFA091) hanging on the front. Generous pure flat white margin (#FFFFFF), bold silhouette readable at 28x28 px, strictly NO text, NO numbers, NO cast ground shadow, NO edge clipping.
+```
+
+#### SHOP-12｜分類「零食肉泥」小魚乾圖示（`assets/shop/shop_ico_cat_treat.png`）
+- **參考圖：** `assets/scene/props/prop_kibble_bowl.png`
+```text
+Generate 1 square (1:1) 2D hand-drawn warm storybook UI icon for "貓咪零食小魚乾" (Crispy Cat Fish Treat) used for the Treats category tab, matching the exact thick warm dark-brown outline (#3A281E) and soft colored-pencil/gouache texture of the reference icon (assets/scene/props/prop_kibble_bowl.png).
+Centered compact cute dried golden-tan fish biscuit/treat (#FEE48B & warm caramel) paired with a tiny pink-coral treat pouch corner accent (#EFA091), generous pure flat white margin (#FFFFFF), bold silhouette readable at 28x28 px, strictly NO text, NO numbers, NO cast ground shadow, NO edge clipping.
+```
+
+#### SHOP-13｜「合作品牌籌備中」小舖預告圖示（`assets/shop/shop_store_coming_soon.png`）
+- **參考圖：** `assets/scene/props/prop_home_house.png`
+```text
+Generate 1 square (1:1) 2D hand-drawn warm storybook UI emblem for "合作品牌籌備中" (Partner Brand Boutique Coming Soon) used in the shop storefront strip, matching the exact warm dark-brown outline (#3A281E) and soft pastel colored-pencil/gouache texture of the reference icon (assets/scene/props/prop_home_house.png).
+Centered circular soft cream badge (#FFF4E2) with a muted sage-and-butter striped mini awning (#BFCEAD & #FEE48B) over a cozy closed ribbon-wrapped gift storefront door and two tiny golden twinkle stars, conveying warm anticipation for upcoming partner brands. Pure flat white background (#FFFFFF) outside the badge, strictly NO text, NO letters, NO numbers, NO edge clipping.
+```
+
+#### SHOP-14｜「免費無限」暖心徽章圖示（`assets/shop/shop_ico_free_heart.png`）
+- **參考圖：** `assets/scene/props/prop_home_house.png`
+```text
+Generate 1 square (1:1) 2D hand-drawn warm storybook UI badge icon for "免費無限暖心供應" (Free Unlimited Care Heart-Paw Badge) used in the backpack free-supply header, matching the exact thick warm dark-brown outline (#3A281E) and soft colored-pencil/gouache texture of the reference icon (assets/scene/props/prop_home_house.png).
+Centered plump sage-green heart-shaped badge (#BFCEAD) with a warm cream inner cat-paw print (#FFF4E2) and a tiny butter-gold sparkle (#FEE48B) at the upper right. Generous pure flat white margin (#FFFFFF), crisp silhouette readable at 24x24 px, strictly NO text, NO numbers, NO cast ground shadow, NO edge clipping.
+```
 
 
 ---
