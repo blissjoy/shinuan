@@ -5819,6 +5819,7 @@ Using the uploaded grayscale leg-grooming cat body (body_torso__pose_groom_leg__
 | `SHOP-06` | 背包空白庫存插圖 | `assets/shop/shop_empty_backpack.png` | `512 × 512`（RGBA 透明底） | 181775 | `dd34fe0f1c8fa145679373043bb8afadec38eae9cea297a4cccb48bad4d684d2` |
 | `SHOP-07` | 小窩工具列「商店」圖示 | `assets/shop/shop_toolbar_shop.png` | `512 × 512`（RGBA 透明底） | 156085 | `5284e01be809b047a9e635bca73052b4608def6b0c227df2ee29401733203ea7` |
 | `SHOP-08` | 小窩工具列「背包」圖示 | `assets/shop/shop_toolbar_backpack.png` | `512 × 512`（RGBA 透明底） | 180243 | `f7fd47c607a05b5c98b4d17bd4c03187c550dd308e71758199668d4cc35ecb03` |
+| `SHOP-09` | 拾暖積分小金幣圖示 | `assets/shop/shop_ico_coin.png` | `512 × 512`（RGBA 透明底） | 243221 | `af10b86d902f751dcf520240100ffd246fe50a6cfe9560b78fa800810cde087d` |
 
 ### 22.2 參考圖與核心 Prompt 摘要（`SHOP-01`～`SHOP-08`）
 
@@ -5853,6 +5854,10 @@ Using the uploaded grayscale leg-grooming cat body (body_torso__pose_groom_leg__
 #### SHOP-08｜小窩工具列「背包」圖示（`assets/shop/shop_toolbar_backpack.png`）
 - **參考圖：** `SHOP-06_empty_backpack.jpg`（統一帆布材質、珊瑚粉與貓掌釦元素）、`docs/art-references/mom_exotic_cream.jpg`
 - **核心 Prompt 摘要：** 1:1 小窩工具列功能按鈕圖示，純白底（`#FFFFFF`）；立體飽滿的 3/4 側面暖卡其棕帆布後背包，配珊瑚粉翻蓋、立體金色貓掌包釦與前側奶油白拉鍊袋，線稿清晰、無商品外露、無文字與地面重影。
+
+#### SHOP-09｜拾暖積分小金幣圖示（`assets/shop/shop_ico_coin.png`）
+- **參考圖：** `assets/scene/props/prop_home_house.png`（厚實暖深棕 `#3A281E` 線稿與水彩／色鉛筆質感）
+- **核心 Prompt 摘要：** 1:1 圓形積分金幣圖示，純白底（`#FFFFFF`）；暖奶油金幣面（`#FEE48B`）搭配蜂蜜金立體外框、中央壓印可愛貓掌印與左上方柔和星芒反光，設計於 24×24 縮圖亦保持高辨識度，無文字與地面陰影。
 
 
 ---
