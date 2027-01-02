@@ -14,7 +14,7 @@
 //       runtime 依賴僅 @shinuan/contracts、exports 恰為 . 與 ./orchestration；缺目錄／package.json 即失敗；game-core 不得 import motion-physics。
 //   (b7) 資產登錄列出的側面圖檔都必須存在（#292）；清單直接取自登錄，不另列檔名。
 //   (b8) `.riv` 必備的 9 張嘴線與閉眼線圖檔都必須存在（#395）。
-//   (c) Master PRD 標題必為 `Master PRD v2.1.44`，且檔案為 UTF-8 無 BOM。
+//   (c) Master PRD 標題必為 `Master PRD v2.1.45`，且檔案為 UTF-8 無 BOM。
 //
 // 限制：本腳本為零依賴之字串／正規表示式掃描，非 TypeScript AST 分析；誤判方向設計為「多報」而非漏報。
 //   self／eval／Function 與 x.Date／x['Math'] 等經物件取得內建之寫法亦一律違規（R1 P1）。
@@ -41,7 +41,7 @@ export const REQUIRED_GITIGNORE_RULE = '/docs/PO-step-by-step/';
 export const PROTECTED_DIR_SEGMENTS = Object.freeze(['docs', 'PO-step-by-step']);
 export const GAME_CORE_DIR = join('packages', 'game-core');
 export const PRD_RELATIVE_PATH = join('docs', 'PRD', 'AI_虛擬桌寵專案規格與需求書 (Master PRD).md');
-export const REQUIRED_PRD_VERSION = 'v2.1.44';
+export const REQUIRED_PRD_VERSION = 'v2.1.45';
 
 const SOURCE_EXTENSIONS = new Set(['.ts', '.tsx', '.mts', '.cts', '.js', '.jsx', '.mjs', '.cjs']);
 const SKIPPED_DIR_NAMES = new Set(['node_modules', 'dist', 'coverage', '.turbo']);
