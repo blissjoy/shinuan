@@ -19,6 +19,7 @@
 | 章節 | 來源 Issue / 規格 | 狀態 | 主題與產出範圍 | Prompt 數量 |
 | --- | --- | --- | --- | --- |
 | [附錄｜Antigravity 索引](#agy-index) | [#423](https://github.com/blissjoy/shinuan/issues/423) | 查核紀錄 | 161 項資產，含候選及母圖對照 | 120 段工具指令（與定稿批次有重疊，不另加總） |
+| [二十二、`#437`（`SHINUAN-SHOP-01`）](#sec-437) | [#437](https://github.com/blissjoy/shinuan/issues/437) | 定稿收錄（2027-01-02 入庫） | 商店與背包第一批美術（`SHOP-01`～`SHOP-08`）：拾暖小舖 Logo／橫幅、免費糧水、空貨架／空背包、工具列圖示 | 8 張（8 項核心 Prompt 摘要） |
 | [二十一、`#434`（`#431`）](#sec-434) | [#434](https://github.com/blissjoy/shinuan/issues/434) | 定稿收錄（2026-12-31 入庫） | 理毛動作三款身體姿勢 `pose_groom_face`／`pose_groom_chest`／`pose_groom_leg`：毛底、線稿與 5 款花色遮罩（`batch-431-groom`） | 21 張（21 段 Prompt） |
 | [二十、`#419`（`#410`）](#sec-419) | [#419](https://github.com/blissjoy/shinuan/issues/419) | 定稿收錄（2026-12-29 入庫） | 貓家「貓砂鏟」按鈕圖示（`batch-410-litter-scoop`） | 1 張（1 段 Prompt） |
 | [十九、`#411`（`#410`）](#sec-411) | [#411](https://github.com/blissjoy/shinuan/issues/411) | 定稿收錄（2026-12-29 入庫） | 貓家「貓砂盆（乾淨／便便／尿塊／便便＋尿塊）」4 態家具圖（`batch-410-litter-box`） | 4 張（4 段 Prompt） |
@@ -5794,6 +5795,64 @@ Using the uploaded grayscale leg-grooming cat body (body_torso__pose_groom_leg__
 | 19 | `assets/cats/poses/body_torso__pose_groom_leg__mask_calico_patch_a.png` | 34819 | `c2909aa91984b16497d159b26b99b416f6fdddeb67b8959bb2eb2ab408a11135` |
 | 20 | `assets/cats/poses/body_torso__pose_groom_leg__mask_calico_patch_b.png` | 29694 | `d2aac25a4ffd8f248038f1cfda15d158527fea3898a33350579194919c753513` |
 | 21 | `assets/cats/poses/body_torso__pose_groom_leg__mask_starry_rare.png` | 46558 | `1fc6e993904f5ac0d4d1d63f3be386d164a823d4223e791a92d5d5d42f00410a` |
+
+
+---
+
+<a id="sec-437"></a>
+
+## 第二十二章 #437｜SHINUAN-SHOP-01（Issue #437）商店與背包第一批美術 Prompt（SHOP-01～SHOP-08）
+
+- **來源 Issue：** [#437](https://github.com/blissjoy/shinuan/issues/437)
+- **規格依據：** [SPEC-SHOP-01-shop-storefront-backpack.md](SPEC-SHOP-01-shop-storefront-backpack.md) §5（第一批美術素材清單 `SHOP-01`～`SHOP-08`）
+- **統一風格基準：** 2D 手繪溫馨繪本風，延續暖深棕 `#3A281E` 細緻彩鉛線稿、柔和粉彩／水彩填色與暖奶油光影；除 `SHOP-02` 為滿版 16:7 橫幅外，其餘 7 張均以純白底（`#FFFFFF`）生成後，經邊界連通漫水填滿（flood-fill）＋ 孔洞清理 ＋ 抗鋸齒羽化去背為 `512 × 512` RGBA 8-bit 透明 PNG。
+
+### 22.1 資產清冊與檔案規格（8 張）
+
+| 資產 ID | 槽位名稱 | 目標路徑（Repo 相對） | 尺寸 | Bytes | SHA-256 |
+| --- | --- | --- | --- | ---: | --- |
+| `SHOP-01` | 拾暖小舖 Logo | `assets/shop/shop_store_shinuan_logo.png` | `512 × 512`（RGBA 透明底） | 177726 | `4cefe8eaedb3d2f8d75b9d590bc484054c7a951817aace9e7f7741833c174078` |
+| `SHOP-02` | 拾暖小舖橫幅 | `assets/shop/shop_store_shinuan_banner.png` | `1200 × 525`（RGBA 滿版無去背） | 780918 | `6baeb724e7808b670dfc091fb2db3e6f5a11cc302514ab657d6c35c1ecbbd8ce` |
+| `SHOP-03` | 基礎日常乾糧商品圖 | `assets/shop/shop_item_free_kibble.png` | `512 × 512`（RGBA 透明底） | 200208 | `4f25e2e8a2c0367660a46e8ee1f9ceb9a9d7fafb562e70ab80f391172161e0e9` |
+| `SHOP-04` | 過濾飲用水商品圖 | `assets/shop/shop_item_free_water.png` | `512 × 512`（RGBA 透明底） | 156842 | `ee42bcc0004763d6e3809174323173a30887640903b45b215b2d00b2002476d2` |
+| `SHOP-05` | 空貨架籌備中插圖 | `assets/shop/shop_empty_shelf.png` | `512 × 512`（RGBA 透明底） | 218286 | `f1f7a44c38d9deb875cb1b8ddba27a426b1d4df57b80214407c387b42ef281c3` |
+| `SHOP-06` | 背包空白庫存插圖 | `assets/shop/shop_empty_backpack.png` | `512 × 512`（RGBA 透明底） | 181775 | `dd34fe0f1c8fa145679373043bb8afadec38eae9cea297a4cccb48bad4d684d2` |
+| `SHOP-07` | 小窩工具列「商店」圖示 | `assets/shop/shop_toolbar_shop.png` | `512 × 512`（RGBA 透明底） | 156085 | `5284e01be809b047a9e635bca73052b4608def6b0c227df2ee29401733203ea7` |
+| `SHOP-08` | 小窩工具列「背包」圖示 | `assets/shop/shop_toolbar_backpack.png` | `512 × 512`（RGBA 透明底） | 180243 | `f7fd47c607a05b5c98b4d17bd4c03187c550dd308e71758199668d4cc35ecb03` |
+
+### 22.2 參考圖與核心 Prompt 摘要（`SHOP-01`～`SHOP-08`）
+
+#### SHOP-01｜拾暖小舖 Logo（`assets/shop/shop_store_shinuan_logo.png`）
+- **參考圖：** `assets/scene/props/prop_home_house.png`（溫馨木屋／門牌風格）、`docs/art-references/mom_exotic_cream.jpg`（2D 手繪暖深棕 `#3A281E` 線稿與水彩質感）
+- **核心 Prompt 摘要：** 1:1 圓形商店徽章，純白外圍背景（`#FFFFFF`）便於去背，深棕線稿閉合圓框內保留暖奶油底色；上方為珊瑚粉波浪遮雨棚，中央為帶貓耳屋頂、貓掌木牌、門鈴與半開木門的溫馨木屋（「拾暖小舖」標誌），無文字與 UI 邊框。
+
+#### SHOP-02｜拾暖小舖橫幅（`assets/shop/shop_store_shinuan_banner.png`）
+- **參考圖：** `assets/scene/backgrounds/room_bg__warm_day.png`（暖奶油牆面、日照窗景與木質層架）、`assets/scene/furniture/furn_shelf_wood.png`
+- **核心 Prompt 摘要：** 16:9 生成後置中裁切為 `1200 × 525`（16:7）滿版無去背橫幅；左側為暖光透入的木框窗與米白紗簾、兩層懸浮木架（擺放牛皮紙糧袋、粉陶碗、小盆栽與小銅鈴），中右側預留大片乾淨暖奶油牆面供小舖標題與徽章疊加，無貓咪、無文字、無 UI 元件。
+
+#### SHOP-03｜基礎日常乾糧商品圖（`assets/shop/shop_item_free_kibble.png`）
+- **參考圖：** `assets/scene/furniture/furn_food_bowl__full.png`（珊瑚橘／奶油陶碗與乾糧顆粒質感）、`docs/art-references/mom_exotic_cream.jpg`
+- **核心 Prompt 摘要：** 1:1 置中商品圖，純白底（`#FFFFFF`）；左側立放牛皮紙夾鏈貓糧袋（中央奶油色貼紙印有簡約貓頭與小魚圖案），右前方擺放盛滿圓潤棕色乾糧顆粒的珊瑚粉邊奶油陶碗，採 2.5D 繪本手繪水彩與 `#3A281E` 細線稿，無文字標籤。
+
+#### SHOP-04｜過濾飲用水商品圖（`assets/shop/shop_item_free_water.png`）
+- **參考圖：** `assets/scene/furniture/furn_water_bowl__full.png`（奶油陶水碗與清澈天藍水面波紋）、`docs/art-references/mom_exotic_cream.jpg`
+- **核心 Prompt 摘要：** 1:1 置中商品圖，純白底（`#FFFFFF`）；左側為附軟木塞的透明圓肚玻璃水壺（盛裝清澈微泛氣泡的天藍飲用水，保留水色與高光），右前方為圓形奶油白陶瓷水碗（盛滿泛起中心水波的純淨天藍飲用水），採 `#3A281E` 細線稿與柔和繪本陰影，無文字。
+
+#### SHOP-05｜空貨架籌備中插圖（`assets/shop/shop_empty_shelf.png`）
+- **參考圖：** `assets/scene/furniture/furn_shelf_wood.png`（木架質感）、`docs/art-references/mom_exotic_cream.jpg`（橘白小貓比例與手繪質感）
+- **核心 Prompt 摘要：** 1:1 空分類插圖，純白底（`#FFFFFF`）；三層空置開放式原木展示架（左下斜靠小黑板立牌），右側一隻繫著珊瑚粉圍裙的可愛橘白小貓正揮動羽毛撢子擦拭閃亮貨架，呈現「主廚籌備中」的溫馨氛圍；開放架層間保留淨空背景，無商品與文字。
+
+#### SHOP-06｜背包空白庫存插圖（`assets/shop/shop_empty_backpack.png`）
+- **參考圖：** `docs/art-references/mom_exotic_cream.jpg`（小貓耳朵花紋與 `#3A281E` 細線稿）
+- **核心 Prompt 摘要：** 1:1 空狀態導流插圖，純白底（`#FFFFFF`）；奶油米白搭配珊瑚粉滾邊與貓掌金釦的帆布後背包拉開上蓋，一隻小橘貓藏身包內探出頭頂與雙耳，上方飄出虛線小魚乾的幻想雲朵泡泡，傳達「還沒買過其他好料」的期待感，無文字。
+
+#### SHOP-07｜小窩工具列「商店」圖示（`assets/shop/shop_toolbar_shop.png`）
+- **參考圖：** `assets/scene/props/prop_home_house.png`、`docs/art-references/mom_exotic_cream.jpg`
+- **核心 Prompt 摘要：** 1:1 小窩工具列功能按鈕圖示，純白底（`#FFFFFF`）；正面微俯視 2.5D 可愛木質小店攤位，頂部為刻有貓掌徽章的原木招牌，搭配珊瑚粉與奶油白相間條紋遮雨棚及木紋櫃台，輪廓飽滿明確以確保縮圖仍具高辨識度，無文字。
+
+#### SHOP-08｜小窩工具列「背包」圖示（`assets/shop/shop_toolbar_backpack.png`）
+- **參考圖：** `SHOP-06_empty_backpack.jpg`（統一帆布材質、珊瑚粉與貓掌釦元素）、`docs/art-references/mom_exotic_cream.jpg`
+- **核心 Prompt 摘要：** 1:1 小窩工具列功能按鈕圖示，純白底（`#FFFFFF`）；立體飽滿的 3/4 側面暖卡其棕帆布後背包，配珊瑚粉翻蓋、立體金色貓掌包釦與前側奶油白拉鍊袋，線稿清晰、無商品外露、無文字與地面重影。
 
 
 ---
